@@ -429,15 +429,24 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
     uint16_t work_y = 18U;
     uint16_t work_h = (h > 38U) ? (uint16_t)(h - 38U) : 100U;
 
-    /* Pointer (Mouse / GB-6) spatial hit-testing when Left-click triggered Confirm */
+    /* Pointer (Mouse / GB-6) spatial hit-testing:
+     * - Top/bottom bars, Quick-Jump, Browser pills/rows: direct click actions
+     * - Parameter screens: classic Roland S-760 Left-click = -1, Right-click = +1 */
     os_input_event local_ev = *ev;
-    if (local_ev.actions & OS_ACT_PTR_CLICK) {
+    if (local_ev.actions & (OS_ACT_PTR_CLICK | OS_ACT_PTR_RCLICK)) {
+        uint8_t is_rclick = (local_ev.actions & OS_ACT_PTR_RCLICK) ? 1U : 0U;
         int16_t cx = local_ev.cursor_x;
         int16_t cy = local_ev.cursor_y;
         uint16_t bot_y = (uint16_t)(h - 20U);
-        local_ev.actions &= (uint16_t)(~(OS_ACT_CONFIRM | OS_ACT_PTR_CLICK));
+        local_ev.actions &= (uint16_t)(~(OS_ACT_CONFIRM | OS_ACT_CANCEL | OS_ACT_PTR_CLICK | OS_ACT_PTR_RCLICK));
 
-        if (ui->jump_open) {
+        if (is_rclick) {
+            if (!ui->jump_open && ui->screen != OS_SCR_BROWSER && cy >= 18 && cy < (int16_t)bot_y) {
+                local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
+            } else {
+                local_ev.actions |= OS_ACT_CANCEL;
+            }
+        } else if (ui->jump_open) {
             if (cx >= 40 && cx < 280 && cy >= 52 && cy < 154) {
                 uint8_t row = (uint8_t)((cy - 52) / 16);
                 if (row < OS_SCR_COUNT) {
@@ -494,8 +503,8 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                 }
             }
         } else {
-            /* Other screens: workspace click confirms focused control */
-            local_ev.actions |= OS_ACT_CONFIRM;
+            /* Parameter screens: classic Roland S-760 Left-click ticks down (-1) */
+            local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
         }
         ev = &local_ev;
         if (ev->actions == 0 && ev->value_delta == 0) return;

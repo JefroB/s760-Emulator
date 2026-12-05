@@ -270,6 +270,7 @@ void app_run(void) {
 
     uint16_t last_tick_t = s760_timer_now();
     s_last_ptr_t = last_tick_t;
+    int16_t drag_accum = 0;
 
     /* Main interactive OS loop */
     for (;;) {
@@ -342,6 +343,21 @@ void app_run(void) {
             os_input_step(&g_input, &raw, &ev);
             if ((ev.actions & OS_ACT_CONFIRM) && (ptr.buttons & 1U) && !(panel.rows[2] & 0x01U)) {
                 ev.actions |= OS_ACT_PTR_CLICK;
+            }
+            if ((ev.actions & OS_ACT_CANCEL) && (ptr.buttons & 2U) && !(panel.rows[3] & 0x01U)) {
+                ev.actions |= OS_ACT_PTR_RCLICK;
+            }
+            /* Classic click-and-drag: holding Left button while moving pointer on
+             * parameter screens continuously adjusts the focused parameter. */
+            if ((ptr.buttons & 1U) && !(ptr.buttons & 2U) && g_ui.screen != OS_SCR_BROWSER && !g_ui.jump_open) {
+                int16_t move = (int16_t)(ptr.x - ptr.y);
+                if (move != 0) {
+                    drag_accum = (int16_t)(drag_accum + move);
+                    while (drag_accum >= 2) { drag_accum -= 2; ev.value_delta++; }
+                    while (drag_accum <= -2) { drag_accum += 2; ev.value_delta--; }
+                }
+            } else {
+                drag_accum = 0;
             }
 
             os_engine_tick(eng);

@@ -375,6 +375,7 @@ void app_run(void) {
  fx_page = g_ui.active_page;
  fx_ready = 1U;
  last_timer = s760_timer_now();
+ uint16_t last_ptr_timer = last_timer;
  uint8_t ptr_active_hold = 0U;
 
  for (;;) {
@@ -398,9 +399,10 @@ void app_run(void) {
    uint8_t moved_now = 0U;
    last_timer = s760_timer_now();
 
-   /* Poll Front Panel + Mouse/GB-6 every tick (~250 Hz) so GB-6/MU-1 counters
-    * never saturate and hardware VDP cursor updates are silky smooth. */
-   if (s760_console_input(&panel, &ptr) == S760_OK) {
+   /* Poll Front Panel + Mouse/GB-6 at paced ~125 Hz (>=8ms settle for real GB-6/MU-1
+    * hardware counters) so VDP cursor updates stay silky smooth with zero jitter. */
+   if ((uint16_t)(last_timer - last_ptr_timer) >= 8000U && s760_console_input(&panel, &ptr) == S760_OK) {
+    last_ptr_timer = last_timer;
     s760_fx_ui_handle_input(&g_ui, &g_fx, map_panel_buttons(&panel), panel.value, 0);
     if (fx_crt && (ptr.x || ptr.y || ptr.buttons || g_ui.ptr_prev_btn)) {
      int16_t dx = ptr.x, dy = ptr.y;

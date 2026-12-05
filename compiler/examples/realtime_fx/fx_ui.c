@@ -261,6 +261,10 @@ UI_FN void s760_fx_ui_handle_pointer(s760_fx_ui *ui, s760_fx_engine *fx,
      } else if (pid == FX_UI_P_BYPASS) {
       fx->master_bypass ^= 1U;
      }
+    } else {
+     /* Classic Roland S-760 interaction: Left-click ticks parameter down (-1);
+      * holding and dragging still adjusts continuously below. */
+     adjust_selected(ui, fx, -1);
     }
    }
   }
@@ -277,7 +281,18 @@ UI_FN void s760_fx_ui_handle_pointer(s760_fx_ui *ui, s760_fx_engine *fx,
  } else if (!(ptr_buttons & 1U)) {
   ui->pointer_accum_y = 0;
  }
- if (rising & 2U) trigger_audition(fx);
+ if (rising & 2U) {
+  unsigned col = (unsigned)ui->cursor_x >> 3;
+  unsigned row = (unsigned)ui->cursor_y >> 3;
+  int pid = (row > 0U && row < 24U) ? hit_test_param(ui->active_page, col, row) : -1;
+  if (pid >= 0) {
+   /* Classic Roland S-760 interaction: Right-click ticks parameter up (+1) */
+   ui->selected_param = (uint8_t)pid;
+   adjust_selected(ui, fx, 1);
+  } else {
+   trigger_audition(fx);
+  }
+ }
  ui->ptr_prev_btn = ptr_buttons;
 }
 
