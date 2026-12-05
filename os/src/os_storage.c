@@ -37,9 +37,17 @@ static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out51
     if (st->scsi_block_is_cd) {
         uint32_t cd_lba = sector >> 2;
         unsigned quarter = (unsigned)(sector & 3U);
-        int err = s760_scsi_block(st->media, 0U, target, cd_lba,
-                                  st->cd_scratch_words, 2048U, OS_IO_TICKS);
-        if (err != S760_OK) return err;
+        if (!st->cached_cd_valid || st->cached_cd_target != target || st->cached_cd_lba != cd_lba) {
+            int err = s760_scsi_block(st->media, 0U, target, cd_lba,
+                                      st->cd_scratch_words, 2048U, OS_IO_TICKS);
+            if (err != S760_OK) {
+                st->cached_cd_valid = 0U;
+                return err;
+            }
+            st->cached_cd_lba = cd_lba;
+            st->cached_cd_target = target;
+            st->cached_cd_valid = 1U;
+        }
         memcpy(out512, ((const uint8_t *)st->cd_scratch_words) + quarter * 512U, 512U);
         return S760_OK;
     }
@@ -253,6 +261,7 @@ int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot) {
     os_storage_stop_audition(st);
     st->active_dev = dev_slot;
     st->bluescsi_active = 0;
+    st->cached_cd_valid = 0;
     st->scsi_block_is_cd = (dev_slot >= OS_DEV_CD2 && dev_slot <= OS_DEV_CD4) ? 1U : 0U;
     st->browse_level = OS_BROWSE_ENTRIES;
     st->mounted_fs = OS_FS_NONE;
@@ -414,7 +423,11 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
                    ? (OS_WAVE_AUDITION_BASE - st->next_wave_word) : 0U;
     int err = load_entry_to_wave(st, item_idx, st->next_wave_word, avail, &loaded);
     if (err != S760_OK) {
-        copy_str(st->summary, sizeof(st->summary), "Sample append failed");
+        st->last_io_err = (int16_t)err;
+        if (err == S760_CAPACITY) copy_str(st->summary, sizeof(st->summary), "Append fail: Wave RAM full");
+        else if (err == S760_TIMEOUT) copy_str(st->summary, sizeof(st->summary), "Append fail: SCSI timeout");
+        else if (err == S760_IO) copy_str(st->summary, sizeof(st->summary), "Append fail: Read/FAT err");
+        else copy_str(st->summary, sizeof(st->summary), "Sample append failed");
         return err;
     }
     st->loaded[st->loaded_count++] = loaded;

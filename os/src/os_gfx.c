@@ -227,9 +227,10 @@ OS_GFX_HOT static int flush_rect(os_gfx_ctx *gfx, const os_rect *r, os_gfx_draw_
 
     for (uint16_t y = r->y; y < y_end; ++y) {
         gfx->active_y = y;
-        for (uint16_t c = 0; c < ncells; ++c) {
-            gfx->row_words[c * 2U]     = bg0;
-            gfx->row_words[c * 2U + 1] = bg1;
+        uint16_t *dst = gfx->row_words;
+        for (uint16_t c = ncells; c; --c) {
+            *dst++ = bg0;
+            *dst++ = bg1;
         }
         draw_fn(gfx, user);
         if (gfx->flush) {

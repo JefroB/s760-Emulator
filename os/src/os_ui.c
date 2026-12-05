@@ -495,8 +495,14 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     if (clicked_idx == ui->focus_idx) {
                         local_ev.actions |= OS_ACT_CONFIRM; /* Second click loads/opens */
                     } else {
+                        uint16_t old_idx = ui->focus_idx;
                         ui->focus_idx = clicked_idx;
-                        os_gfx_invalidate(gfx, 0, work_y, OS_GFX_WIDTH, work_h);
+                        /* Only redraw the two affected list rows (26 scanlines vs 162!) */
+                        uint16_t r_old = (old_idx >= ui->storage->window_start)
+                            ? (uint16_t)(old_idx - ui->storage->window_start) : 6U;
+                        if (r_old < 6U) os_gfx_invalidate(gfx, 8U, (uint16_t)(52U + r_old * 15U), 304U, 13U);
+                        os_gfx_invalidate(gfx, 8U, (uint16_t)(52U + row * 15U), 304U, 13U);
+                        os_gfx_invalidate(gfx, 240U, (uint16_t)(h - 46U), 76U, 22U);
                         os_ui_sync_lcd(ui, lcd);
                         return;
                     }
@@ -621,6 +627,8 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
         int next = (int)ui->focus_idx + step;
         if (next < 0) next = max_focus;
         if (next > max_focus) next = 0;
+        uint16_t old_focus = ui->focus_idx;
+        uint16_t old_win = (ui->storage) ? ui->storage->window_start : 0U;
         ui->focus_idx = (uint16_t)next;
         if (ui->screen == OS_SCR_BROWSER && ui->storage && ui->storage->item_count > 0U) {
             if (ui->focus_idx < ui->storage->window_start) {
@@ -628,8 +636,19 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             } else if (ui->focus_idx >= (uint16_t)(ui->storage->window_start + 6U)) {
                 os_storage_load_window(ui->storage, (uint16_t)(ui->focus_idx - 5U));
             }
+            if (ui->storage->window_start == old_win) {
+                uint16_t r_old = (old_focus >= old_win) ? (uint16_t)(old_focus - old_win) : 6U;
+                uint16_t r_new = (ui->focus_idx >= old_win) ? (uint16_t)(ui->focus_idx - old_win) : 6U;
+                if (r_old < 6U) os_gfx_invalidate(gfx, 8U, (uint16_t)(52U + r_old * 15U), 304U, 13U);
+                if (r_new < 6U) os_gfx_invalidate(gfx, 8U, (uint16_t)(52U + r_new * 15U), 304U, 13U);
+                os_gfx_invalidate(gfx, 240U, (uint16_t)(h - 46U), 76U, 22U);
+            } else {
+                os_gfx_invalidate(gfx, 8U, 52U, 304U, 92U);
+                os_gfx_invalidate(gfx, 240U, (uint16_t)(h - 46U), 76U, 22U);
+            }
+        } else {
+            os_gfx_invalidate(gfx, 0, work_y, OS_GFX_WIDTH, work_h);
         }
-        os_gfx_invalidate(gfx, 0, work_y, OS_GFX_WIDTH, work_h);
     }
 
     if (ui->screen == OS_SCR_BROWSER && ui->storage) {

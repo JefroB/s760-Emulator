@@ -271,7 +271,7 @@ int s760_roland_stream_sample(s760_roland_fs *fs, const s760_roland_sample_info 
     if ((step_count & (step_count - 1U)) == 0U) tort = cur;
    }
   }
-  if (cur < 0xFFF6U) return S760_IO; /* chain longer than declared cluster_count */
+  if (cur != 0U && cur < 0xFFF6U) return S760_IO; /* chain longer than declared cluster_count */
  } else {
   /* Floppy: contiguous cluster span starting at sector 252 + cluster * 18. */
   uint32_t last_cluster = (uint32_t)sample->first_cluster + (uint32_t)sample->cluster_count;

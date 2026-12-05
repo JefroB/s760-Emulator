@@ -104,6 +104,9 @@ typedef struct {
     int16_t  last_io_err;
     uint8_t  write_protect;   /* 1 = block destructive writes/saves */
     uint16_t rec_threshold;   /* Auto-trigger recording threshold (0 = immediate) */
+    uint32_t cached_cd_lba;
+    uint8_t  cached_cd_target;
+    uint8_t  cached_cd_valid;
 
     char summary[40];
 } os_storage_ctx;
