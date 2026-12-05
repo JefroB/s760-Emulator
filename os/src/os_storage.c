@@ -184,7 +184,7 @@ static int mount_current_volume(os_storage_ctx *st) {
         st->browse_level = OS_BROWSE_ENTRIES;
         st->item_count = st->roland_fs.sample_count;
         os_storage_load_window(st, 0U);
-        copy_str(st->summary, sizeof(st->summary), "Roland S-760 Volume (OS 2.24)");
+        copy_str(st->summary, sizeof(st->summary), "Roland S-760 Volume");
         return S760_OK;
     }
 
@@ -276,15 +276,19 @@ int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot) {
     col.directory[3] = '0';
     col.directory[4] = '\0';
 
-    if (s760_scsi_browser_refresh(&st->scsi_browser, st->media, &col,
-                                  st->scsi_rows_words, OS_MAX_BROWSE_IMAGES, OS_IO_TICKS) == S760_OK &&
-        st->scsi_browser.count > 0U) {
+    int br_err = s760_scsi_browser_refresh(&st->scsi_browser, st->media, &col,
+                                           st->scsi_rows_words, OS_MAX_BROWSE_IMAGES, OS_IO_TICKS);
+    if (br_err == S760_OK && st->scsi_browser.count > 0U) {
         st->bluescsi_active = 1;
         st->browse_level = OS_BROWSE_IMAGES;
         st->item_count = (uint16_t)st->scsi_browser.count;
         os_storage_load_window(st, 0U);
         copy_str(st->summary, sizeof(st->summary), "BlueSCSI Folder: Select Image");
         return S760_OK;
+    }
+    if (br_err == S760_NO_DEVICE) {
+        copy_str(st->summary, sizeof(st->summary), "SCSI target not present");
+        return br_err;
     }
 
     /* Fallback: standard SCSI INQUIRY + READ CAPACITY(10) direct mount */

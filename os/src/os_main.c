@@ -112,10 +112,42 @@ static int hw_crt_init(void) {
     return S760_OK;
 }
 
+static uint16_t s_last_ptr_t = 0;
+
+static void hw_set_cursor(int16_t x, int16_t y) {
+    if (!os_has_crt) return;
+    __s760_bsp_write(0xE80CU, (unsigned)(x & 0xFF));
+    __s760_bsp_write(0xE810U, (unsigned)((x >> 8) & 1));
+    __s760_bsp_write(0xE80EU, (unsigned)(y & 0xFF));
+}
+
+/* Keep the hardware VDP cursor responsive at ~120 Hz even during screen redraws. */
+static void hw_service_cursor_live(void) {
+    if (!dev_pointer || !os_has_crt) return;
+    uint16_t now = s760_timer_now();
+    if ((uint16_t)(now - s_last_ptr_t) < 8000U) return;
+    s_last_ptr_t = now;
+    s760_pointer_state ptr = { 0, 0, 0 };
+    if (s760_pointer_read(dev_pointer, &ptr) == S760_OK && (ptr.x || ptr.y)) {
+        int16_t gain = (os_controller_mode == S760_GB6) ? 4 : 2;
+        int32_t nx = (int32_t)g_input.cursor_x + (int32_t)ptr.x * gain;
+        int32_t ny = (int32_t)g_input.cursor_y + (int32_t)ptr.y * gain;
+        if (nx < 0) nx = 0;
+        if (nx >= (int32_t)OS_GFX_WIDTH) nx = (int32_t)(OS_GFX_WIDTH - 1U);
+        if (ny < 0) ny = 0;
+        if (ny > (int32_t)g_input.max_y) ny = (int32_t)g_input.max_y;
+        g_input.cursor_x = (int16_t)nx;
+        g_input.cursor_y = (int16_t)ny;
+        hw_set_cursor(g_input.cursor_x, g_input.cursor_y);
+    }
+}
+
 static int crt_flush_cb(void *user, uint16_t word_addr, const uint16_t *words, uint16_t count) {
     (void)user;
     if (!dev_crt) return 0;
-    return __s760_console_batch(8U, word_addr, words, count);
+    int e = __s760_console_batch(8U, word_addr, words, count);
+    hw_service_cursor_live();
+    return e;
 }
 
 static int lcd_write_cb(void *user, uint16_t offset, const uint8_t *data, uint16_t count) {
@@ -196,6 +228,7 @@ void app_run(void) {
 
     /* Present the initial OS Next UI immediately so real hardware switches off
      * the IC15 boot screen right away before any SCSI auto-probe runs. */
+    hw_set_cursor(g_input.cursor_x, g_input.cursor_y);
     os_ui_sync_lcd(&g_ui, &g_lcd);
     (void)os_lcd_flush(&g_lcd);
     if (os_has_crt) {
@@ -213,11 +246,13 @@ void app_run(void) {
         }
         os_storage_fs = st->mounted_fs;
         os_storage_items = st->item_count;
-        os_ui_sync_lcd(&g_ui, &g_lcd);
-        (void)os_lcd_flush(&g_lcd);
-        if (os_has_crt) {
-            os_gfx_invalidate(&g_gfx, 0U, 0U, OS_GFX_WIDTH, OS_GFX_HEIGHT);
-            (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+        if (st->mounted_fs != OS_FS_NONE || st->item_count > 0U) {
+            os_ui_sync_lcd(&g_ui, &g_lcd);
+            (void)os_lcd_flush(&g_lcd);
+            if (os_has_crt) {
+                os_gfx_invalidate(&g_gfx, 0U, 22U, OS_GFX_WIDTH, (uint16_t)(OS_GFX_HEIGHT - 22U));
+                (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+            }
         }
     }
 
@@ -231,45 +266,16 @@ void app_run(void) {
         s760_pointer_state init_ptr = { 0, 0, 0 };
         (void)s760_pointer_read(dev_pointer, &init_ptr);
     }
-    if (os_has_crt) {
-        __s760_bsp_write(0xE80CU, (unsigned)(g_input.cursor_x & 0xFF));
-        __s760_bsp_write(0xE810U, (unsigned)((g_input.cursor_x >> 8) & 1));
-        __s760_bsp_write(0xE80EU, (unsigned)(g_input.cursor_y & 0xFF));
-    }
+    hw_set_cursor(g_input.cursor_x, g_input.cursor_y);
+
+    uint16_t last_tick_t = s760_timer_now();
+    s_last_ptr_t = last_tick_t;
 
     /* Main interactive OS loop */
     for (;;) {
-        s760_panel_state panel = { {0, 0, 0, 0}, 0 };
-        s760_pointer_state ptr = { 0, 0, 0 };
-        os_raw_input raw;
-        os_input_event ev;
-
-        (void)s760_panel_read(dev_panel, &panel);
-        if (dev_pointer && s760_pointer_read(dev_pointer, &ptr) == S760_OK) {
-            int16_t gain = (ctrl == S760_GB6) ? 4 : 2;
-            raw.ptr_dx = (int16_t)(ptr.x * gain);
-            raw.ptr_dy = (int16_t)(ptr.y * gain);
-        } else {
-            raw.ptr_dx = 0;
-            raw.ptr_dy = 0;
-        }
-
-        raw.panel_rows[0] = panel.rows[0];
-        raw.panel_rows[1] = panel.rows[1];
-        raw.panel_rows[2] = panel.rows[2];
-        raw.panel_rows[3] = panel.rows[3];
-        raw.value_delta   = panel.value;
-        raw.ptr_buttons   = ptr.buttons;
-
-        os_input_step(&g_input, &raw, &ev);
-        if (os_has_crt && ev.cursor_moved) {
-            __s760_bsp_write(0xE80CU, (unsigned)(ev.cursor_x & 0xFF));
-            __s760_bsp_write(0xE810U, (unsigned)((ev.cursor_x >> 8) & 1));
-            __s760_bsp_write(0xE80EU, (unsigned)(ev.cursor_y & 0xFF));
-        }
         uint8_t ui_dirty = 0;
 
-        /* Drain incoming 31250-baud MIDI UART bytes non-blockingly before heavy work */
+        /* 1. Drain incoming 31250-baud MIDI UART bytes non-blockingly at full speed */
         if (dev_midi) {
             uint8_t mb = 0;
             unsigned limit = 32U;
@@ -293,33 +299,73 @@ void app_run(void) {
             }
         }
 
-        /* Advance synth envelopes, LFOs and smoothed CC bindings on bounded cadence (or immediately on MIDI) */
-        if (ui_dirty || (g_ui.tick_count & 3U) == 0U) {
+        /* 2. Paced ~60 Hz panel, pointer (GB-6/MU-1 need >=8ms settle between reads) and synth tick */
+        uint16_t now = s760_timer_now();
+        if (ui_dirty || (uint16_t)(now - last_tick_t) >= 16000U) {
+            last_tick_t = now;
+            s_last_ptr_t = now;
+
+            s760_panel_state panel = { {0, 0, 0, 0}, 0 };
+            s760_pointer_state ptr = { 0, 0, 0 };
+            os_raw_input raw;
+            os_input_event ev;
+
+            (void)s760_panel_read(dev_panel, &panel);
+            if (dev_pointer && s760_pointer_read(dev_pointer, &ptr) == S760_OK) {
+                if (ptr.x || ptr.y) {
+                    int16_t gain = (ctrl == S760_GB6) ? 4 : 2;
+                    int32_t nx = (int32_t)g_input.cursor_x + (int32_t)ptr.x * gain;
+                    int32_t ny = (int32_t)g_input.cursor_y + (int32_t)ptr.y * gain;
+                    if (nx < 0) nx = 0;
+                    if (nx >= (int32_t)OS_GFX_WIDTH) nx = (int32_t)(OS_GFX_WIDTH - 1U);
+                    if (ny < 0) ny = 0;
+                    if (ny > (int32_t)g_input.max_y) ny = (int32_t)g_input.max_y;
+                    if ((int16_t)nx != g_input.cursor_x || (int16_t)ny != g_input.cursor_y) {
+                        g_input.cursor_x = (int16_t)nx;
+                        g_input.cursor_y = (int16_t)ny;
+                        hw_set_cursor(g_input.cursor_x, g_input.cursor_y);
+                    }
+                }
+            }
+
+            /* Pointer motion moves the VDP hardware cursor directly without
+             * triggering runaway list-scroll redraws or SCSI reads. */
+            raw.ptr_dx = 0;
+            raw.ptr_dy = 0;
+            raw.panel_rows[0] = panel.rows[0];
+            raw.panel_rows[1] = panel.rows[1];
+            raw.panel_rows[2] = panel.rows[2];
+            raw.panel_rows[3] = panel.rows[3];
+            raw.value_delta   = panel.value;
+            raw.ptr_buttons   = ptr.buttons;
+
+            os_input_step(&g_input, &raw, &ev);
+
             os_engine_tick(eng);
             os_active_voices = eng->active_voices;
             os_part0_cutoff = eng->parts[0].tvf_cutoff;
-        }
 
-        if (ev.actions != 0 || ev.value_delta != 0) {
-            os_ui_handle_input(&g_ui, &ev, &g_gfx, &g_lcd);
-            os_active_screen = g_ui.screen;
-            os_ed_peak   = ed->peak_abs;
-            os_ed_slices = ed->slice_count;
-            os_ed_loaded = st->loaded_count;
-            os_storage_items = st->item_count;
-            os_rec_count = st->rec_count;
-            os_save_count = st->save_count;
-            os_io_err = (uint16_t)st->last_io_err;
-            ui_dirty = 1;
-        }
-        if (ui_dirty) {
-            (void)os_lcd_flush(&g_lcd);
-            if (os_has_crt) {
-                (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
-                os_flushes_count = g_gfx.flushes_total;
+            if (ev.actions != 0 || ev.value_delta != 0) {
+                os_ui_handle_input(&g_ui, &ev, &g_gfx, &g_lcd);
+                os_active_screen = g_ui.screen;
+                os_ed_peak   = ed->peak_abs;
+                os_ed_slices = ed->slice_count;
+                os_ed_loaded = st->loaded_count;
+                os_storage_items = st->item_count;
+                os_rec_count = st->rec_count;
+                os_save_count = st->save_count;
+                os_io_err = (uint16_t)st->last_io_err;
+                ui_dirty = 1;
             }
-            os_frame_count++;
+            if (ui_dirty) {
+                (void)os_lcd_flush(&g_lcd);
+                if (os_has_crt) {
+                    (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+                    os_flushes_count = g_gfx.flushes_total;
+                }
+                os_frame_count++;
+            }
+            g_ui.tick_count++;
         }
-        g_ui.tick_count++;
     }
 }

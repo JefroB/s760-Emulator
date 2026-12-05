@@ -707,7 +707,7 @@ static void draw_browser_screen(os_gfx_ctx *gfx, const os_ui_state *ui, const os
                 if (st && st->bluescsi_active && st->browse_level == OS_BROWSE_IMAGES) {
                     badge = "BlueSCSI"; badge_col = pal->ok;
                 } else if (st && st->mounted_fs == OS_FS_ROLAND) {
-                    badge = "Roland OS2.24"; badge_col = pal->ok;
+                    badge = "Roland Vol"; badge_col = pal->ok;
                 } else if (st && st->mounted_fs == OS_FS_AKAI) {
                     badge = (st->browse_level == OS_BROWSE_VOLUMES) ? "Akai Vols" : "Akai S1000";
                     badge_col = pal->accent;
