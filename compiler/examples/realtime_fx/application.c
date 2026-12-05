@@ -375,6 +375,7 @@ void app_run(void) {
  fx_page = g_ui.active_page;
  fx_ready = 1U;
  last_timer = s760_timer_now();
+ uint8_t ptr_active_hold = 0U;
 
  for (;;) {
   /* 1. Drain incoming MIDI bytes (non-blocking) */
@@ -394,19 +395,35 @@ void app_run(void) {
   /* 2. Paced ~250 Hz modulation + hardware TVF/Chorus/Freeze/Lo-Fi tick */
   if ((uint16_t)(s760_timer_now() - last_timer) >= 1200U) {
    s760_fx_hw_frame hw;
+   uint8_t moved_now = 0U;
    last_timer = s760_timer_now();
 
-   /* Poll Front Panel + Mouse/GB-6 at paced ~60 Hz */
-   if ((fx_ticks & 3U) == 0U && s760_console_input(&panel, &ptr) == S760_OK) {
+   /* Poll Front Panel + Mouse/GB-6 every tick (~250 Hz) so GB-6/MU-1 counters
+    * never saturate and hardware VDP cursor updates are silky smooth. */
+   if (s760_console_input(&panel, &ptr) == S760_OK) {
     s760_fx_ui_handle_input(&g_ui, &g_fx, map_panel_buttons(&panel), panel.value, 0);
     if (fx_crt && (ptr.x || ptr.y || ptr.buttons || g_ui.ptr_prev_btn)) {
      int16_t dx = ptr.x, dy = ptr.y;
-     if (g_ui.controller_kind == 2U && !(ptr.buttons & 1U)) {
-      dx = (int16_t)(dx * 3);
-      dy = (int16_t)(dy * 3);
+     if (!(ptr.buttons & 1U)) {
+      if (g_ui.controller_kind == 2U) {
+       /* GB-6: 4x gain (matches hardware-verified patches/gb6 v9) */
+       dx = (int16_t)(dx * 4);
+       dy = (int16_t)(dy * 4);
+      } else {
+       /* Roland MU-1 / MSX Mouse: 2x base gain + 3x fast-sweep acceleration */
+       int16_t ax = (dx < 0) ? (int16_t)(-dx) : dx;
+       int16_t ay = (dy < 0) ? (int16_t)(-dy) : dy;
+       int16_t gain = (ax >= 3 || ay >= 3) ? 3 : 2;
+       dx = (int16_t)(dx * gain);
+       dy = (int16_t)(dy * gain);
+      }
      }
      s760_fx_ui_handle_pointer(&g_ui, &g_fx, dx, dy, ptr.buttons);
      hw_set_cursor(g_ui.cursor_x, g_ui.cursor_y);
+     if (ptr.x || ptr.y) {
+      moved_now = 1U;
+      ptr_active_hold = 6U;
+     }
     }
     if (g_ui.load_requested) {
      g_ui.load_requested = 0U;
@@ -417,6 +434,7 @@ void app_run(void) {
      fx_save_user_slot(g_fx.storage_dest, g_fx.user_slot);
     }
    }
+   if (!moved_now && ptr_active_hold) ptr_active_hold--;
 
    if (g_media && g_fx.params.autowah_depth != 0) {
     s760_fx_feed_audio_peak(&g_fx, hw_peek_input_peak());
@@ -444,8 +462,9 @@ void app_run(void) {
    fx_preset = g_fx.preset_index;
    fx_ticks++;
 
-   /* Page-switch chrome redraw + paced ~30 Hz CRT / ~15 Hz LCD updates
-    * (meters & scopes are dirty-checked so idle frames do zero VDP I/O!) */
+   /* Page-switch chrome redraw + paced CRT/LCD updates.
+    * Defer heavy non-essential LCD/scope/meter redraws while actively sweeping
+    * the cursor so hardware VDP/LCD busy waits never throttle cursor responsiveness. */
    if (g_ui.page_changed) {
     g_ui.page_changed = 0U;
     redraw_page_graphics();
@@ -453,10 +472,10 @@ void app_run(void) {
     s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
     s760_fx_ui_draw_lcd_gfx(&g_ui, &g_fx, 1U, lcd_scanline_writer, 0);
     fx_page = g_ui.active_page;
-   } else if ((fx_ticks & 7U) == 0U) {
+   } else if ((fx_ticks & 7U) == 0U && !ptr_active_hold) {
     s760_fx_ui_render(&g_ui, &g_fx);
     s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
-    if ((fx_ticks & 15U) == 0U) {
+    if ((fx_ticks & 31U) == 0U) {
      s760_fx_ui_draw_lcd_gfx(&g_ui, &g_fx, 0U, lcd_scanline_writer, 0);
     }
     if (fx_crt) {

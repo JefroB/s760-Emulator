@@ -70,9 +70,9 @@ roms/*
 !.env.sample
 !.env.template
 
-# Copyrighted manuals and documentation PDFs
-Manuals/
-Manuals/*
+# Copyrighted manuals and documentation PDFs (anchor /Manuals/ to root so docs/manuals/ is tracked)
+/Manuals/
+/Manuals/*
 docs/STE100/
 *.pdf
 *.PDF
