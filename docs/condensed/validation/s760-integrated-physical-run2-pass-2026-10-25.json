@@ -1,0 +1,262 @@
+{
+  "date": "2026-10-25",
+  "evidence_layer": "Returned physical S-760 run2 disk; checksummed automatic measurements and operator answers",
+  "configuration": "User physical S-760 / reported GB-6-selectable patched IC15 / Gotek; same configuration as prior tests",
+  "image_sha256": "027b82fcb9c00157c63c1a87cab5db1840c1e03ee974bb9763d12d2ed4db1f36",
+  "original_sha256": "a118462380977de5c136de2c51069193b80c96873552435f56f0db266f0a5f23",
+  "prior_return_sha256": "1eef916eff6968ac66e0aa3f2dc50e670cfb9f6b4c2006040f5344dd6c40b769",
+  "new_changed_sectors": [
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064,
+    2065,
+    2066
+  ],
+  "total_log_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064,
+    2065,
+    2066
+  ],
+  "prior_records_byte_identical": true,
+  "all_non_log_bytes_identical": true,
+  "extraction": {
+    "format_version": 1,
+    "image_sha256": "027b82fcb9c00157c63c1a87cab5db1840c1e03ee974bb9763d12d2ed4db1f36",
+    "build_id": "f71499993bbed8a3d6ae2a68359d8d7d",
+    "program_sha256": "334aa579aedc53f6b337339a744f71cbf356a29fd661ca097528d1d9a1badf9f",
+    "valid": true,
+    "records": [
+      {
+        "sector": 2053,
+        "sequence": 1,
+        "run": 1,
+        "test": 1,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2054,
+        "sequence": 2,
+        "run": 1,
+        "test": 1,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 3,
+        "payload_hex": "101010100102"
+      },
+      {
+        "sector": 2055,
+        "sequence": 3,
+        "run": 1,
+        "test": 2,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2056,
+        "sequence": 4,
+        "run": 1,
+        "test": 2,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 0,
+        "operator": 3,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2057,
+        "sequence": 5,
+        "run": 1,
+        "test": 3,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2058,
+        "sequence": 6,
+        "run": 1,
+        "test": 3,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 3,
+        "operator": 3,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2059,
+        "sequence": 7,
+        "run": 2,
+        "test": 1,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2060,
+        "sequence": 8,
+        "run": 2,
+        "test": 1,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 1,
+        "payload_hex": "101010100102"
+      },
+      {
+        "sector": 2061,
+        "sequence": 9,
+        "run": 2,
+        "test": 2,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2062,
+        "sequence": 10,
+        "run": 2,
+        "test": 2,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 0,
+        "operator": 1,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2063,
+        "sequence": 11,
+        "run": 2,
+        "test": 3,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2064,
+        "sequence": 12,
+        "run": 2,
+        "test": 3,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 3,
+        "operator": 4,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2065,
+        "sequence": 13,
+        "run": 2,
+        "test": 3,
+        "attempt": 2,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2066,
+        "sequence": 14,
+        "run": 2,
+        "test": 3,
+        "attempt": 2,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 1,
+        "payload_hex": "00050000903c40803c00"
+      }
+    ],
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 1,
+        "attempt": 1,
+        "status": "not-tested"
+      },
+      {
+        "run": 1,
+        "test": 2,
+        "attempt": 1,
+        "status": "not-tested"
+      },
+      {
+        "run": 1,
+        "test": 3,
+        "attempt": 1,
+        "status": "not-tested"
+      },
+      {
+        "run": 2,
+        "test": 1,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 2,
+        "test": 2,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 2,
+        "test": 3,
+        "attempt": 1,
+        "status": "retry"
+      },
+      {
+        "run": 2,
+        "test": 3,
+        "attempt": 2,
+        "status": "pass"
+      }
+    ],
+    "free_sectors": 781,
+    "appendable": true
+  },
+  "interpretation": {
+    "GB6": "Automatic and operator pass: four direction accumulations16; both button masks1/2.",
+    "LCD": "Operator pass for readability; no automatic pixel parity claim.",
+    "MIDI": "Attempt1 Retry without loopback; attempt2 automatic and operator pass, exact six returned bytes903c40803c00.",
+    "journal": "Preserves run1 and appends four checksummed start/completion pairs for run2, including retry."
+  },
+  "acceptance": {
+    "task": "25.2.4",
+    "result": "PASS",
+    "scope": "Bounded integrated GB-6/LCD/MIDI physical bring-up and log preservation"
+  },
+  "limits": [
+    "No physical CRT rendering, SCSI, sampling/audio, full panel, RAM/IRQ/language matrix acceptance implied.",
+    "Exact installed ROM bytes and electrical timing were not independently measured.",
+    "LCD observation is the logged operator answer, not a new photographed pixel comparison."
+  ]
+}

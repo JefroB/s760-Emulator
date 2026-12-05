@@ -1,0 +1,34 @@
+{
+  "task": "25.3.5",
+  "scope": "installed SDK authored default promotion",
+  "package_tests": {
+    "passed": 4,
+    "log": "temp/work/sdk-default-package-tests3-20261031.log"
+  },
+  "clean_isolated_clients": [
+    "C",
+    "C++"
+  ],
+  "default_asset_sha256": "d2a42ffd41997b01f3de1974b0141e50d781d830eeda691c329cb9b3c75f6e7f",
+  "generator": "compiler.s760_authored_audio_profile.emit_default_bsp",
+  "native_cases": [
+    "GB6",
+    "stock",
+    "silence",
+    "swap",
+    "wrong-frequency",
+    "cancel",
+    "protected"
+  ],
+  "compiled_program_and_live_coefficients_match_physical_aut3": true,
+  "physical_evidence": "s760-authored-shared-return-2026-10-31.json",
+  "extra_hardware_retest_required": false,
+  "broad_regression": "reconciled:5094 pass, one stale expectation corrected/rerun pass, zero skips",
+  "sdk_archive": "compiler\\dist\\s760-sdk-authored-20261031.zip",
+  "sdk_sha256": "7ec0443f3196b0954ceb0809d9267c2eed560124566ab6eacdcb3594e169f388",
+  "sdk_files": 583,
+  "default_asset_hash_verified_in_final_archive": true,
+  "isolated_installed_generator_regeneration": "PASS: byte-identical default include, no original firmware imports, SDK manifest unchanged",
+  "generator_smoke_log": "temp/work/sdk-release-regeneration-20261031/result.log",
+  "final_task25_evidence": "s760-task25-final-2026-10-31.json"
+}

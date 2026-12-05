@@ -1,0 +1,12 @@
+{
+  "revision": "5e64e3b4a09088c67a2a6728385600ea67ddbe0d",
+  "input_sha256": {
+    "BlueSCSI_Toolbox.cpp": "f945b7fdfd9681484a148dea403cef5344d44341aa4a761567be65d87323488a",
+    "BlueSCSI_disk.cpp": "fd7f18accd4aaec20e6ce40c85261bbbd9fa17415ac9b4d19239e5461aced3f8"
+  },
+  "output_sha256": {
+    "BlueSCSI_Toolbox.cpp": "97d973e66567f4d6503a6bf774f5d287c8eb3b4125c7c95728f9f18aad26d8cc",
+    "BlueSCSI_disk.cpp": "dbef8401a7ac6c6ab527ff5b8b8f677699ca7f9c5a72a2b2bb5d84d81e8068cd"
+  },
+  "status": "source candidate only; private capability 0x08; no board build or hardware qualification"
+}

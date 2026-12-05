@@ -1,0 +1,407 @@
+{
+  "date": "2026-10-25",
+  "scope": "Native-only single-mapping wave word transaction qualification",
+  "task": "25.1.4.9",
+  "physical_task_pending": "25.2.8",
+  "package": "compiler/dist/s760-wave-overlay-atomic-20261025",
+  "image_sha256": "620e4993156823d0199a4e49fc82b6e1308e23d3e50080cce4617eda3c8f039f",
+  "runtime_sha256": "1b6f4fdd62b5739f639845fb854e800c40f89d0382f99e5d8e333a18221de0f9",
+  "authored_inputs": {
+    "compiler\\diagnostic\\overlay_application.c": "4c0888528df91c50fca158e7369216a658d2797635373a1734e644d8099d9cd6",
+    "compiler\\diagnostic\\overlay_wave.c": "7d61ddf2c98a28cee97f2e788472f27b631db08698850c1a0321c7842539f979",
+    "compiler\\diagnostic\\overlay_wave.asm": "f3b95a1ccc224a882a7405808bcdaf8f6fd38ea843628c281044d98ca766770f",
+    "compiler\\diagnostic\\overlay_word.asm": "f6d561ce211b901458c4c486b14a9d81efbcf669fc59b1ceb33e06ce47dcfa04",
+    "compiler\\diagnostic\\overlay_init.asm": "18c0f273cade91f45eeaee9ab784279428a76ddf2f81d0b1b0624411d1f41676",
+    "compiler\\diagnostic\\crt.c": "d4a68b0f5a5efad7dc15fea1b017f9dfa8e10ede1cb5ab79a8cb534651b7741e",
+    "compiler\\diagnostic\\crt.h": "8a700b74d537238d5d77f16cef26290c0fe6a7fbb0d5590a8c2a34a66d0c468b",
+    "compiler\\diagnostic\\crt_timing.h": "5b0fae7f19f9501b2f67f1684d0f402cb123dc350fd92bebcd6b7b8166a6c698",
+    "compiler\\diagnostic\\crt_boot_mode.asm": "7405c9c6e68dbff6089a2727bf8e86e0f997ef788cb7f8b5becfdf0f66983200",
+    "compiler\\diagnostic\\crt_fast_io.asm": "1326db0c44bb43901a994e6a01a68ffcd49a5508e040a3bac3feb8fe049c2ea9",
+    "compiler\\diagnostic\\journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "compiler\\diagnostic\\journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "compiler\\diagnostic\\display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "compiler\\diagnostic\\display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "compiler\\diagnostic\\overlay_payload.c": "bb3a15b211df79a8ea30748aaa6497b50aff1128ab37ea7ac9a2c4df2cda4ead",
+    "compiler\\bsp\\basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "compiler\\bsp\\media.c": "ecc9c82629a1061db8f051c50b6ff208b9db0c7405d5f6f68e89fe034556ea49",
+    "compiler\\bsp\\io.asm": "12f9e6110897416a1878a81964381c4f6f0ba4890b0e99aef55f14f4899100f9",
+    "runtime.json": "1b6f4fdd62b5739f639845fb854e800c40f89d0382f99e5d8e333a18221de0f9"
+  },
+  "stock": {
+    "word_context": {
+      "transactions": 320,
+      "selector_writes_inside": 0
+    },
+    "init_writes": 680,
+    "init_sequence_match": true,
+    "rejected_by_host": false,
+    "image_sha256": "620e4993156823d0199a4e49fc82b6e1308e23d3e50080cce4617eda3c8f039f",
+    "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "mutation": null,
+    "io_error": 0,
+    "failed_stage": 0,
+    "error": 0,
+    "calls": 4,
+    "trace_entry_hits": 4,
+    "execution_address": 14758,
+    "restored": true,
+    "bus": {
+      "early_crt_writes": 0,
+      "wave_word_reads": 384,
+      "wave_word_writes": 128
+    },
+    "adjacent_bytes_preserved": true,
+    "returned_values": [
+      34869,
+      30313,
+      39986,
+      4660
+    ]
+  },
+  "gb6": {
+    "word_context": {
+      "transactions": 320,
+      "selector_writes_inside": 0
+    },
+    "init_writes": 680,
+    "init_sequence_match": true,
+    "rejected_by_host": false,
+    "image_sha256": "620e4993156823d0199a4e49fc82b6e1308e23d3e50080cce4617eda3c8f039f",
+    "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "mutation": null,
+    "io_error": 0,
+    "failed_stage": 0,
+    "error": 0,
+    "calls": 4,
+    "trace_entry_hits": 4,
+    "execution_address": 14758,
+    "restored": true,
+    "bus": {
+      "early_crt_writes": 0,
+      "wave_word_reads": 384,
+      "wave_word_writes": 128
+    },
+    "adjacent_bytes_preserved": true,
+    "returned_values": [
+      34869,
+      30313,
+      39986,
+      4660
+    ]
+  },
+  "controls": {
+    "corrupt": {
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0
+      },
+      "init_writes": 680,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "image_sha256": "f130facd3e423a98d4a84423412ad1cad52b2450cc4b2e9bcf4c5e79d54fa321",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "corrupt",
+      "io_error": 0,
+      "failed_stage": 4,
+      "error": 41,
+      "calls": 0,
+      "trace_entry_hits": 0,
+      "execution_address": 14758,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "result": {
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0
+      },
+      "init_writes": 680,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "image_sha256": "3e90ca388ad1165c64886159cc7b6555c456805992fc790dc00ceb7fc8ea64c7",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "result",
+      "io_error": 0,
+      "failed_stage": 5,
+      "error": 43,
+      "calls": 1,
+      "trace_entry_hits": 1,
+      "execution_address": 14758,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        34869,
+        0,
+        0,
+        0
+      ]
+    },
+    "log": {
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0
+      },
+      "init_writes": 680,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "image_sha256": "7ba950b6f621b1715d61e6fd387e08e1dfe620efceea5a91ab0a44620f4d2bf8",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "log",
+      "io_error": 10,
+      "failed_stage": 0,
+      "error": 0,
+      "calls": 4,
+      "trace_entry_hits": 4,
+      "execution_address": 14758,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        34869,
+        30313,
+        39986,
+        4660
+      ]
+    },
+    "corrupt-log": {
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0
+      },
+      "init_writes": 680,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "image_sha256": "05cf571c865e9f079c872b0f9d4fb282e7507319ff39472adec8050df3a7fc76",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "corrupt-log",
+      "io_error": 10,
+      "failed_stage": 4,
+      "error": 41,
+      "calls": 0,
+      "trace_entry_hits": 0,
+      "execution_address": 14758,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "close": {
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0
+      },
+      "init_writes": 680,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "image_sha256": "4bbd5e594c54b0a511dae8165ae1d15f8a8aceb47d687fb027f0bf3621d84947",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "close",
+      "io_error": 10,
+      "failed_stage": 0,
+      "error": 0,
+      "calls": 4,
+      "trace_entry_hits": 4,
+      "execution_address": 14758,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        34869,
+        30313,
+        39986,
+        4660
+      ]
+    },
+    "wave-write-timeout": {
+      "word_context": {
+        "transactions": 64,
+        "selector_writes_inside": 0
+      },
+      "init_writes": 680,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "image_sha256": "6562f51c8a44abe9e508d438b22ebae053eb62ebbe32b13a4a2192572c9ea7ac",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "wave-write-timeout",
+      "io_error": 0,
+      "failed_stage": 2,
+      "error": 7,
+      "calls": 0,
+      "trace_entry_hits": 0,
+      "execution_address": 14758,
+      "restored": false,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 128,
+        "wave_word_writes": 0
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "skip-dummy": {
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0
+      },
+      "init_writes": 680,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "image_sha256": "2d9b1bb78857b41c39f5413dcc8244b7f7f191d6e90530fea21f775e7302eb36",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "skip-dummy",
+      "io_error": 0,
+      "failed_stage": 3,
+      "error": 40,
+      "calls": 0,
+      "trace_entry_hits": 0,
+      "execution_address": 14758,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 192,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "skip-init": {
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0
+      },
+      "init_writes": 0,
+      "init_sequence_match": false,
+      "rejected_by_host": true,
+      "image_sha256": "a0a82d99a77ca4480c3c1d768bde2445bc9fd16d9b40703f6bdd789efdf1d817",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "skip-init",
+      "io_error": 0,
+      "failed_stage": 0,
+      "error": 0,
+      "calls": 4,
+      "trace_entry_hits": 4,
+      "execution_address": 14756,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        34869,
+        30313,
+        39986,
+        4660
+      ]
+    },
+    "selector-churn": {
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 320
+      },
+      "init_writes": 680,
+      "init_sequence_match": true,
+      "rejected_by_host": true,
+      "image_sha256": "f0cbf51d17dc1fe1ae72dda5f3c4dfec921f6a0f35b0401f74500b76d643cc63",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "selector-churn",
+      "io_error": 0,
+      "failed_stage": 0,
+      "error": 0,
+      "calls": 4,
+      "trace_entry_hits": 4,
+      "execution_address": 14758,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        34869,
+        30313,
+        39986,
+        4660
+      ]
+    }
+  },
+  "host_decoder_checks": "2 passed;10 native parametrizations deselected (matrix executed separately)",
+  "acceptance": {
+    "same_exact_image_on_both_roms": true,
+    "init_writes": 680,
+    "word_transactions": 320,
+    "intervening_selector_writes": 0,
+    "copied_code_entries": 4,
+    "negative_controls": 9,
+    "only_reserved_log_sectors": [
+      2053,
+      2054
+    ],
+    "full_native_restoration": true,
+    "unqualified_selector_churn_rejected_despite_model_pass": true,
+    "visual_screen_review": true
+  },
+  "limits": [
+    "Physical V5 failed despite initialization; V6 physical acceptance remains pending.",
+    "Single-mapping word helper changes mapping context and intervening call overhead; no physical causal claim.",
+    "Native model is permissive; passing data comparisons cannot establish port timing or silicon behavior.",
+    "Maximum interrupt exclusion, audio/playback concurrency, expanded capacity, partitioning and direct wave execution are unqualified.",
+    "Generic DMA BUG-273 and ordinary SDK-default promotion25.3.5 remain open."
+  ]
+}

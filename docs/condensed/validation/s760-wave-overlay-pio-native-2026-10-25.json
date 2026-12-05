@@ -1,0 +1,764 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "scope": "Native word-PIO isolation of overlay; physical outcome pending",
+  "image_sha256": "1aed5d81852f334a3c06870db21322f65cdbd552661466370ce7941c95222a94",
+  "package": "compiler/dist/s760-wave-overlay-pio-20261025/S760OV3.IMG",
+  "physical_v2_failure": "docs/condensed/validation/s760-wave-overlay-v2-physical-failure-2026-10-25.json",
+  "stock_contract": "docs/condensed/validation/s760-wave-host-contract-2026-10-25.json",
+  "inputs": {
+    "compiler\\diagnostic\\overlay_application.c": "4f667ce85def35bc8d28f1c76ccd635051bd8f50b80ab033c1e6c9b4810cc557",
+    "compiler\\diagnostic\\overlay_wave.c": "3ed87f6d391f69f6e64f27721b69509cf75c1b643305f6369f2fde0997a4ed3b",
+    "compiler\\diagnostic\\overlay_wave.asm": "f3b95a1ccc224a882a7405808bcdaf8f6fd38ea843628c281044d98ca766770f",
+    "compiler\\diagnostic\\crt.c": "d4a68b0f5a5efad7dc15fea1b017f9dfa8e10ede1cb5ab79a8cb534651b7741e",
+    "compiler\\diagnostic\\crt.h": "8a700b74d537238d5d77f16cef26290c0fe6a7fbb0d5590a8c2a34a66d0c468b",
+    "compiler\\diagnostic\\crt_timing.h": "5b0fae7f19f9501b2f67f1684d0f402cb123dc350fd92bebcd6b7b8166a6c698",
+    "compiler\\diagnostic\\crt_boot_mode.asm": "7405c9c6e68dbff6089a2727bf8e86e0f997ef788cb7f8b5becfdf0f66983200",
+    "compiler\\diagnostic\\crt_fast_io.asm": "1326db0c44bb43901a994e6a01a68ffcd49a5508e040a3bac3feb8fe049c2ea9",
+    "compiler\\diagnostic\\journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "compiler\\diagnostic\\journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "compiler\\diagnostic\\display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "compiler\\diagnostic\\display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "compiler\\diagnostic\\overlay_payload.c": "bb3a15b211df79a8ea30748aaa6497b50aff1128ab37ea7ac9a2c4df2cda4ead",
+    "compiler\\bsp\\basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "compiler\\bsp\\media.c": "ecc9c82629a1061db8f051c50b6ff208b9db0c7405d5f6f68e89fe034556ea49",
+    "compiler\\bsp\\io.asm": "12f9e6110897416a1878a81964381c4f6f0ba4890b0e99aef55f14f4899100f9",
+    "runtime.json": "1b6f4fdd62b5739f639845fb854e800c40f89d0382f99e5d8e333a18221de0f9"
+  },
+  "tools": {
+    "compiler\\s760_diagnostic_build.py": "bf84c1ebeddb0c5cb77534e41f93b9591d06c69002e0516baf67e4f5f5807ca6",
+    "compiler\\s760_overlay_probe.py": "d70f46bb8f46329e95aa9927cfb456eb5d6100d00c8b1342410d39029b18af9a",
+    "compiler\\s760_startup_probe.py": "887eaf6daf5709091ce295559b7bb1919dc5d9343f51d4b980f459dbff48ebb5"
+  },
+  "positive": {
+    "image_sha256": "1aed5d81852f334a3c06870db21322f65cdbd552661466370ce7941c95222a94",
+    "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "mutation": null,
+    "io_error": 0,
+    "failed_stage": 0,
+    "error": 0,
+    "calls": 4,
+    "trace_entry_hits": 4,
+    "execution_address": 14746,
+    "restored": true,
+    "bus": {
+      "early_crt_writes": 0,
+      "wave_word_reads": 384,
+      "wave_word_writes": 128
+    },
+    "adjacent_bytes_preserved": true,
+    "returned_values": [
+      34869,
+      30313,
+      39986,
+      4660
+    ],
+    "measurements": [
+      {
+        "error": 0,
+        "calls": 4,
+        "restored": true,
+        "routine_bytes": 46,
+        "execution_address": 14746,
+        "wave_word_address": 4096,
+        "saved_checksum": 0,
+        "restored_checksum": 0,
+        "returned_values": [
+          34869,
+          30313,
+          39986,
+          4660
+        ],
+        "failed_stage": 0
+      }
+    ],
+    "report": {
+      "format_version": 1,
+      "image_sha256": "9ee1512d338693f77ae22a0427faff7e1953441e1bbe02e52c60ea114784b232",
+      "build_id": "eabfbaab6a20da59a2273e9a62b35be8",
+      "program_sha256": "dd35d1a867fc223e6c7b08ecf4bd19a05b8ee85a99a96e897f08c023f39217e9",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 110,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2054,
+          "sequence": 2,
+          "run": 1,
+          "test": 110,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 0,
+          "payload_hex": "5337364f564c31000000040001002e009a3900000000001035886976329c34120000"
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 110,
+          "attempt": 1,
+          "status": "pass"
+        }
+      ],
+      "free_sectors": 793,
+      "appendable": true
+    }
+  },
+  "stock": {
+    "image_sha256": "1aed5d81852f334a3c06870db21322f65cdbd552661466370ce7941c95222a94",
+    "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "mutation": null,
+    "io_error": 0,
+    "failed_stage": 0,
+    "error": 0,
+    "calls": 4,
+    "trace_entry_hits": 4,
+    "execution_address": 14746,
+    "restored": true,
+    "bus": {
+      "early_crt_writes": 0,
+      "wave_word_reads": 384,
+      "wave_word_writes": 128
+    },
+    "adjacent_bytes_preserved": true,
+    "returned_values": [
+      34869,
+      30313,
+      39986,
+      4660
+    ],
+    "measurements": [
+      {
+        "error": 0,
+        "calls": 4,
+        "restored": true,
+        "routine_bytes": 46,
+        "execution_address": 14746,
+        "wave_word_address": 4096,
+        "saved_checksum": 0,
+        "restored_checksum": 0,
+        "returned_values": [
+          34869,
+          30313,
+          39986,
+          4660
+        ],
+        "failed_stage": 0
+      }
+    ],
+    "report": {
+      "format_version": 1,
+      "image_sha256": "9ee1512d338693f77ae22a0427faff7e1953441e1bbe02e52c60ea114784b232",
+      "build_id": "eabfbaab6a20da59a2273e9a62b35be8",
+      "program_sha256": "dd35d1a867fc223e6c7b08ecf4bd19a05b8ee85a99a96e897f08c023f39217e9",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 110,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2054,
+          "sequence": 2,
+          "run": 1,
+          "test": 110,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 0,
+          "payload_hex": "5337364f564c31000000040001002e009a3900000000001035886976329c34120000"
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 110,
+          "attempt": 1,
+          "status": "pass"
+        }
+      ],
+      "free_sectors": 793,
+      "appendable": true
+    }
+  },
+  "negative_controls": {
+    "corrupt": {
+      "image_sha256": "b5ce463d6fda8a30bde60baca1e450e8401ad60ae6131155f40099b70cdab98c",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "corrupt",
+      "io_error": 0,
+      "failed_stage": 4,
+      "error": 41,
+      "calls": 0,
+      "trace_entry_hits": 0,
+      "execution_address": 14746,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "measurements": [
+        {
+          "error": 41,
+          "calls": 0,
+          "restored": true,
+          "routine_bytes": 46,
+          "execution_address": 14746,
+          "wave_word_address": 4096,
+          "saved_checksum": 0,
+          "restored_checksum": 0,
+          "returned_values": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "failed_stage": 4
+        }
+      ],
+      "report": {
+        "format_version": 1,
+        "image_sha256": "6eb88c959fbf5f8457fdcc6e9c48690c13cfcdffa090a4f48385c660a4602d17",
+        "build_id": "6bf884ca6c19da6001034a1df0136f2f",
+        "program_sha256": "7d7296aa7971bdc0f0930e67ebb09ccefe78f1414b8335c0ec1b139737b564b4",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 0,
+            "payload_hex": "5337364f564c31002900000001002e009a3900000000001000000000000000000400"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "status": "fail"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      }
+    },
+    "result": {
+      "image_sha256": "4c20cca3a012255e6d9c97d26d4a0b6dc6a4fa992e50e4c910b75afdf984d74b",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "result",
+      "io_error": 0,
+      "failed_stage": 5,
+      "error": 43,
+      "calls": 1,
+      "trace_entry_hits": 1,
+      "execution_address": 14746,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        34869,
+        0,
+        0,
+        0
+      ],
+      "measurements": [
+        {
+          "error": 43,
+          "calls": 1,
+          "restored": true,
+          "routine_bytes": 46,
+          "execution_address": 14746,
+          "wave_word_address": 4096,
+          "saved_checksum": 0,
+          "restored_checksum": 0,
+          "returned_values": [
+            34869,
+            0,
+            0,
+            0
+          ],
+          "failed_stage": 5
+        }
+      ],
+      "report": {
+        "format_version": 1,
+        "image_sha256": "9075189ebd510fe73eda0a3035ec9a44cb930b2b1d510ae9b2b8ebdf171b1a0a",
+        "build_id": "fad6b2ad7fd2f03653386b330e7b4098",
+        "program_sha256": "0940bfb60fe159bdbae8a6ce5639daa8e66050a302431f4a401bc0886d1bc92b",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 0,
+            "payload_hex": "5337364f564c31002b00010001002e009a3900000000001035880000000000000500"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "status": "fail"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      }
+    },
+    "log": {
+      "image_sha256": "b2b91f7c89ccadaa75fb805f7ccc3a2f274d62000ad5944134642ceac1493eb7",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "log",
+      "io_error": 10,
+      "failed_stage": 0,
+      "error": 0,
+      "calls": 4,
+      "trace_entry_hits": 4,
+      "execution_address": 14746,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        34869,
+        30313,
+        39986,
+        4660
+      ],
+      "measurements": [],
+      "report": {
+        "format_version": 1,
+        "image_sha256": "1aba595547e7075aa688b73117fd1b2c203213f8275ade6990d3bcbe4afc5769",
+        "build_id": "864e7091c9b2cf3a1b9f8c7c50b9798b",
+        "program_sha256": "8148f8007343f651ac6119ef73f2d0b8c2190e9875ae95670e9b8943cc8e881c",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "status": "unfinished"
+          }
+        ],
+        "free_sectors": 794,
+        "appendable": true
+      }
+    },
+    "corrupt-log": {
+      "image_sha256": "6a9a885e2af2f8686080c3f439f56f7ba221bef2c71f4904cf7c7b5a5024043d",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "corrupt-log",
+      "io_error": 10,
+      "failed_stage": 4,
+      "error": 41,
+      "calls": 0,
+      "trace_entry_hits": 0,
+      "execution_address": 14746,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "measurements": [],
+      "report": {
+        "format_version": 1,
+        "image_sha256": "b9e0d9f63bc1d72f75c1ddcada8c929cee88fa35ef0f4dfe5b7de452602050e5",
+        "build_id": "ec4ee6588cf07c88229e6fbd7ce66f93",
+        "program_sha256": "c6a8d6decb8fd0de740be4d13b90d129e82759f61d99b0266bdb795a9f47aa4e",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "status": "unfinished"
+          }
+        ],
+        "free_sectors": 794,
+        "appendable": true
+      }
+    },
+    "close": {
+      "image_sha256": "752cca4e1df1b0f1c2a9a315a7515c5a577e5577b90e4f7b84a49e45f21a7e51",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "close",
+      "io_error": 10,
+      "failed_stage": 0,
+      "error": 0,
+      "calls": 4,
+      "trace_entry_hits": 4,
+      "execution_address": 14746,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 384,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        34869,
+        30313,
+        39986,
+        4660
+      ],
+      "measurements": [
+        {
+          "error": 0,
+          "calls": 4,
+          "restored": true,
+          "routine_bytes": 46,
+          "execution_address": 14746,
+          "wave_word_address": 4096,
+          "saved_checksum": 0,
+          "restored_checksum": 0,
+          "returned_values": [
+            34869,
+            30313,
+            39986,
+            4660
+          ],
+          "failed_stage": 0
+        }
+      ],
+      "report": {
+        "format_version": 1,
+        "image_sha256": "d61382bd31ce23bf7e73e5a36ab1d513e7d92ef7ffc2d656562344c9d0734443",
+        "build_id": "c466f7f13563a10668ec84dc23649c77",
+        "program_sha256": "286b765fcdb750d9991ecf07901476dad4fb11ac763d3393f10391ef0a41b8f0",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 0,
+            "payload_hex": "5337364f564c31000000040001002e009a3900000000001035886976329c34120000"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      }
+    },
+    "wave-write-timeout": {
+      "image_sha256": "f978672c0c6ddcaa3177bd5d6b9ddf5b5447d2e08b0feeb3223f5a45754b065e",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "wave-write-timeout",
+      "io_error": 0,
+      "failed_stage": 2,
+      "error": 7,
+      "calls": 0,
+      "trace_entry_hits": 0,
+      "execution_address": 14746,
+      "restored": false,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 128,
+        "wave_word_writes": 0
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "measurements": [
+        {
+          "error": 7,
+          "calls": 0,
+          "restored": false,
+          "routine_bytes": 46,
+          "execution_address": 14746,
+          "wave_word_address": 4096,
+          "saved_checksum": 0,
+          "restored_checksum": 0,
+          "returned_values": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "failed_stage": 2
+        }
+      ],
+      "report": {
+        "format_version": 1,
+        "image_sha256": "fdd7ddeed7628b5084d349cde69ab0a4e7c0da030500c4812345f5137783ab18",
+        "build_id": "095be1d9965ea998f5e425e363d7b4a4",
+        "program_sha256": "5fb1b5dc26d993fe454fecba01e29c7e2ebbda89860fb000c1383ef840a1baae",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 0,
+            "payload_hex": "5337364f564c31000700000000002e009a3900000000001000000000000000000200"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "status": "fail"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      }
+    },
+    "skip-dummy": {
+      "image_sha256": "12119ca4080e210ec6f5b9bdc7266bb60eade35db1357e4f75513dee58be4415",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "mutation": "skip-dummy",
+      "io_error": 0,
+      "failed_stage": 3,
+      "error": 40,
+      "calls": 0,
+      "trace_entry_hits": 0,
+      "execution_address": 14746,
+      "restored": true,
+      "bus": {
+        "early_crt_writes": 0,
+        "wave_word_reads": 192,
+        "wave_word_writes": 128
+      },
+      "adjacent_bytes_preserved": true,
+      "returned_values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "measurements": [
+        {
+          "error": 40,
+          "calls": 0,
+          "restored": true,
+          "routine_bytes": 46,
+          "execution_address": 14746,
+          "wave_word_address": 4096,
+          "saved_checksum": 0,
+          "restored_checksum": 0,
+          "returned_values": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "failed_stage": 3
+        }
+      ],
+      "report": {
+        "format_version": 1,
+        "image_sha256": "eaeb20b968a87e3d613c03d21c41ed37b27bece804fddbc7c4b079934fa5bc35",
+        "build_id": "2313d39be0f6abb29a04fdfafa832d53",
+        "program_sha256": "81dd1a2617857aa03f6d0dcd7696c03cf991c5f407271e07683b7782076834ba",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 0,
+            "payload_hex": "5337364f564c31002800000001002e009a3900000000001000000000000000000300"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "status": "fail"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      }
+    }
+  },
+  "changes": [
+    "Original-derived bounded C008/C00A word PIO replaces wave DMA locally.",
+    "C00E low then C00C high word addresses,16 NOPs; read address-1/dummy/busy-clear/actual word; fixed-address write/ready-set.",
+    "Initial journal progress is LCD-only until authored CRT initialization.",
+    "Interior row clearing preserves column39 border.",
+    "Separate test/IO/failing-stage/call/restoration telemetry retained."
+  ],
+  "limits": [
+    "No hardware overlay pass yet; returned V2 proves timeout and no calls/restoration.",
+    "PIO is an isolation/workaround, not a generic BC/A7 DMA repair.",
+    "General runtime/compiler-default promotion is pending task25.3.5, not claimed from diagnostic success.",
+    "No direct wave instruction execution, capacity/aliasing,16MiB split or playback-concurrency claim."
+  ]
+}

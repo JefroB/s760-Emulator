@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-29",
+  "task": "25.3.5.6.3",
+  "status": "whole-frame candidate under explicit external inputs; not silicon qualification",
+  "combined_tests": 110,
+  "skips": 0,
+  "os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "sources": {
+    "compiler/s760_mixer_execution_candidate.py": "4c2ef7fd89c8bc856502c5a87b89114f7332aa68be7ccff830892dd76718164f",
+    "tests/toolchain/test_mixer_execution_candidate.py": "2e65d99455d5d76384612df10445c8f58c48f17423491bacea48208808170837",
+    "docs/firmware/os/observers/audit-mixer-deferred-voices.py": "44cc348eb6199b6aa5b3fcecbd5ff6c98a54b9f21134a5f97529cf244ed01bd0"
+  },
+  "checked": [
+    "ten EQ sections and persistent state",
+    "both DC blockers",
+    "separate monitor and recording paths",
+    "24 distinct voices including two deferred stereo voices",
+    "three output matrices across eight frames",
+    "eight boosted retirement events and two silent recording events"
+  ],
+  "negative_controls": [
+    "missing B save",
+    "missing A forwarding",
+    "wrong add source",
+    "wrong writeback delay",
+    "missing deferred store",
+    "late bus phase",
+    "unprovided serial source"
+  ],
+  "unresolved": [
+    "coefficient bit15",
+    "control bit7",
+    "fixed-point precision/rounding/overflow",
+    "electrical serial and absolute parallel bus timing"
+  ],
+  "sdk_defaults_changed": false,
+  "new_disk": false
+}

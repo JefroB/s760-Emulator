@@ -1,0 +1,252 @@
+{
+  "physical_pass": true,
+  "error": 0,
+  "frames": 256,
+  "scratch_restored": true,
+  "guard_changes": [],
+  "marker_words_remaining": 0,
+  "summary": [
+    3,
+    0,
+    256,
+    1,
+    44100,
+    256,
+    1039,
+    0,
+    25,
+    44,
+    22,
+    0,
+    0,
+    15,
+    34,
+    0,
+    3,
+    3,
+    3,
+    0,
+    0,
+    0,
+    0,
+    8,
+    193,
+    217,
+    24,
+    192,
+    213,
+    8,
+    193,
+    217,
+    228,
+    1,
+    166,
+    1,
+    166,
+    1,
+    394,
+    1,
+    1,
+    0,
+    510,
+    1,
+    448,
+    1,
+    448,
+    1,
+    676,
+    1,
+    1,
+    0,
+    8
+  ],
+  "records": [
+    {
+      "sequence": 1,
+      "test": 160,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 2,
+      "test": 160,
+      "phase": 2,
+      "automatic": 1
+    },
+    {
+      "sequence": 3,
+      "test": 161,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 4,
+      "test": 161,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 5,
+      "test": 162,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 6,
+      "test": 162,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 7,
+      "test": 163,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 8,
+      "test": 163,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 9,
+      "test": 164,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 10,
+      "test": 164,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 11,
+      "test": 170,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 12,
+      "test": 170,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 13,
+      "test": 171,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 14,
+      "test": 171,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 15,
+      "test": 172,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 16,
+      "test": 172,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 17,
+      "test": 173,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 18,
+      "test": 173,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 19,
+      "test": 174,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 20,
+      "test": 174,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 21,
+      "test": 175,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 22,
+      "test": 175,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 23,
+      "test": 176,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 24,
+      "test": 176,
+      "phase": 2,
+      "automatic": 0
+    }
+  ],
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064,
+    2065,
+    2066,
+    2067,
+    2068,
+    2069,
+    2070,
+    2071,
+    2072,
+    2073,
+    2074,
+    2075,
+    2076
+  ],
+  "nonjournal_unchanged": true,
+  "conclusion": "Original-OS endpoint candidate records256 words with no guard changes and restores the owned region.",
+  "fresh_sha256": "05a04e9b014800dfbe207fd297079fbb82589e012bfc286f487220a27450cc90",
+  "returned_sha256": "c6c8caf807449e517163728111bf8cfd8e030e36db356d90b7326904fba6cb91",
+  "frozen_hashes_verified": 219,
+  "corruption_controls_rejected": [
+    "descriptor",
+    "program",
+    "crc",
+    "identity",
+    "verdict",
+    "summary",
+    "raw",
+    "guard",
+    "chunk"
+  ],
+  "scope": "256-word disconnected-input capture bounds on the declared hardware; shared production integration/native model/analog waveform gates remain open"
+}

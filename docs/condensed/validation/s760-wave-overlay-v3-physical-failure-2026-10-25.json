@@ -1,0 +1,84 @@
+{
+  "date": "2026-10-25",
+  "scope": "Physical PIO readback failure with valid saved result",
+  "pristine_sha256": "1aed5d81852f334a3c06870db21322f65cdbd552661466370ce7941c95222a94",
+  "returned_sha256": "55a561fb5cc822f7e0d8d667311e69b3689842254a2638b7ec4a85c5672d592a",
+  "photos": {
+    "IMG_0733.jpeg": "e5fc85b4a4c288e185357d5682f7b7a7a1bdc5c1362b5c36baccacf462c9d4c7",
+    "IMG_0734.jpeg": "53b60db98a1400312c22b2235e4e8cfd6cd7b2351ab82c6bf34bd84d939f4d63"
+  },
+  "journal": {
+    "format_version": 1,
+    "image_sha256": "55a561fb5cc822f7e0d8d667311e69b3689842254a2638b7ec4a85c5672d592a",
+    "build_id": "eabfbaab6a20da59a2273e9a62b35be8",
+    "program_sha256": "dd35d1a867fc223e6c7b08ecf4bd19a05b8ee85a99a96e897f08c023f39217e9",
+    "valid": true,
+    "records": [
+      {
+        "sector": 2053,
+        "sequence": 1,
+        "run": 1,
+        "test": 110,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2054,
+        "sequence": 2,
+        "run": 1,
+        "test": 110,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 2,
+        "operator": 0,
+        "payload_hex": "5337364f564c31002800000001002e009a3900000000001000000000000000000300"
+      }
+    ],
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 110,
+        "attempt": 1,
+        "status": "fail"
+      }
+    ],
+    "free_sectors": 793,
+    "appendable": true
+  },
+  "measurements": [
+    {
+      "error": 40,
+      "calls": 0,
+      "restored": true,
+      "routine_bytes": 46,
+      "execution_address": 14746,
+      "wave_word_address": 4096,
+      "saved_checksum": 0,
+      "restored_checksum": 0,
+      "returned_values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "failed_stage": 3
+    }
+  ],
+  "changed_sectors": [
+    2053,
+    2054
+  ],
+  "non_log_bytes_unchanged": true,
+  "conclusions": [
+    "PIO loop returned without timeout, but expected and readback bytes differ.",
+    "No retrieved program was executed.",
+    "Completion record persisted and matches both photographed screens.",
+    "Restoration flag means comparison through the same read/write path passed; with unresolved readback semantics, it is not an independent preservation proof.",
+    "V3 result record lacks original/expected/readback arrays and mismatch offset, so root cause cannot yet be identified.",
+    "Startup-glitch disappearance is not inferred from final-screen photos."
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "physical_pass": false,
+  "error": 0,
+  "reported_frames": 256,
+  "raw_frames": 256,
+  "marker_words_remaining": 0,
+  "scratch_restored": true,
+  "summary": [
+    3,
+    0,
+    256,
+    1,
+    44100,
+    256,
+    42977,
+    1,
+    65516,
+    3,
+    14,
+    0,
+    65495,
+    65518,
+    20,
+    0,
+    3,
+    3,
+    3,
+    0,
+    0,
+    0,
+    0,
+    8,
+    193,
+    217,
+    24,
+    192,
+    213,
+    8,
+    193,
+    217,
+    226,
+    1,
+    163,
+    1,
+    163,
+    1,
+    392,
+    1,
+    1,
+    0,
+    509,
+    1,
+    446,
+    1,
+    446,
+    1,
+    675,
+    1,
+    1,
+    0,
+    8
+  ],
+  "channels": [
+    {
+      "min": -20,
+      "max": 3,
+      "mean": -7.83203125,
+      "expected_tone_fraction": 0.002187060178388669
+    },
+    {
+      "min": -41,
+      "max": -18,
+      "mean": -27.18359375,
+      "expected_tone_fraction": 9.502266351592174e-05
+    }
+  ],
+  "records": [
+    {
+      "sequence": 1,
+      "test": 160,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 2,
+      "test": 160,
+      "phase": 2,
+      "automatic": 2
+    },
+    {
+      "sequence": 3,
+      "test": 161,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 4,
+      "test": 161,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 5,
+      "test": 162,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 6,
+      "test": 162,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 7,
+      "test": 163,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 8,
+      "test": 163,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 9,
+      "test": 164,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 10,
+      "test": 164,
+      "phase": 2,
+      "automatic": 0
+    }
+  ],
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062
+  ],
+  "nonjournal_unchanged": true,
+  "build_id": "e64c9b2d5a7f7f559e895a6ac420fd17",
+  "fresh_sha256": "7a21d4dfb4f0ea8778296bdadf73d41837cdbd5771f6a4431e48e2f03246def7",
+  "returned_sha256": "b00c449c77384d8a1b87b961418e0c72d57537e2c4033b06ac87b1152db0e224",
+  "frozen_hashes_verified": 444,
+  "corruption_controls_rejected": [
+    "descriptor",
+    "crc",
+    "program",
+    "sequence",
+    "identity",
+    "summary",
+    "pcm",
+    "cursor"
+  ]
+}

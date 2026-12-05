@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-22",
+  "tests_passed": 11,
+  "command": "python -X utf8 -m pytest tests/test_os_patch_bundles.py tests/test_bluescsi_browser_latency.py tests/test_bluescsi_config_examples.py -q",
+  "scheme": "Native red selection, inverted hover and default error text; custom palette withdrawn",
+  "change": {
+    "file_offset": "0x8e41",
+    "before": "c0",
+    "after": "f0",
+    "added_guest_bytes": 0
+  },
+  "normal_sha256": "f21ddc2c0e2de16d445b699eb3cc946953ae45e7c56c687b3ce67415f9c41b36",
+  "diagnostic_sha256": "6d11944c930df3149b94875fae8e5f43682ad990e0d65dee885457a9ec486b1f",
+  "pixel_counts": {
+    "selected": {
+      "(0, 0, 255)": 2612,
+      "(255, 0, 0)": 620
+    },
+    "hover": {
+      "(255, 255, 255)": 2672,
+      "(0, 0, 255)": 560
+    },
+    "restored": {
+      "(0, 0, 255)": 2672,
+      "(255, 255, 255)": 560
+    }
+  },
+  "hardware_qualification": "Pending; BUG-213 discovery remains unresolved. User has not reproduced BUG-217 pink box again; it remains open."
+}

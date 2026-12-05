@@ -108,7 +108,7 @@ follow the schema so entries stay machine-greppable.
 | BUG-083 | FIXED | S2 | cpu | Native PUSHA/POPA reverses the WSR/mask frame and clears WSR | 2026-10-16 | 2026-10-16 |
 | BUG-084 | FIXED | S3 | cpu | Installed MCS96 SLEIGH PUSHA lifting uses the wrong register and stack order | 2026-10-16 | 2026-10-17 |
 | BUG-085 | FIXED | S3 | cpu | Native debugger history disassembles ROM fetch PCs through work-RAM data view | 2026-10-16 | 2026-10-17 |
-| BUG-086 | FIXED | S3 | cpu | Installed MCS96 SLEIGH has incorrect KB SKIP and IDLPD instruction lengths | 2026-10-16 | 2026-10-17 |
+| BUG-086 | FIXED | S3 | cpu | SLEIGH SKIP length fixed; historical IDLPD interpretation superseded by BUG-179 | 2026-10-16 | 2026-10-17 |
 | BUG-087 | FIXED | S3 | tests | OS exploration promotes RET-byte scan candidates with global boundary conflicts | 2026-10-16 | 2026-10-17 |
 | BUG-088 | FIXED | S2 | build | Firmware builder copies comment bytes instead of assembling editable instructions | 2026-10-16 | 2026-10-16 |
 | BUG-089 | FIXED | S2 | build | Firmware builder silently overwrites aliases and accepts out-of-bounds layout writes | 2026-10-16 | 2026-10-16 |
@@ -127,7 +127,7 @@ follow the schema so entries stay machine-greppable.
 | BUG-102 | FIXED | S3 | build | Dependency inventory accepts unattributed inputs and reports another installed version | 2026-10-17 | 2026-10-17 |
 | BUG-103 | FIXED | S3 | build | Documentation moves and mutable checkout checks invalidate historical artifact identity | 2026-10-17 | 2026-10-17 |
 | BUG-104 | FIXED | S3 | tests | Static artifact checker claims unobserved clean-machine and DAW qualification | 2026-10-17 | 2026-10-17 |
-| BUG-105 | FIXED | S2 | build | Downloaded acceptance ZIP extracts blocked .NET assemblies and fails before UI startup | 2026-10-17 | 2026-10-17 |
+| BUG-105 | FIXED | S2 | build | Downloaded acceptance ZIP extracts blocked .NET assemblies; verified extraction workaround revalidated 2026-10-22 | 2026-10-17 | 2026-10-17 |
 | BUG-106 | FIXED | S2 | ui | Desktop has no clear safe Quit and can leave a worker waiting after window close | 2026-10-17 | 2026-10-17 |
 | BUG-107 | FIXED | S2 | build | Double-click runtime writes staged firmware into a research-style directory inside the package | 2026-10-17 | 2026-10-17 |
 | BUG-108 | FIXED | S3 | docs | Standalone archive omits an offline user documentation set | 2026-10-17 | 2026-10-17 |
@@ -200,14 +200,4165 @@ follow the schema so entries stay machine-greppable.
 | BUG-175 | FIXED | S2 | midi | Browser CRT redraw masks MIDI long enough to lose incoming bytes after timeout | 2026-10-20 | 2026-10-20 |
 | BUG-176 | FIXED | S2 | disk | Browser transition ownership rechecked before SCSI/native handoff | 2026-10-21 | 2026-10-21 |
 | BUG-177 | FIXED | S2 | build | Relocating compiler emits incorrect ALU widths/opcodes and absolute long branches | 2026-10-21 | 2026-10-21 |
-| BUG-178 | OPEN | S3 | build | Compiler full-ISA completion claim misses SKIP and target mnemonic audit | 2026-10-21 | |
-| BUG-179 | OPEN | S2 | cpu | Native IDLPD handler advances time without implementing low-power behavior | 2026-10-21 | |
+| BUG-178 | FIXED | S3 | build | Compiler full-ISA completion claim misses SKIP and target mnemonic audit | 2026-10-21 | 2026-10-21 |
+| BUG-179 | FIXED | S2 | cpu | IDLPD CCR/reset and board powerdown behavior corrected | 2026-10-21 | 2026-10-21 |
 | BUG-180 | FIXED | S2 | tests | Firmware-patch tests fail in CI when private OS images are absent | 2026-10-21 | 2026-10-21 |
 | BUG-181 | FIXED | S2 | build | CI mixes an older MSVC compiler with newer C++ headers in Python probes | 2026-10-21 | 2026-10-21 |
+| BUG-182 | FIXED | S2 | build | Authored IDLPD encoding omits its required key byte | 2026-10-21 | 2026-10-21 |
+| BUG-183 | FIXED | S3 | build | Authored assembler accepts invalid direct register addresses and alignment | 2026-10-21 | 2026-10-21 |
+| BUG-184 | FIXED | S2 | cpu | Arithmetic helpers mishandle signed negative, overflow trap and chained zero flags | 2026-10-21 | 2026-10-21 |
+| BUG-185 | FIXED | S2 | cpu | SLEIGH arithmetic loses byte subtraction results and mishandles overflow/carry flags | 2026-10-21 | 2026-10-21 |
+| BUG-186 | FIXED | S2 | cpu | Native CLR and CLRB clear their destination without updating condition flags | 2026-10-21 | 2026-10-21 |
+| BUG-187 | FIXED | S2 | cpu | SLEIGH EXT and EXTB zero-extend negative narrow values | 2026-10-21 | 2026-10-21 |
+| BUG-188 | FIXED | S3 | tests | Manual flag-frame fixture incorrectly expects CLRB to leave Zero clear | 2026-10-21 | 2026-10-21 |
+| BUG-189 | FIXED | S2 | cpu | Native shift flags and normalization disagree with Intel KB rules | 2026-10-21 | 2026-10-21 |
+| BUG-190 | FIXED | S2 | cpu | Lifted shift and normalization execution is incorrect | 2026-10-21 | 2026-10-21 |
+| BUG-191 | FIXED | S2 | cpu | Three-operand SUB drops indirect postincrement | 2026-10-21 | 2026-10-21 |
+| BUG-192 | FIXED | S2 | cpu | Lifted division packs quotient and remainder incorrectly | 2026-10-21 | 2026-10-21 |
+| BUG-193 | FIXED | S2 | cpu | Sticky conditional branches unexpectedly clear VT | 2026-10-21 | 2026-10-21 |
+| BUG-194 | FIXED | S2 | cpu | Indirect PUSH increments pointer from pushed value | 2026-10-21 | 2026-10-21 |
+| BUG-195 | FIXED | S2 | cpu | RST does not reset CPU peripheral state | 2026-10-21 | 2026-10-21 |
+| BUG-196 | FIXED | S2 | cpu | Long comparison uses wrapped sign and incorrect lifted carry | 2026-10-21 | 2026-10-21 |
+| BUG-197 | FIXED | S2 | cpu | BMOV overwrites its input count register | 2026-10-21 | 2026-10-21 |
+| BUG-198 | FIXED | S2 | cpu | Signed divide misses the KB most-negative quotient overflow | 2026-10-21 | 2026-10-21 |
+| BUG-199 | FIXED | S2 | cpu | KB shift count accepts illegal SFR addresses | 2026-10-21 | 2026-10-21 |
+| BUG-200 | FIXED | S2 | cpu | Lifted flag stack swaps condition and interrupt-mask bytes | 2026-10-21 | 2026-10-21 |
+| BUG-201 | FIXED | S2 | cpu | S-760 powerdown ignores the board VPP-to-VCC strap | 2026-10-21 | 2026-10-21 |
+| BUG-202 | FIXED | S2 | build | Native/hardware qualification can bypass required test reports | 2026-10-21 | 2026-10-21 |
+| BUG-203 | FIXED | S2 | build | New expression frontend loses legacy forward-reference metadata | 2026-10-21 | 2026-10-21 |
+| BUG-204 | FIXED | S2 | build | Unused extern declarations incorrectly force symbol definitions | 2026-10-21 | 2026-10-21 |
+| BUG-205 | FIXED | S2 | build | Separate units with repeated section names overlap instead of composing | 2026-10-22 | 2026-10-22 |
+| BUG-206 | FIXED | S2 | build | SDK equates publish legacy flat LCD/FDC/SCSI ports as native board facts | 2026-10-22 | 2026-10-22 |
+| BUG-207 | FIXED | S3 | tests | Authored boot tests require obsolete maincpu override and broad-PC/flat-port classifier | 2026-10-22 | 2026-10-22 |
+| BUG-208 | FIXED | S2 | build | Native VDP equates retain misleading flat display-enable and VRAM names | 2026-10-22 | 2026-10-22 |
+| BUG-209 | FIXED | S3 | tests | New assembly gate registry uses class-prefixed IDs instead of JUnit test names | 2026-10-22 | 2026-10-22 |
+| BUG-210 | FIXED | S2 | build | Local size metadata cannot subtract a defined weak COMDAT function | 2026-10-22 | 2026-10-22 |
+| BUG-211 | FIXED | S3 | tests | Native boot observer can capture between display write and loop-counter store | 2026-10-22 | 2026-10-22 |
+| BUG-212 | FIXED | S2 | build | Clang exception selector store overstates target stack alignment | 2026-10-22 | 2026-10-22 |
+| BUG-213 | IN-PROGRESS | S2 | disk | Physical ISO A count exceeds 5ms idle cutoff; latency repair awaits hardware confirmation | 2026-10-22 | |
+| BUG-214 | IN-PROGRESS | S2 | disk | Physical BlueSCSI watchdog resets repeatedly during D8 image switching | 2026-10-22 | |
+| BUG-215 | FIXED | S2 | disk | Supplied BlueSCSI directory-mode Img0 paths duplicate collection directories | 2026-10-22 | 2026-10-22 |
+| BUG-216 | FIXED | S3 | ui | Native hover inversion restored by initialising blank text cells with white attributes | 2026-10-22 | 2026-10-22 |
+| BUG-217 | IN-PROGRESS | S2 | ui | Intermittent pink box and ineffective next command; user has not reproduced again | 2026-10-22 | |
+| BUG-218 | FIXED | S2 | build | Target char32_t inherits a 16-bit underlying integer type | 2026-10-22 | 2026-10-22 |
+| BUG-219 | FIXED | S2 | build | LLVM printer reverses canonical shift target/count operands | 2026-10-22 | 2026-10-22 |
+| BUG-220 | FIXED | S2 | build | LLVM private constant names collide with canonical dot-local scoping | 2026-10-22 | 2026-10-22 |
+| BUG-221 | FIXED | S2 | build | Printed CFI retains an early-return epilogue in a later active-frame block | 2026-10-22 | 2026-10-22 |
+| BUG-222 | FIXED | S2 | build | Target marks SELECT_CC custom without implementing its lowering | 2026-10-22 | 2026-10-22 |
+| BUG-223 | FIXED | S2 | build | LLVM atomic expansion uses 32-bit ordering arguments on the 16-bit C target | 2026-10-22 | 2026-10-22 |
+| BUG-224 | FIXED | S2 | build | Any-extending byte load has no instruction selection pattern | 2026-10-22 | 2026-10-22 |
+| BUG-225 | FIXED | S2 | build | Optimized internal fastcc calls crash target return lowering | 2026-10-23 | 2026-10-23 |
+| BUG-226 | FIXED | S2 | build | Atomic feature macros incorrectly claim sometimes lock-free operations | 2026-10-23 | 2026-10-23 |
+| BUG-227 | FIXED | S2 | build | Select CFG splitting loses active outgoing argument frame | 2026-10-23 | 2026-10-23 |
+| BUG-228 | FIXED | S2 | build | Constant byte runs emit unsupported nonzero .zero fill syntax | 2026-10-23 | 2026-10-23 |
+| BUG-229 | FIXED | S2 | build | Optimized tail merging calls unimplemented target branch insertion | 2026-10-23 | 2026-10-23 |
+| BUG-230 | FIXED | S2 | build | Software float widening preserves signaling NaN against selected quieting policy | 2026-10-23 | 2026-10-23 |
+| BUG-231 | FIXED | S2 | build | Optimized byte division helper narrows into a recursive self-call | 2026-10-23 | 2026-10-23 |
+| BUG-232 | FIXED | S2 | build | Heap initialization accepts register and MMIO ranges | 2026-10-23 | 2026-10-23 |
+| BUG-233 | FIXED | S2 | build | Dynamic stack size alignment can wrap before bounds checking | 2026-10-23 | 2026-10-23 |
+| BUG-234 | FIXED | S2 | build | C11 thread-local objects lack the required single-context target lowering | 2026-10-23 | 2026-10-23 |
+| BUG-235 | FIXED | S2 | build | Application startup poison overwrites newly placed lower-window code | 2026-10-23 | 2026-10-23 |
+| BUG-236 | FIXED | S2 | build | UTF16 literal type disagrees with the C11 minimum-width character type | 2026-10-23 | 2026-10-23 |
+| BUG-237 | FIXED | S3 | build | Generated bank entry helpers are discovered after lazy runtime archive selection | 2026-10-23 | 2026-10-23 |
+| BUG-238 | FIXED | S2 | build | Startup COMDAT boundary exports reject C++ inline variables | 2026-10-23 | 2026-10-23 |
+| BUG-239 | FIXED | S2 | build | Compiler rejects llvm.used semantic retention metadata | 2026-10-23 | 2026-10-23 |
+| BUG-240 | FIXED | S2 | build | Optimized C++ empty constructor arrays crash target printer | 2026-10-23 | 2026-10-23 |
+| BUG-241 | FIXED | S2 | build | Dynamic C++ TLS aliases escape the target assembly dialect | 2026-10-23 | 2026-10-23 |
+| BUG-242 | FIXED | S2 | build | SJLJ saved-context dispatch is incorrectly a banked callable address | 2026-10-23 | 2026-10-23 |
+| BUG-243 | FIXED | S2 | build | External-weak data declarations become mandatory extern symbols | 2026-10-23 | 2026-10-23 |
+| BUG-244 | FIXED | S2 | build | Compiler EH temporaries collide across C++ translation units | 2026-10-23 | 2026-10-23 |
+| BUG-245 | FIXED | S2 | build | Dynamic atomic compare-exchange failure orders produce invalid IR on 16-bit targets | 2026-10-23 | 2026-10-23 |
+| BUG-246 | FIXED | S2 | build | Class catches by value require an absent exception-pointer ABI helper | 2026-10-24 | 2026-10-24 |
+| BUG-247 | FIXED | S2 | build | Recaught rethrows destroy an exception still owned by an active outer handler | 2026-10-24 | 2026-10-24 |
+| BUG-248 | FIXED | S2 | build | SJLJ personality searches catch clauses in reversed source order | 2026-10-24 | 2026-10-24 |
+| BUG-249 | FIXED | S2 | build | Nested bare rethrow overwrites an active cleanup continuation | 2026-10-24 | 2026-10-24 |
+| BUG-250 | FIXED | S2 | build | COMDAT selection leaves discarded exception metadata referencing a different function layout | 2026-10-24 | 2026-10-24 |
+| BUG-251 | FIXED | S2 | build | Native C fixture preconditioning overwrites immutable function-address pools | 2026-10-24 | 2026-10-24 |
+| BUG-252 | FIXED | S3 | tests | BSP final-state oracle misses a broken per-transaction MMIO selector restore | 2026-10-24 | 2026-10-24 |
+| BUG-253 | FIXED | S3 | disk | Standalone SCSI DMA leaves a stock-OS-dependent completion latch | 2026-10-24 | 2026-10-24 |
+| BUG-254 | FIXED | S3 | core | BSP capture position uses separate byte reads of a live counter | 2026-10-24 | 2026-10-24 |
+| BUG-255 | FIXED | S3 | build | Legacy image/map publication stages and rolls back all outputs atomically on I/O failure | 2026-10-24 | 2026-10-29 |
+| BUG-256 | FIXED | S3 | build | Trace decoder misses C/C++ attribution before the first line marker | 2026-10-24 | 2026-10-24 |
+| BUG-257 | FIXED | S3 | build | Windows directory case aliases can invalidate a published artifact inventory | 2026-10-24 | 2026-10-24 |
+| BUG-258 | FIXED | S3 | build | Trace decoder accepts a link-only set without image identity | 2026-10-24 | 2026-10-24 |
+| BUG-259 | FIXED | S3 | build | Project migration omits legacy include search paths | 2026-10-24 | 2026-10-24 |
+| BUG-260 | FIXED | S3 | build | Project include-tree hashing treats generated outputs as protected inputs | 2026-10-24 | 2026-10-24 |
+| BUG-261 | FIXED | S3 | build | Initial SDK inventory omits the qualification capability manifest | 2026-10-24 | 2026-10-24 |
+| BUG-262 | FIXED | S3 | tests | BlueSCSI error snapshot can copy an empty concurrent JSON frame | 2026-10-24 | 2026-10-24 |
+| BUG-263 | FIXED | S3 | tests | Startup fixture lifecycle hooks namespaced; application static begin/finish/quick helpers build and run cleanly | 2026-10-24 | 2026-10-29 |
+| BUG-264 | FIXED | S2 | hardware | Physical authored CRT patterns and mirrored dialogs now work; performance tracked separately | 2026-10-24 | 2026-10-25 |
+| BUG-265 | FIXED | S2 | hardware | Integrated physical diagnostic now reaches controls and saves all three record pairs | 2026-10-24 | 2026-10-25 |
+| BUG-266 | FIXED | S2 | tests | Independent mandatory protocol gate detects completion omissions hidden by native fast DMA | 2026-10-24 | 2026-10-24 |
+| BUG-267 | FIXED | S3 | tests | Native read-only probe LCD pixel captures wait for full scanout and decode all eight rows | 2026-10-24 | 2026-10-29 |
+| BUG-268 | FIXED | S3 | tests | CRT observer pressed F1 before the preview release latch was armed | 2026-10-25 | 2026-10-25 |
+| BUG-269 | OPEN | S2 | mame-driver | Native VDP renderer ignores documented 640-dot mode and fourth-plane light/dark semantics | 2026-10-25 | |
+| BUG-270 | FIXED | S3 | core | CRT diagnostic drawing is very slow; per-word helper overhead needs measurement and batching | 2026-10-25 | 2026-10-25 |
+| BUG-271 | OPEN | S3 | mame-driver | Native CRT benchmark timings are optimistic relative to physical S-760 | 2026-10-25 | |
+| BUG-272 | IN-PROGRESS | S2 | core | Physical wave-overlay test stops with IO error during completion; test outcome hidden | 2026-10-25 | |
+| BUG-273 | FIXED | S2 | core | Wave RAM CPU-to-wave DMA times out physically and subsequent floppy DMA fails | 2026-10-25 | 2026-10-28 |
+| BUG-274 | FIXED | S4 | ui | Public console clears before text; S760UI1 physical pass and clean startup confirmed | 2026-10-25 | 2026-10-25 |
+| BUG-275 | FIXED | S2 | core | V7 physically passes bounded wave PIO and copy-back execution with RAS_CNT context | 2026-10-25 | 2026-10-25 |
+| BUG-276 | FIXED | S2 | core | Default wave initialization qualified by physical public C/C++ API test | 2026-10-25 | 2026-10-25 |
+| BUG-277 | IN-PROGRESS | S2 | core | Public API RAS_CNT ownership physically qualified; native model remains permissive | 2026-10-25 | |
+| BUG-278 | FIXED | S3 | build | Extracted wave BSP assembly labels collided with legacy diagnostic labels | 2026-10-25 | 2026-10-25 |
+| BUG-279 | FIXED | S3 | tests | Initial core diagnostic bank cases missed the A-bank terminal return path | 2026-10-25 | 2026-10-25 |
+| BUG-280 | FIXED | S3 | tests | Combined diagnostic observer repeatedly exported a stopped write-protected run | 2026-10-26 | 2026-10-26 |
+| BUG-281 | FIXED | S3 | disk | Native ID4 image discovery and loading both attach MO40/RM40 (type 7) and HD40/HD4 (type 0) | 2026-10-26 | 2026-10-29 |
+| BUG-282 | IN-PROGRESS | S2 | disk | SYS3 SCSI driver passes physically; native asynchronous timing model remains open | 2026-10-26 | |
+| BUG-283 | FIXED | S3 | disk | BlueSCSI scratch filenames parsed 600 MB labels as 600-byte sectors | 2026-10-26 | 2026-10-26 |
+| BUG-284 | FIXED | S3 | tests | SCSI DMA negative control uses stage boundaries and rejects the wrong data path | 2026-10-26 | 2026-10-26 |
+| BUG-285 | OPEN | S3 | hardware | Unsolicited BlueSCSI eject events persist during otherwise passing SYS3 commands | 2026-10-26 | |
+| BUG-286 | FIXED | S3 | docs | Audio hardware note incorrectly counted stereo outputs as additional jacks | 2026-10-26 | 2026-10-26 |
+| BUG-288 | IN-PROGRESS | S2 | dsp-audio | Integral recording bounds reconciled; other ADC protocol fidelity gaps remain | 2026-10-27 | |
+| BUG-287 | FIXED | S2 | dsp-audio | Bounded physical playback/capture and duplex guards qualified | 2026-10-26 | 2026-10-29 |
+| BUG-289 | IN-PROGRESS | S2 | dsp-audio | Shared compatibility-profile playback passes hardware; authored profile and duplex remain open | 2026-10-27 | |
+| BUG-290 | FIXED | S2 | tests | Playback reference loading completes; stop screen includes error/block details | 2026-10-27 | 2026-10-27 |
+| BUG-291 | FIXED | S3 | tests | External-input extractor rejected valid repeated three-round attempts | 2026-10-28 | 2026-10-28 |
+| BUG-292 | FIXED | S3 | tests | Diagnostic startup reads only used records and reuses the journal between rounds | 2026-10-28 | 2026-10-28 |
+| BUG-293 | FIXED | S2 | dsp-audio | Capture cleanup invalidates initialization; repeated analog capture passes | 2026-10-28 | 2026-10-28 |
+| BUG-294 | FIXED | S3 | tests | Integrated acceptance retained obsolete full-tail journal read counts | 2026-10-28 | 2026-10-28 |
+| BUG-295 | FIXED | S2 | tests | CRT benchmark outgrew its declared near-data regions | 2026-10-28 | 2026-10-28 |
+| BUG-296 | FIXED | S2 | hardware | Final diagnostic stalls during experimental wave DMA on physical S-760 | 2026-10-28 | 2026-10-28 |
+| BUG-297 | FIXED | S2 | tests | FIN1 MIDI test records Not tested without user intent | 2026-10-28 | 2026-10-29 |
+| BUG-298 | FIXED | S3 | tests | Raw zero-crossing count falsely rejects physical duplex tones | 2026-10-28 | 2026-10-28 |
+| BUG-299 | FIXED | S2 | mame-driver | IC30 settled program high-word readback (DC04/DC02) returns stored words matching physical S760MEQ1 | 2026-10-29 | 2026-10-29 |
+| BUG-300 | FIXED | S3 | docs | IC30 static producer relationships overstated as complete silicon latch/pipeline proof | 2026-10-29 | 2026-10-29 |
+| BUG-301 | FIXED | S2 | tests | NUM1 unsigned divisor corrupts negative sine samples and invalidates headroom inference | 2026-10-29 | 2026-10-29 |
+| BUG-302 | FIXED | S2 | tests | Authored monitor integration fixture uses post-EQ/post-assignment topology instead of original-program candidate topology | 2026-10-30 | 2026-10-30 |
+| BUG-303 | IN-PROGRESS | S2 | dsp-audio | Native mixer monitor assumes original coefficient slots | 2026-10-30 | |
+| BUG-304 | FIXED | S2 | dsp-audio | Authored runtime rerouting crosses scheduled bus clear | 2026-10-30 | 2026-10-30 |
+| BUG-305 | FIXED | S2 | dsp-audio | Authored mixer gain ownership corrected; standalone AUT3 physical pass | 2026-10-30 | 2026-10-31 |
+| BUG-306 | FIXED | S2 | build | Decompiler labels banked audio command/amplitude ports as VDP | 2026-10-30 | 2026-10-30 |
+| BUG-307 | FIXED | S2 | tests | Mixer phase comparison omitted matching input delay | 2026-10-31 | 2026-10-31 |
+| BUG-308 | FIXED | S2 | dsp-audio | Native mixer uses physically supported consumer voice order | 2026-10-31 | 2026-10-31 |
+| BUG-309 | FIXED | S2 | build | Installed SDK now selects the qualified authored audio default | 2026-10-31 | 2026-10-31 |
+| BUG-310 | FIXED | S2 | disk | SDK SCSI transport misreports successful commands with no data as short transfers | 2026-10-31 | 2026-10-31 |
 
-<!-- NEXT-ID: BUG-182 -->
+| BUG-311 | OPEN | S3 | build | Full native dependency rebuild fails with MSVC D8000 | 2026-10-31 | |
+
+| BUG-312 | OPEN | S3 | tests | Native buffered checkpoint test timed out in broad suite, isolated retry passes | 2026-10-31 | |
+
+| BUG-313 | IN_PROGRESS | S2 | disk | COL3 times out processing fourth stock CD1 entry | 2026-11-01 | |
+
+<!-- NEXT-ID: BUG-314 -->
+
 
 ## Details
+
+### BUG-313 — COL3 times out processing fourth stock CD1 entry
+
+- **Status:** IN_PROGRESS
+- **Severity:** S2
+- **Area:** disk
+- **Opened:** 2026-11-01
+- **Reported by:** User physical S-760 / returned COL3 journal
+
+**Summary:** Official-firmware collection campaign stops before completing CD1.
+**Repro:** Run S760COL3 build db9b68298112e595e38f1cb1f4ec945b on the user's S-760 with configured Pico2W BlueSCSI, CD1 HDD/CD2–CD6 optical.
+**Expected:** Enumerate/read all configured collections, then guarded scratch restoration and lifecycle checks.
+**Actual:** Valid failed journal, error7 (TIMEOUT), stage1, CD1 count4, completed reads3, current entry position3, recoveries0. Scratch stage7 not reached.
+**Evidence:** docs/condensed/validation/bluescsi-col3-return-2026-11-01.json; unchanged returned image preserved in temp/work/collections-col3-return-20261101.
+**Notes:** Returned BlueSCSI log identifies CD1/B.img (index3). D8 and readiness completed; subsequent INQUIRY transferred36 bytes and entered GOOD status at1092615ms, with no MESSAGE_IN before reset at1093576ms. Investigate status/message handshake; exact initiator/target cause remains unproven.
+
+
+**COL4 follow-up (2026-11-01):** Correct build and valid failed journal. Same CD1 entry position3 after three complete image checks. Transport stage5, eight bytes consumed, PSNS09/SSTS85/INTS10; status and message FF (not read). This failure precedes status ACK, narrowing it to data-to-status transition. Matching target log pending; do not assume the eight-byte command. Evidence: docs/condensed/validation/bluescsi-col4-return-2026-11-01.json.
+
+**Transport fix (2026-12-03):** Compared `compiler/bsp/media.c` against the hardware-proven GB-6/SCSI transport (`patches/gb6-scsi/asmkit.py`). `media.c` used autonomous `SCMD=0x84` FIFO transfers (without `CMD_COMPLETE` clearing or `ACK`-low confirmation, and `0x20`/`0xE0`/`0xC0` instead of `0x24`/`0xE4`/`0xC4`), stalling at the stage-5 `DATA_IN -> STATUS` boundary. Switched `compiler/bsp/media.c` to manual `TEMP` (`0xE416`) + `SET_ACK`/`RST_ACK` (`0xE4`/`0xC4`) PIO with explicit `REQ=0` and `ACK=0` waits and `SCMD=0x24` selection. Verified with 28 delayed-MMIO scenarios + 6 mutation controls (`tests/toolchain/test_scsi_handshake.py`: 7 passed), native stock collection suite (`test_collection_stock_campaign.py`, `test_collection_stock_native.py`, `test_collection_stock.py`: 11 passed), and media BSP / mount / probe suites (`test_bsp_media.py`, `test_collection_mount.py`, `test_collection_probe.py`: 29 passed). Physical S-760 confirmation remains pending before closing BUG-313.
+
+### BUG-312 — Intermittent buffered checkpoint save timeout
+
+- **Status:** OPEN
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-31
+- **Reported by:** Task26.1.1 broad regression
+
+**Summary:** Native PCM origin regression timed out waiting for checkpoint_save
+response after 642 earlier checks passed. Immediate isolated retry passed.
+
+**Repro:** temp/work/run_collections_regression.py with local socket access.
+**Expected:** Checkpoint save completes and buffered replay matches.
+**Actual:** TimeoutError in read_exact at tests/test_native_pcm_origin.py:42.
+
+**Evidence:** temp/work/collections-full-suite-unrestricted.log;
+temp/work/collections-checkpoint-retry.log (1 pass, 6.20s).
+
+**Notes:** Cause and relationship to collection changes unestablished; profile
+is disabled in this test. Isolated pass does not close intermittent failure.
+Broad suite stopped at this failure and remaining tests are not qualified.
+
+
+### BUG-311 — Native dependency rebuild MSVC D8000
+
+- **Status:** OPEN
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-31
+- **Reported by:** Task26.1.1 native integration build
+
+**Summary:** Full Release/x64 project reference rebuild failed in the unchanged
+emu dependency with Visual C++ D8000 UNKNOWN COMMAND-LINE ERROR.
+
+**Repro:** MSBuild mames760.vcxproj /p:Configuration=Release /p:Platform=x64
+/m:1 with project references enabled.
+
+**Expected:** Dependency rebuild and link complete.
+**Actual:** Compiler reports D8000 while building emu (http.cpp vicinity).
+
+**Evidence:** temp/work/collections-native-link-serial.log.
+
+**Notes:** Cause not established. Changed driver library built successfully;
+link using existing dependencies succeeded. 38 focused checks and real-firmware
+runtime smoke passed. Clean dependency rebuild remains unverified.
+
+
+### BUG-310 — SDK SCSI commands without data report SHORT
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-31
+- **Severity:** S2
+- **Area:** disk
+- **Opened:** 2026-10-31
+- **Reported by:** task26.1.1 collection transport audit
+
+**Summary:** The SDK transport always waited for a DATA phase, including zero-byte commands needed by TEST UNIT READY and Toolbox selection.
+**Expected:** Consume STATUS and MESSAGE directly for commands with no data; retain CHECK CONDITION and bounded timeout recovery.
+**Actual:** A GOOD status without DATA was classified as S760_SHORT.
+**Repro:** Run the `missing-no-data-path` negative control in tests/toolchain/test_scsi_handshake.py. It removes the fix from the production core and fails the independent peripheral model's zero-data success case.
+**Resolution:** Skip FIFO setup for zero bytes and await STATUS directly. Delayed status, CHECK CONDITION, timeout/reset and subsequent commands are covered. Target C/C++ compilation and the existing native data-transfer regression also pass; physical collection selection remains unqualified.
+**Evidence:** docs/condensed/validation/bluescsi-sdk-listing-2026-10-31.json.
+
+### BUG-309 — Installed SDK omits qualified authored audio default
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-31
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-31
+- **Reported by:** task25 closure inventory audit
+
+**Summary:** AUT3's shared authored profile passes physically, but the reviewed SDK inventory omitted it; ordinary installed media.c could select the older unprofiled setup.
+**Expected:** Normal installed media programs inherit the qualified authored setup without diagnostic MMIO.
+**Actual:** Only an explicitly provisioned profile selected the working initialization.
+**Implementation:** Packaged self-contained authored audio_default.inc, automatically selected by media.c when no explicit board override exists; generator/provenance included. Clean isolated installed C/C++ clients compile and seven native default cases pass with actual program/coefficient equality to AUT3. Targeted package regressions are running. No new hardware test is required for the equivalent bus contract.
+**Evidence:** temp/work/sdk-default-profile-20261031; temp/work/sdk-default-native-20261031; docs/testing/task25-closure-ledger-2026-10-31.md.
+
+**Resolution:** Four installed-SDK packaging/relocation/integrity tests pass, including actual default media compilation and its include dependency. Independent clean C and C++ clients compile; seven native default-profile cases pass and uploaded program/live coefficients match physically passing AUT3. Default source is reproducibly generated without firmware inputs. See docs/testing/task25-closure-ledger-2026-10-31.md.
+
+### BUG-308 — Experimental native mixer supplies synthetic identity voice order
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-31
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-10-31
+- **Reported by:** shared authored profile integration
+
+**Summary:** Native uploaded-program playback supplies voices0..23 at canonical events, inconsistent with the physical ISO2 binding20..23,0..19.
+**Repro:** S760AUT3 shared-profile normal native run using program-mixer-bin/mames760.exe. Independent PCM check fails with maximum error0.005062491167336702.
+**Expected:** Match the physically supported consumer-window input binding.
+**Actual:** Corrected shared gains do not select the synthetic identity inputs.
+**Evidence:** temp/work/authored-shared-20261031/qualified-normal-True/native; docs/hardware/mixer-isolation2-physical-2026-10-31.md.
+**Notes:** Correcting the experimental header and rebuilding; full regressions and integrated acceptance pending. Default legacy mixer is unaffected.
+
+**Verification 2026-10-31:** Corrected header and private rebuilt executable SHA256 fe589f69dad5a4aedb5b1dc341fcaec96de2c1dd2b1cbb32d45e815a70f288b4 pass seven native scenarios, independent speaker PCM (max errors4.35e-10/2.10e-10), CMake/core/plugin checks and original-OS runtime/pull-render/scheduled MIDI. Full regressions remain running. Shared actual upload and live coefficient values match physical ISO2.
+
+**Resolution:** Experimental native input mapping now follows consumer order20..23,0..19. Seven targeted scenarios, independent PCM, original-OS runtime and core/plugins pass. Full regression5094 pass/one stale synthetic-order expectation/no skips; corrected actual-C++ test passes with physical selectors558/657, old-selector rejection and retained state/mute/invalid-coefficient checks. No current required regression remains. See docs/condensed/validation/s760-task25-final-2026-10-31.json.
+
+### BUG-307 — Mixer phase comparison omitted matching input delay
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** tests
+- **Opened:** 2026-10-31
+- **Resolved:** 2026-10-31
+- **Reported by:** task 25 decompiler-led research
+
+**Repro:** Compare half-frame phase hypotheses using rotated labels with an unshifted input supply.
+**Expected:** Apply matching event delay and normalize consumer order.
+**Actual:** The comparison mixed different input assumptions.
+**Resolution:** Explicit replay delay and consumer-order normalization; 48 channel/phase probes and 26 focused tests pass. Both retained phases normalize to 20,21,22,23,0..19. See docs/condensed/validation/s760-audio-interface-order-2026-10-31.json. This fixes the analysis; hardware semantics remain unqualified.
+
+### BUG-306 — Decompiler labels banked audio command/amplitude ports as VDP
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-30
+- **Resolved:** 2026-10-30
+- **Reported by:** Decompiler-led audio interface research
+
+**Summary:** Numeric D018/D034/D036 operands were automatically annotated as resident VDP registers, including original audio routines that access physical101018/101034/101036 under data selector0400.
+
+**Repro:** Decompile the original amplitude writer001F:46D1 with the old global hardware-equate map. Its amplitude target stores acquire VDP pointer labels without a data-window proof.
+
+**Resolution:** Versioned explicit MMIO context metadata passes through analyzer/exporter to decompiled JSON and pseudocode. Untagged aliases remain unresolved, unknown contexts fail, and conditions/evidence remain visible. No fetch-page inference. Six original regions regenerate with182 instructions/zero warnings and preserve unresolved edges; full exported OS round trip has zero byte differences.47 focused tests and36 export/layout/schedule tests pass, including negative contexts/immediates and preserved byte links.
+
+**Evidence:** docs/firmware/os/audio-interface-contracts-2026-10-30.md; scripts/firmware_manifests/os_audio_interface_research.json; tests/test_decompiler_mmio_context.py.
+
+**Notes:** This fixes these address aliases, not general bank propagation or every existing hardware label. BUG-305 remains open for physical audio failure.
+
+### BUG-305 — Authored AUT1 physical duplex returns no expected tones
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-31
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-10-30
+- **Reported by:** User physical AUT1 return
+
+**Summary:** Original authored gains address the wrong input-event ownership and AUT1/AUT2 are silent. The corrected shared profile passes ISO2 and standalone cold-boot AUT3 physical stereo capture. Broader all-channel/rate/DSP qualification remains separate.
+
+**Repro:** S760AUT1 build c81474c94594fd89a6c2581262489f8d on the declared S-760/GB-6/Gotek setup. Pristine image SHA256 02cd5c9bbf9673d6237a4afe9a57cf4e3104af89682e1cd1ed6e5555ed31ba51.
+
+**Expected:** Known left/right tones with guards and scratch restored.
+**Actual:** Capture error0,256 frames, guard0, restored1; both channels range-23..4 and fail spectral/amplitude checks. Ten valid saved records; only2053..2062 change.
+
+**Evidence:** docs/hardware/authored-aut1-failure-2026-10-30.md; docs/condensed/validation/s760-authored-aut1-return-2026-10-30.json.
+
+**Notes:** User subsequently confirms no steady tones were audible during the test. Playback is independently failing; prioritize the authored program/control/voice-to-output path. Recording may have an additional fault and remains unqualified. Native ADC bypasses the IC30 candidate. Do not infer cable failure, waive the result, or promote SDK defaults. BUG-303 tracks the separate native fixed-slot limitation.
+
+**Investigation2026-10-30:** Frozen AUT1 bus writes audio D018 only once (0019 reset), omitting the working baseline's amplitude000E/001B command bracket. Bounded original instruction audit and trace agree, with post-store PC identities corrected. Native audio does not interpret this command. Causality remains unqualified; do not assume a lone001B write fixes the generated mixer. See docs/condensed/validation/s760-aut1-amplitude-command-2026-10-30.json.
+
+**Candidate2026-10-30:** S760AUT2 restores the complete40-write scalar note lifecycle, keeping the generated mixer upload/gain bus identical to AUT1. Both normal ROM/controller boots, three invalid-audio cases and cancel/protected controls pass. Six lifecycle corruption controls reject omissions/order/value/width/timing errors;36 focused tests pass. Delivered new filename on K:, preserved AUT1. Physical result pending; no default promotion. See docs/testing/s760-authored-audio2-2026-10-30.md.
+
+**Return2026-10-30:** AUT2 also fails with operator-confirmed silence. Ten records/256 frames, guards0 and restoration pass; both channels−22..4 and stable crossings2/2.626 frozen hashes and five corruption controls pass. The scalar lifecycle correction is insufficient; investigate the generated mixer execution/upload/output contract next. No identical rerun or SDK promotion. See docs/condensed/validation/s760-authored-aut2-return-2026-10-30.json.
+
+**Isolation2026-10-30:** Delivered private S760ISO1: working-profile control followed by AUT2 authored setup, each with capture and200 settled high-word reads before/after notes. Seven native scenarios,800 readback words, full control/candidate bus contracts and recording protocols pass.42 audio/mixer tests and30 analyzer tests pass. Physical control-versus-authored listening/readback pending. No SDK promotion. Procedure: docs/testing/s760-mixer-isolation-2026-10-30.md.
+
+**ISO1 return2026-10-30:** Control captures strong tones (expected fractions0.996604/0.987197); authored stage is near-silent (−9..16/−9..15, fractions0.002539/0.000794). All800 high words match before/after note setup. Both captures/guards/restoration pass. Two parsers and five corruption controls agree;635 package hashes verify. High-word upload is ruled out for this return; low words, coefficients and authored execution/output semantics remain open. See docs/hardware/mixer-isolation-physical-2026-10-30.md.
+
+**ISO2 physical return 2026-10-31:** Both control/authored captures pass with matching spectra and levels; all800 high words match, guards/capture/restoration pass. Input-binding correction is physically supported for the tested voices at44.1kHz. Keep IN-PROGRESS until shared-profile integration and its acceptance pass. Evidence: docs/hardware/mixer-isolation2-physical-2026-10-31.md.
+
+**ISO2 follow-up 2026-10-31:** Four live gain selectors corrected under the conditional input model; physical result pending. BUG-305 remains IN-PROGRESS. See docs/testing/s760-mixer-isolation2-2026-10-31.md.
+
+**Decompiler-led follow-up2026-10-30:** Original CPU channel identities are verified across24 channels. Under both retained IC30 input-phase hypotheses, active logical1/13 arrive at event5/17, whereas the authored/native fixture assumes1/13; the resulting counterexample predicts zero output despite the synthetic identity pass. Conditional evidence, not a proven sole hardware cause. Wider task25.3.5.6.3.5 tracks IC20/IC29/IC30/clock/output interfaces. BUG-306 fixes misleading audio/VDP aliases. See docs/firmware/os/audio-interface-contracts-2026-10-30.md.
+
+**Resolution 2026-10-31:** Shared emitter defaults to corrected consumer-window gain ownership and scalar note lifecycle. Standalone AUT3, without compatibility stage, passes physical playback/capture (fractions .996582/.987318, guards0, restoration1). Two decoders and five corruption controls agree. This resolves tested logical1/13 at44.1kHz; broader rate/voice/DSP parity and parent task25 remain open. See docs/hardware/authored-shared-physical-2026-10-31.md.
+
+### BUG-304 — Authored runtime rerouting crosses scheduled bus clear
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-10-30
+- **Reported by:** Program-aware replay of compiled upload
+
+**Summary:** Changing scheduled identity voice read/write buses to main buses at note time invalidated clear/snapshot ordering.
+
+**Repro:** Replay temp/work/authored-upload-native-20261030/native/audio-bus.json with channel1=0.125 and channel13=0.0625.
+
+**Expected:** Main outputs0.12493896484375 and0.062469482421875.
+**Actual:** Left output0; right correct in the pipeline candidate.
+
+**Resolution:** Generate main routing before scheduling; eliminate runtime PRAM routing patches. Runtime gains remain mapped. Identity generation remains separately available. This fixes the candidate scheduling defect, not physical qualification.
+
+**Evidence:** temp/work/authored-main-native-20261030/program-replay.json verifies all532 actual commits and independent stereo expectations;15 focused tests pass including three channel pairs and missing-gain controls. Native PCM remains unqualified under BUG-303.
+
+
+### BUG-303 — Native mixer monitor assumes original coefficient slots
+
+- **Status:** IN-PROGRESS
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-10-30
+- **Reported by:** Authored mixer integration
+
+**Summary:** native_pan_w uses a fixed original-OS left_tags table, so relocated authored gains cannot be qualified by this PCM monitor.
+
+**Repro:** Build s760_audio_diagnostic with authored_profile(bit7=[True]*192, control8=0x58bd, control10=0x9f), then execute normal native acceptance.
+
+**Expected:** Uploaded program semantics determine gains/routing.
+**Actual:** Phase6 reached; left PCM error0.005062491167336702. All540 expected authored commits match. Fixed tags are a demonstrated limitation, not proof that every PCM difference is explained.
+
+**Evidence:** temp/work/authored-upload-v2-20261030; temp/work/authored-upload-native-20261030/native/audio-bus.json; native_pan_w in mame-source/src/mame/roland/s760.cpp.
+
+**Notes:** Do not add another profile-specific tag table or weaken acceptance. Physical qualification pending.
+
+
+**Progress2026-10-30:** Opt-in uploaded-program pipeline playback passes independent native stereo PCM and missing-gain negative control. Legacy monitor remains default; serial-input/precision limitations explicit. Broad regressions reconciled:5058 passed initially; the exact15 failures pass after private scratch/snapshot runner setup correction. This remains a bounded model, and AUT1 physical silence is tracked separately under BUG-305. See docs/condensed/validation/s760-authored-native-mixer-2026-10-30.json.
+
+### BUG-302 — Monitor integration topology differs from original-program candidate
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** tests
+- **Opened:** 2026-10-30
+- **Reported by:** original-program monitor basis review
+
+**Summary:** Explicit monitor placement experiments used input EQ outputs124/127
+and applied monitoring after assignment. They were conditional experiments,
+but cannot serve as firmware-equivalent monitor acceptance.
+
+**Repro:** Run test_monitor_tap_and_assignment_order_basis in
+ tests/toolchain/test_mixer_execution_candidate.py against the pinned original OS.
+
+**Expected:** DC states95/97 feed the monitor before assignment; A/B duplicates
+that contribution to outputs0/4 or1/5. Input EQ states124/127 do not feed it.
+**Actual:** Earlier combined authored fixture chose124/127 and only final0/1.
+
+**Evidence:** Twelve source-basis/template comparisons and authored topology
+binding; docs/firmware/os/ic30-execution-model-constraints.md.
+
+**Notes:** No SDK or hardware disk used the experimental authored program.
+New pre_assignment_monitor_plan encodes the recovered candidate topology;
+full schedule migration passes all three modes. Combined regressions:243 passed
+with no skips on2026-10-30. Physical qualification remains a separate task25 gate.
+
+
+### BUG-301 — NUM1 unsigned stimulus division
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-29
+- **Severity:** S2
+- **Area:** tests
+- **Opened:** 2026-10-29
+- **Reported by:** saved PCM harmonic analysis
+
+**Summary:** NUM1 source_divisor returns unsigned. The target C usual arithmetic
+conversions turn negative int16 sine samples into unsigned before division.
+This is a diagnostic source defect, not evidence of incorrect compiler codegen.
+
+**Repro:** NUM1 build3a23e3763964ec2909ac35e69310d27d, case0 wave-armed witness.
+Compare the uploaded64 signed words with signed truncation of the sine table /4.
+
+**Expected:** symmetric bounded sine with zero sum.
+**Actual:** negative half-cycle becomes large positive values for divisors>1;
+divisor1 retains the original bit pattern. Physical square-like harmonics and
+nonmonotonic amplitude cannot qualify mixer overflow behavior.
+
+**Evidence:** docs/hardware/mixer-numeric-physical-2026-10-29.md;
+tests/toolchain/test_mixer_numeric_campaign.py::check_native_stimuli.
+
+**Resolution:** signed divisor; check all25 actual uploaded waveforms,
+retain failing NUM1 as a negative control, and issue distinct NUM2 image. Preserve
+NUM1 measurements but supersede headroom/clean-stimulus qualification claims.
+
+NUM2 build5fca28affb48ec17340c254921379615 passes all25 actual uploaded
+waveform comparisons and rejects the frozen NUM1 witness;252 native records,
+transaction audit, restoration, cancel and write protection pass. Physical
+requalification remains pending; no silicon arithmetic claim closes here.
+
+### BUG-300 — IC30 static evidence labels exceeded the available proof
+
+Additional evidence: service notes page 19 show parallel IC29 WO / IC30 WB wiring, contradicting serial-voice terminology. Single-latch and bit-2 two-tap schedule models rejected by independent constraints; see `docs/firmware/os/ic30-execution-model-constraints.md`.
+
+Follow-up 2026-10-29: corrected additional low-word prose contradictions (bit 7, routing selector, EQ opcode sequence); independent audit saved in `docs/condensed/validation/s760-mixer-low-word-2026-10-29.json`. Static symmetry retained; physical opcode semantics remain unresolved.
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** docs
+- **Opened:** 2026-10-29
+- **Resolved:** 2026-10-29
+- **Reported by:** Codex independent review of Gemini IC30 analysis
+
+**Summary:** The expanded static analysis described a bounded indexed-pattern
+scan as exhaustive OS producer coverage and inferred latch/IRAM/pipeline roles
+as proven silicon behavior. The useful CPU anchors and repeated structures
+remain valid, but those tests do not uniquely establish the stronger claims.
+
+**Repro:** Inspect the scan bounds/pattern in
+`docs/firmware/os/observers/audit-mixer-program-structure.py` and compare the
+proof claims in `docs/firmware/os/ic30-isa-and-producers.md`.
+
+**Expected:** Distinguish decoded CPU operations, static field relationships,
+hypothesized silicon mechanisms and measured hardware behavior.
+
+**Actual:** Partial-word writes were treated as unique proof of a full32-bit
+read latch; slot offsets were described as measured pipeline/serial timing.
+
+**Evidence:** docs/firmware/os/ic30-gemini-review-2026-10-29.md.
+
+**Resolution:** Qualified the reference and both shared cross-references.
+All22 completed structural/arithmetic tests pass; no implementation or physical
+acceptance was promoted from these claims. Broader silicon research remains open.
+
+
+### BUG-299 — IC30 program-high-word readback missing in the native model
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-29
+- **Severity:** S2
+- **Area:** mame-driver
+- **Opened:** 2026-10-29
+- **Reported by:** Physical S760MEQ1 return and independent comparison
+
+**Summary:** Settled DC04 tag selection/DC02 high-word reads return the stored
+program high word on hardware, but the current native model returnsFFFF.
+This invalidates using native readback as an IC30 routing/program oracle.
+
+**Repro:** Exact S760MEQ1 build0604b6a1bb6c960fe35ebee7ad39e33c,
+image SHA256b2344bb99863e3f20d5ffacfd462857ed7a7bfb2a1600bed2315f56f3dc1312c,
+booted on physical GB-6-patched hardware and in headless native MAME binary
+47d5bea8afe73772d827bc6e5b172d529163af892bc83c19df00dd2c3f0abc77.
+Select tags0..199 and settled-readDC02; repeat around known setup.
+
+**Expected:** Hardware supplies200/200 expected words in each post-startup
+snapshot,135 distinct values; the repeated read is stable. Inherited snapshot
+contains8080 for all200 words. Preservation through the known channel setups
+is observed; changed-destination routing and instruction execution remain open.
+
+**Actual:** Native returnsFFFF for all1000 reads and matches0/200 expected
+words in the three post-startup/setup snapshots. native_pan_w tracks audition
+coefficient writes but provides no corresponding program-high-word read path.
+
+**Evidence:** [Physical report](../hardware/ic30-readback-physical-2026-10-29.md),
+[compact audit](../condensed/validation/s760-mixer-readback-physical-2026-10-29.json).
+All44 journal records, immutable nonjournal bytes and577 package hashes verify;
+eight corrupted/unrun controls rejected. Physical returnSHA256
+dc1418887e81a9c0e879d0e565ad2df67ae05b901c53101ab73fde5547c5fbc7.
+
+**Resolution:** Added `m_native_mixer_high_words[200]` and `native_pan_r` in
+`mame-source/src/mame/roland/s760.cpp` (routed from `banked_physical_r` for
+`0x101c00..0x101c07`), committing `m_native_pan_bus[1]` (`0xDC02`) when `0xDC06`
+writes a tag `< 200` and returning the stored 16-bit high word on `0xDC02` reads
+when `m_native_pan_bus[2]` (`0xDC04`) selects a tag `< 200`. During IC15 boot,
+IC15's own initialization loop at `0x54e5..0x550d` populates all 200 entries with
+`0x8080` from `0x691c..0x6f5b`. Rebuilt `mames760.exe` and verified that the
+frozen `S760MEQ1.IMG` build (`0604b6a1bb6c960fe35ebee7ad39e33c`) produces a
+native `floppy-export.img` with the exact physical return SHA-256
+`dc1418887e81a9c0e879d0e565ad2df67ae05b901c53101ab73fde5547c5fbc7` (`200/200`
+matches across all snapshots; `temp/work/fix-bugs-20261029/meq1-native-audit.json`)
+and passes all readback and campaign regressions (`29 passed` in
+`temp/work/fix-bugs-20261029/bug281-299-regression.xml`). This closes the
+host-interface readback gap only; IC30 instruction/arithmetic execution remains
+tracked separately.
+
+
+
+### BUG-298 — Physical duplex tone falsely fails naive crossing-count check
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-28
+- **Resolved:** 2026-10-28
+- **Reported by:** Independent S760TWO1 physical return audit
+
+**Summary:** Valid output1/2 signals have99.66%/98.74% expected tone energy,
+but near-zero recrossings produce naive counts24/40 and a false guest Fail.
+**Repro:** Preserved first physical run's256 raw stereo frames; the original
+mid-level-only criterion rejects them. Second output3/4 run is genuine noise.
+**Expected:** Accept stable wanted tones while rejecting silence/swaps/wrong
+frequencies and retaining independent guard/ownership/restoration failures.
+**Actual:** Noise near the center is counted as additional cycles.
+**Resolution:** A one-eighth-span hysteresis counts16/32 on the first capture
+and2/2 on the second. Wide arithmetic handles full int16 PCM. The focused
+application logs raw counts unchanged plus schema4's separate pre-statistics
+guard/ownership flag and stable counts. The host verifies both and cannot turn
+matching tones into a Pass when the separate guard flag fails. Thirteen native/
+host checks plus one explicit guard-corruption check pass, including execution
+of the real capture regression through the compiled target-C helper.
+**Evidence:** [Physical audit](../hardware/duplex-dma-physical-2026-10-28.md),
+`tests/toolchain/test_audio_hysteresis.py`, `tests/toolchain/test_failures_diagnostic.py`,
+`temp/work/two-return-20261028/corrected.xml`, `guard.xml`.
+**Limits:** Corrected candidate is native-only, not delivered or physically
+rerun. The legacy aggregate flag prevents separate physical guard acceptance;
+BUG-287/full hardware gate stay open. Original returned verdicts remain intact.
+
+### BUG-297 — MIDI skipped without the user's intent in final diagnostic
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-29
+- **Severity:** S2
+- **Area:** tests
+- **Opened:** 2026-10-28
+- **Reported by:** User, FIN1 second hardware boot
+
+**Summary:** User explicitly reports MIDI skipped on its own. The returned
+journal records test3 automatic3/operator3 and no MIDI payload. The prior
+interpretation of this as an intentional skip was incorrect.
+**Repro:** FIN1 second boot, preserved in final-return-20261028-skip-dma.
+**Expected:** Run the MIDI loop after cable readiness, or require an unmistakable
+intentional skip. Never infer operator intent from journal enum alone.
+**Actual:** MIDI loop never executes despite no intentional skip.
+**Evidence:** [Corrected return review](../testing/s760-final-rerun-2026-10-28.md).
+**Notes:** Shared dialog defaults to Not tested, has release arming and separate
+confirmation. There is no timeout-to-skip in the MIDI loop. Exact unwanted
+transition remains unobserved; capture raw interaction events in a focused
+regression/probe and make skip an explicit separate action.
+
+**Resolution:** Dedicated cable-readiness action now runs the MIDI byte loop on
+F1/button1. Ball/encoder motion is ignored; skipping requires two fresh explicit
+F2/button2 actions. Fifteen integrated native checks pass, including stock/GB-6,
+continuous motion, missing/wrong MIDI and intentional no-cable controls. Earlier
+physical MIDI acceptance remains independent. [Validation](../condensed/validation/s760-authored-scalar-and-midi-2026-10-29.json).
+
+### BUG-296 — Physical wave-DMA stage stalls without a completion record
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** hardware
+- **Resolved:** 2026-10-28
+- **Opened:** 2026-10-28
+- **Reported by:** User, physical S760FIN1 hardware return
+
+**Summary:** The final combined diagnostic stops at experimental wave DMA with
+no Gotek activity despite software polling budgets. Native qualification passed,
+so the native result does not establish physical DMA or timeout parity.
+
+**Repro:** Boot S760FIN1.IMG build7a7eb6104f66e4b4a5c56ae9612eaa94 on the
+physical32MB S-760 with selectable GB-6 boot ROM; reach experimental DMA stage.
+**Expected:** Transfer, restore scratch, save pass/failure and continue.
+**Actual:** User reports stuck DMA screen;61 valid journal records end at the
+begin of test221. Test220 completed with four calls and successful restoration.
+Subsequent capture/duplex and final summary did not run.
+**Evidence:** [Physical return review](../testing/s760-final-dma-return-2026-10-28.md).
+Raw return/report: `temp/work/final-return-20261028-dma/`.
+**Notes:** Exact failing instruction is not yet observed. Separate approval,
+setup, transfer direction and recovery progress in the next probe; do not infer
+hardware bus deadlock solely from absence of a completion record.
+
+**Candidate2026-10-28:** S760TWO1 runs only duplex first and DMA last. Shared
+DMA now owns initialization/RAS and a single mapped/IRQ-preserving assembly
+transaction with word address writes,16NOPs, original IC4 status reads and
+bounded timeout/abort. Progress survives each direction. Native timeout saves
+failure/restores scratch; hardware completion and recovery remain open.
+See [focused guide](../testing/s760-two-failures-2026-10-28.md).
+
+**Resolution2026-10-28:** Both physical S760TWO1 attempts complete both
+128-byte DMA directions with independently reconstructed exact readback, target
+scratch restoration and successful subsequent floppy journal writes. Normal
+bounded transfer/shared-media interruption is resolved. Real hardware timeout
+abort/recovery, arbitrary geometry and concurrent DMA are not inferred.
+[Audited physical evidence](../hardware/duplex-dma-physical-2026-10-28.md).
+Returned SHA2565ab4c2b81f33600aae77a8eb3eacb2a75bcc62f61b21d8468078d1d71dde27a0;
+44 records,677 frozen hashes and seven rejected corruption controls.
+
+### BUG-295 — CRT benchmark near-data allocation fails after shared BSP growth
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** tests
+- **Opened:** 2026-10-28
+- **Resolved:** 2026-10-28
+- **Reported by:** Full backend regression, four test_crt_benchmark variants
+
+**Summary:** The standalone CRT benchmark's declared near-data region no longer
+fit its shared BSP/runtime data, raising `startup near-data capacity exceeded`
+before native execution. The valid separately mapped CPU data window was unused.
+
+**Resolution:** Declare checked data regions3400–3FFF,6200–6FFF,8000–BFFF while
+retaining the7000–7FFF initialized-load region and linker reservation/overlap
+checks. All four benchmark variants and the retained integrated/system checks
+pass (29 tests total). The new final combined disk has its own explicit layout.
+**Evidence:** `temp/work/final-hardware-20261028/retained.log` and
+`temp/work/recording-integration-20261028/full-results.xml`.
+
+### BUG-294 — Integrated protocol assertions still require slow journal scans
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-28
+- **Resolved:** 2026-10-28
+- **Reported by:** Full integrated/system diagnostic regressions
+
+**Summary:** Assertions expected840 normal reads and797 protected-media reads
+after BUG-292 deliberately replaced empty-tail scanning with prefix validation.
+Actual bounded counts are57 and4, with the same22/zero writes respectively.
+
+**Resolution:** Reconcile the exact count assertions with the independently
+qualified prefix reader. Keep per-transfer completion, immutable-sector,
+write-refusal and error assertions. Twenty-nine retained integrated/system/CRT
+checks pass. The separate wrong-boundary expectation failure was already fixed
+under recording integration, with an independent bus rejection still required.
+**Evidence:** `temp/work/final-hardware-20261028/retained.log` and
+`temp/work/recording-integration-20261028/full-results.xml`.
+
+### BUG-293 — Capture initialization remains cached after hardware release
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-28
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-10-28
+- **Reported by:** S760IN3 physical reruns and shared-driver lifecycle comparison
+
+**Summary:** The old external-input diagnostic reopened its media session each
+round, resetting wave/profile initialization. Fast startup keeps the session
+open. Capture cleanup disables global audio hardware but retained the cached
+initialization flags, so later acquisitions skipped the full board setup.
+
+**Repro:** S760IN3 ordinary capture calls on one media handle; independent
+per-round bus audit observes2398 initial transactions only on the first round.
+Two physical attempts contain quiet noise first and flat later captures. That
+pattern does not alone prove the lifecycle omission caused the analog failure.
+
+**Expected:** Each post-release capture reacquires required hardware state;
+journal reuse must not suppress audio initialization.
+
+**Actual:** Native samples can pass despite later setup omission. Earlier
+hardware captures contained substantial audio; current controlled analog
+acceptance remains open.
+
+**Candidate2026-10-28:** Shared capture cleanup invalidates wave/profile caches.
+Subsequent use lazily rebuilds state without reopening/scanning the journal.
+S760IN4 six native workflows and twelve board/protocol audits pass, with77
+journal reads retained. S760IN4 is delivered with15 existing images preserved. Regression/negative
+controls and physical return are required before closing this defect.
+[Procedure](../testing/s760-external-input4-2026-10-28.md).
+
+**Evidence:** [S760IN3 rerun](../hardware/external-input3-rerun-2026-10-28.md),
+`temp/work/input4-20261028/`, `tests/toolchain/test_input_rearm.py`.
+
+**Resolution:** Shared capture release invalidates the wave/profile caches.
+S760IN4 physical quiet/L-only/R-only rounds pass, including256 frames per round,
+guards and restoration. Thirty records/307 frozen hashes/nine corruption
+controls verify. Twenty-one focused native/media regressions pass; omission
+control rejects both later acquisitions independently despite plausible native
+PCM. Fast77-read journal retained. This closes the bounded lifecycle defect;
+duplex and broader regression failures remain separate.
+[Physical pass](../hardware/external-input4-pass-2026-10-28.md).
+
+### BUG-292 — Repeated full journal scans dominate test preparation
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-28
+- **Resolved:** 2026-10-28
+- **Reported by:** User: repeated "wait several minutes" before tests
+
+**Summary:** diag_open reads all795 journal slots even when the first one is
+empty. S760IN1 closes/reopens the journal before each of three input rounds,
+repeating the empty-tail scan and board initialization. Screens advertise a
+multi-minute delay rather than advancing directly to the next setup prompt.
+
+**Implementation:** ordinary startup validates the used prefix and stops at its
+first empty slot; diag_open_checked retains explicit full-tail checking. Each
+append still checks its destination; begin now checks the completion slot too.
+Hidden records are never overwritten and PC extraction retains gap detection.
+diag_next_run preserves the same media/journal ownership across rounds without
+reading the disk. Input startup performs one prefix check before the prompts;
+other maintained diagnostic templates drop the multi-minute text.
+
+**Evidence:** S760IN2 guest counters show startup2 reads, prompt counters2/27/52,
+and77 total reads including write checks/readback. Reopening a30-record image
+shows32/57/82,107 total, preserves the old records and appends30 new ones.
+Seven normal/negative/GB-6/reopen workflows pass;35 broader regressions and six
+targeted read-count/hidden-record tests pass after correcting their observer.
+Work: temp/work/journal-speed-20261028/ and temp/work/input2-20261028/.
+
+**Resolution:** shared prefix startup, checked append destinations, explicit
+strict reader and warm next-run lifecycle verified in generated code. S760IN2
+contains the faster workflow; earlier result images remain unchanged. No claim
+of a physical elapsed-time measurement or recording-guard fix. [Report](../testing/diagnostic-startup-speed-2026-10-28.md).
+
+### BUG-291 — External-input extractor rejects a valid repeated attempt
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-28
+- **Resolved:** 2026-10-28
+- **Reported by:** Returned S760IN1 image
+
+**Repro:** Decode the preserved sixty-record/six-run S760IN1 return. The decoder
+asserted exactly three runs despite the on-disk journal supporting repeated
+attempts; all raw records remained intact.
+
+**Resolution:** Group complete runs into quiet/left/right attempts, retain every
+attempt and expose its verdict plus an explicit latest verdict. Do not erase an
+earlier failure or turn partial groups into success. Nine focused tests pass,
+including failed-first/passed-latest and partial-attempt cases; the actual return
+now decodes both attempts. Independent sixty-record audit verifies all300 frozen
+hashes and rejects eight corruptions.
+
+**Evidence:** docs/condensed/validation/s760-external-input-return-2026-10-28.json;
+raw preservation and decoder tests under temp/work/input1-return-20261028/.
+
+### BUG-290 — Playback reference diagnostic aborts without actionable error details
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** tests
+- **Opened:** 2026-10-27
+- **Resolved:** 2026-10-27
+- **Reported by:** User physical S760PLAY run
+
+**Actual:** Baseline left/right answers are SILENT; the journal ends after starting
+reference case172. The user reports STOPPED SAVE UNCONFIRMED without an error
+code; F1 cannot resume. Full reference playback was not tested.
+
+**Evidence:** docs/condensed/validation/s760-playback-control-return-2026-10-27.json.
+All1,095 frozen files verify; only seven journal sectors change. The exact physical
+error is unavailable. The single-window reference-reader deadline is a confirmed
+implementation limitation and a suspected interruption cause.
+
+**Implementation:** Private S760PLY2 uses the established64-window diagnostic read
+and displays error/block/FDC status on stopping. Ten native flows and64 observed
+wait arguments pass. The completed physical rerun is recorded in the resolution below; no exact original interruption code or SDK playback fix is inferred. Procedure: docs/testing/s760-playback-control2-2026-10-27.md.
+
+**Resolution:** PLY2 physically completes all reference reads and all four listening answers; the user confirms steady tones in both voice-start cases with correct routing. Native failure-screen tests verify error/block details. Ten CRC-valid records, unchanged nonjournal/reference sectors and1,110 frozen hashes verify. Exact original interruption code remains unavailable. Evidence: docs/condensed/validation/s760-playback-control2-return-2026-10-27.json.
+
+### BUG-289 — Standalone playback lacks downstream setup accepted by native audition
+
+**Shared physical playback pass2026-10-28:** S760SDK1 saved return confirms both ordinary SDK190/191 and reference192/193 HEARD, with restoration/self-test Pass194. Ten records,287 frozen hashes and seven corruption controls verify; only2053–2062 changed. Bounded compatibility-profile playback is qualified. Authored replacement and physical duplex/capture remain open. [Evidence](../condensed/validation/s760-sdk-playback-return-2026-10-28.json).
+
+**Shared integration2026-10-28:** optional locally provisioned full profile is invoked by ordinary SDK play/capture/duplex acquisition; full note setup maps channels0/12 or1/13 through the original routing groups. Nine generator tests, exact native public-call bus/PCM/stop/restoration checks and three omission controls pass. S760SDK1 physical acceptance and authored-profile replacement remain pending. [Procedure](../testing/s760-sdk-playback-integration-2026-10-28.md). Status remains IN-PROGRESS.
+
+**Physical compiled-baseline pass2026-10-28:** S760FULL retest records HEARD for all four left/right listening cases200–203 and automatic restoration/self-test Pass204. All ten records,359 frozen hashes and seven corruption controls verify; only journal sectors2053–2062 changed. This validates the full private setup compiled into banked code, without runtime reference reads. Shared public play/duplex integration remains open. The earlier SAVE UNCONFIRMED attempt has no captured error code and is not explained by the successful rerun. [Evidence](../condensed/validation/s760-full-audio-return-2026-10-28.json).
+
+**Complete baseline2026-10-27:** S760FULL compiles all2398 startup and76 note transactions into banked code, including output/mixer setup and live routing updates. Seven native scenarios and four omission controls pass. Physical test pending; this private original-resource baseline does not yet change ordinary SDK defaults or qualify stereo/duplex. User requests full working setup as the baseline, rather than additional omission-first experiments. [Report](../hardware/full-audio-baseline-2026-10-27.md). Status remains IN-PROGRESS.
+
+**PLY3 physical result2026-10-27:** SDK-only left/right are SILENT despite the implicit auxiliary start; reference left/right are HEARD. Ten complete records, unchanged nonjournal sectors,16,387 frozen hashes and seven corruption controls verify. The start transaction is insufficient by itself. Remaining global/mixer/note-mode/activity/routing differences must be isolated with matched voice and pan controls. The right paths use different channels, so no single register or full-program necessity is proven. SDK physical qualification remains failed. [Report](../hardware/playback3-physical-return-2026-10-27.md).
+
+**PLY2 physical result2026-10-27:** Reference without auxiliary start is SILENT on both sides; the same reference plus auxiliary-parameter2=1FFF is HEARD on both. The user explicitly confirms sustained tones and correct left/right routing. All ten records and1,110 package hashes verify; seven corruptions are rejected. The shared SDK now acquires that transaction implicitly for playback voices; clean SDK hardware qualification remains pending. Capture, modulation and the necessity of remaining mixer/global setup remain open. [Evidence](../condensed/validation/s760-playback-control2-return-2026-10-27.json).
+
+**Physical S760PLAY return:** Only baseline left/right SILENT answers completed; reference case172 stopped without a saved result. Do not claim the global/reference profiles failed. Original-OS wave tracing additionally identifies auxiliary-parameter2=1FFF at note start; the private PLY2 comparison isolates that omission. Its native render model ignores this bank, so physical listening remains required. [Procedure](../testing/s760-playback-control2-2026-10-27.md).
+
+**Private playback control2026-10-27:** S760PLAY compares baseline/global/reference startup with sustained left/right tones and confirmed listening answers. Seven mixer reads expose nativeFFFF placeholders; independently decoded byte-preserving updates replace literal word replay. Nine workflows and independent transaction/PCM/stop/restoration checks pass; physical listening pending. This is a private reference experiment, not a completed SDK mixer implementation. [Procedure](../testing/s760-playback-control-2026-10-27.md).
+
+**Careful AUD4 review2026-10-27:** Global TVF/MEQ startup at001F:52B6/523C is also absent from AUD4. Full mixer/per-note routing remains unresolved. No further partial-control disk released. [Review](../firmware/os/audio-qualification-review-2026-10-27.md).
+
+- **Status:** IN-PROGRESS
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-10-27
+- **Reported by:** Task25 amplitude/filter trace requested during physical AUD3 testing
+
+**2026-10-27 implementation:** Shared play/duplex now initializes filter Off,
+amplitude start/companion/update and the active-channel bitmap; stop clears the
+bitmap. AUD4 isolates these changes for physical testing. IC30 program/per-note
+routing remains unresolved, so this does not close the playback defect. The
+independent native PCM expectation changes from gain7FFF to OS-observed7C7A;
+native audition remains a provisional model, not physical amplitude validation.
+
+**AUD4 physical return:** One valid run still reports error7/position86 with
+all256 stereo pairs(-16,-16). Only ten journal sectors changed; all1,542 package
+hashes verify. These controls alone did not resolve the failure. IC30 routing
+and capture completion remain open; no cable fault inferred. See
+[AUD4 evidence](../hardware/audio4-candidate-2026-10-27.md).
+
+**Summary:** Shared playback/duplex setup emits amplitude and pan coefficients
+without the original OS filter/bypass, amplitude start/companion, nonzero
+activity and mixer program/routing sequences. Native PCM qualification passes
+because its audition model deliberately omits those hardware dependencies.
+
+**Repro:** Cold boot exact S760AUD3 and observe physical101000..101041 and
+101800..101C0B. Compare with unchanged OS2.24 loading ROBO_TVF through normal
+UI and receiving program/CC10/note messages. All eight original cases have the
+additional ordered controls. AUD3 emits only16 application writes in this range.
+**Expected:** Public APIs own the complete required standalone playback
+lifecycle; independent acceptance rejects missing controls even if native
+PCM is plausible. Preserve ownership/cleanup and separate analog acceptance.
+**Actual:** No filter/bypass or amplitude companion writes, no amplitude start
+bit or nonzero activity bitmap, no authored downstream mixer program/routing
+commands. IC15 initialization differs from192 of the OS's first200 program
+entries; four pan coefficient writes alone do not reproduce it.
+**Evidence:** [Original playback contract](../firmware/os/original-playback-contract.md)
+and [eight-case audit](../condensed/validation/s760-original-audio-controls-2026-10-27.json).
+Five omitted-control mutations are rejected by the new independent trace
+reducer. This reducer diagnoses original-vs-candidate differences; it is not
+yet integrated production qualification or a shared-BSP fix.
+**Notes:** The native model ignores amplitude command/companion behavior,
+does not gate PCM by the activity bitmap, and auditions pan without executing
+IC30 commands. AUD3 does not enable its optional LPF monitor. Exact silicon
+semantics remain unresolved; do not invent them or import Roland program
+tables into the SDK. Task25.3.5.6 remains open. No generated-instruction defect,
+individual physical cause or cable fault is established. BUG-287/288 retain
+capture failure and ADC model scope.
+
+### BUG-288 — Native ADC accepts incomplete recording setup and position reads
+
+**Bounded integration2026-10-28:** native integral descriptors now use the inclusive upper endpoint and wrap. Unchanged BND1/BND2 reproduce their physical guard failure/pass, and a fresh shared-BSP full witness passes. Other control/selector fidelity gaps remain; full regression verification is pending. Status IN-PROGRESS. [Integration](../testing/s760-recording-integration-2026-10-28.md).
+
+**Hardware/native divergence confirmed2026-10-28:** the exact S760BND2 image records256 words per channel with no markers or guard changes on hardware, while the unchanged native model stops at255/error7 and retains two markers. The physically qualified descriptor shape is now available for bounded native reconciliation. Model remains OPEN. [Pass](../hardware/capture-bounds2-pass-2026-10-28.md).
+
+**Physical bound discrepancy2026-10-28:** BND1's full memory witness identifies one extra write at each channel's programmed upper descriptor, outside the requested256 words. Native ADC instead stops after its inclusive parameter0/1 count and does not wrap. The original-OS endpoint candidate therefore yields255 native frames/error7 and two retained markers; this expected model limitation is not a pass. Keep the model gap open pending bounded, evidence-backed reconciliation. [Report](../hardware/capture-bounds1-return-2026-10-28.md).
+
+**Careful AUD4 review2026-10-27:** Native capture stops at endpoint+1. The protocol oracle repeated BSP endpoint arithmetic instead of independently deriving it. Its boundary qualification claim is withdrawn; hardware completion remains unqualified. [Review](../firmware/os/audio-qualification-review-2026-10-27.md).
+
+**2026-10-27 AUD3 mitigation:** The internal-port/bus oracle adds negative controls
+for missing ADC calibration, paired analog enable and capture-lifetime RAS.
+All eight broken drivers produce plausible native ADC data but fail the
+independent original-OS contract. The native model remains unchanged and OPEN.
+
+**Associated test-harness correction:** The older media regression supplied
+only2,048 external input frames once at capture setup. Those frames expire
+during the new approximately278ms ADC calibration, producing eight captured-PCM
+failures. Its observer now replenishes the normal host PCM endpoint throughout
+capture setup, while retaining exact sample/guard assertions. Negative media
+cases now require their specific expected device failure rather than any MEDIA
+assertion, preventing that input starvation from masking an unrelated mutation.
+
+- **Status:** IN-PROGRESS
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-10-27
+- **Reported by:** Original OS recording trace following S760AUD1 hardware failure
+
+**Summary:** Experimental native ADC writes PCM with enabled mode8 slots at
+44.1kHz without requiring the stock OS's recording controls (`C004=3`,
+`C01C=E008`). Selector writes and reads select the same modeled control;
+low-word reads synchronize a live counter. This permits the mismatched BSP
+sequence to pass native qualification while physical capture remains untouched.
+
+**Repro:** S760AUD1 native ADC workflows pass with the source/executable hashes
+in the [trace evidence](../condensed/validation/s760-original-recording-2026-10-27.json).
+The [original-OS observer](../firmware/os/observers/trace-original-recording.py)
+records the same eleven control writes with ADC enabled/disabled. Original
+position polling reads C240, then low/high with NOPs; BSP polling writes C240
+and reads high/low/high. Inspect `native_wave_monitor_update` and wave register
+read/write handlers in `mame-source/src/mame/roland/s760.cpp`.
+**Expected:** Recording qualification rejects missing required setup and wrong
+position transactions independently of an accommodating native PCM model.
+**Actual:** The model does not check those controls/protocol distinctions. A
+native pass does not distinguish the incomplete BSP from the stock sequence.
+**Evidence:** [Original recording contract](../firmware/os/original-recording-contract.md),
+two unchanged-firmware traces and224 bounded instruction anchors.
+**Notes:** Model fidelity remains open. Exact electrical semantics/timing need
+hardware confirmation; do not invent them to obtain a pass. Link BUG-287 and
+task25.3.5.5. No production model changed during this analysis.
+
+**Mitigation 2026-10-27:** S760AUD2 qualification checks actual register transactions
+and independently decoded helpers against the original OS contract. Five driver
+mutations (record control, record profile, selector access, lower boundary, clock
+latch) still produce a native ADC pass, but each is rejected by this separate
+oracle. The native model and executable remain unchanged; model fidelity stays
+OPEN. [Evidence](../condensed/validation/s760-audio2-native-2026-10-27.json).
+An initial smoke harness supplied ADC too late; continuous earlier feeding fixed
+that test setup. A protected-media screenshot was recaptured after rendering.
+Failed/superseded harness evidence is retained and excluded from the 52 passes.
+
+### BUG-287 — Duplex sampling reports completion with unchanged capture buffers
+
+**S760IN4 physical pass2026-10-28:** ordinary shared capture succeeds across quiet/L-only/R-only rounds after reacquiring wave/profile state. Correct isolated channels,256 frames each, no markers/clipping/guard error and restoration;30 records/307 frozen hashes/nine corruptions verify. BUG-293 fixed; duplex and broader acceptance remain open. [Report](../hardware/external-input4-pass-2026-10-28.md).
+
+**S760IN3 rerun2026-10-28:** sixty records retain both attempts. Latest quiet round passes; L-only and R-only rounds remain constant despite256 reported frames/error0/restoration. User reran after single-input instructions; exact second setup not separately confirmed. Repeated-capture initialization is a hypothesis, not an established cause.306 frozen hashes/eight corruptions and unchanged first-attempt bytes verify; analog gate remains open. [Report](../hardware/external-input3-rerun-2026-10-28.md).
+
+**Shared endpoint integration2026-10-28:** ordinary capture/duplex setup inherits the BND2 endpoint correction. Fresh shared-BSP native witness and immutable BND1/BND2 replays pass. S760IN3 is delivered for quiet/L-only/R-only physical capture with fast startup; analog and duplex gates remain open. Full backend regressions are pending. [Procedure](../testing/s760-external-input3-2026-10-28.md).
+
+**Endpoint candidate physical pass2026-10-28:** S760BND2 reports error0/256 frames, replaces every marker, changes no guards in the full704-word witness and restores memory.24 records/219 frozen hashes/nine rejected corruptions verify. Original-OS endpoint shape is qualified at this extent; production media.c is still unchanged and needs integration plus native/regression verification. Keep IN-PROGRESS. [Report](../hardware/capture-bounds2-pass-2026-10-28.md).
+
+**Exact overrun2026-10-28:** S760BND1 identifies guard418 at word0x101A2 (0x3A32→0x0014) and690 at0x102B2 (0x89C2→0xFFFA), one word after each256-word buffer. All other observed guards are unchanged; capture markers replaced, restoration passes.24 records/366 frozen hashes/eight corrupted variants verify. Isolated BND2 copies the original endpoint shape without changing default BSP; shared integration/native-model work remains open. [Evidence](../hardware/capture-bounds1-return-2026-10-28.md).
+
+**Boundary witness2026-10-28:** S760BND1 saves all704 expected/actual test-region words plus raw capture, allowing exact guard indices/values to be identified. No external source or endpoint change.20 tests and five native workflows pass; an intentionally corrupted variant identifies guard418 exactly and restores memory. Physical return pending. [Procedure](../testing/s760-capture-bounds-2026-10-28.md).
+
+**External-source return2026-10-28:** sixty records preserve two full attempts. The second captures strong unclipped varying audio on both sides, including quiet stage; exact connection sequence is pending clarification. All six report256 frames/error0 and restore scratch. First quiet run meets quiet statistics and all status checks but bad flag1, which the frozen code isolates to an outside-buffer guard failure; exact index/count were not saved. This is meaningful capture evidence, not a safe-buffer/channel acceptance pass. All300 frozen hashes and eight corruption controls verify. [Report](../hardware/external-input-return-2026-10-28.md).
+
+**Capture-only isolation2026-10-28:** user can provide RS-09 audio. S760IN1 removes output voices and records quiet/L-only/R-only input rounds with original4/20 ownership, raw-data/marker/guard/restoration checks and declared channel/contrast thresholds. Six native workflows and16 tests pass; physical return pending. This isolates capture from our unverified duplex assumption without claiming exact source waveform or closing the known-PCM/duplex gates. [Procedure](../testing/s760-external-input-2026-10-28.md).
+
+**Official workflow audit2026-10-28:** two original OS traces establish Sampling resets voices and does not process normal note playback while recording owns4/20. The no-ADC run's later notes follow an early33ms stop; the ADC-modeled run remains recording2.887s with zero note transactions. This does not qualify our simultaneous5/21 playback assumption. User heard no headphone tone, but AUD6's capture-length output is only milliseconds and provides no sustained listening test; no confirmed output-silence cause is inferred. Capture-only external known input is the next isolation; duplex remains open. [Contract](../firmware/os/original-sampling-midi-2026-10-28.md).
+
+**AUD6 physical failure2026-10-28:** API error0/256 frames, eight polls and one backward transition per channel; all capture markers replaced and restoration passes. Raw ranges -20..3/-41..-18 have expected-tone fractions0.002187/0.000095, so the diagnostic correctly fails. Complete ten-record journal,444 frozen hashes and eight corrupted variants verify; only2053–2062 changed. The previous timeout is no longer observed in this run, but meaningful analog capture is unqualified. Duplex output channels1/13 versus previously audible0/12 and input-path setup require isolation; no cable fault is established. [Report](../hardware/audio6-physical-return-2026-10-28.md).
+
+**AUD6 candidate2026-10-28:** shared wait now accumulates bounded per-channel distance across an in-range backward cursor, rejects invalid positions and requires both sides. Four generated-code cases pass, including stalled/invalid/one-side-stalled rejection. AUD6 includes the complete locally provisioned board setup in shared duplex and saves raw PCM plus cursor/guard/restoration data. Native success cannot qualify analog capture; endpoint/allocator semantics remain open, as do BUG-288 model gaps. [Procedure](../testing/s760-audio6-capture-2026-10-28.md).
+
+**AUD5 return2026-10-27:** Error7 remains; reported progress changes to93. Both channels show five backward transitions over59 polls, consistent with bounded wrapping. All256 stereo pairs remain(-16,-16). Independent audit verifies ten journal sectors,2,576 frozen files and nine corruption controls. Completion and flat audio are distinct unresolved problems. [Evidence](../hardware/audio5-physical-return-2026-10-27.md).
+
+**AUD5 diagnostic2026-10-27:** Added saved position statistics to distinguish backward progress from a stall. No endpoint, success-threshold or mixer fix claimed. Sixty native/compiled checks and six independent bus comparisons pass; hardware pending. [Procedure](../testing/s760-audio5-position-diagnostic-2026-10-27.md).
+
+**Careful AUD4 review2026-10-27:** Original descriptor endpoints differ by one word from BSP; wrap-aware completion is absent. Task25.3.5.5 reopened. These gaps do not isolate the physical cause. [Review](../firmware/os/audio-qualification-review-2026-10-27.md).
+
+**2026-10-27 AUD3 return:** Both complete attempts fail with error7 and86 reported
+positions. All256 stereo frames are now constantFFF0/FFF0 (-16/-16), with no
+marker words or test tones. This is near-zero flat data, not proof of valid ADC
+capture or silent physical output. Owned board-control snapshots restore;
+scratch restoration is guest-reported. Twenty independently valid records,
+seven rejected corruptions, only journal2053..2072 changed, all1,264 package
+hashes verified. No cable swap inferred. Broader playback omissions are BUG-289.
+[Returned evidence](../hardware/audio3-physical-return-2026-10-27.md).
+
+**2026-10-27 AUD4 return:** The new downstream-control candidate still times out
+with error7/position86 and all512 sample wordsFFF0. Its ten journal records,
+build identity, unchanged nonjournal media and frozen package verify. Physical
+audio remains failed; the identical raw result does not identify the patchbay
+or mixer as the sole cause. [AUD4 audit](../hardware/audio4-candidate-2026-10-27.md).
+
+**2026-10-27 AUD2 return:** Ten valid records still contain512 marker words5AA5;
+the revised API times out (error7) with87 reported positions. This is not a
+silence recording. All1,180 package hashes and non-journal sectors are unchanged.
+Original CPU-port tracing and service-note page18 identify missing ADC
+calibration, paired analog output controls, internal VCO and audio-lifetime RAS.
+Shared BSP acquisition/release now supplies these controls; AUD3 adds nine
+before/during/after telemetry words. Twenty audio checks including61 lifecycle
+assertions pass. Physical acceptance remains pending; no causal cable claim.
+[Return/context evidence](../hardware/audio2-physical-return-2026-10-27.md).
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Resolved:** 2026-10-29
+- **Opened:** 2026-10-26
+- **Reported by:** Task 25.1.4.15 implementation review
+
+**Summary:** The new duplex API reports completed capture on hardware while
+the capture buffers retain their prefilled marker. Original-OS tracing identifies
+missing recording setup and a mismatched progress-read protocol in the BSP.
+
+**Initial ownership defect (2026-10-26):** The original public play/capture APIs both exclusively own slots4/20;
+calling capture while playback is active returns BUSY. They cannot implement the
+requested physical analog loopback. Their exclusive behavior is intentional;
+the initial defect was the missing simultaneous BSP operation required by this workflow.
+
+**Repro:** Start `s760_audio_play`, then call `s760_audio_capture` on disjoint buffers.
+The retained media fixture observes BUSY. Reusing the same slots would overwrite
+playback configuration, so removing the guard is insufficient.
+**Expected:** Explicit simultaneous operation with disjoint buffers/resources,
+bounded completion, shared-owner exclusion, cleanup and preserved caller clock.
+**Actual:** No simultaneous operation in the prior BSP. New `s760_audio_duplex`
+uses playback5/21 and capture4/20; native and physical qualification are separate.
+**Evidence:** `tests/toolchain/test_bsp_media.py`, new
+`tests/toolchain/test_audio_diagnostic.py`; runs under `temp/work/audio-20261026/`.
+**Native qualification 2026-10-26:** 12 audio checks and35 retained media/combined/
+SDK regressions pass. Actual speaker PCM and independent injected ADC checks,
+guarded scratch restoration, wrong channels/silence/frequency, short deadline,
+no-write controls and stop/reset/close with nondefault clock restoration pass.
+The overlapping-slot mutation is rejected even with correct injected ADC.
+Candidate: `compiler/dist/s760-audio-20261026/S760AUD1.IMG`;
+[durable evidence](../condensed/validation/s760-audio-native-2026-10-26.json).
+**Physical return 2026-10-27:** All512 captured words remain the prefilled5AA5
+marker despite the API reporting success/256 frames. The diagnostic correctly
+saves Fail. Independent CRC/build/sequence/raw-data checks pass; only journal
+2053..2062 changes. Guest-reported restoration succeeds. The intended first-pair
+jack assignment is correct, but actual patchbay routing remains unverified.
+**Original OS comparison:** The BSP omits recording controlC004=3/profileE008,
+uses different boundary parameters and writes the position selector where the
+OS reads it. Clock selection also omits the statically decoded latch pulse.
+The native ADC model accepts incomplete setup (BUG-288). These are confirmed
+sequence discrepancies; their individual contribution to hardware failure is
+not yet established. [Physical evidence](../hardware/audio-physical-return-2026-10-27.md);
+[recording contract](../firmware/os/original-recording-contract.md).
+**Corrected candidate 2026-10-27:** Shared BSP setup, clock latching, preceding-word
+recording boundary, protected selector/low-high transactions and stop/reset/close
+cleanup now follow the original contract. Ordinary callers inherit the setup;
+solo APIs also lazily initialize the engine. All 52 audio/media/combined/SDK
+checks pass, including 30 guest lifecycle assertions and five permissive-model
+negative controls. The native model was not changed. S760AUD2 build
+`87e4147bf7daf1923a978c2653fad870` is packaged and checksum-verified on K:.
+[Procedure](../testing/s760-audio2-diagnostic-2026-10-27.md),
+[evidence](../condensed/validation/s760-audio2-native-2026-10-27.json).
+Physical task25.4.3 remains open until a new raw-PCM return establishes actual
+recording. No CPU instruction defect or cable fault is established.
+
+**2026-10-28 FIN1 combined hardware rerun:** Quiet, external-left and
+external-right captures pass. Duplex captures256 frames with error0 and
+restoration, but only low-level PCM (-7..20 L,-22..6 R) and no qualifying tone.
+Playback is separately confirmed; duplex versus physical routing remains
+unresolved. See [combined rerun](../testing/s760-final-rerun-2026-10-28.md).
+Simultaneous playback/capture was not previously physically qualified.
+
+**Focused candidate2026-10-28:** S760TWO1 isolates the two remaining tests.
+Duplex has a three-second startup exposure before capture; DMA adds original
+status/settling and shared ownership plus persistent progress. Native27 checks
+pass; physical result pending. No cause or hardware fix is inferred from the
+native model. [Procedure](../testing/s760-two-failures-2026-10-28.md).
+
+**Physical2026-10-28:** The first S760TWO1 output1/2 capture establishes
+simultaneous wanted tones (energy fractions0.996645/0.987398), zero capture
+error,256 frames and restoration1. The3/4 comparison is noise. BUG-298 fixes a
+known false crossing criterion; however the old audio_bad flag also aggregates
+guard/ownership state, which cannot be separately recovered from this return.
+Keep this bug open for complete guard acceptance and supported profile scope;
+do not repeat or discount the established tone evidence.
+[Independent audit](../hardware/duplex-dma-physical-2026-10-28.md).
+
+**2026-10-29 isolated guard candidate:** S760DUP1 omits DMA/MIDI/system
+retests and logs separate schema4 guard/ownership status alongside raw PCM,
+restoration and stable counts. Twelve native checks pass; exact new image
+is on K:, with18 earlier images preserved. Physical return is still needed to
+close the guard component. See docs/testing/s760-duplex-guard-2026-10-29.md.
+
+**Resolution2026-10-29:** S760DUP1 independently confirms256 frames/error0,
+separate guard/ownership0, full scratch restoration and wanted tones with16/32
+stable crossings. Ten records change only occupied journal sectors;668 frozen
+hashes and eight corruption controls verify. This closes the bounded declared
+audio defect, not an authored distributable profile/arbitrary configuration.
+Earlier failures remain retained.
+[Physical pass](../hardware/duplex-guard-physical-pass-2026-10-29.md).
+
+### BUG-286 — Audio output-count documentation double-counted shared jacks
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** docs
+- **Opened:** 2026-10-26
+- **Resolved:** 2026-10-26
+- **Reported by:** User correction during audio-test cable setup
+
+**Summary:** The maintained audio hardware note said four individual outputs
+were additional to stereo outputs. That also led to an unnecessary cable question.
+**Repro:** Compare the former output-count paragraph with the rear-panel drawing
+in `manuals/ROLAND_S-760_SERVICE_NOTES.pdf`, printed page2.
+**Expected:** Four analog output jacks total: Stereo Out1 L(MONO)/R doubles as
+individual1/2; Stereo Out2 L/R doubles as individual3/4.
+**Actual:** The text counted the stereo pair separately.
+**Evidence:** Original service-note drawing, checked visually 2026-10-26; user
+confirmed output1 to input1 and output2 to input2.
+**Resolution:** Corrected [audio hardware reference](../hardware/roland-dsp-asic-and-tvf-architecture.md)
+and used explicit OUTPUT1/OUTPUT2 labels in the diagnostic. Existing wiring is appropriate.
+
+### BUG-285 — Unsolicited BlueSCSI eject events during SYS2 reads
+
+- **Status:** OPEN
+- **Severity:** S3
+- **Area:** hardware
+- **Opened:** 2026-10-26
+- **Reported by:** SYS2 target log and user confirmation that BlueSCSI was untouched
+
+**Summary:** BlueSCSI Pico2/W firmware 2026.08.17-rel reports button 2 events and
+opens/closes ID 3's CD image during SCSI reads. The user confirms no physical
+button was pressed. Pin state, attached controls and firmware handling have not
+been isolated; this is not evidence of a compiler instruction error.
+
+**Repro:** S760SYS2 build a7fe42e0a3b4392b302870f35d0a0533 with the preserved
+BlueSCSI config. Six button 2 events appear during 32 commands; three open events
+coincide with the target-processing timeouts tracked in BUG-282.
+**Expected:** Media stays selected unless the user or an explicit command changes it.
+**Actual:** Button reports trigger CD reopen work without user input.
+**Evidence:** [Target log correlation](../condensed/validation/s760-systems2-bluescsi-log-2026-10-26.json),
+raw logs/config in `temp/work/systems2-physical-20261026/bluescsi/`; direct user
+confirmation 2026-10-26. All writes remained on ID 5 and both scratch hashes restore.
+**Notes:** Keep this separate from the BSP deadline correction. Check physical
+button handling and automatic assignments; do not infer a specific wiring or
+firmware defect yet. SYS3 initially retains the card config for a controlled
+comparison. [BlueSCSI button documentation](https://bluescsi.com/docs/Buttons).
+
+**SYS3 follow-up 2026-10-26:** Seven button 2 events remain with the identical
+card configuration. Four reopen operations take 49–50 ms; all 44 commands now
+reach GOOD/message/bus-free without command-phase resets. Both scratch disk
+hashes match baseline. The longer BSP deadline tolerates these pauses but does
+not resolve their source. Keep OPEN. [Physical report](../hardware/systems3-physical-qualification-2026-10-26.md).
+
+### BUG-284 — SCSI negative-control mutation uses a stale source marker
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-26
+- **Resolved:** 2026-10-26
+- **Reported by:** SYS2 retained media regression run
+
+**Summary:** `scsi-dma-latch` fault injection stopped with ValueError before
+execution after the production FIFO rewrite removed its comment anchor.
+
+**Repro:** `test_media_observers_reject_wrong_device_data[scsi-dma-latch]` in
+`tests/toolchain/test_bsp_media.py` with the first SYS2 source revision.
+**Expected:** Run the intentionally wrong IC4 data path and reject its result.
+**Actual:** The mutation could not find the old source substring.
+**Evidence:** `temp/work/systems2-20261026/regressions.xml` and `regressions.log`;
+34 other checks passed. The replacement now identifies the complete data-stage
+register setup, preserving the real status/cleanup code.
+
+**Resolution:** The corrected negative-control build runs and is rejected by the
+independent media oracle. All35 media/integrated/installed-SDK regressions pass
+in `temp/work/systems2-20261026/regressions-final.xml`. The failed initial run is
+retained in the frozen SYS2 test evidence; the assertion was not weakened.
+
+**Reopened2026-10-26:** SYS3 changes the status wait helper; the remaining end
+anchor again fails before executing the negative test.34 other regressions pass.
+The end anchor now uses diagnostic stage5, retaining the real processing wait,
+status and cleanup. The original failed XML/log are retained in
+`temp/work/systems3-20261026/regressions-final.*`.
+
+**Requalified 2026-10-26:** All 35 media/integrated/installed-SDK checks pass in
+`temp/work/systems3-20261026/regressions-verified.xml`, including execution and
+rejection of the wrong DMA data path. The failed run and corrected final run are
+both frozen in the SYS3 package. The final image also passes nine candidate
+scenarios and six delayed-MMIO checks; no acceptance assertion was weakened.
+
+### BUG-283 — Scratch image names select the wrong BlueSCSI sector size
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** disk
+- **Opened:** 2026-10-26
+- **Resolved:** 2026-10-26
+- **Reported by:** User-provided physical BlueSCSI SD card L:
+
+**Summary:** `HD40_600MB.hda` and `HD50_600MB.hda` were autodetected as
+600-byte-sector images. The label after the underscore is parsed as block size.
+
+**Repro:** Boot BlueSCSI Pico2/W firmware2026.08.17-rel with the preserved
+configuration and those root filenames. `log.txt` explicitly reports block600
+for IDs4/5. Both files have629194752 bytes.
+
+**Expected:** 512-byte-sector scratch hard disks.
+**Actual:** The names override the expected default; this is distinct from
+BUG-282, which fails before any capacity response or scratch write.
+
+**Evidence:** [Physical record](../condensed/validation/s760-systems-physical-return-2026-10-26.json).
+Original config/logs/inventory retained under temp/work/systems-physical-20261026.
+[BlueSCSI filename specification](https://bluescsi.com/docs/Usage).
+
+**Resolution:** Renamed only the user-authorized disposable scratch images on L:
+to `HD40_512 600MB.hda` and `HD50_512 600MB.hda`. Both retain SHA256
+04b88a995691af20008060067ce64885a6292f95f1f2aa34a858cb7491e1da91.
+No formatting, content edits or unrelated configuration changes. Subsequent
+SYS2 and SYS3 raw READ CAPACITY responses confirm 512-byte blocks and
+629,194,752-byte capacities at both IDs; the whole-image hashes still match.
+
+### BUG-282 — SCSI completion remains unreliable after FIFO and ACK corrections
+
+- **Status:** IN-PROGRESS
+- **Severity:** S2
+- **Area:** disk
+- **Opened:** 2026-10-26
+- **Reported by:** User's S760SYS1 physical return and BlueSCSI SD debug log
+
+**Summary:** The SYS1 public BSP used PSNS DATA IN for every FIFO read instead of
+SSTS readiness, dropped ACK without observing REQ release, and omitted the ROM's
+selection timeout registers. SYS2 corrects these but its target-processing
+deadline expires during the observed BlueSCSI CD reopen. SYS3 extends that bound
+and now passes physically. The native direct-data model's timing gaps remain open.
+Resetting the SPC chip alone is not target transaction completion.
+
+**Repro:** S760SYS1 build99805329bbe4fafb5ef960164a6e94c9 on the GB-6-patched
+S-760 with the actual BlueSCSI card. ID0 returns TIMEOUT7; IDs1..6 return SHORT13.
+The first target log records all36 INQUIRY bytes and GOOD, then a watchdog timeout
+waiting in STATUS. Later errors cannot establish individual target behavior.
+
+**Expected:** Drain FIFO, complete status/message REQ/ACK and bus-free handshakes;
+report valid target information or bounded, correctly classified failure.
+**Actual:** Seven SCSI cases fail while all fourteen preceding cases pass.
+No authorized SCSI scratch write is reached. Full task25 remains open.
+
+**Evidence:** [Physical record](../condensed/validation/s760-systems-physical-return-2026-10-26.json).
+The exact old source and nine model passes remain in compiler/dist/s760-systems-20261026.
+[Controller reference driver](https://raw.githubusercontent.com/NetBSD/src/trunk/sys/dev/ic/mb89352.c).
+
+**Notes:** Fix the shared BSP and test asynchronous FIFO/ACK behavior independently
+of the current synchronous native model. A new native pass alone will not close
+physical SCSI qualification or the native model discrepancy.
+
+**Implementation 2026-10-26:** SYS2 public APIs now use FIFO readiness, programmed
+transfer84, delayed REQ/ACK completion, the IC15 selection count and bounded bus
+recovery. Eleven delayed-MMIO scenarios pass; restoring each of three old
+behaviors is rejected. Nine exact-image native scenarios pass with extended
+version2 transport telemetry. The native model is unchanged. Physical25.4.2.2
+and this bug remain open pending the returned candidate and model reconciliation.
+
+**Physical follow-up2026-10-26:** [SYS2 evidence](../condensed/validation/s760-systems2-physical-return-2026-10-26.json)
+preserves two runs. Run2 has18 passing verdicts and three timeouts, all at transport
+stage5 after the complete data count: IDs1/3 sector-zero reads and ID5 LBA31
+scratch readback. PSNS09/SSTS85/INTS10/SERR00 and TC0 show DATA IN, no REQ/ACK,
+empty FIFO and completed controller transfer, without captured SCSI status.
+ID5 LBA8 passes; LBA31's pattern CRC matches despite timeout; both touched sectors
+restore with matching CRCs. Actual capacities now decode and IDs2/4/6 stable reads
+pass. The one-window phase deadline is a latency hypothesis, not a confirmed
+root cause. The actual BlueSCSI debug log is requested. Physical25.4.2.2 and the
+native asynchronous-model obligation remain open; no error is suppressed.
+
+**Target log2026-10-26:** [Correlated BlueSCSI evidence](../condensed/validation/s760-systems2-bluescsi-log-2026-10-26.json)
+places all three timeouts during an ID3 CD reopen triggered by reported button2
+events. Reopening takes49ms; our reset occurs31ms after each event. The driver
+now gives CDB-to-data/data-to-status processing a bounded32-window allowance,
+accumulating16-bit timer deltas. Delayed status is not assumed successful,
+short handshakes remain bounded, and no command is silently retried. The new
+host model tests read/write completion across timer wrap, delayed CHECK, excessive
+delay, stopped-clock termination and recovery. Actual card hashes confirm both
+whole scratch files restored. Why the button events occur remains unresolved;
+the card config is unchanged. SYS3 physical and native-model acceptance remain
+open. This updates the earlier latency hypothesis using independent target data.
+
+**Physical qualification 2026-10-26:** [SYS3 return](../condensed/validation/s760-systems3-physical-pass-2026-10-26.json)
+passes all 21 bounded cases. All six attached targets return correct capacity and
+stable sector-zero data matching the actual card. ID 5 passes save/write/read/
+restore at LBAs 8, 31, 32 and 1,228,895. Independent target log review verifies
+44 commands, eight authorized writes, GOOD/message/bus-free completion and no
+command-phase reset. Both complete scratch image hashes match baseline.
+Seven unsolicited button events persist (BUG-285); the target completes after
+49–50 ms reopen pauses. Physical 25.4.2.2 closes. Keep this bug IN-PROGRESS solely
+for the unresolved native asynchronous FIFO/REQ/target-processing model gap;
+host contract tests do not fix that model.
+
+### BUG-281 — Native ID4 discovery and hard-disk loading disagree
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-29
+- **Severity:** S3
+- **Area:** disk
+- **Opened:** 2026-10-26
+- **Reported by:** Task25 systems-diagnostic source audit
+
+**Summary:** Native image discovery recognizes `HD40_512.img`, but the ID4
+attachment path only calls `scsi_load_device_image` for `MO40_512.img` with
+device type7. The user's BlueSCSI configuration has an ID4 hard-disk image.
+
+**Repro:** Inspect `s760.cpp` discovery around line204 and loading around
+line3990. Supplying the discovered HD40 name does not reach a matching ID4
+hard-disk load call. This is source-level evidence; no physical failure is claimed.
+
+**Expected:** A supported discovered hard-disk filename attaches at the same
+SCSI ID with the appropriate device type and block size.
+**Actual:** Only the MO filename is attempted for ID4.
+
+**Evidence:** `mame-source/src/mame/roland/s760.cpp`, discovery and
+`scsi_load_device_image` calls. Task25 systems procedure records the limitation.
+
+**Resolution:** Updated `s760_sound_device::populate_factory_waveforms()` and
+`s760_state::scsi_init_devices()` in `mame-source/src/mame/roland/s760.cpp` so
+SCSI ID 4 loads `MO40_512.img` or `RM40_512.img` with device type `7` (MO) and
+falls back to `HD40_512.img` or `HD4.img` with device type `0` (Direct Access
+hard disk, 512-byte blocks), extended `compiler/s760_startup_probe.py` to allow
+those ID 4 fixture filenames in `scsi_media`, and verified all four filenames on
+the rebuilt native emulator via `test_id4_hd40_and_mo40_attachment` in
+`tests/toolchain/test_bsp_media.py` (`temp/work/fix-bugs-20261029/bug281-299-regression.xml`).
+
+### BUG-280 — Combined diagnostic observer did not finish the protected-media case
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-26
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-26
+- **Reported by:** `tests/toolchain/test_integrated_diagnostic.py`, write-protected native control
+
+**Summary:** The new combined observer handled an inner core/IRQ stop on every
+following frame, repeatedly resetting its exit counter. The guest had correctly
+refused the write, but native qualification could not complete.
+
+**Repro:** Run `test_integrated_controls` with `protected=True` against the
+combined authored candidate in headless native MAME. The pre-fix observer exports
+the unchanged disk repeatedly, then the host reaches its 240-second timeout.
+
+**Expected:** Export once, finish observation and verify that no journal record
+or media byte changed.
+
+**Actual:** Final screens and exports exist, but observation does not finish.
+This is an observer-control error, not a guest floppy failure.
+
+**Evidence:** Original failing run under
+`temp/work/integrated-20261026/pytest/test_integrated_controls_scena1/run/`.
+
+**Resolution:** Added a one-shot `not exported` guard to the terminal branch.
+The focused native protected-media regression now finishes and verifies error
+12, no test start, no write-DMA arm and an unchanged image. The protocol check
+also models the existing BSP's early SENSE DRIVE STATUS refusal correctly.
+Command: `python -m pytest tests/toolchain/test_integrated_diagnostic.py -k scenario1 -q`.
+Result: 1 passed, 14 deselected; JUnit is preserved at
+`temp/work/integrated-20261026/protected-regression2.xml`. No guest or native
+emulator behavior changed. The final package's controls are recorded in
+[combined qualification](../condensed/validation/s760-integrated-native-2026-10-26.json).
+
+### BUG-279 — Core diagnostic missed one bank return path
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-25
+- **Reported by:** Task25.1.4.12 deliberate bank-result fault
+- **Fixed:** 2026-10-25
+
+**Repro:** The initial core native suite changed A-bank's terminal result from
+`+11` to `+12`, but its two recursive calls both terminated in B-bank. The guest
+and independent host result checks correctly accepted their unchanged outputs;
+the required fault-detection assertion failed (8 passed, 1 failed).
+
+**Expected:** Both terminal branches participate in the bounded bank case, and
+the deliberate A-bank fault produces a saved Fail.
+**Actual:** A-bank terminal branch had no coverage. This was a pre-delivery test
+coverage defect, not evidence of a compiler or physical hardware fault.
+**Change:** Add an indirect zero-depth A-bank call and independently check its
+result, the updated A/B visit counts, and the actual fetch-context trace.
+**Verification:** All36 focused regression tests pass. The bank mutation now
+produces a saved Fail for test134 at index2. Exact delivery boots with both ROMs
+produce five Pass cases and eight independently observed bank visits. The native
+error-screen observer was also given time to finish rendering before capture;
+protected media and both delivery boots pass after that observer-only adjustment.
+**Evidence:** Initial failure: `temp/work/core-20261025/pytest-results.xml`.
+Final checks: [core native qualification](../condensed/validation/s760-core-native-2026-10-25.json).
+This closes the test-coverage defect; physical core qualification remains pending.
+
+### BUG-278 — Promoted wave helper labels collide with the legacy diagnostic
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-25
+- **Resolved:** 2026-10-25
+- **Reported by:** SDK promotion legacy-overlay regression
+
+**Repro:** Build the legacy overlay profile after adding `compiler/bsp/wave.asm`
+alongside `overlay_init.asm` and `overlay_word.asm`. The linker reports duplicate
+exported labels such as `wave_init_slot` and `word_address`.
+
+**Expected:** Public BSP and historical diagnostic helpers can coexist.
+**Actual:** Fourteen internal branch labels retained shared names on extraction.
+**Resolution:** Namespace all fourteen BSP branch labels and update the deliberate
+negative-control mutations. A fresh legacy build/cold boot passes four calls and
+restoration. The installed SDK candidate and public API regressions are recorded
+in docs/testing/s760-sdk-wave-promotion-2026-10-25.md. No old disk image was changed.
+
+
+### BUG-277 — Wave-memory caller control missing from the authored probe
+
+- **Status:** IN-PROGRESS
+- **Severity:** S2
+- **Area:** core
+- **Opened:** 2026-10-25
+- **Reported by:** Original OS caller audit after physical V6 failure
+
+**Summary:** The overlay reproduces word-port and initialization sequences but omits the original caller's clearing of F000 bit3, wired as IC20 PA3 RAS_CNT. The native wave model accepts data with either state.
+
+**Repro:** Read-only cold boot of original S760224.IMG and exact S760OV6 with the GB-6 IC15 and frozen native executable identified in the evidence record. Compare actual wave-port operations and F000 state.
+**Expected:** Establish the full supported memory-access context and preserve unrelated latch/CPU state; ultimately own this in the BSP API.
+**Actual:** Original003B:6F90 clears bit3 before6FE1/7169/71FE. All103780 observed memory-data operations have it low. V6 has it high in all320 word transactions despite native Pass. Physical V6 saves a Fail with no execution; a causal link remains unproven.
+**Evidence:** docs/condensed/validation/s760-wave-caller-context-2026-10-25.json; docs/firmware/os/wave-host-memory-contract.md. Original service schematic p18 labels PA3 RAS_CNT; p19 routes it into row-address control circuitry.
+**Native candidate:** S760OV7 clears/restores only bit3 and logs gate telemetry. Exact-image stock/GB-6 runs, ten native controls and three host checks pass; an independent bus observer rejects skip-ras despite model Pass. Caller selectors/stack/IRQ are checked; every tested error path restores the gate before journal IO. See docs/condensed/validation/s760-wave-overlay-ras-native-2026-10-25.json.
+**V7 physical:** Returned image7e6984e5... contains a valid Pass matching IMG_0741/0742:46 compiled bytes recovered exactly, four correct CPU-RAM calls, zero mismatches and target restoration. Gate telemetry D9/D1/D9, caller-state error0; only log sectors2053/2054 changed. Evidence: docs/condensed/validation/s760-wave-overlay-v7-physical-pass-2026-10-25.json. This supports the corrected caller context in the tested combination, without establishing complete electrical behavior.
+**SDK integration:** `s760_wave_transfer` now implicitly acquires/restores bit3 per transfer, including timeout, and preserves other bits. Ordinary C/C++ clients pass the independent bus/state oracle; missing-gate and selector-churn controls remain mandatory. See docs/testing/s760-sdk-wave-promotion-2026-10-25.md.
+**V8 physical:** The exact public-API image passes: three C and two C++ transfers, twenty rejected requests, zero caller/gate errors, exact 128-byte readback, four correct CPU-RAM calls and target restoration. Final gate telemetry is D9/D1/D9; only journal sectors 2053/2054 change. Evidence: docs/condensed/validation/s760-sdk-wave-physical-pass-2026-10-25.json. Task 25.3.5.2 is complete.
+**Next:** BSP ownership is physically qualified for this bounded path. Keep IN-PROGRESS for the native RAS_CNT model that still accepts the omitted-gate control; retain the independent protocol oracle until model behavior is supported and verified.
+
+
+### BUG-276 — Missing original-OS wave initialization in authored runtime path
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-25
+- **Severity:** S2
+- **Area:** core
+- **Opened:** 2026-10-25
+- **Reported by:** V4 data analysis and original OS startup review
+
+**Repro:** Boot authored wave diagnostic directly through IC15. Media open resets/stops devices but does not execute the normal OS001F:5150..523B wave-initialization block.
+**Expected:** Establish the required supported hardware subsystem state before wave host access, with qualified defaults eventually owned by startup/BSP rather than application boilerplate.
+**Actual:** IC15 sets C006=64. Normal OS sets60, programs global settings and32 parameter banks, then restores64. Original bytes and680 ordered native writes confirm this sequence; authored V1..V4 omit it. V4 physically reads only0/FFFF and a shifted block, not the written code. Whether initialization fixes that failure remains unproven.
+**Evidence:** docs/condensed/validation/s760-wave-initialization-contract-2026-10-25.json and s760-wave-overlay-v4-physical-failure-2026-10-25.json.
+**Native candidate:** S760OV5 includes the complete bounded680-write wave block with tested-caller state preservation. Stock/GB-6, eight controls, exact ordered-write capture and an omitted-init oracle pass. PIO and raw snapshots are unchanged. The returned V5 image still fails all64 verification words; see docs/testing/s760-wave-overlay-init-2026-10-25.md.
+**V5 physical:** All64 readback words mismatch, first index0 FFFF/0000, calls0/restoration0. Initialization alone is insufficient; no physical fix is claimed. Evidence: docs/condensed/validation/s760-wave-overlay-v5-physical-failure-2026-10-25.json.
+**V7 physical:** The complete tested combination now passes after adding RAS_CNT acquisition/restoration, with this680-write initialization retained. That qualifies the bounded diagnostic combination, not the necessity of each individual initialization register write; no physical omit-init control was run. See docs/condensed/validation/s760-wave-overlay-v7-physical-pass-2026-10-25.json.
+**SDK integration:** The first valid foreground `s760_wave_transfer` under a media owner now establishes the680-write sequence automatically. Invalid requests and active audio are rejected first. Ordinary C/C++ calls, once-per-owner initialization and an omitted-init oracle pass natively; docs/testing/s760-sdk-wave-promotion-2026-10-25.md.
+**Resolution:** Default `s760_wave_transfer` now owns lazy first-use initialization. The exact S760OV8 installed-SDK image passes physically through ordinary C and C++ clients: 3/2 transfers, 20 rejected requests, zero state errors, exact content, four correct results and target restoration. Native qualification independently confirms the ordered 680-write initialization and invalid-request behavior. Evidence: docs/condensed/validation/s760-sdk-wave-physical-pass-2026-10-25.json; task 25.3.5.2 complete. Broader sound/playback initialization, repeated physical reopen, capacity and individual register necessity remain outside this bounded fix.
+
+
+### BUG-275 — Wave word-PIO readback differs on physical hardware
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-25
+- **Severity:** S2
+- **Area:** core
+- **Opened:** 2026-10-25
+- **Reported by:** User / IMG_0733/0734 and returned S760OV3
+
+**Repro:** S760OV3 SHA2561aed5d81852f334a3c06870db21322f65cdbd552661466370ce7941c95222a94, physical S-760/GB-6/Gotek setup. Use F1 to run the128-byte scratch test.
+**Expected:** Original-derived word-PIO stores/retrieves exact arbitrary instruction bytes and preserves neighboring words before any execution.
+**Actual:** Valid saved Fail, error40(hex0028) at stage3, calls0, restoration comparison1. The return55a561fb... matches all non-log bytes and only2053/2054 changed. Initial/expected/readback bytes were not included in the old payload, so alignment, ignored writes or incorrect port semantics cannot be distinguished. The native missing-dummy-read control also causes error40, but that similarity is not a diagnosis of silicon behavior.
+**Evidence:** docs/condensed/validation/s760-wave-overlay-v3-physical-failure-2026-10-25.json.
+**Native diagnostic:** S760OV4 preserves428-byte initial/expected/pre-cleanup readback evidence and first mismatch metadata. Both ROMs, seven controls and independent snapshot/shifted-read checks pass. PIO sequence is unchanged; physical mismatch is not claimed fixed. See docs/testing/s760-wave-overlay-detail-2026-10-25.md.
+**V4 physical data:**46 mismatches, index7 expectedFFFF/got0000, calls0/restoration0. InitialFFFF run7..42 becomes17..52, an exact ten-word cyclic shift in this64-word window; no authored code words are present. This is a captured relation, not an identified FIFO mechanism. Missing OS initialization is BUG-276, an evidence-backed candidate dependency rather than a proven cause.
+**V5 physical:** Error0028/stage3,64 mismatches, first index0 FFFF/0000, calls0/restoration0; only reserved log sectors change. Adding680-write initialization did not fix readback. See docs/condensed/validation/s760-wave-overlay-v5-physical-failure-2026-10-25.json.
+**V6 physical:** Single-mapping helper still fails:51 mismatches, first index2 expected0000/gotFFFF, calls0/restoration0; initial/readback only0000/FFFF, no authored program words. Valid Fail matches IMG_0739/0740; only2053/2054 changed. Evidence: docs/condensed/validation/s760-wave-overlay-v6-physical-failure-2026-10-25.json. Fewer mismatches is not improvement because initial data differs.
+**Resolution:** S760OV7 adds the audited F000 bit3/RAS_CNT acquisition/restoration while retaining V6's word transactions and680-write initialization. The preserved physical return7e6984e5... validates a completed Pass matching IMG_0741/0742: all128 bytes match the PC-reconstructed expectation, the46-byte routine matches the packaged binary, four calls at CPU RAM39A6 return8835/7669/9C32/1234, target restoration succeeds and gate telemetry is D9/D1/D9 with state error0. Only reserved sectors2053/2054 changed. Pristine SHA2567c520f61f911d34db2430bfc7656f75e83d9ad59fceb66307770d841b6876f81; docs/condensed/validation/s760-wave-overlay-v7-physical-pass-2026-10-25.json. This closes the bounded PIO diagnostic defect/task25.2.8. It does not close generic DMA BUG-273, ordinary SDK promotion25.3.5, BUG-276/277, capacity/aliasing or playback qualification.
+
+
+### BUG-274 — Overlay status appears over the Roland boot display
+
+- **Status:** FIXED
+- **Severity:** S4
+- **Area:** ui
+- **Opened:** 2026-10-25
+- **Reported by:** User / IMG_0730
+- **Resolved:** 2026-10-25
+
+**Repro:** Boot S760OV2 SHA256b84bd81dbe241dbcd7b7b130de44151fa0390e3bf3725ed7a95f59e1a37929a3 on the physical GB-6/Gotek setup.
+**Expected:** Initial journal progress uses LCD until authored CRT initialization; subsequent status appears in owned CRT layout.
+**Actual:** WAVE OVERLAY JOURNAL SCAN is drawn over the still-visible Roland logo/countdown. The application calls screen()/line() before diag_crt_pattern(). Clearing38 characters from column2 also erases the right border at column39.
+**Evidence:** docs/condensed/validation/s760-wave-overlay-v2-physical-failure-2026-10-25.json.
+**Native candidate:** S760OV3 gates CRT writes until initialization and preserves interior border. Stock/GB-6 observers detect zero authored pre-initialization VDP writes. Physical visual confirmation remains pending.
+**Public library candidate (2026-10-25):** `s760_console_open` now clears owned graphics/text before drawing, preserves the font/timing and writes only inside its border. The independent observer rejects deliberate early text and font corruption. The ordinary C/C++ S760UI1 example exercises default and checked paths. See docs/testing/s760-sdk-console-promotion-2026-10-25.md and its compact native record. The user did not observe the earlier OV3 startup, so no physical visual pass is inferred from subsequent overlay results.
+**Resolution:** The exact S760UI1 public-API return validates automatic/operator Pass, boot-selected GB-6, both display observations and zero retries. The user directly confirmed the watched cold boot: "Yes, startup was clean." Only journal sectors2053/2054 changed. This closes the startup ownership defect for the tested GB-6/Gotek/CRT path; no physical result for other controller profiles is inferred. Evidence: docs/hardware/sdk-console-physical-qualification-2026-10-25.md; docs/condensed/validation/s760-sdk-console-physical-pass-2026-10-25.json. Task25.3.5.4 complete; parent promotion, timing and DMA/model work remain open.
+
+### BUG-273 — CPU-to-wave DMA does not complete on physical hardware
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** core
+- **Resolved:** 2026-10-28
+- **Opened:** 2026-10-25
+- **Reported by:** User / physical S760OV2 run
+
+**Repro:** S760OV2 image b84bd81d... on the same physical S-760/GB-6 IC15/Gotek setup. Initial wave read returns success; first wave write fails.
+**Expected:** Transfer count reaches zero, bytes verify, scratch restores and journal remains usable.
+**Actual:** TEST0007 timeout at BAD0002, CALL0000, REST0000. Result logging then fails reading LBA0806 with R0=40/R1=10/R2=00 and DMA0200 remaining. Returned image8d797c16... has only Start record2053. No code executes and no restoration is established. The native DMA handler completes BC/A7 synchronously and does not model board arbitration/read-ack behavior.
+**Evidence:** docs/condensed/validation/s760-wave-overlay-v2-physical-failure-2026-10-25.json. Original OS005A:7113/7401 reads011D before starting and after count completion; the BSP substitutes writes of zero. Exact side effects and whether this explains the physical fault remain unproven.
+**PIO isolation:** Native stock/GB-6 overlay passes with original-derived word PIO, including missing-dummy-read and timeout controls. This is a workaround isolating storage/execution, not a fix for generic BC/A7 DMA. See docs/testing/s760-wave-overlay-pio-2026-10-25.md.
+**Next:** Keep DMA unqualified; isolate the small storage/overlay experiment using original000F:3C78..3CD1 word-PIO sequence. Do not silently tune native DMA or claim physical pass. General DMA diagnosis remains open after a PIO workaround.
+
+
+**Focused candidate2026-10-28:** S760TWO1 isolates the two remaining tests.
+Duplex has a three-second startup exposure before capture; DMA adds original
+status/settling and shared ownership plus persistent progress. Native27 checks
+pass; physical result pending. No cause or hardware fix is inferred from the
+native model. [Procedure](../testing/s760-two-failures-2026-10-28.md).
+
+**Resolution2026-10-28:** Both physical S760TWO1 attempts complete both
+128-byte DMA directions with independently reconstructed exact readback, target
+scratch restoration and successful subsequent floppy journal writes. Normal
+bounded transfer/shared-media interruption is resolved. Real hardware timeout
+abort/recovery, arbitrary geometry and concurrent DMA are not inferred.
+[Audited physical evidence](../hardware/duplex-dma-physical-2026-10-28.md).
+Returned SHA2565ab4c2b81f33600aae77a8eb3eacb2a75bcc62f61b21d8468078d1d71dde27a0;
+44 records,677 frozen hashes and seven rejected corruption controls.
+
+### BUG-272 — Physical overlay completion fails and hides the underlying test result
+
+- **Status:** IN-PROGRESS
+- **Severity:** S2
+- **Area:** core
+- **Opened:** 2026-10-25
+- **Reported by:** User hardware photos IMG_0728/0729
+
+**Summary:** The physical overlay disk reaches application stage7 and displays STOPPED NO LOG, ERROR000A. Stage7 covers completion append and subsequent close; the photo does not identify which IO operation failed. The early handler replaces overlay_error with that IO error and omits original test error/calls/restoration/failed stage, hiding whether wave storage or execution succeeded.
+**Repro:** Authored S760OVL.IMG SHA2569e783c430eeb22956deea13d1cfd1e4368b7643f5c0977387de629a9a114c0db on the user's physical S-760, selectable GB-6 IC15 and Gotek. Start with F1.
+**Expected:** Preserve raw test outcome independently of journal/close errors, retain detailed floppy/log phase, and recover shared DMA/peripheral state as required by verified evidence.
+**Actual:** Both CRT/LCD show error000A(stage7). Native stock/GB-6 runs passed. Physical overlay behavior is unqualified. A saved record may still exist; the label NO LOG is not proof the write failed.
+**Evidence:** docs/condensed/validation/s760-wave-overlay-physical-failure-2026-10-25.json. Original photos retained unchanged in ignored scratch.
+**Returned-image review:** SHA256be3f4b74cbe53fc1839194f3eae3894624af142aea18e2b1dccb479408cbbfc5 has only one valid start record; sector2053 alone changed and all non-log bytes match the delivered image. No completion persisted. No overlay result is inferred.
+**Native candidate2026-10-25:** Separate TEST/IO context, phase8 shared media reset, phase7 append and phase9 close. Exact S760OV2 image passes stock/GB-6 and five failure controls; combined failures preserve both errors, and a close error retains its valid saved completion. See docs/testing/s760-wave-overlay-recovery-2026-10-25.md. Native-only; hardware recovery pending.
+**V2 physical follow-up:** Separate telemetry now proves TEST0007 at stage2, zero calls and no confirmed restoration; a second IO000A occurs in log-stage5/FDC-stage8 at reading LBA0806. Reset-before-save did not resolve the hardware failure. BUG-273 tracks DMA qualification; the richer error reporting works physically.
+**V3 physical follow-up:** PIO version persists a valid Fail completion matching both screens; logging works for this isolated path. The test instead fails data verification (BUG-275). DMA-dependent shared-device recovery remains unresolved with BUG-273; no generic recovery fix is claimed.
+**Next:** Extract the used image if available, distinguish append/readback/close from wave errors, preserve outcome telemetry, and investigate original firmware shared DMA sequencing before choosing a repair. No blanket retry or assumed wave-RAM pass.
+
+
+### BUG-271 — Native CRT timing differs from physical S760FPS measurements
+
+- **Status:** OPEN
+- **Severity:** S3
+- **Area:** mame-driver
+- **Opened:** 2026-10-25
+- **Reported by:** Physical S760FPS return / IMG_0727
+
+**Summary:** Identical benchmark image produces shorter native upload times than physical hardware. This is a timing-parity discrepancy; pixel/readback checks pass.
+**Repro:** Image SHA256 `a1f05761c4c7d79267ae765db7bc291448f9954c1562caaf3f67db395fb3c7c9`, native executable `0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92` and patched IC15 `{'gb6': 'a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb', 'stock': 'ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6'}` versus the reported physical GB-6/Gotek setup. Run cases100..105 without changing the authored image.
+**Expected:** Qualified native timing should track measured hardware within a declared tolerance.
+**Actual:** Scalar603625 native versus770273 physical ticks; batched28354 versus40495; full320 four uploads1747168 versus2511850. Native full-buffer2.28/s versus physical1.59/s, partial22.98/s versus16.74/s. Physical duration/native ratios vary1.28..1.44; this is not yet isolated to CPU timings, VDP readiness, bus wait states or other board effects. Host wall-clock speed is not the reference.
+**Evidence:** docs/condensed/validation/s760-crt-performance-physical-2026-10-25.json; docs/hardware/crt-performance-physical-2026-10-25.md.
+**Next:** Isolate timing components against primary instruction/bus evidence and physical observations; do not tune a generic clock multiplier solely to fit these measurements. No emulator code changed during this acceptance review.
+
+
+### BUG-270 — Authored CRT diagnostic draws very slowly
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-25
+- **Severity:** S3
+- **Area:** core
+- **Opened:** 2026-10-25
+- **Reported by:** User after successful S760CRT physical run
+
+**Summary:** Screens work but take a long time to draw. The current C path uses
+separate bank/IRQ-preserving helpers for each status/data byte and performs full
+VRAM readback. No physical timings have been measured yet.
+**Repro:** Boot S760CRT image SHA256d9aed65342324b64c19a898875a00662cce07e4866bf14266da7dda3bbdb7aec
+on the reported S-760/GB-6 IC15/Gotek/S-video-to-HDMI setup and draw its pages.
+**Expected:** Measure time components and remove avoidable transfer overhead
+without dropping readiness, state restoration or verification.
+**Actual:** User reports drawing is very slow; no numeric frame-rate claim.
+**Progress2026-10-25:** Bounded batching and the logged S760FPS benchmark pass native checks with stock/GB-6 IC15 and three benchmark failure controls. Equal-workload transfer21.29x faster natively; full320 buffer2.28/s and partial region22.98/s. No physical performance claim. Raw ticks, separate readback and an independent elapsed-time oracle are retained. See docs/testing/s760-crt-performance-2026-10-25.md.
+**Resolution:** Bounded batching physically reduces the same eight128-word transfers from770273 to40495 nominal1MHz ticks (19.02x). All six automatic results, readback/guards, photo values and unchanged non-log bytes validate the exact delivered image. Full320 buffer1.59/s and partial region16.74/s remain this workload's measured limits; this closes avoidable transfer overhead, not all performance optimization. Native timing mismatch remains BUG-271. See docs/hardware/crt-performance-physical-2026-10-25.md.
+**Evidence:** docs/condensed/validation/s760-crt-physical-2026-10-25.json.
+
+
+
+### BUG-269 — Native VDP renderer lacks documented modes and fourth-plane semantics
+
+- **Status:** OPEN
+- **Severity:** S2
+- **Area:** mame-driver
+- **Opened:** 2026-10-25
+- **Reported by:** CRT test / Ricoh primary data-book comparison
+
+**Summary:** The native renderer composes a fixed320-dot background and ignores
+the mode/width selection used by the candidate640x200 experiment. Its fourth
+graphics byte is unused. Ricoh's RF5C16A data book lists640x200 and320x200 modes,
+MODE/AH fields and R/G/B/light-dark plane layout. Original firmware register
+transactions support the mapped interface; this is a model gap, not a physical
+higher-mode pass. No native C++ implementation was changed in this task.
+
+**Repro:** mame-source/src/mame/roland/s760.cpp native CRT composition at5526ff
+uses40 groups regardless of E80A. The new authored disk writes MODE01/AH10
+experimentally, but that renderer still presents its old layout.
+**Expected:** Resolve documented mode/width/plane semantics against hardware and
+model them; do not qualify640x200 from a scaled320-dot screenshot.
+**Actual:** Native VRAM and bus checks can pass while visual high-resolution
+output remains unmodeled.
+**Evidence:** Ricoh1988 data book pp6-43..6-47 (PDF pages290..294),
+https://archive.decromancer.ca/bitsavers.org/components/ricoh/1988_Ricoh_Electronic_Devices_Data_Book.pdf.
+Private source PDF SHA256072c6b42eb47843989cef75b6e3211d5c485c6545574447293e520c9374f54d6;
+final candidate checks under temp/work/diag25-crt-final-gb6-20261025.
+**Next:** Evaluate physical CRT results separately, including S-video-to-HDMI
+converter limitations; distinguish MODE/AH encoding inference from proven output.
+
+### BUG-268 — CRT observer entered the preview before guest release arming
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-25
+- **Resolved:** 2026-10-25
+- **Reported by:** New CRT diagnostic native input automation
+
+**Summary:** The observer timed its first F1 press from the case number change,
+which precedes slow drawing. It could hold F1 before the preview loop had seen
+release, leaving phase1/step1 indefinitely despite a correctly rendered pattern.
+**Repro:** temp/work/diag25-crt-native-positive2-20261025/native/crt-ui-debug.json:
+phase1/case1/step1 with no VDP protocol violation. This was a test-input timing
+failure, not a physical firmware failure.
+**Resolution:** Time inputs from completed guest UI phases; publish phase0 while
+redrawing and wait for the ready phase before selection/confirmation. The dialog
+background is painted once per pattern and subsequent updates replace text only.
+Original instruction-heavy per-bit raster generation was also replaced with
+bytewise generation and checked against an independent per-pixel host raster.
+Final stock/GB-6 native runs complete all cases and restore normal mode. Earlier
+bounded incomplete runs are retained and never counted as passes.
+
+
+
+### BUG-267 — Native LCD pixel capture incomplete after read-probe page completion
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-29
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-24
+- **Reported by:** Controlled read-only disk qualification
+
+**Summary:** Native screen pixel captures contain missing/mixed rows even after
+read_probe_view reports a completed page. A separate read-only VRAM snapshot
+shows all eight rows populated and LCD LF64/AP32/SL1=64. This does not establish
+which rendering/capture stage is responsible or predict physical display output.
+
+**Repro:** Run compiler.s760_read_only_probe.execute with the controlled image
+SHA256 d5f20a94aeb42ab5eb187aa7b8f36c065f6b8a3720aa024065a1346977a6606e
+and native executable0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92.
+The observer presses F1/F2 through external panel input, waits for the guest
+page-ready value and captures lcd_screen pixels. Details may contain mixed rows;
+final summary captures omit lower rows. An earlier missing page-ready symbol in
+the observer was corrected and is not the explanation for this remaining result.
+
+**Expected:** Capture the completed eight-row page.
+**Actual:** Pixel capture differs despite completed guest state and populated VRAM.
+**Evidence:** temp/work/diag25-completion-release2-gb6/native/read-probe-*.bgra;
+temp/work/diag25-read-display-debug/native/lcd-vram.bin and lcd-registers.json;
+durable bounded limitation in the completion qualification JSON.
+**Resolution:** Isolated the cause to two distinct observer/decoder issues without
+changing the native LCD device: (1) `floppy-completion-observer.lua` previously
+captured `read-probe-detail.bgra` in `register_frame_done` of the same frame in
+which the guest completed `details(0)` and set `read_probe_view = 1`, catching
+MAME's scanline-by-scanline `screen_device` partial update mid-row at scanline
+`y = 62` (row 7), and (2) `diag_display_open()` in `compiler/diagnostic/display.c`
+programs SED1335 `SYSTEM SET` parameter `P2 = 0x85` (`FX = 6` pixels per cell across
+160 horizontal pixels, with `AP = 32` VRAM bytes per line), so 8-pixel-stride cell
+inspection mis-sampled `read-probe-lcd.bgra`. Updated `compiler/targets/s760/floppy-completion-observer.lua`
+to release `F1` when `read_probe_view == 1` and capture `read-probe-detail.bgra`
+after a full undisturbed scanout frame (`ui_age == 2`), and added `decode_lcd_bgra`
+in `compiler/s760_read_only_probe.py` to decode all 8 rows × 26 columns at `FX = 6`
+against the 5×7 glyph table and verify all 8 rows of both `read-probe-detail.bgra`
+and `read-probe-lcd.bgra` (`15 passed` in `temp/work/fix-bugs-20261029/bug267-regression.xml`).
+
+### BUG-266 — Native floppy acceptance does not enforce the completion lifecycle
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-24
+- **Severity:** S2
+- **Area:** tests
+- **Opened:** 2026-10-24
+- **Reported by:** IC15 lifecycle audit following physical BUG-265
+
+**Summary:** Native fast floppy DMA copies data, zeros the count and directly
+produces FDC result completion. A successful read/loader test therefore does
+not require the structural ROM DMA-completion F000 strobe/011D acknowledgment.
+This is a qualification blind spot, not proof of undocumented electrical routing.
+
+**Repro:** Fresh unmodified v1.11/OS2.24 native boot with the maintained read-only
+observer in docs/firmware/boot-rom/observers/ic15-floppy-lifecycle.lua. Durable
+identities/summary: docs/condensed/validation/ic15-floppy-driver-contract-audit-2026-10-24.json.
+Observed frame464 handoff,1032192 exact loaded bytes,113 D7 starts, but only four
+startup F000 writes and no writes from the completion stub. At audit time the authored
+BSP lacked that strobe yet prior functional native tests passed.
+
+**Expected:** Physical-completion qualification must independently detect the
+missing lifecycle obligation before publishing another candidate.
+**Actual:** Existing fast-model data checks can pass without exercising it.
+
+**Resolution:** Authored bounded completion leaf plus a separate mandatory
+read-only bus-protocol oracle now qualify software completion independently of
+native copied bytes. Thirteen host controls and seven native cases pass their
+expected acceptance/rejection. Missing pulse, wrong mask, missing ack and early
+results still produce native CRC success but are rejected by the oracle; stalled
+DMA times out with state intact. Sixteen media and four journal regressions pass.
+Durable record: docs/condensed/validation/ic15-floppy-completion-qualification-2026-10-24.json.
+This fixes the software acceptance blind spot, not the underlying native silicon
+model. Physical routing/timing and BUG-265 remain unqualified.
+
+### BUG-265 — Physical interactive diagnostic stops before controller test
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-25
+- **Severity:** S2
+- **Area:** hardware
+- **Opened:** 2026-10-24
+- **Reported by:** User on physical S-760 with selectable GB-6 patched IC15
+
+**Repro:** Boot S760LIVE.IMG, published SHA256
+6de315b9195732cecff1b63d1cdd6d90cc61fccbd3a4e75e20e7c5a7121c02fb.
+Actual removable-media hash not independently verified. User sees readable
+STOPPED RESULTS NOT SAVED / CHECK DISK AND EXTRACT LOG immediately after
+loading countdown, before MOVE LEFT. This demonstrates physical authored C/LCD
+execution but does not identify the failing call or prove media is faulty.
+
+**Expected:** Journal scan and first START record succeed, then GB-6 prompt.
+**Actual:** Generic stop screen; original app hides error code and call stage.
+
+**Investigation:** Added app/journal/FDC telemetry and hexadecimal stop screen.
+FDC MSR and DMA count are captured before cleanup. No command/timeout fix is
+claimed. Preserved failed image should not be replaced in place.
+
+**Evidence:** temp/work/run-diag25-error-codes.py and
+ temp/work/diag25-error-codes/evidence.json: patched-IC15 native positive
+GB-6/MIDI/journal workflow passes; externally selected write-protection causes
+ERROR000C APP0005 LOG0006 LBA0805 FDC0002 with unchanged disk. Error screenshot
+reviewed for readable labels and values; generated code fully disassembled.
+Published compiler/dist/s760-diagnostic-error-codes-20261024/S760ERR.IMG SHA256
+6329525fcc86dfaa5a8c2a11b724f8e0b7281340ce2d2f3e913e2a7be3886867.
+
+**Physical follow-up:** IMG_0711.jpeg reports ERROR0007 APP0004 LOG0001
+LBA0804 FDC0006 ST0028 MSR0011 DMA0202. Preserved photo/hash and transcription
+under temp/work/diag25-physical-dma-timeout/. This identifies the descriptor
+read LBA2052 timing out in DMA completion, before any journal write. The old
+split-byte count snapshot is not an independently verified physical value.
+
+**Candidate:** IC15 ROM4F74/4F9E uses word stores for DMA count/address.
+Changed the authored BSP to single-word count/address stores, count polling
+and snapshots, with a SET readback before enable. Command/geometry/timeout
+budgets remain unchanged. Physical causation is unproven; see
+compiler/targets/s760/dma-firmware-comparison.md.
+Published candidate compiler/dist/s760-diagnostic-dma-word-20261024/S760DMA.IMG
+SHA25649e170a1f809a37f36e31caf3431214871a2089c79b7b8d053a5b1e3d1a79ce5.
+The final image passes native positive workflow and actual read-only-media
+negative control; temp/work/diag25-dma-word-final/evidence.json.
+
+**Second physical result:** IMG_0712.jpeg shows the same error/stages/MSR,
+now SET0200 and DMA0200. Preserved under temp/work/diag25-physical-dma-word/.
+Word access did not repair the timeout. No journal write was reached.
+
+**Timing/seek follow-up:** Original ROM4D7B waits for the seek interrupt path
+and4D94 checks status20. The authored BSP now validates the returned seek-end
+status/cylinder instead of discarding both bytes. The diagnostic explicitly
+requests64 bounded30000-count windows for DMA completion; the public BSP API
+still uses one requested interval. Count timing is not a calibrated wall-clock
+claim. SEEK readback is displayed. A preliminary drive-busy-bit polling
+experiment deadlocked in the native model and was rejected, not published.
+Final native normal workflow and write-protect screen checks pass; full code
+sections decode. Candidate S760WAIT.IMG SHA256
+5e3efb53e119d1dc6ce25302f7eea31ef3bbe1595d4406216d7b2d63f115c66c
+under compiler/dist/s760-diagnostic-transfer-wait-20261024/.
+
+**Third physical result:** IMG_0713.jpeg reports ERROR000A APP0004 LOG0001
+LBA0804 FDC000A ST0028 MSR0081 DMA0000 SET0000 SEEK00C1. The seek guard
+rejects statusC1/cylinder0 before DMA setup; the expected cylinder is39 hex.
+Preserved photo/hash/transcription: temp/work/diag25-physical-seek-notification/.
+C1 is consistent with a queued reset/ready-change notification for drive1;
+actual interrupt timing has not been captured independently.
+
+**Notification-drain candidate:** Repeated SENSE INTERRUPT consumes unrelated
+notifications, handles one-byte80 no-pending responses, rejects abnormal drive0
+completion, and accepts only drive0 seek-end at the requested cylinder. Timer
+and4096-query bounds retain a finite failure path (FDC000B). No ignored mismatch
+is reported as success. Final native diagnostic positive and read-only checks
+pass in temp/work/diag25-sense-final/; the model's immediate seek does not
+qualify the physical queued-notification behavior.
+Candidate compiler/dist/s760-diagnostic-seek-notifications-20261024/S760SEEK.IMG
+SHA2561a7b3d72dec290b8d57159943a7a9bde3ec8b6c6894c30834752fe13f5ffae97.
+
+**Fourth physical result:** IMG_0714.jpeg reports ERROR0007 APP0004 LOG0001
+LBA0804 FDC0006 ST0028 MSR00C0 DMA0200 SET0200 SEEK3920. The requested
+seek-end/cylinder was reached; DMA count stayed unchanged at the two snapshots.
+Raw photo/hash: temp/work/diag25-physical-read-result-ready/. MSR direction/
+readiness matches a result-ready phase, but the previous loop only polled DMA
+and never read the result bytes. No journal write was reached.
+
+**Result-handling candidate:** The wait now recognizes ready result phase
+while excluding non-DMA data phase. It collects and exposes results despite
+incomplete DMA, handles single-byte80 invalid-command response, and rejects
+status errors or remaining count. LCD N/R0/R1/R2 show byte count and raw status.
+Final positive workflow and write-protection checks pass under the patched ROM;
+this does not prove the physical result's cause. Candidate S760STAT.IMG SHA256
+567b1f76c4c1b7cfc234e560bfafbe2f10a6e490e4001b445149eeb72ddf964f
+under compiler/dist/s760-diagnostic-fdc-results-20261024/.
+
+**Fifth physical result:** IMG_0715.jpeg reports N0007/R00040/R10001/R20000,
+ERROR000A/APP0004/LOG0001/LBA0804/FDC0008, SEEK3920, SET0200/DMA0200.
+The full controller result is abnormal termination with ST1 Missing Address
+Mark. With ST2 MD clear this is consistent with no readable ID address mark,
+not proof of a particular drive/media/density fault. Raw photo/hash retained
+under temp/work/diag25-physical-missing-idam/. No journal writes reached.
+
+**Initialization follow-up:** IC15 supplies SPECIFY03 BF02 (table file6904),
+auxiliary4F format select, and auxiliary1E motor-enable plus response drain,
+idle wait and a50x256 settling loop before access. Authored code omitted these.
+Candidate adds them while retaining the selected HD/DD rate. Native16-case
+media matrix passes, but native DMA does not enforce physical motor/format
+requirements; the root cause still needs hardware confirmation. The first
+interactive run exceeded its3000-frame allowance during scanning, not an I/O
+error; bounded diagnostic allowances were enlarged for settling, with default
+native fixture budgets unchanged. See compiler/targets/s760/dma-firmware-comparison.md.
+
+**Candidate validation:** Final exact S760INIT.IMG SHA256
+27fc9b74934fc582b63177bbb16c05dd77fd9dcf0c4f2e1232325ec78de984bf
+under compiler/dist/s760-diagnostic-controller-init-20261024/ passes the native
+positive diagnostic workflow, external write-protection case, four journal
+cases and all16 media regressions. Code sections fully decode. Tests and
+reports live under temp/work/diag25-fdc-init-final/, diag25-fdc-init-journal/,
+and diag25-fdc-init-regressions/. The physical cause remains unverified.
+
+**Initialization physical follow-up:** IMG_0716.jpeg repeats the same seven-byte
+missing-address-mark result with SEEK3920 and unchanged DMA. The initialization
+candidate did not repair the physical read. Photo/hash under
+temp/work/diag25-physical-init-still-missing-idam/.
+
+**Recalibration candidate:** Original ROM4A35 calls recalibration4C21 before
+seeking; authored code omitted it and reset after successful sectors. The new
+candidate verifies drive0 recalibration/PCN0, retains state between successes,
+and invalidates initialization on reset/close/error. CAL displays the result;
+this remains a head-position hypothesis, not a proven root cause.
+Candidate compiler/dist/s760-diagnostic-recalibration-20261024/S760CAL.IMG
+SHA2569663f9c0a04b4aece065a270e527077eb054111e7d1aae7727575986cfda3142.
+Final native workflow/write-protect checks, four journal cases and16 media
+regressions pass. A separate explicit-reset/read fixture verifies recalibration
+and exact512-byte checksum after reset (temp/work/diag25-recal-recovery2/).
+The first recovery harness inserted sample media before the boot loader;
+corrected to insert externally after the app reaches its ready stage, then
+reran with ordinary input and all startup assertions retained.
+
+**Recalibration physical result:** IMG_0717.jpeg shows CAL0020/SEEK3920,
+DMA0000 and R00040/R10080/R20000. Count completion is new progress, but data
+has not passed descriptor validation because status is rejected. ST1 bit7 is
+End of Cylinder per NEC status table. Raw photo/hash/transcription under
+temp/work/diag25-physical-dma-complete-eoc/. No journal write has been reached.
+
+**Read-parameter candidate:** Original ROM4F1D..4F2E uses EOT18/9, GPL54,
+DTL00; authored code had EOT=current-sector, GPL1B, DTLFF. Updated reads only
+to ROM parameters, keeping512-byte DMA and strict error checks. Writes remain
+single-sector. IC4 snapshot exposes0115/011D before cleanup. Final native
+workflow/write-protection checks, four journal cases and16 media cases pass.
+A raw read-only FIFO stream independently contains descriptor command
+46 00 39 00 01 02 12 54 00. An initial observer filtered by software stage
+missed the command; replaced with unfiltered raw FIFO capture plus host packet
+match, retaining the command expectation. No guest state or responses forced.
+Candidate compiler/dist/s760-diagnostic-read-eot-20261024/S760EOT.IMG SHA256
+eedd3c2de0c29c31565151117745d0fa4322ed97f2c0392cd8c5716d3d617a0c.
+
+**Latest physical result:** IMG_0718.jpeg shows DMA0000/CAL0020/SEEK3920,
+R0/1/2=40/10/00 (overrun), IC40000, same descriptor LBA0804. Raw photo/hash
+under temp/work/diag25-physical-overrun/. Changing read parameters did not close
+the physical read gate. No journal write reached.
+
+**Workflow correction:** At user direction, stopped issuing incremental images
+and audited the full original-ROM lifecycle. Contract and evidence:
+docs/firmware/boot-rom/ic15-floppy-driver-contract.md and its durable validation
+JSON. The authored driver lacks the structural completion-stub F000 OR03 then
+AND FD (clear bit1 only) and011D acknowledgment. The fresh unchanged-ROM native
+trace succeeds without that path, exposing separate BUG-266. Physical source/
+vector delivery and timing are unresolved; this is not yet a confirmed fix.
+
+**Next:** Task25.3.2/25.3.3 completion contract and independent oracle must pass
+before another candidate; controlled read-only byte/CRC qualification precedes
+physical writes. BUG-265 remains IN-PROGRESS.
+Physical disk persistence and full task25 qualification remain open. BUG-264's
+CRT discrepancy is separate; this report confirms readable LCD text.
+
+
+**2026-10-24 controlled candidate:** Whole-contract software prerequisites25.3.2
+and25.3.3 now pass with a bounded assembly completion leaf, exact strobe/ack,
+independent omission oracle and strict media/journal regressions. Next is25.3.4:
+compiler/dist/s760-read-only-completion-20261024/S760READ.IMG, SHA256
+d5f20a94aeb42ab5eb187aa7b8f36c065f6b8a3720aa024065a1346977a6606e.
+It reads six known CRC sectors and never writes a journal. Expected LCD:
+ALL READS AND CRCS PASS and STATE0000. F1 cycles details; F2 returns to summary.
+No physical success is claimed; BUG-265 remains IN-PROGRESS pending that result.
+
+
+**2026-10-24 physical read result:** IMG_0719/0721 show all six known-sector
+CRCs pass with the completion candidate; IMG_0720 shows ERR0000, DMA0000,
+TC0001, clean R0/R1/R2 and STATE0000 for case1. Controlled read gate25.3.4
+passes. Durable capture hashes/transcription:
+docs/condensed/validation/s760-controlled-physical-read-pass-2026-10-24.json.
+The earlier read failures are not reproduced by this bounded candidate on the
+reported setup. Keep this original integrated-diagnostic defect IN-PROGRESS
+until its real descriptor/journal path, reserved-sector writes, persistence and
+extraction are retested. No isolated electrical root cause or necessity of every
+intermediate change is claimed.
+
+**Persistence candidate ready (2026-10-24):** Focused S760SAVE.IMG SHA256
+18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c
+is packaged at compiler/dist/s760-journal-persistence-20261024. Five stock-ROM
+scenarios (cancel, protected, save, cold reopen, interrupted record) and patched
+ROM save/reopen pass; only2053/2054 change and exact PC comparison/extraction
+passes. Durable evidence: docs/condensed/validation/s760-journal-persistence-native-2026-10-24.json.
+Next physical steps25.2.2/25.2.3 require save-screen photo, safe power cycle,
+PRIOR RUNS0001 and returned-image extraction/preservation. The original integrated
+workflow has not yet been rerun; BUG-265 remains IN-PROGRESS.
+
+**2026-10-25 physical persistence PASS:** Save/reboot photographs and the
+returned disk independently satisfy25.2.2/25.2.3. Exactly2053/2054 changed;
+checksummed run1/test250 START/PASS and expected payload validate; all other
+sectors match the original. Returned SHA256
+9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496 also
+matches the native export. Durable record:
+docs/condensed/validation/s760-journal-persistence-physical-2026-10-25.json.
+This closes the focused physical media transport/persistence prerequisite.
+BUG-265 stays IN-PROGRESS for rerunning its original integrated GB-6/MIDI
+workflow; full peripheral hardware acceptance is not implied.
+
+**2026-10-25 integrated retest package:** The refreshed original GB-6/LCD/MIDI
+workflow is published as compiler/dist/s760-integrated-gb6-midi-20261025/S760DIAG.IMG,
+SHA256 a118462380977de5c136de2c51069193b80c96873552435f56f0db266f0a5f23.
+Six exact-image native workflows plus independent808-read/6-write completion
+and unchanged-disk write-protection checks pass. Durable record:
+docs/condensed/validation/s760-integrated-gb6-midi-native-2026-10-25.json.
+Task25.2.4 remains pending actual GB-6/LCD/MIDI observations and returned journal;
+BUG-265 stays IN-PROGRESS until the original integrated failure is retested.
+
+**Resolution:** The returned physical integrated disk now has six valid records
+for completed run1/test1..3, matching released build identity, exact immutable
+program and no changes outside log sectors2053..2058. GB-6 automatic measurement
+passed (101010100102). The original journal failure before the controller prompt
+is resolved by the whole driver candidate on this setup. Durable evidence:
+docs/condensed/validation/s760-integrated-physical-return-2026-10-25.json.
+All operator answers were Not tested; MIDI was consequently skipped. This bug
+closure does not mark those operator/MIDI checks or task25.2.4 passed. Preserve
+that distinction and rerun observations/loopback; full hardware gate stays open.
+
+### BUG-264 — Physical diagnostic display mismatch and startup investigation
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-25
+- **Severity:** S2
+- **Area:** hardware
+- **Opened:** 2026-10-24
+- **Reported by:** User testing the task25 bring-up package
+
+**Summary:** The real S-760 does not reach the diagnostic LCD. Both displays
+remain on the Roland SCSI scanning screen; the same machine/drive setup boots
+its normal system disk. Cause is not established: disk selection/recognition,
+boot routing, ROM version/configuration and hardware handoff must be separated.
+
+**Repro:** User's physical run after receiving
+`compiler/dist/s760-diagnostic-bringup-20261024/S760DIAG.IMG` (published candidate
+SHA-256 `7bcc1493d5b78853d7d5ad320f1bd527311b16e9bb2f6940aebffd0c39f96fb9`;
+actual media hash and hardware configuration not yet supplied).
+
+**Expected:** Built-in LCD reaches S760 DIAGNOSTIC BRINGUP / SCANNING RESULT
+JOURNAL, then the guided input test.
+**Actual:** User reports external CRT `SCSI Device Scanning * *CHCHHC **` and
+built-in LCD `SCSI SCANNING * CHCHHC *`. Normal system disk boots in the same setup.
+No duration or drive-activity observation has yet been established.
+
+**Evidence:** User report in this task, 2026-10-24. Exact candidate still passes
+native execution. Additional read-only capture at
+`temp/work/diag25-crt-check/native/` confirms native LCD completes while CRT
+retains System Loading; that CRT-only condition does not explain both physical
+displays retaining SCSI scanning. ROM strings at offsets66CF/66EE identify the
+scan messages; they do not establish which hardware operation is stalled.
+
+**Notes:** Keep physical task25 pending. Do not treat native passes as resolving
+this discrepancy or change disk headers/padding without a demonstrated loader
+requirement. Next establish explicit floppy boot selection, actual selected
+image/geometry and read activity, IC15 version, then inspect the returned image.
+
+**2026-10-24 update:** After explicitly selecting Floppy boot, the user sees
+Ver3.00 and a System Loading countdown reaching0, then no diagnostic screen.
+This supersedes SCSI discovery as the immediate stop point; actual handoff or
+post-handoff execution remains unproven. The header is recognized and the
+loader visibly progresses. Stock OS continues to boot on the same setup.
+
+**Next isolation artifact:** `compiler/dist/s760-handoff-probe-20261024/S760BOOT.IMG`
+SHA-256 `9afe6afd2918702554ef918ed97b0f348ff3d75246eaa9c1f4db01455e6eaf2b`. Existing assembly_boot code only, freshly checked with
+`python -m compiler.s760_assembly_probe --work temp/work/diag25-handoff-20261024`.
+Native entry/loop/loaded-byte/register/result/pixel assertions pass. Real CRT
+rectangle versus unchanged/blank screen will narrow C-runtime/peripheral versus
+earlier CPU/banking/display paths; it is not yet a hardware fix.
+
+**ROM configuration clarification:** User confirms the selectable GB-6 patched
+IC15 is installed. The expected project patch SHA-256 is
+`a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb`; the physical
+EPROM dump has not been compared. Both exact published images pass fresh native
+runs with that patched ROM at `temp/work/diag25-gb6-rom-check/` (assembly entry,
+results and pixels; interactive completion). These use fresh emulator NVRAM,
+not the machine's saved GB-6/Floppy configuration. This does not resolve the
+physical failure or rule out configuration-dependent behavior.
+
+**Physical assembly-probe observation:** User reports the probe passes the
+loading countdown and the CRT becomes black with only a crosshair and cursor.
+The expected white64x32 upper-left rectangle is absent. This is a failed physical
+visual oracle, not proof that the assembly reached its terminal loop. It narrows
+the investigation toward the minimal startup/banking/VDP path shared by authored
+programs; it does not establish a C-runtime-only failure. Next obtain the built-in
+LCD text, whether the pointer responds to GB-6 movement, and a screen photograph
+if available; investigate physical VDP initialization/timing/cursor assumptions.
+The current probe is noninteractive and will not advance on confirmation input.
+
+**Physical photographs and interpretation correction:** User supplied
+IMG_0707.jpeg (CRT dark background, plus-shaped mark upper left, short horizontal
+mark lower-left of center; no white rectangle) and IMG_0708.jpeg (LCD Ver3.00,
+System Loading0, Ctrl[GB-6 +CRT], SCSI[7]); user reports no cursor movement.
+Original captures preserved unchanged in `temp/work/diag25-lcd-marker/` with
+SHA-2563477da333b317c45e8576b86cece4bc2d5c10118232d92d2c2b2d18472f42789
+and1d6fe6301db26ab0f22d77f0e0f750d8162bf489f553d7f8ccae84b68f09f446.
+The assembly probe has no GB-6 polling and no LCD writes: lack of movement and
+retained LCD are expected, not additional CPU-hang evidence. Its missing CRT
+rectangle remains a genuine mismatch. Unpaced VDP writes and provisional
+mode/cursor semantics are hypotheses, not established causes.
+
+**Next isolated probe:** `compiler/dist/s760-lcd-marker-20261024/S760LCD.IMG`,
+SHA-2563e5050269c7b4e2a07f18a4edafc5e1839c50c75000bb4d16d352fd38864867f.
+Assembly-only writes to inherited LCD configuration with fixed delays; no VDP,
+GB-6 or media writes. Expected alteration is a band over the top8 LCD rows.
+Native assembly/loaded bytes pass with the GB-6-patched ROM; a separate no-marker
+control differs at688 pixels in the top8 rows only (lower56 rows identical).
+Actual physical LCD response remains pending; absence would still leave early
+startup versus LCD assumptions ambiguous. No physical success is claimed.
+
+**LCD-marker physical result:** User reports both screens remain System Loading0;
+no top-band marker is observed. Keep this as another failed physical visual
+check, not a demonstrated CPU hang. Review found both previous probes remapped
+all memory windows and used a RAM stack before touching the LCD. Stock OS first
+establishes operand window3=0400 and uses a different subsequent RAM layout.
+This is a meaningful difference to isolate, not an established defect.
+
+**Inherited-context probe:**
+`compiler/dist/s760-inherited-marker-20261024/S760EARLY.IMG`, SHA-256
+`4b9f03ca519ef33115e03a06c25e8d0f5388b8212d04d22d1ccfddf910226412`.
+Preserves loader mappings except explicitly setting data3=0400; no stack,
+subroutine calls, ordinary RAM data accesses, CRT, input or media operations.
+It writes the same LCD marker with bounded fixed delays. Patched-ROM native
+checks at `temp/work/diag25-inherited-marker/native/` confirm loaded bytes,
+terminal PC, retained selectors and LCD pixels identical to the prior reference.
+Physical observation pending; no claim that startup or LCD assumptions are fixed.
+
+**Firmware LCD comparison and combined probe:** User suggested explicit LCD
+clear/reinitialization and requested original-OS analysis. Independent decoding
+shows ROM29BF and OS file14F57 poll F800 bit6 until clear before transfers;
+current BSP polls for0x90/0x10 set. This is a concrete predicate difference,
+not yet a demonstrated physical root cause. ROM/OS also use different LCD layer,
+stride and clearing setup. See `compiler/targets/s760/lcd-firmware-comparison.md`.
+
+`compiler/dist/s760-both-displays-20261024/S760BOTH.IMG`, SHA-256
+`1f1d993480e8cadf59ef40d717182ac6b9e9faf831553ffdf9a397425e02e3fb`, preserves
+original box-probe CRT operations and adds ROM/OS-derived LCD initialization,
+space/graphics clears and eight alternating horizontal bands. Patched-ROM native
+assembly/CRT acceptance and all10240 LCD pixels pass. A stuck-readiness negative
+control reaches BAD6, restores the stack and continues the unchanged CRT loop.
+Evidence: `temp/work/diag25-lcd-init/`. Physical test pending; existing BSP/native
+sources and previous artifacts are unchanged. No hardware fix is claimed.
+
+**Physical LCD success, CRT still discrepant (2026-10-24):** User tested the
+combined-display candidate and supplied IMG_0709.jpeg showing four dark bands
+alternating with four light bands across the LCD, replacing boot artwork.
+This establishes that the authored program executes through its LCD pattern
+routine on the machine; the earlier blanket boot-failure hypothesis is no
+longer applicable to this candidate. It does not isolate which changed LCD
+setup/readiness/clearing operation was necessary, or qualify the full BSP.
+IMG_0710.jpeg shows a dark CRT with an upper-left plus and small white/magenta
+strokes lower-left of center, not the expected white rectangle. That mismatch
+remains open. Crosshair immobility is expected because this probe does not poll
+GB-6 or update pointer coordinates. Originals and hashes are retained in
+`temp/work/diag25-physical-lcd-success/observation.json`; the actual disk/EPROM
+hashes were not independently read back. Next integrate the demonstrated LCD
+sequence into the diagnostic while investigating CRT behavior independently.
+
+**Interactive follow-up (2026-10-24):** The diagnostic-local LCD adapter now
+uses the physically demonstrated initialization, bounded bit6-clear waits,
+32-byte rows and six-pixel cells. It retains the existing authored glyphs;
+the general BSP LCD implementation remains unqualified on hardware. GB-6
+samples drive the CRT cursor using the original OS file18D7B write order,
+while retaining the boot CRT artwork. ROM370C..37D1 also demonstrates VDP
+readiness polling absent from the rectangle probe; that difference is a
+hypothesis to investigate, not a proven explanation. Physical text, cursor,
+and journal persistence still require a new hardware run. BUG-264 stays
+IN-PROGRESS; no physical gate is closed by native tests.
+
+**Candidate evidence:** Final six native cases pass with the patched GB-6
+IC15 (temp/work/diag25-lcd-final.xml); all candidate images are identical.
+Published compiler/dist/s760-diagnostic-lcd-gb6-20261024/S760LIVE.IMG SHA256
+6de315b9195732cecff1b63d1cdd6d90cc61fccbd3a4e75e20e7c5a7121c02fb.
+See its evidence.json and README.md. Physical outcome remains pending.
+
+**2026-10-25 CRT retest candidate:** S760CRT.IMG SHA256
+d9aed65342324b64c19a898875a00662cce07e4866bf14266da7dda3bbdb7aec
+is published under compiler/dist/s760-crt-patterns-20261025. It preserves the
+font, paces transactions and follows original command/address/data ordering,
+with fourth-planeFF and background-base high-before-low latching. Four baseline
+pages and CRT/LCD dialogs pass independent native VRAM/raster checks. A separate
+opt-in640x200 encoding experiment has data/mode/restore checks but no automatic
+visual Pass and no native renderer qualification. S-video-to-HDMI is the reported
+physical path. Native evidence:
+docs/condensed/validation/s760-crt-patterns-native-2026-10-25.json.
+BUG-264 remains IN-PROGRESS for physical baseline pictures and returned logs;
+BUG-269 separately tracks missing native mode/light-dark rendering semantics.
+No particular earlier change is claimed as the physical root cause.
+
+
+**Resolution:** Physical IMG_0724/25/26, explicit user colour/dialog observations
+and the returned valid journal establish working authored CRT drawing. Baseline
+readbacks and operator answers pass; modeFC->7E experiment completes with no
+recorded restore error. Non-log bytes remain intact. Durable evidence:
+docs/condensed/validation/s760-crt-physical-2026-10-25.json. This closes missing
+drawing on this setup, not a uniquely isolated root cause. Fine-detail attenuation,
+slow drawing and unimplemented native mode/light-dark semantics remain separate.
+
+
+### BUG-263 — Startup fixture collides with an application static finish helper
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-29
+- **Reported by:** Task25 diagnostic build
+
+**Summary:** `s760_startup_probe.build_fixture` selects fixed resident placement
+using ordinary section names such as `.text.finish`. An unrelated static C
+application helper named `finish` collides with the fixture lifecycle helper.
+
+**Repro:** Retained failed authored build in
+`temp/work/diag25-interactive4/fixture/`, including application sources, objects
+and `project/project.json`. The diagnostic had a static `finish` helper and used
+the banked adapter with load_start=0x7000 and load_limit=0x8000.
+
+**Expected:** Distinct translation-unit-local functions remain separately placed.
+**Actual:** Linking rejects `.text.finish@unit1` as not resident in every declared
+fetch context. This is an adapter placement limitation, not evidence of a
+miscompiled or executing production image.
+
+**Evidence:** Failed project above; the subsequent
+`temp/work/diag25-interactive5/fixture/` builds after renaming the application
+helper to `save_result`.
+
+**Resolution:** Namespaced the fixture's internal C lifecycle hooks in
+`compiler/s760_startup_probe.py` to `__s760_probe_begin`, `__s760_probe_finish`,
+and `__s760_probe_quick` (`.text.__s760_probe_*`) and excluded `fixed` resident
+sections from `cpp_sections` via `cpp_sections.difference_update(fixed)`. Both
+the preserved `temp/work/diag25-interactive4/fixture/application` project
+(`temp/work/fix-bugs-20261029/diag25-interactive4-fixed/fixture/generated.img`)
+and the native regression test
+`test_banked_application_static_lifecycle_names_do_not_collide_with_fixture` in
+`tests/toolchain/test_startup_irq.py` (`temp/work/fix-bugs-20261029/bug263-regression.xml`,
+11 passed) build, place `.text.begin`/`.text.finish`/`.text.quick` in banked
+application pages separately from resident `.text.__s760_probe_*`, and pass
+native startup and guest-RAM witness checks.
+
+### BUG-262 — BlueSCSI diagnostic snapshot races frame-observer writes
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-24
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-24
+- **Reported by:** task24 full repository acceptance
+
+**Summary:** The host copied browser.json while the read-only Lua frame observer
+had truncated it for a new write. A zero-byte first-error.json then failed JSON
+parsing, despite the guest recording the expected diagnostic and recovering.
+
+**Repro:** `test_diagnostic_discovery_error_and_explicit_retry[badapi-35-0000]`
+failed in the hidden full acceptance retry. The same case passed in the earlier
+interrupted run; this is a timing-dependent observation race.
+
+**Expected:** Capture one complete observation before sending the explicit retry.
+**Actual:** Saved first-error.json is zero bytes. Final browser.json reports the
+recovered list and retained message SCSI E23 S00 W0000.
+
+**Evidence:** temp/work/compiler-acceptance24-20261024-retry1/full/test_diagnostic_discovery_erro0/run/;
+retry1 log at test index85. That failed attempt was stopped and is not acceptance.
+
+**Notes:** Bounded JSON validation/retry captures the original complete bytes;
+no guest state, expected error values or input ordering are changed. Timeout
+fails explicitly and cannot publish an empty snapshot. Host regression controls
+passed3 tests in temp/work/acceptance24-snapshot.xml. Both native diagnostic/retry cases passed (acceptance24-diagnostic-fix.xml).
+
+
+**Resolution:** Complete-byte JSON capture replaces the racing raw copy. Three
+host controls and both native cases pass; guest behavior and expected values
+are unchanged. The entire acceptance suite is rerun with the corrected observer.
+
+### BUG-261 — Packaged qualification omits capability manifest
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-24
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Reported by:** task 23 installed-command audit
+
+**Summary:** The initial explicit SDK inventory omitted capabilities.json, so the
+installed qualification command failed to load its contract.
+
+**Repro:** Run the matrix2 SDK's `compiler/sdk/s760.py qualify` against the
+assembly example with isolated imports (`python -I -S`).
+
+**Expected:** With no evidence supplied, return incomplete qualification (exit2).
+**Actual:** Exit1 with missing compiler/targets/s760/capabilities.json.
+
+**Evidence:** temp/work/compiler-sdk-23/qualify-before.log; installed-package test.
+
+**Notes:** Add the manifest to the reviewed inventory and exercise installed
+qualification with host site-packages disabled. Native execution is unaffected.
+
+
+**Resolution:** Added the capability manifest and a clean installed command
+regression: qualification-fix.xml records one passing test, including exit2
+and the structured incomplete report with host site-packages disabled.
+
+### BUG-260 — Project include-tree hashing treats generated outputs as protected inputs
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-24
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Reported by:** Task 22 workflow review
+
+**Summary:** Hashing every file recursively under an include directory causes
+`includes: ["."]` to absorb prior build outputs and diagnostic staging files.
+
+**Repro:** Build the assembly example twice with its own directory in the
+include path and an output directory inside that project.
+
+**Expected:** Identical inputs select the same generation on repeat builds.
+
+**Actual:** The second build fails with `output directory contains a protected input`.
+
+**Evidence:** `temp/work/compiler-project-22/host-repro/reproduction.json`.
+
+**Resolution:** Track actual C/C++ depfile entries and assembly expansion reads,
+including empty includes, instead of recursively hashing include directories.
+The in-project output repeat test and all 73 final focused checks pass in
+`temp/work/compiler-project-22/final-focused.xml`.
+
+### BUG-259 — Project migration omits legacy include search paths
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-24
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Reported by:** Task 22 workflow review
+
+**Summary:** Migration copies the layout and source paths but omits the old
+builder's include search paths, so the converted assembly example cannot build.
+
+**Repro:** Migrate `compiler/examples/assembly_boot/project.json` and build it.
+
+**Expected:** Preserve its explicit board profile and resolve the same includes.
+
+**Actual:** Assembly fails on unresolved `s760_registers.inc`.
+
+**Evidence:** `temp/work/compiler-project-22/host-repro/reproduction.json`.
+
+**Resolution:** Reuse legacy source discovery and include search paths; preserve
+objects and archives explicitly. The converted assembly example builds an image
+identical to the legacy builder. All 73 final focused checks pass in
+`temp/work/compiler-project-22/final-focused.xml`.
+
+### BUG-258 — Trace decoder accepts a link-only set without image identity
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-24
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Reported by:** Task 22 trace review
+
+**Summary:** Missing trace and manifest image hashes both compare equal to
+`None`, accepting a trace against a set that contains only a link map.
+
+**Repro:** Publish a map-only generation, then decode an empty trace naming that
+generation and omitting `image_sha256`.
+
+**Expected:** Reject the absence of an executable image.
+
+**Actual:** The decoder returns an empty successful result.
+
+**Evidence:** `temp/work/compiler-project-22/host-repro/reproduction.json`.
+
+**Resolution:** Require exactly one executable image before comparing its hash.
+The missing-image negative control and all 73 final focused checks pass in
+`temp/work/compiler-project-22/final-focused.xml`.
+
+### BUG-257 — Windows directory case aliases can invalidate a published artifact inventory
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-24
+- **Reported by:** Task 22 publication review and failure-injection test
+
+**Summary:** The first generation publisher validated payload names and hashes
+but did not read back the staged inventory before selecting it. Windows merged
+`Mixed/a` and `mixed/b` into one directory spelling, which disagreed with the
+manifest inventory and made the selected set unreadable to the verifier.
+
+**Repro:** `test_windows_directory_case_alias_cannot_publish_invalid_inventory`
+first publishes a valid set, then supplies those two directory spellings.
+
+**Expected:** Reject the inconsistent set and retain the previous generation.
+
+**Actual:** Initial implementation published it; the regression test failed
+with `DID NOT RAISE ArtifactError`.
+
+**Evidence:** `temp/work/compiler-project-22/case-repro.xml` captures the failure;
+`temp/work/compiler-project-22/focused2.xml` records 28 passing host/native checks.
+
+**Resolution:** Verify the actual staged inventory, every artifact hash and the
+manifest identity before renaming the generation or replacing `current.json`.
+The Windows regression verifies that the previous generation remains selected.
+
+### BUG-256 — Trace decoder misses C/C++ attribution before the first line marker
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-24
+- **Reported by:** `test_published_mixed_language_exception_trace`
+
+**Summary:** Entry observations in a function's prologue preceded its first
+`.loc` record. The initial offline decoder returned only the generated assembly
+label location, losing the corresponding C/C++ source attribution.
+
+**Repro:** Run the task-22 mixed-language native exception trace test. The first
+run failed its assertion that observed entries resolved to a C source file.
+
+**Expected:** Preserve exact assembly attribution or explicitly identify the
+source association as a prologue, without pretending a statement executed.
+
+**Actual:** The initial implementation only searched preceding line records.
+
+**Evidence:** `temp/work/compiler-project-22/native2.xml` records the failure;
+`temp/work/compiler-project-22/focused-final.xml` records all 25 then-current
+focused tests passing, including observed C/C++ exception entries.
+
+**Resolution:** `compiler/s760_trace.py` uses the first subsequent line only
+within the same identified CFI frame and labels it
+`function-prologue-before-first-line`. It does not infer a different function
+or fabricate missing bank state.
+
+### BUG-255 — Legacy image/map publication can leave a mixed output set after an I/O error
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-29
+- **Reported by:** Task 22 code review
+
+**Summary:** `compiler.s760_os_build.build_os` replaces the image before writing
+its human and JSON maps. An I/O failure during a later map write leaves the new
+image beside an older map despite raising `BuildError`.
+
+**Repro:** Review the sequential `os.replace` calls in `build_os`; inject a map
+write failure after the image replacement. This is a host publication issue,
+independent of ROM, native emulator, or hardware execution.
+
+**Expected:** Readers select either the previous complete build or the next
+complete build after any failed publication.
+
+**Actual:** The legacy API publishes each file separately. This finding is from
+code inspection; legacy failure injection has not yet been run.
+
+**Evidence:** `compiler/s760_os_build.py`, publication stage; new-generation
+failure controls in `tests/toolchain/test_artifact_publication.py`;
+`temp/work/fix-bugs-20261029/bug255-regressions.xml`.
+
+**Resolution:** `compiler.s760_os_build.build_os` now snapshots any pre-existing
+`(out_path, build.map, build.map.json)` bytes, stages and `fsync`s all three
+temporary files before calling `os.replace`, and on any staging or replacement
+`OSError` removes remaining `.tmp` files and restores all three destination paths
+to their pre-call state before raising `BuildError(stage='emit')`. Verified across
+all 6 failure-injection cases (fresh and pre-existing outputs failing on step 1,
+2, or 3) in `tests/test_s760_os_build_orchestration.py::test_failed_publication_never_leaves_mixed_image_and_maps`
+(48/48 tests passing in `temp/work/fix-bugs-20261029/bug255-regressions.xml`).
+
+### BUG-254 — BSP capture position uses separate byte reads of a live counter
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** core
+- **Opened:** 2026-10-24
+- **Reported by:** Task21 source review
+- **Resolved:** 2026-10-24
+
+**Summary:** The first capture-position helper assembled four independently read bytes. The native low-byte read synchronizes the audio stream and the counter can also advance on a later sound update. Across a carry, separately read bytes need not represent one position; an overestimate could stop a capture before all requested frames arrive.
+
+**Repro:** Source review of `compiler/bsp/media.c` and `native_wave_r` in the native driver. This is a concurrency hazard identified by review, not a reproduced native failure. The regression fixtures now start both captures just before a16-bit position-counter carry and compare every recorded sample and adjacent guards at all four optimizations and both floppy geometries.
+
+**Expected:** A published position is a coherent counter value; an unstable read must not report successful completion.
+**Actual:** The earlier helper has no coherence check between its four byte reads.
+
+**Resolution:** The fix uses single-instruction16-bit reads and high/low/high validation. Eight bounded attempts return no progress on instability, leaving the existing bounded wait to retry or time out. All32 focused media/basic BSP tests pass in `temp/work/compiler-media-20261024/focused7.xml`, including both counter-boundary captures at O0/O1/O2/Os and both floppy geometries. Complete repository qualification remains with task21.3.
+
+### BUG-253 — Standalone SCSI DMA leaves a stock-OS-dependent completion latch
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** disk
+- **Opened:** 2026-10-24
+- **Reported by:** Task21 BSP ownership review
+- **Resolved:** 2026-10-24
+
+**Summary:** The initial standalone BSP used IC4 mode47 for SCSI reads. The native model sets `m_native_scsi_dma_pending`, but clears it only during stock-OS vector arbitration at203A with the expected OS vector contents. A new authored OS has its own vectors, so completing a polled read and closing the handle leaves the completion latch set.
+
+**Repro:** The `scsi-dma-latch` variant in `tests/toolchain/test_bsp_media.py` restores mode47/78 transfers in the authored application. Observe the native completion latch after reset/close, without modifying guest memory or vectors.
+
+**Expected:** The standalone driver releases its hardware ownership without a stale completion event.
+**Actual:** Mode47 leaves the native completion latch set even though the data transfer succeeds. A later interrupt-mask owner could receive the stale event.
+
+**Evidence:** `mame-source/src/mame/roland/s760.cpp` mode47 completion and conditional203A arbitration; authored regression artifacts under `temp/work/compiler-media-20261024`.
+
+**Resolution:** The standalone polling profile uses SPC FIFO transfers instead; floppy and wave memory retain their independently qualified DMA modes. The mode47 negative control is rejected by the independent completion-latch observer, while all four optimization variants pass with a clear latch. All12 focused checks pass in `temp/work/compiler-media-20261024/focused4.xml`. This does not invent an unverified IC4 acknowledgement register or change the original-OS model. See the maintained [media/audio contract](../../compiler/targets/s760/bsp-media.md).
+
+### BUG-252 — BSP final-state oracle misses a broken per-transaction MMIO selector restore
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-24
+- **Reported by:** Task20 BSP negative-control qualification
+
+**Summary:** Checking the incoming selector only after a complete banked API call lets its outer ABI veneer conceal an incorrect selector restore inside an individual MMIO operation.
+
+**Repro:** Run `tests/toolchain/test_bsp_basic.py::test_native_bsp_observer_rejects_wrong_outputs[mapping]`. The authored variant enters with data selector3=0020 and changes the BSP helper to restore0400.
+
+**Expected:** The observer rejects the incorrect MMIO restore before interrupt state is restored.
+**Actual:** The original final-state observer accepts the variant because the bank-call return restores0020 afterward.
+
+**Evidence:** `temp/work/compiler-bsp-20261024/focused2.xml` records the failed negative control; the unchanged device outputs pass. Native emulation uses the real IC15 loader, authored images and isolated media.
+
+**Notes:** Add a read-only selector-write tap identified by the helper's post-store instruction address; compare the restored value with the foreground/IRQ mapping contract. Keep the final-state check as well.
+
+**Resolution:** The observer now checks the named post-store PC before POPA, against the foreground's declared mapping or the IRQ callback mapping. The broken0400 restore is rejected even when the outer veneer repairs the final state. All16 BSP cases, including the incoming0020 positive and damaged helper negative, pass in `temp/work/compiler-bsp-20261024/focused3.xml`. The maintained contract is [basic BSP acceptance](../../compiler/targets/s760/bsp-basic.md).
+
+### BUG-251 — Native C fixture preconditioning overwrites immutable function-address pools
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-24
+- **Reported by:** Task18 native C++ exception acceptance
+
+**Summary:** Native C fixture preconditioning overwrites immutable function-address pools.
+
+**Repro:** Run tests/toolchain/test_banked_execution.py with the grouped metadata compiler; bank1.xml reproduces O0 initialization hook and pointer identity failures.
+
+**Expected:** Defined C++17 exception semantics on the target, without missing helpers or lost ownership/state.
+**Actual:** Eleven banked native cases fail after guest broad-RAM poisoning overwrites directly loaded function-address pools; startup returns normally with missing hooks and wrong pointers.
+
+**Evidence:** `temp/work/compiler-unwind-20261024` reproduction sources, images, compilation records and native observations.
+
+**Notes:** Poison every declared writable copy/zero fragment for all C/C++ profiles, preserving immutable loader bytes. Retain explicit stack/vector/heap poisoning and rerun native bank/startup acceptance without changing its expected results.
+
+**Resolution:** Preserve directly loaded grouped metadata during guest preconditioning, retain copy/reset records for nongroup C/ROM pools, and poison declared writable storage plus stack/vectors/heap. The bounded bulk preconditioner runs outside reserved control storage. All53 bank/startup/IRQ predecessors and the full repository pass without weakened expected results. All4,357 distinct cases are verified by a full repository run and a two-case test-only diagnostic replay, with19 current gates passed. Raw4356-pass/one-obsolete-expectation-failure results and both replay passes are preserved; no production/tool source changed after the full-run freeze. Evidence: `compiler/targets/s760/evidence/cxx-unwind-20261024-{repository.xml,observations.json,qualification.json,gates.json}`.
+
+
+### BUG-250 — COMDAT selection leaves discarded exception metadata referencing a different function layout
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-24
+- **Reported by:** Task18 native C++ exception acceptance
+
+**Summary:** COMDAT selection leaves discarded exception metadata referencing a different function layout.
+
+**Repro:** Run check_comdat.py with the O2 definition first and the O0 definition second; see comdat-mixed/reverse0 and reverse1 artifacts. Host-only helper stubs isolate object/link metadata and are not native runtime evidence.
+
+**Expected:** Defined C++17 exception semantics on the target, without missing helpers or lost ownership/state.
+**Actual:** A valid pair of inline EH definitions fails with COMDAT reference outside selected group because LSDA/function-address pools survive discarding their function.
+
+**Evidence:** `temp/work/compiler-unwind-20261024` reproduction sources, images, compilation records and native observations.
+
+**Notes:** Keep immutable LSDA/address pools in the owning function COMDAT, load them directly like RTTI, and allow any-group members to vary with optimization while rejecting dangling references from retained sections.
+
+**Resolution:** Emit immutable LSDA/function-address pools in the owning function COMDAT and load grouped metadata directly like RTTI. Select any-group members even when optimization removes private EH metadata, preserve public exports, and reject retained dangling references. Uniform and mixed-O0/O2 native cases and both serialized selection orders pass. All4,357 distinct cases are verified by a full repository run and a two-case test-only diagnostic replay, with19 current gates passed. Raw4356-pass/one-obsolete-expectation-failure results and both replay passes are preserved; no production/tool source changed after the full-run freeze. Evidence: `compiler/targets/s760/evidence/cxx-unwind-20261024-{repository.xml,observations.json,qualification.json,gates.json}`.
+
+
+### BUG-249 — Nested bare rethrow overwrites an active cleanup continuation
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-24
+- **Reported by:** Task18 native C++ exception acceptance
+
+**Summary:** Nested bare rethrow overwrites an active cleanup continuation.
+
+**Repro:** Run bare/application.cpp through run_mixed.py with cxx-runtime4; bare-fixed9/native records the failed Resume.
+
+**Expected:** Defined C++17 exception semantics on the target, without missing helpers or lost ownership/state.
+**Actual:** An inner bare rethrow caught in a cleanup resets the original exception transport target/cleanup_frame; _Unwind_Resume faults instead of reaching the outer handler.
+
+**Evidence:** `temp/work/compiler-unwind-20261024` reproduction sources, images, compilation records and native observations.
+
+**Notes:** Give each propagation its own dependent transport record, including bare rethrow; keep the primary object alive independently of catch and propagation lifetime.
+
+**Resolution:** Use separate bounded dependent transports for bare rethrow as well as exception_ptr rethrow. Re-entered cleanup catches preserve the original target and _Unwind_Resume continuation. All4,357 distinct cases are verified by a full repository run and a two-case test-only diagnostic replay, with19 current gates passed. Raw4356-pass/one-obsolete-expectation-failure results and both replay passes are preserved; no production/tool source changed after the full-run freeze. Evidence: `compiler/targets/s760/evidence/cxx-unwind-20261024-{repository.xml,observations.json,qualification.json,gates.json}`.
+
+
+### BUG-248 — SJLJ personality searches catch clauses in reversed source order
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-24
+- **Reported by:** Task18 native C++ exception acceptance
+
+**Summary:** SJLJ personality searches catch clauses in reversed source order.
+
+**Repro:** Run run_mixed.py: nested-fixed1 native target stops during a noexcept cleanup containing a typed catch followed by terminate catch-all.
+
+**Expected:** Defined C++17 exception semantics on the target, without missing helpers or lost ownership/state.
+**Actual:** Only uncaught-count 1 is recorded, then runtime failure 10. LSDA selects catch-all ahead of E although Clang IR orders E first.
+
+**Evidence:** `temp/work/compiler-unwind-20261024` reproduction sources, images, compilation records and native observations.
+
+**Notes:** LLVM stores LandingPadInfo.TypeIds in action-chain construction order; the target runtime must search the reversed vector. Preserve source priority and cleanup actions; add competing base/derived and catch-all tests.
+
+**Resolution:** Search LLVM LandingPadInfo TypeIds in reversed stored order to preserve source catch priority. Typed/derived/base/catch-all and noexcept cleanup selection execute correctly. All4,357 distinct cases are verified by a full repository run and a two-case test-only diagnostic replay, with19 current gates passed. Raw4356-pass/one-obsolete-expectation-failure results and both replay passes are preserved; no production/tool source changed after the full-run freeze. Evidence: `compiler/targets/s760/evidence/cxx-unwind-20261024-{repository.xml,observations.json,qualification.json,gates.json}`.
+
+
+### BUG-247 — Recaught rethrows destroy an exception still owned by an active outer handler
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-24
+- **Reported by:** Task18 native C++ exception acceptance
+
+**Summary:** Recaught rethrows destroy an exception still owned by an active outer handler.
+
+**Repro:** Run repro_ownership.py against task17 C++ objects; ownership1/native/observed.json.
+
+**Expected:** Defined C++17 exception semantics on the target, without missing helpers or lost ownership/state.
+**Actual:** The inner handler releases the sole primary reference, records destructor171 before the outer handler finishes, then current_exception faults10 on the freed header.
+
+**Evidence:** `temp/work/compiler-unwind-20261024` reproduction sources, images, compilation records and native observations.
+
+**Notes:** Give each active catch/propagation its own reference. Use separate dependent transport records for exception_ptr rethrows so an active primary unwind cannot have its phase state overwritten.
+
+**Resolution:** Give active catches and per-propagation transports independent ownership of the primary object. A recaught rethrow cannot free an outer handler reference; exception_ptr retains/releases storage exactly once. All4,357 distinct cases are verified by a full repository run and a two-case test-only diagnostic replay, with19 current gates passed. Raw4356-pass/one-obsolete-expectation-failure results and both replay passes are preserved; no production/tool source changed after the full-run freeze. Evidence: `compiler/targets/s760/evidence/cxx-unwind-20261024-{repository.xml,observations.json,qualification.json,gates.json}`.
+
+
+### BUG-246 — Class catches by value require an absent exception-pointer ABI helper
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-24
+- **Resolved:** 2026-10-24
+- **Reported by:** Task18 native C++ exception acceptance
+
+**Summary:** Class catches by value require an absent exception-pointer ABI helper.
+
+**Repro:** Run repro_typed.py against the identified task17 C++ library; see typed2.log.
+
+**Expected:** Defined C++17 exception semantics on the target, without missing helpers or lost ownership/state.
+**Actual:** Image linking rejects unresolved __cxa_get_exception_ptr.
+
+**Evidence:** `temp/work/compiler-unwind-20261024` reproduction sources, images, compilation records and native observations.
+
+**Notes:** Implement the real adjusted object-pointer query used before catch-parameter copy construction; do not disable exceptions or replace the catch with a reference.
+
+**Resolution:** Implement the real adjusted exception-object pointer query used before catch-parameter copy construction; typed by-value/native throwing-copy termination cases pass. All4,357 distinct cases are verified by a full repository run and a two-case test-only diagnostic replay, with19 current gates passed. Raw4356-pass/one-obsolete-expectation-failure results and both replay passes are preserved; no production/tool source changed after the full-run freeze. Evidence: `compiler/targets/s760/evidence/cxx-unwind-20261024-{repository.xml,observations.json,qualification.json,gates.json}`.
+
+
+### BUG-245 — Dynamic atomic compare-exchange failure order has the wrong IR width
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** Task17 mandatory C++ freestanding atomic acceptance
+
+**Summary:** Clang's compare-exchange failure-order switch uses i32 constants with the target's i16 int expression. Ordinary libc++ atomic compare_exchange cannot compile, even though fixed-order C atomic examples pass.
+
+**Repro:** Compile `compiler/examples/cxx_runtime/headers/application.cpp` with the identified task17 port-build5 compiler at O0/O1/O2/Os.
+
+**Expected:** Valid target IR and real native compare-exchange success/failure behavior.
+**Actual:** IR verification rejects `switch i16` with `i32` case values.
+
+**Evidence:** `temp/work/compiler-cxx-runtime-20261023/focused1.log`, header-case command-0 logs and LLVM IR.
+
+**Notes:** Apply a hashed, separately compiled CGAtomic.cpp patch matching the existing success-order switch's integer cast. Preserve the pinned upstream source. Rebuild and current-source native/full regression passed (see resolution).
+
+
+**Resolution:** Compile a separately hashed CGAtomic.cpp patch casting dynamic failure-order values to the i32 case representation, matching the existing success-order switch. Actual mandatory C++ atomic compare-exchange succeeds/fails and updates expected values at O0/O1/O2/Os. Identified port-build6 and full current-source regression:4,281 passed, zero failures/skips/xfails;18 gates and597 frozen identities pass. Evidence `compiler/targets/s760/evidence/cxx-runtime-20261023-{repository.xml,observations.json,qualification.json,gates.json}`. Earlier pending notes/reproductions above are historical.
+
+### BUG-244 — Compiler EH temporaries collide across C++ translation units
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** Task17 native multi-unit allocation/exception integration
+
+**Summary:** LLVM EH_LABEL instructions print `LtmpN` without `.local`, so assembler defaults export repeated compiler-private names from every translation unit.
+
+**Repro:** Link `compiler/examples/cxx_runtime/allocation` with the identified C++ new and exception-support objects from `cxx-runtime6`.
+
+**Expected:** Independent exception regions have module-private temporary labels.
+**Actual:** Dozens of duplicate exported `Ltmp0`, `Ltmp1`, etc. prevent the image from linking.
+
+**Evidence:** `temp/work/compiler-cxx-runtime-20261023/native-allocation1.log`; corresponding application/new/exception_support assembly and canonical objects.
+
+**Notes:** Emit explicit local binding for every EH_LABEL, matching existing private basic-block labels. Rebuilt compiler and multi-unit/native qualification passed (see resolution).
+
+
+**Resolution:** Give every compiler EH_LABEL explicit module-local binding. Separate EH-bearing user/new/exception-support units now serialize, link and execute without exported temporary collisions. Identified port-build6 and full current-source regression:4,281 passed, zero failures/skips/xfails;18 gates and597 frozen identities pass. Evidence `compiler/targets/s760/evidence/cxx-runtime-20261023-{repository.xml,observations.json,qualification.json,gates.json}`. Earlier pending notes/reproductions above are historical.
+
+### BUG-243 — External-weak data declarations become mandatory extern symbols
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** Task17 C++ exception library dependency-closure check
+
+**Summary:** The printer emits `.extern` for every undefined global, losing LLVM ExternalWeak linkage. Optional symbols then become mandatory at final link.
+
+**Repro:** Compile `extern unsigned state __attribute__((weak));` and test its address, or build the C++ exception library with compiler `port-build3`.
+
+**Expected:** An undefined weak data reference can resolve to zero when absent, or to a supplied definition.
+**Actual:** `unclassified C++ runtime dependencies: __s760_bank_cursor`; the C declaration is emitted as mandatory extern despite being weak in source/IR.
+
+**Evidence:** `temp/work/compiler-cxx-runtime-20261023/cxx-runtime5/{exception_core/module.ll,exception_core/module.asm}` and `cxx-runtime5.log`.
+
+**Notes:** Preserve ExternalWeak linkage as `.weak` in declaration emission. Source/binary rebuild and separate absent/present link checks pass (see resolution).
+
+
+**Resolution:** Emit .weak for LLVM ExternalWeak global declarations. The absent target relocation encodes zero and a real strong definition overrides it; the C++ runtime closes all dependencies without requiring an absent bank cursor. Identified port-build6 and full current-source regression:4,281 passed, zero failures/skips/xfails;18 gates and597 frozen identities pass. Evidence `compiler/targets/s760/evidence/cxx-runtime-20261023-{repository.xml,observations.json,qualification.json,gates.json}`. Earlier pending notes/reproductions above are historical.
+
+### BUG-242 — SJLJ saved-context dispatch is incorrectly a banked callable address
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** Task17 throwing/nothrow allocation integration
+
+**Summary:** The target emits its saved SJLJ dispatch PC as FUNC16, so bank planning rewrites it to a normal call veneer. A nonlocal handler transfer restores an existing frame and must branch directly to its body using saved selectors; entering a call veneer would interpret frame-local stack bytes as a return PC.
+
+**Repro:** Compile a banked function with a C++ catch using the task16/initial task17 compiler; inspect its `.data.funcptr` SJLJ dispatch reference and the bank-plan generated entries. The pre-fix allocation objects are retained in `temp/work/compiler-cxx-runtime-20261023/cxx-runtime2/new`.
+
+**Expected:** A distinct, aligned typed saved-context code reference that retains the raw dispatch PC and its owning bank context.
+**Actual:** `.funcaddr SJLJ_private_dispatch_*` makes the linker generate and reference a call entry for a landing dispatcher.
+
+**Evidence:** The above identified assembly/object records and `compiler/s760_banking.py` plan output; the new EH16 `.unwindaddr` carrier and native throwing-allocation qualification are in progress.
+
+**Notes:** EH16 is additive to S76O-v1; old consumers reject an unknown relocation. It is separate from FUNC16 and validates typed/aligned code without promising a resident callable. The runtime restores the captured selectors/frame/bank cursor before raw dispatch. No exception/RTTI feature is disabled.
+
+
+**Additional regression:** An external EH16 symbol naming a banked callable also followed the canonical alias. The raw-address/control regression in `tests/toolchain/test_cxx_runtime.py` reproduced `[c800,c808,c800,c808]` instead of `[8000,8000,c800,c808]`. Planning now resolves EH16 to the typed body while FUNC16 stays canonical, including module-private/global scope. Native SJLJ dispatch labels remain raw. Focused/full requalification passed (see resolution).
+
+**Resolution:** Add typed EH16/.unwindaddr saved-context body addresses, preserve them through serialization and both symbol/section bank planning, and keep LLVM dispatch entries raw. Canonical FUNC16 calls stay distinct. Native allocation/RTTI/exception ownership and invalid-target controls pass. Identified port-build6 and full current-source regression:4,281 passed, zero failures/skips/xfails;18 gates and597 frozen identities pass. Evidence `compiler/targets/s760/evidence/cxx-runtime-20261023-{repository.xml,observations.json,qualification.json,gates.json}`. Earlier pending notes/reproductions above are historical.
+
+### BUG-241 — Dynamic C++ TLS aliases escape the target assembly dialect
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** Task17 dynamic TLS/lifetime native fixture
+
+**Summary:** Clang emits a global alias from a thread-local initialization entry to the actual initializer. The target printer falls through to generic ELF directives rather than the versioned source-first dialect.
+
+**Repro:** Compile `compiler/examples/cxx_runtime/lifetime/application.cpp`, O0, with the identified task16 compiler.
+
+**Expected:** Preserve the alias with canonical binding/type/expression metadata.
+**Actual:** Assembler rejects `.globl`; generic output also uses incompatible `.type ..., @function` and `.set` forms.
+
+**Evidence:** `temp/work/compiler-cxx-runtime-20261023/lifetime1/{compile-application/module.asm,compile-application/module.ll}` and `lifetime1.log`.
+
+**Notes:** Emit symbol aliases as source-first `.equ` with explicit binding and kind, preserving module-local target lookup. Unsupported non-symbol aliases remain hard errors. Rebuild and qualification passed (see resolution).
+
+
+**Resolution:** Emit source-first .global/.weak/.local, .type and .equ aliases instead of unsupported generic ELF directives. Genuine dynamic TLS wrappers and ordered destruction pass at all four optimization levels. Identified port-build6 and full current-source regression:4,281 passed, zero failures/skips/xfails;18 gates and597 frozen identities pass. Evidence `compiler/targets/s760/evidence/cxx-runtime-20261023-{repository.xml,observations.json,qualification.json,gates.json}`. Earlier pending notes/reproductions above are historical.
+
+### BUG-240 — Optimized C++ empty constructor arrays crash target printer
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** Task16 generated vtable/RTTI/thunk optimization matrix
+
+**Summary:** Global optimization can fully initialize an object's vptrs at link time and leave a zero-element `llvm.global_ctors` represented as `ConstantAggregateZero`. The target printer only accepts `ConstantArray` and crashes.
+
+**Repro:** `tests/toolchain/test_cxx_frontend.py::test_generated_vtables_rtti_and_thunks_remain_objects_not_fake_runtime` at O1, O2 or Os with identified `port-build1`.
+
+**Expected:** Emit the complete target object with no dynamic hook for an empty constructor list.
+**Actual:** LLVM fatal error `unsupported constructor-list representation`; O0 succeeds.
+
+**Evidence:** `temp/work/compiler-cxx-20261023/focused1.xml` (23 passed,3 failed), corresponding `focused1/test_generated_vtables_rtti_an*/compile/{module.ll,command-1.log}`.
+
+**Notes:** Only zero-element array types are omitted; nonempty unsupported constructor representations still fail. Rebuilt target and all-mode regressions pass (see resolution).
+
+
+**Resolution:** Accept zero-element constructor/destructor array types after GlobalOpt while preserving hard errors for nonempty unsupported representations; generated-object cases pass at all four optimization levels. Current identified compiler full regression:4,224 passed, no failures/skips/xfails; evidence `compiler/targets/s760/evidence/cxx-frontend-20261023-{repository.xml,observations.json,qualification.json,gates.json}`.
+
+### BUG-238 — Startup COMDAT boundary exports reject C++ inline variables
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** Task 16 multi-translation-unit C++ native qualification
+
+**Summary:** Startup data splitting adds uniquely named public boundary definitions to each COMDAT copy, changing its public export set and rejecting valid separately compiled C++17 inline variables.
+
+**Repro:** Build `compiler/examples/cxx_native/core` with `compiler.s760_startup_probe.build_fixture`, O0, identified task15 runtime/compiler. The pre-fix build is retained under `temp/work/compiler-cxx-20261023/core2`.
+
+**Expected:** One selected shared inline-variable storage location and cross-unit address identity.
+**Actual:** `incompatible COMDAT exports for _ZN5synth6sharedE`.
+
+**Evidence:** `temp/work/compiler-cxx-20261023/core2`; first corrected native observation `core7/native/diagnostic.json`. Final regressions passed (see resolution).
+
+**Notes:** Use exported aliases to private group-local anchors; aliases follow the selected COMDAT without changing its public exports. Preserve normal section-bound boundaries for non-COMDAT sections.
+
+**Resolution:** Use public startup aliases to private group-local run anchors; selected COMDAT storage and cross-unit native inline-variable identity now pass. Current identified compiler full regression:4,224 passed, no failures/skips/xfails; evidence `compiler/targets/s760/evidence/cxx-frontend-20261023-{repository.xml,observations.json,qualification.json,gates.json}`.
+
+### BUG-239 — Compiler rejects llvm.used semantic retention metadata
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** Task 16 C++ metadata integration
+
+**Summary:** The target printer rejects Clang's `llvm.used` / `llvm.compiler.used` globals, so authored `used` functions cannot become target objects or remain semantic archive roots.
+
+**Repro:** Compile a C++ inline member marked `__attribute__((used))` with the identified compiler, exceptions and RTTI enabled.
+
+**Expected:** Preserve the semantic references in canonical object/archive metadata.
+**Actual:** LLVM fatal error `unimplemented semantic global metadata`.
+
+**Evidence:** `temp/work/compiler-cxx-20261023/dispatch1/compile-application/{module.ll,command-1.log}`; rebuilt target and passing regressions (see resolution).
+
+**Notes:** Lower both lists into the existing `.runtime` retention convention, preserving typed function and ordinary data relocations; no section garbage collection is enabled.
+
+
+**Resolution:** Lower both used-list forms into typed semantic retention references in .runtime.used; isolated archive-root test and removing-root negative control pass. Current identified compiler full regression:4,224 passed, no failures/skips/xfails; evidence `compiler/targets/s760/evidence/cxx-frontend-20261023-{repository.xml,observations.json,qualification.json,gates.json}`.
+
+### BUG-237 — Generated bank entries fail to extract their runtime archive dependencies
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task15 bank execution integration review
+
+**Summary:** Generated resident entries require stack/failure handlers and IRQ depth storage. The linker selected archive members before creating those references, so a runtime archive containing all three definitions could remain unextracted. Explicitly linking the helper object works around the defect.
+
+**Repro:** `python -m temp.work.compiler-bank-20261023.repro_archive`, before the correction. A native bank layout with assembly bodies and a lazy `runtime.s76a` provides all helper definitions but has no explicit application references to them.
+
+**Expected:** Generated bank-runtime dependencies participate in the normal lazy archive dependency closure before section composition and final relocation.
+
+**Actual:** Linking reports undefined `__s760_stack_overflow`, `__s760_runtime_fail` and `s760_irq_depth` even though the archive member defines them.
+
+**Evidence:** `temp/work/compiler-bank-20261023/archive-before.txt`; regression `tests/toolchain/test_banked_execution.py::test_generated_bank_dependencies_extract_runtime_archive_members`. No native executable or original firmware change is needed for this defect.
+
+**Notes:** The correction roots generated support dependencies before archive extraction. Focused and combined current-source qualification remain required before closure.
+
+**Resolution:** Generated bank support symbols are semantic roots before lazy archive extraction, preserving normal dependency closure. Both archive/input orders pass the dedicated regression; all21 focused and4198 full repository cases pass with16 configured gates. Qualification: `compiler/targets/s760/evidence/banked-20261023-qualification.json`.
+
+
+### BUG-236 — UTF16 literal type disagrees with the C11 minimum-width character type
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task14 C11/native qualification
+
+**Summary:** C11 UTF16 literals use target unsigned int while the target sysroot defines uint_least16_t as unsigned short. A uint_least16_t array cannot be initialized by a UTF16 literal, contrary to the C11 char16_t type relationship.
+
+**Repro/Evidence:** `temp/work/compiler-c-native-20261023/focused1.xml` records the failing authored case. No host RAM/PC forcing or modified original firmware is involved.
+
+**Expected:** A UTF16 literal can initialize an array of the target's uint_least16_t type, as required by the C11 character type relationship.
+
+**Actual:** Target Clang rejects the valid initialization because its literal element type is unsigned int while uint_least16_t is unsigned short.
+
+**Planned resolution:** Select unsigned short for Char16Type, preserving unsigned16 representation. Verify generic type compatibility, UTF16 array initialization, all ABI layout and existing C++ literal tests.
+
+
+**Resolution:** Set Char16Type to unsigned short, matching the target sysroot uint_least16_t while retaining unsigned16 ABI representation. C11 generic type/array-initializer and UTF16 surrogate tests pass at all4 optimizations, with current ABI/C++ literal regressions passing.
+
+**Qualification:** `compiler/targets/s760/evidence/c-native-20261023-qualification.json` and its observations/JUnit reports. Required15 configured gates pass with zero failures/skips/xfails on current compiler build3.
+
+
+### BUG-235 — Application startup poison overwrites newly placed lower-window code
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task14 C11/native qualification
+
+**Summary:** The new task14 application layout reuses2080..2fff for executable sections, but its initial poison loop still wrote1000..4fff. The first boot stalled before application entry.
+
+**Repro/Evidence:** `temp/work/compiler-c-native-20261023/packets2/native/diagnostic.json` records the failing authored case. No host RAM/PC forcing or modified original firmware is involved.
+
+**Expected:** Startup poison writes only the declared writable stack/data/heap ranges, preserving loaded executable sections.
+
+**Actual:** The recorded native application stalls before repeated entry because the poison loop overwrites code placed at2080..2fff.
+
+**Planned resolution:** Separate stack and data/heap poison loops around executable lower-window storage. Preserve load bytes and all linked code; retain cold-RAM initialization checks.
+
+
+**Resolution:** Separated stack and data/heap poison ranges from lower-window executable storage and initialized load sections. All3 independent applications run from poisoned RAM at all4 optimizations; ownership/capacity controls reject without publishing an image.
+
+**Qualification:** `compiler/targets/s760/evidence/c-native-20261023-qualification.json` and its observations/JUnit reports. Required15 configured gates pass with zero failures/skips/xfails on current compiler build3.
+
+
+### BUG-234 — C11 thread-local storage is rejected instead of defining the single-context instance
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task14 C11 support-matrix qualification
+
+**Summary:** The target rejects `_Thread_local` even though the accepted design
+requires defined TLS behavior for its single execution context. The optional
+thread library omission does not document or implement this storage duration.
+
+**Repro:** Compile `temp/work/compiler-c-native-20261023/tls-before.c` using
+`compiler.s760_compile` and the prior task13 identified compiler build.
+
+**Expected:** One fixed-near TLS instance with C linkage, initialization and
+persistence across calls/translation units; no scheduler or `<threads.h>` claim.
+
+**Actual:** Clang reports `thread-local storage is not supported for the current target`.
+
+**Evidence:** `temp/work/compiler-c-native-20261023/tls-before.txt` and the
+`tls-before/command-0.log` reproduction; current native evidence will accompany
+closure of the C qualification gate.
+
+**Notes:** Add explicit GlobalTLSAddress lowering and qualify the singleton
+storage through separately compiled C, including initialization and persistence.
+
+
+**Resolution:** Implemented target GlobalTLSAddress lowering and selection for one fixed-near execution context. Native packet translation units verify initialized external TLS, consistent addresses, block-static persistence and zero-initialized TLS at O0/O1/O2/Os.
+
+**Qualification:** `compiler/targets/s760/evidence/c-native-20261023-qualification.json` and its observations/JUnit reports. Required15 configured gates pass with zero failures/skips/xfails on current compiler build3.
+
+
+### BUG-233 — Dynamic stack rounding can wrap before bounds checking
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task12 dynamic-allocation boundary review and native reproduction
+
+**Summary:** LLVM rounds a dynamic near size to stack alignment before target lowering. A 65535-byte request becomes zero after 16-bit addition/rounding, bypassing the target's subtraction/bounds checks.
+**Repro:** `temp/work/compiler-runtime-20261023/repro_dynamic_wrap.py` with port-build5 and current runtime: volatile `__builtin_alloca(65535)`.
+**Expected:** Reject the impossible extent before changing SP or writing the returned pointer.
+**Actual:** Failure fields remain clear, normal display loop executes (5848 events), R20=7 and SP1800; no guard fires.
+**Evidence:** `temp/work/compiler-runtime-20261023/dynamic-wrap-repro.log` and `dynamic-wrap-repro/native/observed.json`. Pre-target ADD1/AND-2 is visible in saved assembly.
+**Notes:** Preserve the pre-round operand in the target dynamic-allocation node and reject an aligned extent below it. Qualify all optimization modes and retain valid zero-size alloca behavior; no capability is removed to mask the defect.
+
+
+**Resolution:** Dynamic allocation preserves/checks the pre-round size and checks subtraction/bounds before setting SP. All four optimization modes reject65535-byte rounding overflow; zero-size allocations remain valid. Terminal guards use an exact stable jump loop. Final frozen source/build7 qualification: `compiler/targets/s760/evidence/runtime-20261023-qualification.json` (2,137 host /3,199 acceptance passes, no failures/skips/xfails).
+
+### BUG-232 — Heap initialization accepts register/MMIO ranges
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** final task12 runtime review
+
+**Summary:** Heap initialization bounded size/alignment but did not constrain the supplied region to fixed near RAM. An invalid caller-supplied SFR/MMIO address could be written before reporting failure.
+**Repro:** Prior heap.c accepts `s760_heap_init((void *)0x18,32)` or `s760_heap_init((void *)0xe800,32)` through its initial validation.
+**Expected:** Reject register/MMIO ranges and spans crossing c000 before any heap write, terminal reason 6.
+**Actual:** The initial checks previously admitted these addresses; discovered by source review before final qualification.
+**Evidence:** Native `fault-heap-sfr`, `fault-heap-mmio` and `fault-heap-wrap` controls in `tests/toolchain/test_c_runtime.py` qualify the correction; the superseded combined acceptance run is preserved separately.
+**Notes:** Restrict initialized heap ranges to 0200..bfff, retaining caller responsibility for exclusive ownership of the supplied RAM.
+
+
+**Resolution:** Heap initialization rejects register/SFR, MMIO and c000-crossing ranges before any heap write; three native reason6 controls pass. Final frozen source/build7 qualification: `compiler/targets/s760/evidence/runtime-20261023-qualification.json` (2,137 host /3,199 acceptance passes, no failures/skips/xfails).
+
+### BUG-231 — Byte division helper narrows into recursive self-call
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task12 native byte helper boundary check
+
+**Summary:** An unsigned byte helper written as promoted C division is optimized back into byte division, requiring itself recursively. The new automatic stack guard catches the recursion before the stack boundary.
+**Repro:** Call runtime7 `__udivqi3(255,17)` in the integer native fixture.
+**Expected:** Return fifteen with a bounded helper stack.
+**Actual:** Repeated __udivqi3 calls stop at its stack guard, R20=2 and SP1008.
+**Evidence:** `temp/work/compiler-runtime-20261023/native-integer-round7/native/observed.json` and `runtime7/integer/module.asm`.
+**Notes:** Use explicit calls to the word division/remainder implementations for all four byte helpers.
+
+
+**Resolution:** Byte division/remainder explicitly call word helpers instead of arithmetic that can narrow into recursive byte libcalls; native byte boundaries and guard controls pass. Final frozen source/build7 qualification: `compiler/targets/s760/evidence/runtime-20261023-qualification.json` (2,137 host /3,199 acceptance passes, no failures/skips/xfails).
+
+### BUG-230 — Software float widening does not quiet signaling NaN
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** native task12 convert32 fixture
+
+**Summary:** The imported LLVM format-extension helper preserves a signaling NaN's signaling bit. The selected S-760 environment consistently quiets NaNs for arithmetic and format conversion.
+**Repro:** Native convert32 fixture, input 7f800001; runtime4 emits 7ff0000020000000.
+**Expected:** A quiet binary64 NaN while retaining sign/payload where representable.
+**Actual:** Signaling binary64 NaN.
+**Evidence:** `temp/work/compiler-runtime-20261023/native-convert32-round5` and `round5.json`.
+**Notes:** Add an explicit S-760 quiet-bit adaptation in the infinity/NaN branch only; retain the upstream source identity and exact patch.
+
+
+**Resolution:** The pinned widening helper now sets the quiet bit only in the NaN branch, with exact adaptation provenance; native signaling/quiet NaN and finite-value boundaries pass. Final frozen source/build7 qualification: `compiler/targets/s760/evidence/runtime-20261023-qualification.json` (2,137 host /3,199 acceptance passes, no failures/skips/xfails).
+
+### BUG-229 — Tail merging calls unimplemented target branch insertion
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task12 heap compilation
+
+**Summary:** LLVM's control-flow optimizer needs target branch insertion when merging common failure paths; the backend had only DAG-selected branches.
+**Repro:** Compile `compiler/rt/heap.c` at O2 with port-build3.
+**Expected:** Common-tail optimization inserts a valid canonical long jump.
+**Actual:** `Target didn't implement TargetInstrInfo::insertBranch!` in heap `check`.
+**Evidence:** `temp/work/compiler-runtime-20261023/runtime3/heap/command-1.log`.
+**Notes:** Implement the target insertion hook without disabling the optimizer or machine verifier.
+
+
+**Resolution:** Implemented target branch insertion for optimizer tail merging; optimized heap/failure paths and the full backend replay pass. Final frozen source/build7 qualification: `compiler/targets/s760/evidence/runtime-20261023-qualification.json` (2,137 host /3,199 acceptance passes, no failures/skips/xfails).
+
+### BUG-228 — Constant byte runs emit unsupported nonzero .zero fill syntax
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task12 native integer fixture
+
+**Summary:** Generic LLVM ELF constant streaming emits `.zero 16,255` for a repeated FF array. The canonical source assembler correctly rejects that syntax.
+**Repro:** Build the integer runtime fixture with port-build2; `native-integer1/compile/module.asm:894`.
+**Expected:** Every target constant uses the authored dialect without changing its meaning.
+**Actual:** Source-first assembly fails at the nonzero .zero fill directive.
+**Evidence:** `temp/work/compiler-runtime-20261023/native-integer1.log` and its compile artifacts.
+**Notes:** Emit ConstantDataSequential elements through targetConstant instead of generic ELF repeated-byte compression; preserve the assembler contract.
+
+
+**Resolution:** ConstantDataSequential values emit individual authored-dialect scalar constants instead of generic ELF nonzero .zero fill; constant-array native fixtures pass. Final frozen source/build7 qualification: `compiler/targets/s760/evidence/runtime-20261023-qualification.json` (2,137 host /3,199 acceptance passes, no failures/skips/xfails).
+
+### BUG-226 — Atomic feature macros incorrectly claim sometimes lock-free operations
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task12 target runtime qualification
+
+**Summary:** MaxAtomicPromoteWidth=16 exposes __CLANG_ATOMIC_INT_LOCK_FREE=1 despite all atomics being masked runtime operations.
+**Repro:** Compile `compiler/rt/integer.c` at O2, or run `tests/toolchain/test_c_runtime.py` with port-build1.
+**Expected:** All standard atomic lock-free macros must report zero for this policy.
+**Actual:** Header static assertions fail with 1 == 0.
+**Evidence:** `temp/work/compiler-runtime-20261023/headers.xml`.
+
+
+**Resolution:** The target profile declares zero lock-free macros and the runtime reports false consistently; native masked writes and incoming-state restoration pass. Final frozen source/build7 qualification: `compiler/targets/s760/evidence/runtime-20261023-qualification.json` (2,137 host /3,199 acceptance passes, no failures/skips/xfails).
+
+### BUG-227 — Select CFG splitting loses active outgoing argument frame
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task12 target runtime qualification
+
+**Summary:** Custom selection creates blocks with call-frame size zero even when outgoing call arguments have been reserved.
+**Repro:** Compile `compiler/rt/integer.c` at O2, or run `tests/toolchain/test_c_runtime.py` with port-build1.
+**Expected:** Machine verification must pass with exact outgoing frame state on every edge.
+**Actual:** Machine verifier rejects signed_divide: entry frame zero versus predecessor ten.
+**Evidence:** `temp/work/compiler-runtime-20261023/integer-compile2/command-1.log`.
+
+
+**Resolution:** Custom select diamonds inherit the active outgoing call-frame size, including nested splits; machine verification and native signed arithmetic pass. Final frozen source/build7 qualification: `compiler/targets/s760/evidence/runtime-20261023-qualification.json` (2,137 host /3,199 acceptance passes, no failures/skips/xfails).
+
+### BUG-225 — Optimized internal fastcc calls crash target return lowering
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-23
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-23
+- **Reported by:** task12 runtime compilation
+
+**Summary:** LLVM's optimization changes internal functions to fastcc. The target rejects that convention in CanLowerReturn, causing upstream lowering to attempt a void return buffer and assert on an unsized type.
+
+**Repro:** `python -m compiler.s760_compile compiler/rt/integer.c -O2 -o temp/work/compiler-runtime-20261023/integer.s76o --work temp/work/compiler-runtime-20261023/integer-compile` with port-build13.
+
+**Expected:** Internal optimized functions lower with a consistent target calling convention.
+**Actual:** `Cannot getTypeInfo() on a type that is unsized!` while selecting `__udivhi3`.
+**Evidence:** `temp/work/compiler-runtime-20261023/integer-compile/{module.ll,command-1.log}`.
+**Notes:** Implement Fast as the same stack transport as C, consistently at formal arguments, calls, returns and call-preserved masks; tail calls remain disabled.
+
+
+**Resolution:** C and internal Fast use the same stack calling convention at arguments, calls, returns and preserved masks; native optimized runtime tests and the final prerequisite replay pass. Final frozen source/build7 qualification: `compiler/targets/s760/evidence/runtime-20261023-qualification.json` (2,137 host /3,199 acceptance passes, no failures/skips/xfails).
+
+### BUG-224 - Any-extending byte load cannot be selected
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** spec11.1 expanded byte/helper coverage
+
+**Summary:** An O0 unsigned-char multiply can fold its byte load into an anyext
+i8-to-i16 load. The target has zero/sign-extending load patterns, but no pattern
+for unconstrained high bits, so selection fails despite legal byte memory access.
+**Repro:** Compile unsigned char f(unsigned char a,unsigned char b){return a*b;}
+atO0 with backend build11. The O1/O2/Os forms compile through __mulqi3.
+**Expected:** Select a legal byte read and a valid extension; zero high bits satisfy
+anyext without changing the C result or memory access width.
+**Actual:** Cannot select i16 load, anyext from i8, before final assembly.
+**Evidence:** temp/work/compiler-backend-20261022/backend-final.xml and
+backend-final-tmp/test_integer_float_memory_atom168/compile/command-1.log.
+**Notes:** Add a typed any-extending-load pattern selecting LDBZE. Preserve the
+required native byte access, not a widened word read.
+
+
+**Resolved:** 2026-10-22. A typed any-extending i8-to-i16 load pattern selects LDBZE. Zeroing unconstrained upper bits is valid and preserves the byte access width. O0 byte multiply now compiles; native low-byte products and the expanded helper matrix pass at all four optimization levels. Verification: 2137 host and 3111 acceptance checks passed, zero failures/skips/xfails. Counts overlap and are separate suites. Current build13 evidence: compiler/targets/s760/evidence/backend-20261022-{observations,qualification,gates}.json and identified JUnits. Complete runtime/language/physical acceptance remain later spec milestones.
+
+
+### BUG-223 - Atomic expansion emits the wrong C ordering argument width
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** spec11.3 helper ABI inspection
+
+**Summary:** Pinned LLVM AtomicExpandPass constructs ordering arguments as i32.
+Its own TODO notes this may be wrong for16-bit int targets. The S-760 ABI uses
+int16, as do Clang's generic atomic runtime calls. Expanded sized calls therefore
+use incompatible parameter offsets/stack sizes, particularly two-order CAS calls.
+**Repro:** Compile the atomic.c probe with backend build3. __atomic_fetch_add_2
+allocates8 outgoing bytes for a pointer16, value16 and ordering32 instead of6.
+**Expected:** C memory-order parameters are16 bits in both sized and generic calls.
+**Actual:** An extra word is emitted; CAS failure ordering follows at the wrong slot.
+**Evidence:** temp/work/compiler-backend-20261022/selection/atomic/module.asm and
+pinned llvm/lib/CodeGen/AtomicExpandPass.cpp around the order-type TODO.
+**Notes:** Compile an identified copy with an MCS96-only width adaptation. Keep
+upstream source unchanged and bind source/patch/object/compiler identities.
+
+
+**Resolved:** 2026-10-22. An identified pinned AtomicExpand source copy changes only MCS96 C ordering arguments to int16. Sized/generic helper signatures agree; success/failure orders and native aligned add/CAS pass at every optimization level. Original source remains unchanged, with source/patch/object/binary identities bound to the qualification. Verification: 2137 host and 3111 acceptance checks passed, zero failures/skips/xfails. Counts overlap and are separate suites. Current build13 evidence: compiler/targets/s760/evidence/backend-20261022-{observations,qualification,gates}.json and identified JUnits. Complete runtime/language/physical acceptance remain later spec milestones.
+
+
+### BUG-222 - Custom select lowering is missing from target dispatch
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** spec11.1 backend coverage probes
+
+**Summary:** The target advertises custom SELECT_CC lowering but LowerOperation
+has no corresponding case. Wide add/sub/comparisons that legalize through selects
+fail with unsupported custom lowering opcode207.
+
+**Repro:** Compile the standalone wide_add/wide_sub/wide_compare C probes with
+ABI build7. Sources, IR and diagnostics are retained below.
+**Expected:** Legalized selects preserve comparison flags and merge selected
+values before allocation, including carry/borrow propagation for wide arithmetic.
+**Actual:** Hard compiler-stage failure before assembly, not a running miscompile.
+**Evidence:** temp/work/compiler-backend-20261022/baseline/results.json and
+wide_add/command-1.log. Those baseline failures remain unchanged.
+**Notes:** Implement explicit CMP/glue select nodes and CFG/PHI diamonds. Verify
+native target-width expectations and all optimization levels before closing.
+
+
+**Resolved:** 2026-10-22. Custom SELECT_CC lowering emits CMP/glue select nodes, expanded to explicit CFG/PHI diamonds before register allocation. Native independent values cover wide carry/borrow, signed compares and optimized selects at O0/O1/O2/Os, with machine verification enabled. Verification: 2137 host and 3111 acceptance checks passed, zero failures/skips/xfails. Counts overlap and are separate suites. Current build13 evidence: compiler/targets/s760/evidence/backend-20261022-{observations,qualification,gates}.json and identified JUnits. Complete runtime/language/physical acceptance remain later spec milestones.
+
+
+### BUG-221 ? Multiple returns leave incorrect frame metadata on a later path
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** task10.2 source/frame mapping review
+
+**Summary:** After printing one return's SP-based epilogue CFI, a later machine
+basic block inherits that state even though branches reach it with an active
+FP-based frame. Code execution can be correct while frame inspection is wrong.
+**Repro:** Lower `temp/work/compiler-abi-20261022/multiple.ll` with build6.
+**Expected:** Both return-path block entries describe CFA=FP+4 and saved FP atCFA-4.
+**Actual:** LBB0_2 retains CFA=SP+2 and a restored FP after the first path's RET.
+**Evidence:** `temp/work/compiler-abi-20261022/multiple-before.asm` and canonical
+unwind operations from assembling that file.
+**Notes:** Reset active-frame metadata at each non-entry block, including the
+saved alignment base when applicable. Test decoded CFI state at both branch targets.
+
+
+**Resolved:** 2026-10-22. Each non-entry machine block reinstates active FP-based CFA and saved FP/BP rules, independent of an earlier printed epilogue. The canonical decoded CFI regression verifies both return-path branch entries; native frame/return probes also pass. Verification: 2137 host and 2908 acceptance checks pass, no skips/xfails; overlapping counts are separate suites. Evidence: compiler/targets/s760/evidence/abi-v1-20261022-{observations,qualification,gates}.json and identified JUnits. Clean pinned LLVM dependency plus current build7; full backend/runtime/physical acceptance remain later milestones.
+
+
+### BUG-220 ? Private constant references acquire the current local scope
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** task10.2 aggregate caller linking
+
+**Summary:** LLVM ELF private globals use `.L...`, while canonical source-first
+assembly interprets a leading dot relative to its last non-dot label. A constant
+reference inside a function therefore differs from its later global definition.
+**Repro:** Build ABI native2; call_assembly_pair references a private Pair initializer.
+**Expected:** The private definition and all references share one explicitly local
+unscoped name, retaining binding and COMDAT rules.
+**Actual:** Undefined `call_assembly_pair.entered.L__const.call_assembly_pair.p`.
+**Evidence:** `temp/work/compiler-abi-20261022/native2/calls-c/module.asm`.
+**Notes:** Normalize local names centrally in target object-file mangling; do not
+weaken assembler scoping or rename external ABI symbols.
+
+
+**Resolved:** 2026-10-22. Target object-file naming maps only private dot-prefixed globals to explicitly local unscoped names, consistently for definitions and all references. Actual aggregate constant copies and native call results pass; external mangling is preserved. Verification: 2137 host and 2908 acceptance checks pass, no skips/xfails; overlapping counts are separate suites. Evidence: compiler/targets/s760/evidence/abi-v1-20261022-{observations,qualification,gates}.json and identified JUnits. Clean pinned LLVM dependency plus current build7; full backend/runtime/physical acceptance remain later milestones.
+
+
+### BUG-219 ? LLVM shift printer uses ALU operand order
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** task10.2 positional variadic ABI fixture
+
+**Summary:** Generated `SHL #1,0x22` uses source-first ALU order, but canonical
+MCS96 shift syntax is target,count. The assembler correctly rejects it.
+**Repro:** Compile `compiler/examples/abi/calls.c`; `var_sum` uses weighted args.
+**Expected:** `SHL 0x22,#1`, valid target encoding and native weighted results.
+**Actual:** Aligned-register diagnostic on the immediate used as a target.
+**Evidence:** `temp/work/compiler-abi-20261022/calls3/module.asm:83`.
+**Notes:** Fix only the shift printer; retain canonical encoder/ISA semantics.
+
+
+**Resolved:** 2026-10-22. The target printer emits canonical destination,count shift syntax. Independent native weighted scalar and aggregate variadic probes execute the expected results without changing encoder syntax. Verification: 2137 host and 2908 acceptance checks pass, no skips/xfails; overlapping counts are separate suites. Evidence: compiler/targets/s760/evidence/abi-v1-20261022-{observations,qualification,gates}.json and identified JUnits. Clean pinned LLVM dependency plus current build7; full backend/runtime/physical acceptance remain later milestones.
+
+
+### BUG-218 ? Target char32_t is incorrectly 16 bits
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** task10.1 C++ target-layout assertions
+
+**Summary:** The prototype changes unsigned int to16 bits but retains Clang's
+unsigned-int default for char32_t. Required C++17 Unicode character storage is
+therefore too narrow.
+**Repro:** Compile `compiler/examples/abi/layout.cpp` with prototype build13;
+`sizeof(char32_t)==4` fails because the actual size is2.
+**Expected:** char16_t is unsigned16 and char32_t is unsigned32, both aligned2.
+**Actual:** char32_t has size2. The rest of the C layout/byte-vector fixture passes.
+**Evidence:** `temp/work/compiler-abi-20261022/layout-cpp/command-0.log`.
+**Notes:** Explicitly select unsigned long for Char32Type and qualify the rebuilt
+frontend with independent assertions/initializer bytes and the existing language spike.
+
+**Additional reproducer:** After correcting storage width, pinned LiteralSupport.cpp
+uses a16-bit int-width APInt for U-character literals: U+1F600 becomes F600.
+The lexer copy must size nonordinary literals for the actual character type.
+`layout.xml` retains the failed independent Unicode byte-vector check.
+
+
+**Resolved:** 2026-10-22. Explicit unsigned32 Char32Type plus a pinned LiteralSupport.cpp adaptation retain actual target character width. C/C++ independent layout assertions and initialized UTF32 U+1F600/UTF16 surrogate bytes pass. Verification: 2137 host and 2908 acceptance checks pass, no skips/xfails; overlapping counts are separate suites. Evidence: compiler/targets/s760/evidence/abi-v1-20261022-{observations,qualification,gates}.json and identified JUnits. Clean pinned LLVM dependency plus current build7; full backend/runtime/physical acceptance remain later milestones.
+
+
+### BUG-217 — Former keyboard area captures Image Library input
+
+- **Status:** IN-PROGRESS
+- **Severity:** S2
+- **Area:** ui
+- **Opened:** 2026-10-22
+- **Reported by:** User physical S-760 test
+
+**Summary:** Clicking blank space in the lower-right portion of the CD1 ISO image list produces a pink box. The user then reports that the next command has no effect. This is a functional input defect, not merely a drawing artifact.
+
+**Repro:** On the physical sampler running the diagnostic Image Library OS, click the former keyboard region and then issue another browser command. The user identifies the blank lower-right portion of the CD1 ISO image list; the user previously reported `SCSI E22 S00 W0000` on this diagnostic image (SHA256 `676f9fdff2f133b148ea22be55ce586a78cc557d6f9e7289756cac76a8916d58`).
+
+**Expected:** Blank space has no keyboard interaction, and the next valid browser command executes on its first click.
+
+**Actual:** User reports a pink box followed by an ineffective command. Whether subsequent commands recover is not yet established.
+
+**Evidence:** User hardware report, 2026-10-22. Native emulator probes are under `temp/work/bluescsi-hardware-2026-10-22/keyboard-*`; the initial grid of 40 clicks has not reproduced the pink box and is not evidence of a fix. A targeted CD1 lower-right probe also did not reproduce it; broader scans can leave the popup and must not be counted as reliable input-recovery acceptance.
+
+**Notes:** An inherited keyboard hit region or another native input capture is suspected; neither is established. Do not close this bug based only on clearing the keyboard graphic or changing highlight colours. Acceptance must cover the next valid command after the offending click.
+
+**User follow-up (2026-10-22):** The user has not reproduced the pink box again. Preserve the initial physical report and its ineffective-next-command symptom; neither a persistent lockup nor a firmware repair is established. Continue to treat this as intermittent and open while investigating discovery.
+
+### BUG-216 — Image Library hover disappears against blue background
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** ui
+- **Opened:** 2026-10-22
+- **Resolved:** 2026-10-22
+- **Reported by:** User physical S-760 test
+
+**Summary:** The browser's native hover routine copied a blue text attribute from the last blank cell of a full-width field. Inversion then produced blue on blue, hiding the row.
+
+**Repro:** Open CD1 in Image Library and hover an unselected ISO row. The original native-emulator capture has zero white pixels in the hovered label crop, while leaving restores560 white glyph pixels.
+
+**Expected:** The user's revised preference is the existing menu style: red selection and inverted hover text. Custom green/cyan/error colours are withdrawn.
+
+**Resolution:** Remove all scoped palette hooks and helper code. Initialise blank text cells with F0 (default white text) instead of C0 (blue text), retaining the blue graphics background. Native hover then reads F0 and sets its existing inversion bit. This changes one byte relative to each pre-colour candidate, adds no guest code or stack use and preserves native red selection and default error text. Normal candidate f21ddc2c; diagnostic6d11944c. Physical acceptance remains separate.
+
+**Evidence:** `tests/test_bluescsi_browser_latency.py` checks native selected/hover/restored pixels and default error text; build checks reproduce the exact firmware hashes. Historical green/cyan captures under `temp/work/bluescsi-hardware-2026-10-22/colour-hover/` belong to the withdrawn palette experiment. BUG-217 remains separate and open.
+
+### BUG-215 — Supplied BlueSCSI configuration duplicates directory prefixes
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** disk
+- **Opened:** 2026-10-22
+- **Resolved:** 2026-10-22
+- **Reported by:** User physical diagnostic log after installing supplied INI
+
+**Summary:** Both the shipped example and the first diagnostic config incorrectly use directory-qualified Img0 values in image-directory mode. Simple absolute-path existence validation missed the firmware's unconditional directory prepend.
+
+**Repro:** With CD1 present, set `Img0 = /CD1/Best Service XX-Large.iso`. BlueSCSI2026.08.17 opens `CD1//CD1/Best Service XX-Large.iso` and fails. CD2/3/6 have the same duplicate-prefix problem. Root scanning then selects unrelated images; ID6 has no successful startup image.
+
+**Expected:** Open the intended collection image at startup and after reset/cycling.
+
+**Actual:** The user's Debug log shows the exact doubled paths and backing-open failures. Root HD1 then appears as an Optical target with512-byte sectors; its configured2048-byte size is overridden by the root filename's `_512` field. This is a regression introduced by our supplied INI, not evidence of the original ISO A failure's root cause.
+
+**Resolution:** Correct the maintained example and guide to explicit `ImgDir = CDn` and leaf-only `Img0`. Explicit CD2 ImgDir also keeps HDD cycling in CD2 after Type0 changes its class. Prepare a corrected diagnostic file against actual card names, including the newly populated CD3. Validate composed paths, declared classes/sectors and all five backing files; one regression guards every shipped collection entry and passes. No SD files were changed. Configuration-source defect is fixed; physical boot and BUG213/214 remain pending. See [capture review](bluescsi-physical-log-review-2026-10-22.md#diagnostic-retry-and-configuration-correction).
+
+### BUG-214 — Physical BlueSCSI image switches hit watchdog timeouts
+
+- **Status:** IN-PROGRESS
+- **Severity:** S2
+- **Area:** disk
+- **Opened:** 2026-10-22
+- **Reported by:** User BlueSCSI SD-card log
+
+**Summary:** The physical Pico2/W BlueSCSI running 2026.08.17-rel repeatedly attempts a watchdog bus reset while handling image-switch command D8.
+
+**Repro:** Exact user input sequence is not captured. The supplied `K:/log.txt` records repeated image-switch attempts on IDs2 and6, followed by `WATCHDOG TIMEOUT, attempting bus reset`, CDB `D8 00 ...`, phase6, DMA IDLE. Separate `scsi_accel_rp2040_stopWrite() timeout` dumps also occur. Do not infer that the ID1 listing report and these switch failures have the same cause.
+
+**Expected:** A bounded image switch completes or reports failure and leaves a recoverable SCSI bus.
+
+**Actual:** Multiple watchdog timeouts and stopWrite errors appear in the physical log. ID2 is incorrectly auto-configured as Optical/2048 despite a hard-disk backing image; ID6 is Optical/2048 with an ISO and also exhibits watchdog resets. Configuration alone therefore does not establish the cause or fix.
+
+**Evidence:** [Physical log review](bluescsi-physical-log-review-2026-10-22.md), including input hashes and exact observed conditions. Raw captures are preserved unchanged under temporary workspace storage.
+
+**Notes:** Inspect host PIO handshakes/timeout/release behavior and board D8 completion. Current client has a nominal5000-tick idle timeout; inadequate SD-latency allowance is a hypothesis, not a measured cause. Prepared a path-checked diagnostic configuration with correct ID2 geometry and detailed logging. No physical fix claimed.
+
+### BUG-213 — Physical Image Library cannot enumerate ISO A
+
+- **Status:** IN-PROGRESS
+- **Severity:** S2
+- **Area:** disk
+- **Opened:** 2026-10-22
+- **Reported by:** User hardware test
+
+**Summary:** On the physical S-760 with BlueSCSI V2, selecting ISO A (ID 1) returns to Collections with a SCSI error before displaying ISO filenames.
+
+**Repro:** Boot the SCSI browsing OS image on the sampler, open Image Library and select ISO A (ID 1). The user describes its SD collection as equivalent to `D:/S-760/roms/SCSI/CD1` and explicitly confirms this is physical hardware, not the standalone emulator.
+
+**Expected:** Enumerate the CD1 image collection and display its filenames.
+
+**Actual:** SCSI error appears below the ID 6 row and above Disk Options. Exact installed OS hash and the failed ID1 command/sense results are not yet captured. The subsequently supplied log identifies Pico2/W firmware2026.08.17-rel and confirms ID1 Optical/2048 in the current card setup.
+
+**Evidence:** Read-only local preflight on 2026-10-22 passes the referenced CD1: 50 ISO files, 50 total entries, naming/sector alignment within the initial profile. This does not establish the actual SD contents or target configuration. Source shows collection entry performs INQUIRY and vendor MODE SENSE before DA/D7; the shared error message does not identify the failed command.
+
+**Notes:** The older pasted startup log had ID1 Fixed/512, but the newer actual `K:/log.txt` shows CD1 auto-discovery and ID1 Optical/2048, so the older mismatch must not be presented as the current listing failure's cause. Read-only card inspection confirms50 CD1 ISOs and no bluescsi.ini. Separate D8 watchdog failures are BUG-214. See [physical log review](bluescsi-physical-log-review-2026-10-22.md). Prepared detailed logging for a focused ISO A retry; no physical fix or successful ID1 enumeration claimed.
+
+**Implementation and current evidence:** After the corrected INI opens all five intended images, a new log shows target1 INQUIRY and MODE SENSE GOOD, then DA count processing from98600ms to98646ms. The board attempts to return count50 but subsequently hits stopWrite timeout after the host's5ms no-progress allowance has expired. The old606e image reproduces SCSI error under50ms synthetic DA delay. New43d9b6d8 removes that short idle cutoff while retaining total/poll budgets, service/cancel and cleanup. Five native immediate/50ms/150ms/stalled/mount cases and eight focused tests pass;150ms D8 completes into native Disk Load with40 Roland CD files listed. A3s delayed target still exits with poll-budget error4 after about1.184s in the measured case. Firmware remains experimental and this physical bug stays IN-PROGRESS until the user confirms the retry. [Validation](../condensed/validation/bluescsi-browser-latency-2026-10-22.json).
+
+**User follow-up (2026-10-22):** Selecting ID1 a second time displays its CD1 images on physical hardware. The user suspects the first attempt errors but is uncertain. This establishes reported eventual listing, not reliable first-click entry or successful mounting. The card is currently unavailable as K:, so no new log was read. Distinguish an actual first-command failure from native row selection/focus before changing retry or menu behavior; keep this bug IN-PROGRESS.
+
+**Larger follow-up capture:** A new232051-byte log (SHA25624fd810f915b68a0c502f7875785021937e6eac4dfdb0dfbf5931edc7aa176ee) contains308 commands,12 successful count/list pairs and one GOOD D8/index27. Five96-byte INQUIRY attempts finish GOOD without a following MODE SENSE; retries complete discovery/listing. No watchdog/stopWrite timeout occurs. This physically confirms the directory-latency repair but isolates a remaining guest discovery/transport-result rejection, whose exact cause the board log cannot expose. Optional diagnostic image24dce7dd displays the guest error and raw SCSI status and separates short length/identity/API checks. A synthetic one-time bad API reply produces E23/S00 and explicit retry succeeds; retained latency/mount/stall tests pass. Normal43d9b6d8 build remains unchanged. [Pattern evidence](../condensed/validation/bluescsi-discovery-click-pattern-2026-10-22.json).
+
+**Physical diagnostic outcome:** The user reports `SCSI E22 S00`, confirming the guest's extended-INQUIRY identifier comparison fails despite GOOD raw status. Pinned release inquiry.c hash2fa30425... confirms the expected BlueSCSI string starts at byte36; this does not explain the received mismatch. New optional diagnostic676f9fdf retains the rejected16-bit word at the point of comparison and displays `Wxxxx`. Ten focused tests pass, including a synthetic first-byte identifier change that renders `SCSI E22 S00 W6C43` and then permits a clean explicit retry. The user subsequently reports `SCSI E22 S00 W0000` on hardware: the rejected comparison word is zero. Reception, bank selection and buffer lifetime require investigation; the zero word alone does not establish which failed. No automatic retry, ignored mismatch or physical root-cause fix is claimed.
+
+### BUG-212 — Clang selector access overstates its allocated alignment
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-22
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** task9 final frontend IR review
+
+**Summary:** Pinned Clang20.1.8 CGException.cpp hardcodes four-byte alignment for
+an exception selector address, despite allocating the i32 slot with the target's
+two-byte alignment. Passing O0 native catch execution does not validate that IR promise.
+**Repro:** Compile language_spike/exceptions.cpp with prototype build12. The IR
+allocates `%ehselector.slot = alloca i32, align 2` but emits `store i32 ..., align 4`.
+**Expected:** Loads/stores advertise the actual allocated alignment.
+**Actual:** Overstated alignment can permit invalid optimization or target assumptions.
+**Evidence:** `temp/work/compiler-feasibility-20261022/cli-final/exceptions/module.ll`
+and clean pinned `clang/lib/CodeGen/CGException.cpp:431`.
+**Notes:** Patch an identified compiled copy to use EHSelectorSlot->getAlign(); keep
+upstream source/baseline unchanged. Regenerate target/native evidence before closure.
+
+**Resolution:** The identified out-of-tree CGException.cpp copy uses the actual selector allocation alignment. Generated IR now has align2 stores matching its align2 alloca; all69 current target/qualification checks, native exception controls, CLI and bank-store audit pass. Upstream source/baseline remain unchanged. Current evidence: `compiler/targets/s760/evidence/compiler-feasibility-20261022-qualification.json` and linked raw reports/observations. No native driver change was needed.
+
+
+### BUG-211 — Native observer samples a partially completed loop iteration
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-22
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-22
+- **Reported by:** task9 real compiled C/C++ cold boot
+
+**Summary:** The display loop writes VRAM before updating its result counter.
+Frame-boundary capture can therefore see one extra display write. The original
+fixture happened to align; additional valid startup work exposes the race.
+**Repro:** Cold boot native-spike2: actual compiled results/entries are correct,
+but display_loop_events5819 versus loop_events5818 fails the strict observer.
+**Expected:** Capture a completed iteration before comparing exact write counts.
+**Actual:** A valid running/drawing image fails because the observer samples
+between its two observable operations.
+**Evidence:** `temp/work/compiler-feasibility-20261022/native-spike2/native/`
+contains raw JSON, frame, image identities and replay.
+**Notes:** Keep the strict equality assertion. Wait for balanced display/loop
+writes before successful capture; still capture deliberate zero-write controls
+so the missing-display assertion rejects them. Bounded timeout remains active.
+
+**Resolution:** Capture waits for balanced display/loop writes while retaining strict count equality and deliberate zero-write rejection; current positive/repeat/negative native fixtures pass. Current evidence: `compiler/targets/s760/evidence/compiler-feasibility-20261022-qualification.json` and linked raw reports/observations. No native driver change was needed.
+
+
+### BUG-210 — Size metadata treats defined weak labels as unresolved interposable references
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-22
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** task9 Clang C++ COMDAT object integration
+
+**Summary:** `.size fn,.-fn` fails when fn is a defined weak function. Runtime
+references must retain weak interposition, but local object size bookkeeping
+needs the definition's known section/offset.
+**Repro:** Assemble `.weak fn`, `.section .text.fn,group=fn`, `fn: RET`,
+`.size fn,.-fn`, or compile the language_spike C++ fixture.
+**Expected:** Size1 and retained weak/group metadata; ordinary references still
+resolve to a strong replacement at link time.
+**Actual:** Cross-section/unrepresentable-expression error in metadata evaluation.
+**Evidence:** `temp/work/compiler-feasibility-20261022/compile-spike-cpp/`
+contains the real frontend IR, assembly and failing diagnostics.
+**Notes:** Restrict local-definition resolution to metadata. Do not eagerly
+resolve instruction/data fixups to a weak definition. Regression/native refresh
+required before closing the previously qualified object/linker prerequisites.
+
+**Resolution:** Metadata-only defined-weak resolution preserves runtime interposition; focused strong-override/archive controls and the complete current compiler suites pass. Current evidence: `compiler/targets/s760/evidence/compiler-feasibility-20261022-qualification.json` and linked raw reports/observations. No native driver change was needed.
+
+
+### BUG-209 — New assembly registry test IDs do not match qualifier convention
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-22
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-22
+- **Reported by:** task7/8 final evidence capture
+
+**Summary:** The two new assembly gate required-test lists used class-prefixed
+identifiers, while the qualifier matches JUnit testcase names. Validation
+correctly failed closed despite all2871 acceptance tests passing.
+**Repro:** Compare the initial gate registry with `junit_results()` and run
+`temp/work/compiler-assembly-20261022/capture_evidence.py` before correction.
+**Expected:** Exact IDs resolve against the identified passing report.
+**Actual:** Required-ID mismatch prevents qualification; no false pass.
+**Evidence:** Initial registry/runtime frozen identities retained in the isolated
+work tree; corrected registry unit replay44 passed (`registry.xml`).
+**Notes:** Only the two required-test lists change. No runtime implementation,
+fixture, executable or actual native observation changes. All nine gates now pass against the corrected registry.
+
+
+**Resolution:** Normalized only the two required-test lists to the existing JUnit-name convention. Qualification tests44 passed and all nine current gates passed. The runtime-frozen snapshot and metadata correction are recorded in compiler/targets/s760/evidence/assembly-20261022-observations.json.
+
+### BUG-208 — Native VDP equates retain misleading flat protocol names
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-22
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** task7/8 final public-equate review
+
+**Summary:** Task6 corrected LCD/FDC/SCSI ports but retained the flat names
+VDP_CTRL0_DISPLAY_EN=E810 and VDP_PORT_VRAM=E818 in the native include.
+**Repro:** Compare the initial task6 generated equates with the native
+`s760_state::native_vdp_w` and `crt_update` handlers.
+**Expected:** E800/E802 data, E804/E806 word address, E808 command; E810 is
+the cursor X high byte. Do not publish a flat display-enable interpretation.
+**Actual:** The include's native-contract annotation misleadingly blesses
+the old names, although the new authored native fixture uses correct ports.
+**Evidence:** Initial frozen source identities and passing actual-frame native
+records under `temp/work/compiler-assembly-20261022/`; corrected replay pending.
+**Notes:** Replace native names, preserve the separate legacy include, rebuild
+the authored program with canonical equates and prove exact image invariance.
+No driver/CPU change is needed.
+
+
+**Resolution:** Native equates now name the actual data/address/command, cursor and base registers; legacy names stay only in the legacy include. The canonical-equate authored disk is byte-identical to the previous observed image. Corrected focused and complete current acceptance plus nine-gate replay pass; see compiler/targets/s760/evidence/assembly-20261022-qualification.json.
+
+### BUG-207 — Authored boot tests use an obsolete harness and invalid success classifier
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-22
+- **Resolved:** 2026-10-22
+- **Reported by:** compiler completion task7 native observer audit
+
+**Summary:** Two required assembly boot tests skipped despite the working IC15
+loader path, requiring an absent maincpu override. Their synthetic classifier
+accepted any PC in E000..FFFF plus an unrelated flat-port write. Neither proves
+authored execution in a banked context.
+
+**Repro:** Read the historical `tests/test_from_scratch_os_boot.py` and
+`tests/test_prop_bootability.py` at HEAD fd1f750b; run them before this update.
+**Expected:** Exact generated disk loaded through identified IC15, linked entry
+and loop/context/result witnesses, actual controller output and negative controls.
+**Actual:** Two required skips and a broad-PC/obsolete D018/E002 classifier.
+**Evidence:** `temp/work/compiler-assembly-20261022/focused.xml` (10 passed),
+per-process `diagnostic.json`, `replay.json`, full loaded bytes and actual CRT
+frames under its isolated test tree; durable current qualification is
+`compiler/targets/s760/evidence/assembly-20261022-qualification.json`
+with its linked JUnits and native observations (successor tasks7/8).
+**Resolution:** Replaced the old tests with the real-ROM authored harness and
+read-only taps. All five native negative controls and repeated cold boot pass;
+Property11 rejects corrupted actual witnesses. No native CPU/driver changes.
+Physical parity, general runtime and banked-call ABI remain later gates.
+
+
+### BUG-206 — SDK equates publish flat peripheral addresses as native board facts
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Resolved:** 2026-10-22
+- **Reported by:** Task6 source/identified-firmware/native-loader audit
+
+**Summary:** The default generated include claimed independent disk/IC15/MAME
+agreement for copied flat values (LCD E000/E002, FDC F040, SCSI F020). Under the
+native operand selector0400 these address different devices/regions. Stale byte
+tests repeated the same assumptions and could not prove peripheral behavior.
+
+**Repro:** Inspect the preserved `include/s760_registers_legacy_flat.inc` and
+the previous generator/default assertions, then compare banked physical dispatch
+in `s760.cpp` and the identified IC15 configuration/indirect-store audit.
+The initial evidence is a source audit, not a fabricated pre-fix execution run.
+
+**Expected:** Default SDK equates describe their required bank context and use
+LCD F800 data/F802 command, FDC E000/E002, SCSI E400 with stride2.
+**Actual before fix:** The default publication reversed those native meanings
+and labelled a copied-table vote as independent evidence.
+
+**Resolution:** Publish the audited banked contract without fabricated source
+attestations; remove unsupported WSR/SFR claims from the default table. Keep the
+old include only for explicitly named legacy fixtures. New board profiles derive
+mapping/loader positions and reject aliases, unreachable load bytes and reserved
+ownership. Native LOAD/selector and layout/property checks are recorded in the
+task6 qualification evidence. Full silicon/runtime/display acceptance is separate.
+
+**Evidence:** `compiler/targets/s760/board-profiles.md`, the task6 verification
+log, and `tests/toolchain/test_board_profiles.py` / real-ROM loader regression.
+
+
+**Final qualification:** 2,114 host/corpus/layout checks
+and 2,841 comprehensive native/compiler/layout checks
+pass without skips/xfails. Both real-ROM loader cases and the exact SDK ROM-entry
+probe pass. All seven prerequisite/board-map gates pass. Evidence:
+`compiler/targets/s760/evidence/board-20261022-observations.json`.
+
+
+### BUG-205 — Separate units with repeated section names overlap instead of composing
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-22
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-22
+- **Reported by:** Task5 separate-compilation implementation audit
+
+**Summary:** The previous linker used a single section-name base for every input
+module and placed each contribution at that same runtime/file base. Ordinary
+multi-file assembly using the default `.text` could not compose correctly.
+
+**Repro:** `python -m pytest tests/toolchain/test_separate_linking.py -k aligned_units`.
+Two independently assembled units both use `.text`; the first holds `.word target`,
+the second requires alignment4 and defines target after one data byte.
+
+**Expected:** The first field contains 0x2085; the second contribution begins at
+0x2084; both input-local symbols remain scoped.
+**Actual before fix:** Code inspection found both inputs assigned the single
+0x2080 section base, followed by a physical-overlap error. A separate pre-fix
+failing test run was not captured; this is not claimed as before/after execution.
+
+**Evidence:** `tests/toolchain/test_separate_linking.py` uses independent expected
+bytes and addresses and checks that input objects remain unchanged. Final
+qualification is recorded in the task5 spec verification log.
+
+**Resolution:** Compose same-named sections with individual alignment and scoped
+internal section identities, rebasing symbol/fixup/source/unwind references before
+resolution. Enforce the aggregate section budget. Preserve original input names
+for the emitter and map. Archive/COMDAT and explicit-unit property tests exercise
+the complete link path.
+
+
+**Final qualification:** 1,997 host/corpus/linking checks
+and 2,721 comprehensive native/host/corpus checks
+pass without skips/xfails. The real IC15 LOAD regression also passes; it does not
+qualify authored execution/display. All six prerequisite/linking gates pass.
+Evidence: `compiler/targets/s760/evidence/linking-20261022-observations.json`.
+
+
+### BUG-204 — Unused extern declarations incorrectly force symbol definitions
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-21
+- **Reported by:** Task4 compiler-metadata regression
+
+**Summary:** Scoped resolution visits every declaration as if it created an
+undefined reference. `.extern unused` therefore prevents linking `NOP` even
+when no fixup references that name. Compiler metadata exposed this task3 edge.
+
+**Repro:** `python -m pytest tests/toolchain/test_compiler_directives.py -k unused_external`.
+The pre-fix combined report has this failure plus an independent directive
+diagnostic regression (443 passed,2 failed).
+
+**Expected:** Declarations and type/visibility metadata do not force definitions;
+actual ordinary references still fail if undefined, and weak references retain
+their explicit zero fallback.
+
+**Actual:** `undefined symbol 'unused' referenced by unused` with no relocation.
+Declaration provenance also lacked its file/line.
+
+**Evidence:** `temp/work/compiler-expressions-20261021/directives-before.xml`.
+
+**Notes:** Skip an unbound extern declaration while constructing the local value
+table; resolve it only when a fixup or evaluated constant actually needs it.
+Keep declaration origin fields and rerun task3/4 and corpus/native acceptance.
+
+
+**Resolution:** Unbound extern declarations no longer create link dependencies.
+Actual ordinary fixups and evaluated aliases still require definitions; weak
+references retain zero fallback. Declaration origin fields are preserved. The
+post-fix directive/symbol tests pass (445 checks); expanded object/directive/
+compatibility preflight passes 545 checks without skips. Refreshed broad
+qualification is recorded with the task4 closeout.
+
+
+**Final qualification:** 1,972 host/corpus/directive/object
+checks and 2,696 comprehensive native/host/corpus
+checks pass without skips/xfails. All five prerequisite/object gates pass against
+current identities. Evidence:
+`compiler/targets/s760/evidence/objects-20261021-observations.json`.
+
+
+### BUG-203 — New expression frontend loses legacy forward-reference metadata
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-21
+- **Resolved:** 2026-10-21
+- **Reported by:** Task3 compatibility property regression
+
+**Summary:** During development of the authored expression frontend, a resolved
+section term dropped the original single-symbol name and unresolved fields kept
+the numeric encoder's safe register placeholder (40H). This broke the legacy
+forward-reference API contract. This was an implementation regression caught
+before task3 qualification, not a newly discovered failure in released code.
+
+**Repro:** `python -m pytest tests/test_prop_forward_relocations.py` against the
+initial expression frontend. Hypothesis produced independent defined-later and
+undefined-symbol counterexamples.
+
+**Expected:** One typed fixup per unresolved field, retaining a single source
+symbol where representable; zero patch bytes with opcode/selector bits preserved.
+
+**Actual:** Initial combined property suite:1 failed,377 passed. Defined-later
+symbol relocations had an empty compatibility name; unresolved immediate fields
+contained 40 00 instead of 00 00. Source identities and distinct reports are in
+the task3 qualification evidence.
+
+**Evidence:** `temp/work/compiler-expressions-20261021/properties.xml` and the
+later `properties-final.xml` (817 passed), plus the task3 evidence record.
+
+**Resolution:** Retain the original single expression symbol for compatibility,
+then clear each unresolved patch field after numeric encoding while preserving
+its opcode/mode bits. Link-time typed constraints remain authoritative. The
+forward-reference property, all independent external-symbol byte vectors and
+symbolic/literal equivalence checks pass. Multiple fields use the new `fixups`
+list; the export adapter retains its original single-site encoder interface.
+
+
+**Final verification:** Task3 host/property/corpus suite:1,886
+passed; comprehensive native ISA/host/corpus suite:2,610
+passed; neither has skips/xfails. Distinct before/after JUnit, source identities
+and observations: `compiler/targets/s760/evidence/expressions-20261021-observations.json`.
+
+### BUG-202 — Native/hardware qualification can bypass required test reports
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-21
+- **Resolved:** 2026-10-21
+- **Reported by:** Spec task2 ISA gate closeout
+
+**Summary:** `evaluate_record` checked JUnit counts and required test IDs only for host-layer records. A native/hardware observation could therefore pass a configured gate even with a contradictory report, absent declared tests, or no required report. ISA test-family names also needed to match parameterized case IDs while preserving exact-boundary matching.
+
+**Repro:** `python -m pytest tests/toolchain/test_qualification.py -k "nonhost or test_family"`. Before: six missing/contradictory nonhost evidence assertions and one parameterized-family assertion fail.
+
+**Expected:** A gate with declared test requirements must verify its identified report, actual counts and required test IDs for every evidence layer; observations remain additionally mandatory for native/hardware. Exact parameter IDs still distinguish boundaries.
+
+**Actual:** Before: 7 failed. After correction: the complete 44-case qualification-validator suite passes, including two valid nonhost positive controls. Existing host checks remain intact.
+
+**Evidence:** `temp/work/compiler-ccr-20261021/validator-before.xml` and `validator-after.xml`; durable copies in the task2 CCR/board qualification evidence.
+
+**Resolution:** Apply test-report validation whenever tests are declared or a report is supplied, irrespective of layer. Record exact case IDs and their function-family IDs. Physical observations without declared automated tests remain a separate supported evidence path.
+
+
+### BUG-201 — S-760 powerdown ignores the board VPP-to-VCC strap
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4.3.3 schematic audit
+
+**Summary:** The native S-760 immediately resumes from powerdown on EXTINT, using a generic CPU wake assumption. Roland service schematic p18 ties IC1 pin56 VPP directly to VCC. Intel KB Guide 14.2 requires VPP to discharge below approximately 1V before CPU clocks resume. Therefore the schematic-derived S-760 profile must stay stopped on external wake and recover by reset, without an invented capacitor delay.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_ccr.py tests/toolchain/test_native_isa.py -k "ccr or disabled or vpp_strap"`: initial run 8 failed, 6 passed. Includes the existing CCR-latch omissions (BUG-179) and the board's FDC-driven EXTINT incorrect wake. Physical MIDI/checkpoint scenarios independently exercise post-entry external activity.
+
+**Expected:** Preserve stopped CPU/timer/serial state on external interrupts under the VPP strap. Keep pending IRQs; ordinary reset exits powerdown. CCR bit0 independently controls entry and is loaded once per reset using a data fetch.
+
+**Actual:** Already-high or post-entry external interrupts immediately restart execution in the old model. Earlier lifecycle results establish that implementation behavior, not S-760 board parity.
+
+**Evidence:** `temp/work/compiler-ccr-20261021/before.xml`, lifecycle-before report, and the original Roland service notes p18 / Intel KB Guide 14.2, 15.1, 15.2. The downloaded Roland scan matches the local `Manuals/ROLAND_S-760_SERVICE_NOTES.pdf` hash. Current correction will be consolidated under compiler qualification evidence.
+
+**Notes:** The reset-only conclusion is an inference from primary wiring plus the documented CPU threshold, not a new physical-board measurement. Earlier raw records are preserved; their S-760 wake interpretation is superseded. Physical hardware acceptance remains task25.
+
+
+**Resolution:** 2026-10-21 final native qualification. Implemented one-time reset DATA[2018H]
+CCR loading, disabled powerdown and cached/checkpointed state. The primary board
+audit establishes VPP-to-VCC wiring; the schematic-derived S-760 profile stays
+stopped on external input and recovers by reset. This supersedes earlier generic
+immediate-wake/TX-resume board interpretations while retaining raw evidence.
+Focused CCR/board tests:31 passed; required ISA:2,116 passed;
+final host/corpus/lifted:1,473 passed; full regression:
+3,257 passed,2 existing later authored-boot skips. Native
+dependencies rebuilt; original-ROM runtime and C++ core/plugin checks pass.
+Current identities and distinct before/after reports:
+`compiler/targets/s760/evidence/ccr-board-20261021-observations.json`. Physical voltage,
+disabled-entry control flow, IC4 reset decode, crystal and UART timing remain
+later hardware acceptance. Native task2 is complete; physical parity is not
+claimed.
+
+
+### BUG-200 — Lifted flag stack swaps condition and interrupt-mask bytes
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 native/lifted stack comparison
+
+**Summary:** SLEIGH pushes the abstract PSW flag byte in the low byte and INT_MASK in the high byte. Native/KB flag frames place flags high and INT_MASK low. PUSHF/PUSHA also omit clearing the separately modeled INT_MASK. POPF/POPA consume the same reversed layout, hiding the defect in a simple round trip.
+
+**Repro:** `python -m pytest tests/toolchain/test_sleigh_stack.py`: four independent concrete-memory tests fail. Native cold guest PUSHF/PUSHA and manual-frame regressions independently establish the physical flag-word layout. Extension-word WSR-low/INT_MASK1-high order is retained.
+
+**Expected:** Flags=39, INT_MASK=A5 saves bytes A5 39; restore from those bytes recovers both values. Push clears both fields. PUSHA pushes the extension after the flags word.
+
+**Actual:** Reversed saved/restored flags and mask bytes; a mutually reversed push/pop round trip cannot detect this.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/stack-before.xml`; cold native flag-stack diagnostics and legacy exact saved-frame checks.
+
+**Notes:** Abstract register-space PSW placement remains an analysis convention; serialized stack bytes must match the CPU. Physical hardware acceptance remains separate.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-199 — KB shift count accepts illegal SFR addresses
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 boundary probes
+
+**Summary:** Target validation and manifest permit shift count registers 10H..17H. Intel handbook p.3-1 forbids SFR shift counts and gives 18H..FFH. Eight rejection tests fail; corrected the independent lowest-register byte vector.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_matrix.py tests/toolchain/test_sleigh_matrix.py` with task-private scratch.
+
+**Expected:** Primary KB operand and overflow limits; overflowing divide destination contents remain unqualified.
+
+**Actual:** Reproduced failures are preserved in the before report.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/count-before.xml`.
+
+**Notes:** Original firmware remains immutable; default KB policy is distinct from raw-family encoding research.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-198 — Signed divide misses the KB most-negative quotient overflow
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 boundary probes
+
+**Summary:** KB-specific condition rules exclude quotient -128/-32768. Native DIVB/DIV incorrectly allow those quotients. Two cold probes fail; signed boundaries are documented in Intel handbook p.254.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_matrix.py tests/toolchain/test_sleigh_matrix.py` with task-private scratch.
+
+**Expected:** Primary KB operand and overflow limits; overflowing divide destination contents remain unqualified.
+
+**Actual:** Reproduced failures are preserved in the before report.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/divide-before.xml`.
+
+**Notes:** Original firmware remains immutable; default KB policy is distinct from raw-family encoding research.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-197 — BMOV overwrites its input count register
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 execution matrix
+
+**Summary:** BMOV writes zero to CNTREG and treats zero as no transfer. Intel handbook p.3-7 explicitly says CNTREG is unchanged and describes a decrementing do-while transfer loop.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_matrix.py tests/toolchain/test_sleigh_matrix.py tests/toolchain/test_native_control.py` with private scratch. Native tests boot wholly authored ROMs; Lua only observes. Lifted tests execute actual installed SLEIGH through generic p-code primitives.
+
+**Expected:** Independent Intel arithmetic/control semantics and exact register, stack and pointer effects.
+
+**Actual:** Both one-word and three-word copies fail count preservation.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/control-before.xml` and per-probe authored code/diagnostic identities.
+
+**Notes:** Full task 2.4 qualification remains open; these bounded cases do not qualify zero-count BMOV MMIO/wrap behavior or physical hardware.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-196 — Long comparison uses wrapped sign and incorrect lifted carry
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 execution matrix
+
+**Summary:** Native CMPL sets wrapped-sign N after signed overflow; lifted CMPL also uses signed carry instead of complement borrow.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_matrix.py tests/toolchain/test_sleigh_matrix.py tests/toolchain/test_native_control.py` with private scratch. Native tests boot wholly authored ROMs; Lua only observes. Lifted tests execute actual installed SLEIGH through generic p-code primitives.
+
+**Expected:** Independent Intel arithmetic/control semantics and exact register, stack and pointer effects.
+
+**Actual:** Two native algebraic-sign cases fail; lifted behavior independently covered in the follow-up matrix.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/control-before.xml` and per-probe authored code/diagnostic identities.
+
+**Notes:** Full task 2.4 qualification remains open; these bounded cases do not qualify zero-count BMOV MMIO/wrap behavior or physical hardware.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-195 — RST does not reset CPU peripheral state
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 execution matrix
+
+**Summary:** RST redirects PC but leaves interrupt masks and peripheral state intact, contrary to Intel handbook p.3-45.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_matrix.py tests/toolchain/test_sleigh_matrix.py tests/toolchain/test_native_control.py` with private scratch. Native tests boot wholly authored ROMs; Lua only observes. Lifted tests execute actual installed SLEIGH through generic p-code primitives.
+
+**Expected:** Independent Intel arithmetic/control semantics and exact register, stack and pointer effects.
+
+**Actual:** Cold guest resets with interrupt mask FF still present.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/control-before.xml` and per-probe authored code/diagnostic identities.
+
+**Notes:** Full task 2.4 qualification remains open; these bounded cases do not qualify zero-count BMOV MMIO/wrap behavior or physical hardware.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-194 — Indirect PUSH increments pointer from pushed value
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 execution matrix
+
+**Summary:** PUSH overwrites the effective address before indirect completion; [0x48]+ changes 3100 to A55C rather than 3102.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_matrix.py tests/toolchain/test_sleigh_matrix.py tests/toolchain/test_native_control.py` with private scratch. Native tests boot wholly authored ROMs; Lua only observes. Lifted tests execute actual installed SLEIGH through generic p-code primitives.
+
+**Expected:** Independent Intel arithmetic/control semantics and exact register, stack and pointer effects.
+
+**Actual:** PUSH-postincrement fails.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/control-before.xml` and per-probe authored code/diagnostic identities.
+
+**Notes:** Full task 2.4 qualification remains open; these bounded cases do not qualify zero-count BMOV MMIO/wrap behavior or physical hardware.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-193 — Sticky conditional branches unexpectedly clear VT
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 execution matrix
+
+**Summary:** JNST and JST clear VT on the not-taken path; Intel handbook pp.3-27/3-29 specifies unchanged flags.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_matrix.py tests/toolchain/test_sleigh_matrix.py tests/toolchain/test_native_control.py` with private scratch. Native tests boot wholly authored ROMs; Lua only observes. Lifted tests execute actual installed SLEIGH through generic p-code primitives.
+
+**Expected:** Independent Intel arithmetic/control semantics and exact register, stack and pointer effects.
+
+**Actual:** Two flag-preservation cases fail.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/control-before.xml` and per-probe authored code/diagnostic identities.
+
+**Notes:** Full task 2.4 qualification remains open; these bounded cases do not qualify zero-count BMOV MMIO/wrap behavior or physical hardware.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-192 — Lifted division packs quotient and remainder incorrectly
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 execution matrix
+
+**Summary:** All four lifted divide variants truncate the shifted quotient before widening and reverse quotient/remainder placement; signed overflow comparisons use a positive lower bound.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_matrix.py tests/toolchain/test_sleigh_matrix.py tests/toolchain/test_native_control.py` with private scratch. Native tests boot wholly authored ROMs; Lua only observes. Lifted tests execute actual installed SLEIGH through generic p-code primitives.
+
+**Expected:** Independent Intel arithmetic/control semantics and exact register, stack and pointer effects.
+
+**Actual:** 24 lifted DIV/DIVB/DIVU/DIVUB cases failed.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/matrix-before.xml` and per-probe authored code/diagnostic identities.
+
+**Notes:** Full task 2.4 qualification remains open; these bounded cases do not qualify zero-count BMOV MMIO/wrap behavior or physical hardware.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-191 — Three-operand SUB drops indirect postincrement
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 execution matrix
+
+**Summary:** Opcode 4A uses the indexed completion path, leaving its source pointer unchanged.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_matrix.py tests/toolchain/test_sleigh_matrix.py tests/toolchain/test_native_control.py` with private scratch. Native tests boot wholly authored ROMs; Lua only observes. Lifted tests execute actual installed SLEIGH through generic p-code primitives.
+
+**Expected:** Independent Intel arithmetic/control semantics and exact register, stack and pointer effects.
+
+**Actual:** Native SUB-three-postincrement: one failure.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/matrix-before.xml` and per-probe authored code/diagnostic identities.
+
+**Notes:** Full task 2.4 qualification remains open; these bounded cases do not qualify zero-count BMOV MMIO/wrap behavior or physical hardware.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+### BUG-190 — Lifted shift and normalization execution is incorrect
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 execution matrix
+
+**Summary:** Count masking, width-dependent carry, N, left-shift V/VT, and arithmetic sticky bits are incorrect; NORML is an opaque user operation.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_shifts.py tests/toolchain/test_sleigh_shifts.py`; cold authored ROM/read-only Lua for native execution, actual installed SLEIGH with generic p-code execution for lifted checks.
+
+**Expected:** Intel 1991 handbook pp. 211, 218–225 and KB-specific condition flags p. 254: low-five-bit register count, result MSB in N, left-shift transition overflow, preserved left-shift ST, normalization result and count. Count-zero C is explicitly excluded pending an unambiguous rule.
+
+**Actual:** Initial combined run: 131 failed, 61 passed. Before JUnit retains individual failures.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/shift-before.xml` and per-probe `diagnostic.json`; manual hashes in `compiler/targets/s760/isa-audit.md`.
+
+**Notes:** Existing parent task 2.4 remains open until the entire required matrix and unresolved low-power cases pass.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+**Zero-count clarification:** The first shift run excluded carry at count zero. Follow-up pseudocode review established carry preservation; 36 zero-count failures were reproduced and corrected, and final native/lifted checks include C.
+
+### BUG-189 — Native shift flags and normalization disagree with Intel KB rules
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Spec task 2.4 execution matrix
+
+**Summary:** Left shifts lose V/VT and overwrite ST; arithmetic shifts beyond width lose carry; NORML does not shift its operand.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_shifts.py tests/toolchain/test_sleigh_shifts.py`; cold authored ROM/read-only Lua for native execution, actual installed SLEIGH with generic p-code execution for lifted checks.
+
+**Expected:** Intel 1991 handbook pp. 211, 218–225 and KB-specific condition flags p. 254: low-five-bit register count, result MSB in N, left-shift transition overflow, preserved left-shift ST, normalization result and count. Count-zero C is explicitly excluded pending an unambiguous rule.
+
+**Actual:** Initial combined run: 131 failed, 61 passed. Before JUnit retains individual failures.
+
+**Evidence:** `temp/work/compiler-matrix-20261021/shift-before.xml` and per-probe `diagnostic.json`; manual hashes in `compiler/targets/s760/isa-audit.md`.
+
+**Notes:** Existing parent task 2.4 remains open until the entire required matrix and unresolved low-power cases pass.
+
+
+**Resolution:** Corrected and rebuilt/installed the affected native or SLEIGH implementation. Final native matrix: 463 passed; final host/corpus/lifted suite: 1,464 passed; aliases: 34 passed; full native regression: 3,202 passed, 2 existing skips. Distinct before/after reports and current identities: `compiler/targets/s760/evidence/matrix-20261021-observations.json`. Bounded execution matrix task 2.4.4 is complete; CCR/oscillator and physical qualification remain open under BUG-179.
+
+**Zero-count clarification:** The first shift run excluded carry at count zero. Follow-up pseudocode review established carry preservation; 36 zero-count failures were reproduced and corrected, and final native/lifted checks include C.
+
+### BUG-188 — Manual flag-frame fixture assumes CLRB preserves zero PSW
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-10-21
+- **Reported by:** Full regression after BUG-186 native CLR flag correction
+
+**Summary:** The legacy isolated CPU fixture executes PUSHF, builds/pushes the WSR/mask extension, then CLRB INT_MASK1. Its assertion expects PSW=0 after the whole sequence. Correct CLRB behavior sets Z, so PSW must be 8000 at that point while the saved stack word still remains 8005.
+
+**Repro:** `python -m pytest tests/test_native_cpu_flag_frame.py` with rebuilt native SHA-256 `548f51810debfdf1fc6876a17bb8b522bb4591b8d0e012186944a4153ab8a9aad`: fails only in manual-frame phase with `PUSH PSW not cleared`; saved extension 450E, WSR 0E, mask1 zero are correct.
+
+**Expected:** Nonmanual PUSHF/PUSHA phases observe PSW=0. The manual sequence observes PSW=8000 after CLRB, and POPA restores saved PSW=8005 with all stack/extension guards unchanged.
+
+**Actual:** The fixture incorrectly requires PSW=0 in every phase, embedding the old CLR defect (BUG-186).
+
+**Evidence:** `temp/work/compiler-unary-20261021/flag-frame-repro.xml` and log; `scripts/verify_native_cpu_flags.py`. This legacy fixture forces initial CPU state and is only an isolated unit regression, not cold-ROM/firmware acceptance.
+
+**Notes:** Correct the exact phase-specific expected flags, preserving all frame words, mask/window restore, stack pointer and guard assertions. Re-run the fixture and full suite; no CPU behavior is weakened.
+**Resolution:** The legacy fixture now requires exact live PSW=8000 only after the manual CLRB step, and PSW=0 after ordinary PUSHF/PUSHA. All saved flags/extension, mask/window restore, SP and guard assertions remain unchanged. The frame plus timing/control tests pass (3 tests), and the sole full-suite failed case passes its --lf rerun (1 test). No production CPU behavior was weakened. Verification: 400 focused tests pass; full run 2,402 passed / one stale-fixture failure / two pre-existing required authored-boot skips; corrected failed-test rerun 1 passed. Real-ROM runtime and C++ core/plugin suites pass. Initial failure and replay are preserved separately in `compiler/targets/s760/evidence/unary-logic-20261021-observations.json`; this is not represented as a single clean full run. Broad ISA/physical acceptance remains open.
+
+
+### BUG-187 — SLEIGH EXT/EXTB lose sign during source extraction
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Compiler spec task 2.4.4 unary/logical matrix
+
+**Summary:** SLEIGH masks the low word/byte into an already-wide temporary, then applies sext at the same width. Negative narrow sources become positive zero-extended values and N is wrong.
+
+**Repro:** Lifted generic p-code matrix: 8 failed, 148 passed. EXTB of low byte 80 returns 0080 instead of FF80; EXT of low word 8000 returns 00008000 instead of FFFF8000. Run `python -m pytest tests/toolchain/test_sleigh_logic.py`. Entirely authored code; native observer only reads state, lifted interpreter contains generic bit-vector primitives.
+
+**Expected:** Sign-extend the narrow source to the full destination, set Z/N from the result, clear C/V and preserve VT/ST (Intel 1991 handbook pp.3-18/3-19).
+
+**Actual:** Masking into a destination-width temporary removes the narrow sign before sext.
+
+**Evidence:** `temp/work/compiler-unary-20261021/lifted-before.xml` and associated log, primary reference images and `tests/toolchain/logic_cases.py`.
+
+**Notes:** Fix the specific handler/constructor, rebuild the actual native/SLEIGH artifacts and retain arithmetic, corpus and real-ROM runtime regressions. Broad ISA and hardware acceptance remains open.
+**Resolution:** EXT/EXTB now extract a 16-/8-bit temporary before sext to the destination width. Recompiled/installed canonical SLEIGH passes 156 lifted unary/extension/logical cases, including all eight previously failing negative extensions, and 88 lifted arithmetic regressions. Verification: 400 focused tests pass; full run 2,402 passed / one stale-fixture failure / two pre-existing required authored-boot skips; corrected failed-test rerun 1 passed. Real-ROM runtime and C++ core/plugin suites pass. Initial failure and replay are preserved separately in `compiler/targets/s760/evidence/unary-logic-20261021-observations.json`; this is not represented as a single clean full run. Broad ISA/physical acceptance remains open.
+
+
+### BUG-186 — Native CLR/CLRB omit defined flag updates
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Compiler spec task 2.4.4 unary/logical matrix
+
+**Summary:** The native CLR/CLRB handlers write zero but leave PSW unchanged. Intel specifies Z=1, N/C/V=0, with VT/ST preserved.
+
+**Repro:** Native authored-ROM matrix: 20 failed, 136 passed. All CLR/CLRB checks fail with clear or sticky initial flags. Native executable SHA-256 `0353fe069ff0bf3cd80502ab5c0a1a084e5b798da13e312e8f2d95fcefc88e12`. Run `python -m pytest tests/toolchain/test_native_logic.py`. Entirely authored code; native observer only reads state, lifted interpreter contains generic bit-vector primitives.
+
+**Expected:** Destination zero; Z set, N/C/V clear, VT/ST preserved (Intel 1991 handbook pp.3-9/3-10).
+
+**Actual:** Destination clears correctly, but PSW retains prior N/C/V/Z values.
+
+**Evidence:** `temp/work/compiler-unary-20261021/native-before.xml` and associated log, primary reference images and `tests/toolchain/logic_cases.py`.
+
+**Notes:** Fix the specific handler/constructor, rebuild the actual native/SLEIGH artifacts and retain arithmetic, corpus and real-ROM runtime regressions. Broad ISA and hardware acceptance remains open.
+**Resolution:** CLR/CLRB now call the normal zero-result flag helper after clearing their destination, giving Z=1, N/C/V=0 and preserving VT/ST. Native CPU/codegen/disassembler dependencies rebuilt; native SHA-256 `548f51810debfdf1fc6876a17bb8b522bb4591b8d0e012186944a4153ab8a9aad`. All 156 new native unary/extension/logical cases pass, including 20 previously failing clear cases. Verification: 400 focused tests pass; full run 2,402 passed / one stale-fixture failure / two pre-existing required authored-boot skips; corrected failed-test rerun 1 passed. Real-ROM runtime and C++ core/plugin suites pass. Initial failure and replay are preserved separately in `compiler/targets/s760/evidence/unary-logic-20261021-observations.json`; this is not represented as a single clean full run. Broad ISA/physical acceptance remains open.
+
+
+### BUG-185 — SLEIGH arithmetic results and flags disagree with independent execution
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Compiler spec task 2.4.4 lifted arithmetic boundary matrix
+
+**Summary:** SLEIGH SUBB computes flags but never writes its two-operand result. Add/sub macros use the wrapped sign instead of the mathematical sign on overflow. Carry/borrow constructors discard intermediate carry or use an incorrect adjusted subtraction operand. Three-operand arithmetic also writes aliased destinations before reading source values for flags.
+
+**Repro:** `python -m pytest tests/toolchain/test_sleigh_arithmetic.py` before the correction: **18 failed, 62 passed**. The interpreter executes generic p-code bit-vector primitives and has no MCS96 flag implementation. For example SUBB #1 from FF leaves FF instead of FE. ADDC #FF with carry can drop carry from the immediate plus carry step.
+
+**Expected:** Intel 1991 handbook arithmetic results and condition flags, independently computed using unbounded arithmetic; source values must remain available until flags have been computed.
+
+**Actual:** Wrong result writes or flags despite correct disassembly lengths. Native and SLEIGH agreement is insufficient when both share the wrapped-sign assumption (BUG-184).
+
+**Evidence:** `temp/work/compiler-powerdown-20261021/sleigh-before.xml` and `sleigh-before.log`; maintained SLEIGH source and `tests/toolchain/test_sleigh_arithmetic.py`.
+
+**Notes:** Recompile/install the canonical language, execute lifted boundaries and alias cases, and retain native/corpus regressions. The existing abstract SLEIGH PSW bit placement is explicitly adapted by these tests; full ABI/lifter qualification remains open.
+**Resolution:** Corrected canonical SLEIGH sign and carry/borrow semantics, restored the missing SUBB result assignment, and computes flags before writing aliased destinations. Recompiled/installed the language; 80 generic p-code boundary executions and eight alias cases pass. Full suite 2,091 passed / two pre-existing required authored-boot skips. The abstract SLEIGH PSW placement and remaining instruction families are not qualified by this fix. Evidence, before/after JUnit and current identities: `compiler/targets/s760/evidence/powerdown-alu-20261021-observations.json`. Broad ISA acceptance remains task 2.4.
+
+
+### BUG-184 — Arithmetic condition flags violate signed and multiword semantics
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** cpu
+- **Opened:** 2026-10-21
+- **Reported by:** Compiler spec task 2.4.4 independent native arithmetic matrix
+
+**Summary:** Native ADD/ADDC/SUB/SUBC/CMP helpers use the wrapped sign for N instead of the algebraically correct sign after overflow. Subtraction fails to latch VT. ADDC/SUBC can set Z even though Intel specifies that these chained operations may only clear it. Byte variants share the defects.
+
+**Repro:** `python -m pytest tests/toolchain/test_native_arithmetic.py`; wholly authored ROM, read-only observer, native SHA-256 `e2977219ab6fee6f39735840040485d895a81ee398317484f7edee01b97ef628`. Eight independent boundary scenarios across five word/byte instruction pairs: **14 failed, 66 passed**. For example ADD #1 to 7FFF must set V/VT with N clear; SUB #1 from 8000 must set V/VT with N set; ADDC 0+0 with incoming Z clear must leave Z clear.
+
+**Expected:** Intel 1991 16-Bit Embedded Controller Handbook p.1-21 and pp.3-11/3-57/3-59: N reflects the unbounded signed result; VT latches overflow; chained Z is only cleared.
+
+**Actual:** Result data agrees, but the specified flags fail. The existing SLEIGH add/sub sign calculation also uses the wrapped sign; carry-lifting edge cases need independent verification before decoder semantic acceptance.
+
+**Evidence:** `temp/work/compiler-powerdown-20261021/arithmetic-before.xml` and `arithmetic-before.log`; `tests/toolchain/test_native_arithmetic.py`. Primary reference identity is preserved in `compiler/targets/s760/isa-manifest.json`.
+
+**Notes:** Correct common arithmetic helpers, rebuild native CPU, verify boundary flags and branch consumers, and preserve original firmware/runtime regressions. Broad ISA acceptance remains task 2.4.
+**Resolution:** Corrected byte/word arithmetic helpers to derive N as sign(result) XOR V, latch VT on subtraction overflow, and preserve a previously clear Z for ADDC/SUBC. Rebuilt native executable SHA-256 `0353fe069ff0bf3cd80502ab5c0a1a084e5b798da13e312e8f2d95fcefc88e12`. Eighty native boundaries, eight aliases and five branch consumers pass; full suite 2,091 passed / two pre-existing required authored-boot skips. Real-ROM runtime and C++ core/plugin suites pass. Evidence, before/after JUnit and current identities: `compiler/targets/s760/evidence/powerdown-alu-20261021-observations.json`. Broad ISA acceptance remains task 2.4.
+
+
+### BUG-183 — Authored assembler accepts invalid register addresses/alignment
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S3
+- **Area:** build
+- **Opened:** 2026-10-21
+- **Reported by:** Compiler spec task 2 primary-reference audit
+
+**Summary:** Register fields accepted odd word/long addresses and some negative
+byte addresses. Hardware register grouping/alignment can change the intended
+operand; byte-field masking is not a legality check.
+
+**Repro:** On the preceding assembler, assemble `LD 0x41, 0x48`,
+`MULU 0x40, 0x42`, or `LD -1, 0x48` using `Assembler().assemble_instruction`.
+**Expected:** S80C196KB-target diagnostics reject the invalid direct register.
+**Actual:** The old encoder emitted bytes rather than enforcing documented
+word/long alignment and the unsigned register-file byte-address range.
+**Evidence:** `tests/toolchain/test_target_isa.py::test_literal_register_constraints`;
+Intel KB Guide Table 3-1 notes and operand definitions, Intel 1991 handbook chapter 3.
+**Notes:** Manifest-driven validation of resolved literal registers is implemented.
+Typed validation of unresolved register fixups remains spec task 3 and is not
+claimed by this change. Focused qualification: 618 passed without skips, including independent vectors and original-image/corpus regressions. Full regression is recorded in the spec verification log.
+
+**Resolution:** The authored KB path enforces the independently documented key/field rules. Regression vectors cover valid encodings, illegal operands, both assembly-pass lengths and preserved original firmware. Raw legacy/research paths are explicitly separate.
+
+### BUG-182 — Authored IDLPD encoding omits the required key byte
+
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-10-21
+- **Reported by:** Compiler spec task 2 primary-reference audit
+
+**Summary:** The authored assembler inherited a one-byte no-operand IDLPD entry
+from the generic/legacy table. Intel's full instruction diagram requires F6
+followed by an eight-bit key, contradicting the short KB summary's length entry.
+**Repro:** On the preceding assembler, `Assembler().assemble_instruction('IDLPD', '')`
+emits F6 and `IDLPD #1` is rejected.
+**Expected:** `IDLPD #1` emits F6 01, `#2` emits F6 02; invalid operand domains fail.
+**Actual:** The key was omitted, so subsequent instructions/layout were incorrect.
+**Evidence:** Intel 1991 16-Bit Embedded Controller Handbook printed p.3-20,
+PDF index 192; `tests/toolchain/test_target_isa.py` and independent vector fixture.
+**Notes:** Keyed encoding and both assembly-pass lengths are corrected. The native
+CPU/SLEIGH discrepancy remains BUG-179; this assembler fix cannot qualify native
+low-power behavior. Focused qualification: 618 passed without skips, including independent vectors and original-image/corpus regressions. Full regression is recorded in the spec verification log.
+
+
+**Resolution:** The authored KB path enforces the independently documented key/field rules. Regression vectors cover valid encodings, illegal operands, both assembly-pass lengths and preserved original firmware. Raw legacy/research paths are explicitly separate.
 
 ### BUG-181 — CI Python probes mix MSVC toolset versions
 
@@ -271,13 +4422,16 @@ Local JUnit: `temp/work/ci-msvc-20261021/results.xml`.
 
 **Notes:** Validation was local, not a hosted GitHub Actions run. Existing local C++ binaries and the Python extension were reused; fresh hosted builds remain the workflow's responsibility. The two existing authored-program boot skips do not establish new-OS execution acceptance.
 
-### BUG-179 — Native IDLPD handler lacks low-power behavior
+### BUG-179 — IDLPD powerdown CCR configuration and oscillator startup incomplete
 
-- **Status:** OPEN
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
 - **Severity:** S2
 - **Area:** cpu
 - **Opened:** 2026-10-21
 - **Reported by:** Codex independent toolchain ISA audit
+
+**Historical report and intermediate observations (superseded by final resolution below):**
 
 **Summary:** The native CPU's F6 handler is `idlpd none 196` followed only by `next_noirq(8)`. It does not implement the idle/powerdown state transitions described for the target. This is a source-level finding; no new guest execution or physical observation is claimed.
 
@@ -291,9 +4445,40 @@ Local JUnit: `temp/work/ci-msvc-20261021/results.xml`.
 
 **Notes:** No native source or binary changed. Resolve key encoding from another primary reference, add entry/wakeup/reset execution probes, then implement and rebuild. Do not treat current IDLPD decoding or a firmware byte round trip as CPU-behavior qualification. Separate from BUG-178's assembler coverage defect.
 
+**2026-10-21 compiler-audit update:** The independent Intel 1991 handbook
+p.3-20 establishes the two-byte F6/key encoding. Authored assembly is corrected
+(BUG-182), while SLEIGH/native code still consume one byte. A cold wholly authored
+ROM with invalid key FD reaches a result store because the native core executes
+FD as NOP instead of resetting. The diagnostic observer only reads CPU state.
+See `compiler/targets/s760/isa-audit.md` and
+`tests/toolchain/test_native_isa.py`. Low-power/reset/wakeup acceptance remains open.
+
+**2026-10-21 verified implementation update:** Corrected and rebuilt keyed SLEIGH/native decoding and removed the analyzer override that shortened IDLPD. All 256 decoder keys and 322 independent form comparisons agree. The rebuilt CPU now performs invalid-key CPU/peripheral reset, idle peripheral scheduling, and powerdown peripheral-clock freeze with ADC abort. Eleven tests across twelve cold authored-ROM runs pass: invalid keys 00/03/FD/FF reset, ADC wakes enabled idle with stack restored, mask/global-enable controls stay idle, carry survives legal keys, Timer 1 freezes in powerdown, and an already-high guest-FDC external interrupt wakes with CPU interrupts masked (gate-disabled negative control stays stopped). Full regression: 1,902 passed, two pre-existing required authored-boot skips; real-ROM runtime boot/mouse/MIDI/release/shutdown and C++ core/plugin suites pass. The two external-level cases were added after full-suite collection and passed in the final supplemental native run.
+
+**Remaining scope:** CCR-disabled entry and analog oscillator restart are not implemented. External rising edge after entry, reset/save/restore while stopped, and serial/clock restart still require dedicated qualification. BUG-179 remains IN-PROGRESS. Evidence: `compiler/targets/s760/evidence/idlpd-20261021-observations.json`, source identities and JUnit reports; raw runs under `temp/work/compiler-idlpd-20261021/`. Native binary SHA-256: `e2977219ab6fee6f39735840040485d895a81ee398317484f7edee01b97ef628`. Original ROM/OS hashes are unchanged.
+
+**2026-10-21 lifecycle qualification update (supersedes remaining native lifecycle items above):** Physical MIDI drives the external pin only after powerdown entry. CPU mask/global-enable controls, pending retention, interrupt service/return and stack restoration pass. Normal stopped checkpoints replay the same result across different stopped durations. Machine reset restarts authored code from idle and powerdown. In-flight native serial TX deadlines stay stopped and resume/replay without wall-time catchup. Six lifecycle tests pass; no CPU/RAM/IRQ forcing is used. Native UART baud correctness and board-specific oscillator timing are not claimed. CCR-disabled entry and analog oscillator startup remain unimplemented and BUG-179 stays IN-PROGRESS. Evidence is consolidated in `compiler/targets/s760/evidence/powerdown-alu-20261021-observations.json`.
+
+**Resolution:** 2026-10-21 final native qualification. Implemented one-time reset DATA[2018H]
+CCR loading, disabled powerdown and cached/checkpointed state. The primary board
+audit establishes VPP-to-VCC wiring; the schematic-derived S-760 profile stays
+stopped on external input and recovers by reset. This supersedes earlier generic
+immediate-wake/TX-resume board interpretations while retaining raw evidence.
+Focused CCR/board tests:31 passed; required ISA:2,116 passed;
+final host/corpus/lifted:1,473 passed; full regression:
+3,257 passed,2 existing later authored-boot skips. Native
+dependencies rebuilt; original-ROM runtime and C++ core/plugin checks pass.
+Current identities and distinct before/after reports:
+`compiler/targets/s760/evidence/ccr-board-20261021-observations.json`. Physical voltage,
+disabled-entry control flow, IC4 reset decode, crystal and UART timing remain
+later hardware acceptance. Native task2 is complete; physical parity is not
+claimed.
+
+
 ### BUG-178 — Compiler full-ISA completion claim misses SKIP and target mnemonic audit
 
-- **Status:** OPEN
+- **Status:** FIXED
+- **Resolved:** 2026-10-21
 - **Severity:** S3
 - **Area:** build
 - **Opened:** 2026-10-21
@@ -310,6 +4495,8 @@ Local JUnit: `temp/work/ci-msvc-20261021/results.xml`.
 **Evidence:** `scripts/mcs96_isa.py` mnemonic and encoder tables; direct `Assembler.assemble_text` probes on 2026-10-21. Intel 80C196KB User's Guide 270651-003 tables 3.1/3.2 list `SKIP` as a two-byte instruction: https://www.syndex.org/kernels/196/27065103.pdf. Plan follow-up: `.kiro/specs/s760-os-compiler/tasks.md`, task 15.8.
 
 **Notes:** Separate from the corrected corpus encoding defects in BUG-177. A raw-byte directive is a workaround for a known instruction encoding, not evidence of a complete assembler. Task 17's full-image round trip remains valid; tasks 15/16/18 are reopened pending the target ISA audit.
+
+**Resolution:** Spec tasks 2.1–2.3 now provide the independent 96-mnemonic/322-form KB inventory, canonical two-byte SKIP, explicit KC-only exclusions and conservative DJNZW policy. Independent host vectors and the SKIP native positive/negative controls pass. The broader native ISA gate (2.4) and BUG-179 remain open; closing this missing-encoder/target-inventory bug is not full ISA or C/C++ qualification. See `compiler/targets/s760/isa-audit.md` and the successor spec verification log.
 
 ### BUG-177 — Relocating compiler instruction encodings disagree with the firmware
 
@@ -2208,6 +6395,8 @@ No physical target, complete SCSI standard or BlueSCSI Toolbox qualification is 
 
 **Evidence:** User screenshot dated 2026-10-17 14:00:41 and confirmation that the test used a clean Windows machine with File Explorer. The frozen archive identity remains b1dd036c9331058fb2db0dde75d038e985fc75d5919c19040766460f5cdb08f9.
 
+**2026-10-22 recurrence:** The user reported the same traceback from the v4 Downloads extraction. Direct inspection confirmed `Zone.Identifier` with `ZoneId=3` on its `Python.Runtime.dll`. The existing checksum-first installer verified the v4 ZIP and package files and extracted an unblocked copy into `C:/Users/jborn/Downloads/S760-acceptance-repaired-2026-10-22`. That exact executable passed `--verify-desktop --no-sound --fast` with explicit local firmware and a fresh temporary profile: Perform Play, 640×480 canvas, 225776 nonblack pixels. Four extraction/kit regressions passed. This confirms the documented extraction workaround; ordinary Explorer extraction of a blocked ZIP still requires remediation. No application binaries changed. See [validation](../condensed/validation/bug105-downloaded-assembly-2026-10-22.json).
+
 **Notes:** Locally reproduced with the packaged DLL: Zone.Identifier ZoneId=3 causes .NET FileLoadException / HRESULT 0x80131515; scoped unblocking allows Loader.Initialize resolution. Added checksum-first extraction helper and download/remediation instructions. Three guardrail regressions and extraction of the actual unchanged archive pass; all611 package files verify and the initializer resolves. The user subsequently confirmed that the executable launches and discovers both firmware inputs on the clean machine. The precise remediation performed was not stated. The user accepts the handoff with remaining media workflows waived, as recorded separately. See the durable validation record in docs/condensed/validation/bug105-downloaded-assembly-2026-10-17.json.
 
 **Resolution:** Download trust instructions and a checksum-first extraction helper are published; the user reports successful clean-machine launch and firmware discovery. Full sample-media workflows were not observed and are not claimed.
@@ -2588,17 +6777,19 @@ No physical target, complete SCSI standard or BlueSCSI Toolbox qualification is 
 - **Opened:** 2026-10-16
 - **Reported by:** Independent Gemini cumulative batchL review
 
-**Summary:** Installed pypcode MCS96 SLEIGH decodes SKIP00 as one byte and IDLPDF6 as two; Intel270651-003 Table3-2B specifies two and one respectively. This can corrupt recursive instruction boundaries.
+**2026-10-21 correction:** The historical IDLPD1 interpretation below was incorrect. Intel 1991 Embedded Controller Handbook p.3-20 explicitly encodes F6 plus a key byte. BUG-179 supersedes that part of this resolution; the SKIP2 correction remains valid. The maintained SLEIGH and analyzer now retain the key. Frozen comparison records remain historical evidence, not authoritative ISA lengths.
+
+**Historical summary:** Installed pypcode MCS96 SLEIGH decodes SKIP00 as one byte and IDLPDF6 as two; Intel270651-003 Table3-2B specifies two and one respectively. This can corrupt recursive instruction boundaries.
 
 **Repro:** `pypcode.Context('MCS96:LE:16:default').disassemble(bytes.fromhex('0012'),base_address=0x4000,max_instructions=1)` reports SKIP length1; F600 reports IDLPD length2.
 
-**Expected:** Intel KB lengths: SKIP2; IDLPD1.
+**Expected (corrected):** SKIP2; IDLPD2 including the key (Intel 1991 handbook p.3-20).
 
 **Actual:** 25,836 SKIP location comparisons and one IDLPD comparison disagree in frozen batchL. Both independent MAME disassemblers agree with Intel on these lengths. The other21 disagreements need separate processor-variant/support review.
 
 **Evidence:** [Exact installed source hashes, probes, Intel source and counts](../condensed/validation/os-batch-l-review-summary-2026-10-16.json).
 
-**Resolution:**
+**Historical resolution (IDLPD part superseded by BUG-179):**
 - In `MCS96.sinc`, corrected `IDLPD` constructor from `:IDLPD "#"immed8 is op8=0xf6; immed8` to `:IDLPD is op8=0xf6`, eliminating the invalid immediate byte operand and fixing the instruction length from 2 bytes to 1 byte.
 - In `MCS96.sinc`, corrected `SKIP` constructor from `:SKIP is op8=0x00` to `:SKIP is op8=0x00; imm8`, correctly consuming the ignored 8-bit operand and fixing the instruction length from 1 byte to 2 bytes per Intel 80C196KB User's Guide Table 3-2B.
 - Recompiled `MCS96.sla` using `sleigh.exe` and deployed to `pypcode`.

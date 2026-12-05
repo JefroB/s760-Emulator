@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-31",
+  "task": "26.3.1",
+  "firmware_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "physical_range": "049B2A..049BB8",
+  "mapping": "Synthetic canonical 0110:932A, not observed runtime selector",
+  "analysis": {
+    "instructions": 45,
+    "warnings": 0,
+    "unresolved_edges": 0
+  },
+  "tests": {
+    "command": "python -m pytest tests/test_catalog_research.py -q --basetemp=temp/work/catalog-research-tests --tb=short",
+    "passed": 1,
+    "seconds": 0.84
+  },
+  "reproduction": [
+    "python -m decompiler.analyze_firmware_routines roms/System/S760224.IMG scripts/firmware_manifests/os_catalog_research.json --output temp/work/catalog-research-20261031/analysis",
+    "python -m decompiler.export_firmware_source --target os_disk --image roms/System/S760224.IMG --analysis temp/work/catalog-research-20261031/analysis/analysis.json --output temp/work/catalog-research-20261031/source",
+    "python -m decompiler.decompile_firmware_routines --project temp/work/catalog-research-20261031/source --output temp/work/catalog-research-20261031/decompiled"
+  ],
+  "limits": [
+    "Static selector outputs only; caller and media/revision context unresolved",
+    "No SDK geometry defaults or runtime qualification",
+    "Global classified-byte coverage not recomputed"
+  ],
+  "sha256": {
+    "scripts/firmware_manifests/os_catalog_research.json": "956ca7ff32943b958372dded586576047d23d2ca8eb6c319f13ca051a6378c72",
+    "tests/test_catalog_research.py": "840b0f70c6ed75f53c4d6784c6f5fc010f63bd932cd14827a419c77f0b3e8e1e"
+  }
+}

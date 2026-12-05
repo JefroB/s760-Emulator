@@ -1,0 +1,53 @@
+{
+  "records": 10,
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062
+  ],
+  "frames": 256,
+  "capture_error": 0,
+  "guards": 0,
+  "restored": true,
+  "channels": [
+    {
+      "min": -23,
+      "max": 4,
+      "raw_crossings": 12,
+      "hysteretic_crossings": 2,
+      "tone_fraction": 0.0021188732173786713,
+      "other_fraction": 0.000763540202517115,
+      "clipped": 0,
+      "tone_pass": false
+    },
+    {
+      "min": -23,
+      "max": 4,
+      "raw_crossings": 12,
+      "hysteretic_crossings": 2,
+      "tone_fraction": 0.0004486227947092311,
+      "other_fraction": 0.0009003233105084994,
+      "clipped": 0,
+      "tone_pass": false
+    }
+  ],
+  "passed": false,
+  "return_sha256": "2663ceed86eed6d2c50faf72fe5bb1ce1b3fa723ef237c54a170a940bdd3a2f5",
+  "baseline_sha256": "02cd5c9bbf9673d6237a4afe9a57cf4e3104af89682e1cd1ed6e5555ed31ba51",
+  "build_id": "c81474c94594fd89a6c2581262489f8d",
+  "frozen_files": 620,
+  "rejected": [
+    "crc",
+    "identity",
+    "guard",
+    "raw",
+    "outside"
+  ]
+}

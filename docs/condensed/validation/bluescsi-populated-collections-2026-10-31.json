@@ -1,0 +1,54 @@
+{
+  "task": "26.1.1",
+  "physical_acceptance": "pending",
+  "image": "D:\\S-760\\compiler\\dist\\s760-collections-populated-20261031\\S760COL2.IMG",
+  "sha256": "51eb971a5122385058c6cc84d2a4a003e8dc4cfac8f135e971553df08135f14a",
+  "tests": {
+    "command": "python -m pytest tests/toolchain/test_collection_populated.py -q --basetemp=temp/work/collections-populated-final",
+    "passed": 4,
+    "seconds": 76.42,
+    "cases": [
+      "pass",
+      "wrong-fixture",
+      "missing-scratch",
+      "cancel"
+    ]
+  },
+  "native_write_commands": {
+    "pass": [
+      [
+        2,
+        1,
+        3
+      ],
+      [
+        2,
+        1,
+        3
+      ]
+    ],
+    "other_cases": [],
+    "fields": [
+      "target_mask",
+      "selected_image_index",
+      "LBA"
+    ]
+  },
+  "native_all_fixture_bytes_unchanged": true,
+  "card_config_sha256": "447b876ad0cf73b49d9ebf299c9cead214cafd5a2f369283f66893fdf089a8d6",
+  "original_config_sha256": "eae93f210ae6add951e4a72d18742c7b1d67053b123a1b192a52f4b1eeaddd71",
+  "scratch_hashes": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "4D083586FA4F5F3C8B225C0BF36651F6DEA7BAE852EFFFEAA0B1547D5870877F",
+      "Path": "K:\\HD10\\A.img"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "9BC4499B65A13879CD776FD9391BC5D2D8C8707361F82893423CB2943424AA22",
+      "Path": "K:\\HD10\\B.img"
+    }
+  ],
+  "whole_library_hash_baseline_complete": false,
+  "firmware_flashed": false
+}

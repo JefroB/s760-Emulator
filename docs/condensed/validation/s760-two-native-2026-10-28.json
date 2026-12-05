@@ -1,0 +1,31 @@
+{
+  "image": "S760TWO1.IMG",
+  "sha256": "badb7dbe3da1f9b558e00d9315e0c1ec77195c7f9d40d65a28d7e6af48f2b744",
+  "build_id": "a37f0fb8abf0ea3ed73034b59bb81a07",
+  "native_tests": {
+    "focused": 11,
+    "shared_media": 16,
+    "failures": 0,
+    "skips": 0
+  },
+  "code_sections": 217,
+  "decoded_instructions": 43558,
+  "duplex_exposure_us": 3000000,
+  "native_speaker_frames_checked": [
+    132638,
+    132638
+  ],
+  "dma_directions": [
+    188,
+    167
+  ],
+  "dma_bytes": 128,
+  "journal_records": 22,
+  "physical_status": "pending",
+  "bugs": [
+    "BUG-287",
+    "BUG-273",
+    "BUG-296"
+  ],
+  "qualification_source": "native controlled ingress does not establish physical analog duplex"
+}

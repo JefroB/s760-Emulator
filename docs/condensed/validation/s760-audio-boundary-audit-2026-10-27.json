@@ -1,0 +1,2516 @@
+{
+  "os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "recording_bus_sha256": "5f6524a61e73836c3173997aa12bb6ac79ecf9f6f7df10f08fc776875b48bc63",
+  "stock_downstream_sha256": "cd834e61c7a71ab42f466422abf4a3d69afabc5f3c212dc235a7bebc7e65ee75",
+  "anchors": [
+    {
+      "page": 116,
+      "pc": 23781,
+      "mnemonic": "LD",
+      "operands": "RW1C, #0x74"
+    },
+    {
+      "page": 116,
+      "pc": 23785,
+      "mnemonic": "LD",
+      "operands": "RW1E, #0x5cba"
+    },
+    {
+      "page": 116,
+      "pc": 23789,
+      "mnemonic": "LCALL",
+      "operands": "0xce14"
+    },
+    {
+      "page": 116,
+      "pc": 23792,
+      "mnemonic": "LD",
+      "operands": "RW2C, 0x29ae, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23797,
+      "mnemonic": "LD",
+      "operands": "RW2E, 0x29b0, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23802,
+      "mnemonic": "LD",
+      "operands": "RW28, 0x29b2, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23807,
+      "mnemonic": "LD",
+      "operands": "RW2A, 0x29b4, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23812,
+      "mnemonic": "CMPL",
+      "operands": "RL2C, RL28"
+    },
+    {
+      "page": 116,
+      "pc": 23815,
+      "mnemonic": "JE",
+      "operands": "0x5d15"
+    },
+    {
+      "page": 116,
+      "pc": 23817,
+      "mnemonic": "JNH",
+      "operands": "0x5d17"
+    },
+    {
+      "page": 116,
+      "pc": 23819,
+      "mnemonic": "ST",
+      "operands": "RW2C, 0x29b2, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23824,
+      "mnemonic": "ST",
+      "operands": "RW2E, 0x29b4, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23829,
+      "mnemonic": "CLRC",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23830,
+      "mnemonic": "RET",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23831,
+      "mnemonic": "LD",
+      "operands": "RW28, 0x2976, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23836,
+      "mnemonic": "LD",
+      "operands": "RW2A, 0x2978, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23841,
+      "mnemonic": "CMPL",
+      "operands": "RL28, RL2C"
+    },
+    {
+      "page": 116,
+      "pc": 23844,
+      "mnemonic": "JNH",
+      "operands": "0x5d4f"
+    },
+    {
+      "page": 116,
+      "pc": 23846,
+      "mnemonic": "LDBZE",
+      "operands": "RW2C, 0x29e2, LOOKUP[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23851,
+      "mnemonic": "SHL",
+      "operands": "RW2C, #0x4"
+    },
+    {
+      "page": 116,
+      "pc": 23854,
+      "mnemonic": "SHRL",
+      "operands": "RL28, #0x8"
+    },
+    {
+      "page": 116,
+      "pc": 23857,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23858,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc400, TABLE[RW2C]"
+    },
+    {
+      "page": 116,
+      "pc": 23863,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23864,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23865,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23870,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23871,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23872,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc402, TABLE[RW2C]"
+    },
+    {
+      "page": 116,
+      "pc": 23877,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23878,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23879,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23884,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23885,
+      "mnemonic": "SETC",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23886,
+      "mnemonic": "RET",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 23887,
+      "mnemonic": "LD",
+      "operands": "RW1C, #0x74"
+    },
+    {
+      "page": 116,
+      "pc": 23891,
+      "mnemonic": "LD",
+      "operands": "RW1E, #0x660f"
+    },
+    {
+      "page": 116,
+      "pc": 23895,
+      "mnemonic": "LCALL",
+      "operands": "0xce14"
+    },
+    {
+      "page": 116,
+      "pc": 23898,
+      "mnemonic": "STB",
+      "operands": "ZRlo, 0x2970, LOOKUP[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 23903,
+      "mnemonic": "SETC",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 25449,
+      "mnemonic": "LDBZE",
+      "operands": "RW2A, 0x29e2, LOOKUP[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25454,
+      "mnemonic": "SHL",
+      "operands": "RW2A, #0x4"
+    },
+    {
+      "page": 116,
+      "pc": 25457,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 25458,
+      "mnemonic": "LD",
+      "operands": "ZR, 0xc200, TABLE[RW2A]"
+    },
+    {
+      "page": 116,
+      "pc": 25463,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 25464,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 25465,
+      "mnemonic": "LD",
+      "operands": "RW28, 0xc010, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25470,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 25471,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 25472,
+      "mnemonic": "LD",
+      "operands": "RW2A, 0xc012, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25477,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 25478,
+      "mnemonic": "SHLL",
+      "operands": "RL28, #0x5"
+    },
+    {
+      "page": 116,
+      "pc": 25481,
+      "mnemonic": "SHRL",
+      "operands": "RL28, #0x8"
+    },
+    {
+      "page": 116,
+      "pc": 25484,
+      "mnemonic": "LD",
+      "operands": "RW2C, 0x29c6, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25489,
+      "mnemonic": "LD",
+      "operands": "RW2E, 0x29c8, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25494,
+      "mnemonic": "CMPL",
+      "operands": "RL28, RL2C"
+    },
+    {
+      "page": 116,
+      "pc": 25497,
+      "mnemonic": "JNC",
+      "operands": "0x63e6"
+    },
+    {
+      "page": 116,
+      "pc": 25499,
+      "mnemonic": "ADD",
+      "operands": "RW2C, 0x29ca, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25504,
+      "mnemonic": "ADDC",
+      "operands": "RW2E, 0x29cc, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25509,
+      "mnemonic": "CMPL",
+      "operands": "RL28, RL2C"
+    },
+    {
+      "page": 116,
+      "pc": 25512,
+      "mnemonic": "JNC",
+      "operands": "0x63e5"
+    },
+    {
+      "page": 116,
+      "pc": 25514,
+      "mnemonic": "ST",
+      "operands": "RW2C, 0x29c6, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25519,
+      "mnemonic": "ST",
+      "operands": "RW2E, 0x29c8, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25524,
+      "mnemonic": "LD",
+      "operands": "RWF8, 0x29ce, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25529,
+      "mnemonic": "DEC",
+      "operands": "RWF8"
+    },
+    {
+      "page": 116,
+      "pc": 25531,
+      "mnemonic": "ST",
+      "operands": "RWF8, 0x29ce, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25536,
+      "mnemonic": "CMPB",
+      "operands": "ZRlo, 0x2476, LOOKUP[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25541,
+      "mnemonic": "JNE",
+      "operands": "0x63d7"
+    },
+    {
+      "page": 116,
+      "pc": 25543,
+      "mnemonic": "CMP",
+      "operands": "RWF8, #0x15"
+    },
+    {
+      "page": 116,
+      "pc": 25547,
+      "mnemonic": "JE",
+      "operands": "0x63d2"
+    },
+    {
+      "page": 116,
+      "pc": 25549,
+      "mnemonic": "LCALL",
+      "operands": "0x64b6"
+    },
+    {
+      "page": 116,
+      "pc": 25552,
+      "mnemonic": "SJMP",
+      "operands": "0x63d5"
+    },
+    {
+      "page": 116,
+      "pc": 25554,
+      "mnemonic": "LCALL",
+      "operands": "0x64cd"
+    },
+    {
+      "page": 116,
+      "pc": 25557,
+      "mnemonic": "SJMP",
+      "operands": "0x63e5"
+    },
+    {
+      "page": 116,
+      "pc": 25559,
+      "mnemonic": "CMP",
+      "operands": "RWF8, #0x93"
+    },
+    {
+      "page": 116,
+      "pc": 25563,
+      "mnemonic": "JE",
+      "operands": "0x63e2"
+    },
+    {
+      "page": 116,
+      "pc": 25565,
+      "mnemonic": "LCALL",
+      "operands": "0x649f"
+    },
+    {
+      "page": 116,
+      "pc": 25568,
+      "mnemonic": "SJMP",
+      "operands": "0x63e5"
+    },
+    {
+      "page": 116,
+      "pc": 25570,
+      "mnemonic": "LCALL",
+      "operands": "0x64cd"
+    },
+    {
+      "page": 116,
+      "pc": 25573,
+      "mnemonic": "RET",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 25574,
+      "mnemonic": "LD",
+      "operands": "RW2C, 0x29d4, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25579,
+      "mnemonic": "LD",
+      "operands": "RW2E, 0x29d6, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25584,
+      "mnemonic": "SHRL",
+      "operands": "RL2C, #0x8"
+    },
+    {
+      "page": 116,
+      "pc": 25587,
+      "mnemonic": "SUB",
+      "operands": "RW2C, 0x29c6, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25592,
+      "mnemonic": "SUBC",
+      "operands": "RW2E, 0x29c8, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25597,
+      "mnemonic": "LD",
+      "operands": "RW48, RW2C"
+    },
+    {
+      "page": 116,
+      "pc": 25600,
+      "mnemonic": "LD",
+      "operands": "RW4A, RW2E"
+    },
+    {
+      "page": 116,
+      "pc": 25603,
+      "mnemonic": "PUSH",
+      "operands": "RW28"
+    },
+    {
+      "page": 116,
+      "pc": 25605,
+      "mnemonic": "PUSH",
+      "operands": "RW2A"
+    },
+    {
+      "page": 116,
+      "pc": 25607,
+      "mnemonic": "LD",
+      "operands": "RW2C, 0x29d0, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25612,
+      "mnemonic": "LD",
+      "operands": "RW2E, 0x29d2, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25617,
+      "mnemonic": "SHRL",
+      "operands": "RL2C, #0x8"
+    },
+    {
+      "page": 116,
+      "pc": 25620,
+      "mnemonic": "SUB",
+      "operands": "RW28, RW2C"
+    },
+    {
+      "page": 116,
+      "pc": 25623,
+      "mnemonic": "SUBC",
+      "operands": "RW2A, RW2E"
+    },
+    {
+      "page": 116,
+      "pc": 25626,
+      "mnemonic": "ADD",
+      "operands": "RW48, RW28"
+    },
+    {
+      "page": 116,
+      "pc": 25629,
+      "mnemonic": "ADDC",
+      "operands": "RW4A, RW2A"
+    },
+    {
+      "page": 116,
+      "pc": 25632,
+      "mnemonic": "POP",
+      "operands": "RW2A"
+    },
+    {
+      "page": 116,
+      "pc": 25634,
+      "mnemonic": "POP",
+      "operands": "RW28"
+    },
+    {
+      "page": 116,
+      "pc": 25636,
+      "mnemonic": "LD",
+      "operands": "RW2C, 0x29ca, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25641,
+      "mnemonic": "LD",
+      "operands": "RW2E, 0x29cc, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25646,
+      "mnemonic": "CMPL",
+      "operands": "RL48, RL2C"
+    },
+    {
+      "page": 116,
+      "pc": 25649,
+      "mnemonic": "JNC",
+      "operands": "0x649e"
+    },
+    {
+      "page": 116,
+      "pc": 25651,
+      "mnemonic": "LD",
+      "operands": "RW28, 0x29d4, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25656,
+      "mnemonic": "LD",
+      "operands": "RW2A, 0x29d6, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25661,
+      "mnemonic": "SHRL",
+      "operands": "RL28, #0x8"
+    },
+    {
+      "page": 116,
+      "pc": 25664,
+      "mnemonic": "SUB",
+      "operands": "RW28, 0x29c6, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25669,
+      "mnemonic": "SUBC",
+      "operands": "RW2A, 0x29c8, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25674,
+      "mnemonic": "SUB",
+      "operands": "RW2C, RW28"
+    },
+    {
+      "page": 116,
+      "pc": 25677,
+      "mnemonic": "SUBC",
+      "operands": "RW2E, RW2A"
+    },
+    {
+      "page": 116,
+      "pc": 25680,
+      "mnemonic": "LD",
+      "operands": "RW28, 0x29d0, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25685,
+      "mnemonic": "LD",
+      "operands": "RW2A, 0x29d2, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25690,
+      "mnemonic": "SHRL",
+      "operands": "RL28, #0x8"
+    },
+    {
+      "page": 116,
+      "pc": 25693,
+      "mnemonic": "ADD",
+      "operands": "RW28, RW2C"
+    },
+    {
+      "page": 116,
+      "pc": 25696,
+      "mnemonic": "ADDC",
+      "operands": "RW2A, RW2E"
+    },
+    {
+      "page": 116,
+      "pc": 25699,
+      "mnemonic": "ST",
+      "operands": "RW28, 0x29c6, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25704,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0x29c8, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25709,
+      "mnemonic": "LD",
+      "operands": "RWF8, 0x29ce, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25714,
+      "mnemonic": "DEC",
+      "operands": "RWF8"
+    },
+    {
+      "page": 116,
+      "pc": 25716,
+      "mnemonic": "ST",
+      "operands": "RWF8, 0x29ce, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25721,
+      "mnemonic": "CMPB",
+      "operands": "ZRlo, 0x2476, LOOKUP[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 25726,
+      "mnemonic": "JNE",
+      "operands": "0x6490"
+    },
+    {
+      "page": 116,
+      "pc": 25728,
+      "mnemonic": "CMP",
+      "operands": "RWF8, #0x15"
+    },
+    {
+      "page": 116,
+      "pc": 25732,
+      "mnemonic": "JE",
+      "operands": "0x648b"
+    },
+    {
+      "page": 116,
+      "pc": 25734,
+      "mnemonic": "LCALL",
+      "operands": "0x64b6"
+    },
+    {
+      "page": 116,
+      "pc": 25737,
+      "mnemonic": "SJMP",
+      "operands": "0x648e"
+    },
+    {
+      "page": 116,
+      "pc": 25739,
+      "mnemonic": "LCALL",
+      "operands": "0x64cd"
+    },
+    {
+      "page": 116,
+      "pc": 25742,
+      "mnemonic": "SJMP",
+      "operands": "0x649e"
+    },
+    {
+      "page": 116,
+      "pc": 25744,
+      "mnemonic": "CMP",
+      "operands": "RWF8, #0x93"
+    },
+    {
+      "page": 116,
+      "pc": 25748,
+      "mnemonic": "JE",
+      "operands": "0x649b"
+    },
+    {
+      "page": 116,
+      "pc": 25750,
+      "mnemonic": "LCALL",
+      "operands": "0x649f"
+    },
+    {
+      "page": 116,
+      "pc": 25753,
+      "mnemonic": "SJMP",
+      "operands": "0x649e"
+    },
+    {
+      "page": 116,
+      "pc": 25755,
+      "mnemonic": "LCALL",
+      "operands": "0x64cd"
+    },
+    {
+      "page": 116,
+      "pc": 25758,
+      "mnemonic": "RET",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26160,
+      "mnemonic": "LDB",
+      "operands": "RDA, 0x246c, LOOKUP[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26165,
+      "mnemonic": "CMPB",
+      "operands": "RDA, #0x3"
+    },
+    {
+      "page": 116,
+      "pc": 26168,
+      "mnemonic": "JLT",
+      "operands": "0x6640"
+    },
+    {
+      "page": 116,
+      "pc": 26170,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x4000"
+    },
+    {
+      "page": 116,
+      "pc": 26174,
+      "mnemonic": "SJMP",
+      "operands": "0x6644"
+    },
+    {
+      "page": 116,
+      "pc": 26176,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x2000"
+    },
+    {
+      "page": 116,
+      "pc": 26180,
+      "mnemonic": "ST",
+      "operands": "RW28, 0x29e0, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26185,
+      "mnemonic": "LD",
+      "operands": "RW28, 0x3616, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26190,
+      "mnemonic": "MULU",
+      "operands": "RL28, #0x1200"
+    },
+    {
+      "page": 116,
+      "pc": 26194,
+      "mnemonic": "ADD",
+      "operands": "RW28, 0x361a, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26199,
+      "mnemonic": "ADDC",
+      "operands": "RW2A, 0x361c, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26204,
+      "mnemonic": "SHLL",
+      "operands": "RL28, #0x8"
+    },
+    {
+      "page": 116,
+      "pc": 26207,
+      "mnemonic": "ST",
+      "operands": "RW28, 0x29d0, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26212,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0x29d2, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26217,
+      "mnemonic": "LD",
+      "operands": "RW2C, 0x2464, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26222,
+      "mnemonic": "MULU",
+      "operands": "RL2C, #0x1200"
+    },
+    {
+      "page": 116,
+      "pc": 26226,
+      "mnemonic": "SHLL",
+      "operands": "RL2C, #0x8"
+    },
+    {
+      "page": 116,
+      "pc": 26229,
+      "mnemonic": "ADD",
+      "operands": "RW28, RW2C"
+    },
+    {
+      "page": 116,
+      "pc": 26232,
+      "mnemonic": "ADDC",
+      "operands": "RW2A, RW2E"
+    },
+    {
+      "page": 116,
+      "pc": 26235,
+      "mnemonic": "SUB",
+      "operands": "RW28, #0x100"
+    },
+    {
+      "page": 116,
+      "pc": 26239,
+      "mnemonic": "SUBC",
+      "operands": "RW2A, ZR"
+    },
+    {
+      "page": 116,
+      "pc": 26242,
+      "mnemonic": "ST",
+      "operands": "RW28, 0x29d4, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26247,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0x29d6, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26252,
+      "mnemonic": "CMPB",
+      "operands": "ZRlo, 0x2469, LOOKUP[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26257,
+      "mnemonic": "JE",
+      "operands": "0x66c4"
+    },
+    {
+      "page": 116,
+      "pc": 26259,
+      "mnemonic": "ADD",
+      "operands": "RW28, #0x100"
+    },
+    {
+      "page": 116,
+      "pc": 26263,
+      "mnemonic": "ADDC",
+      "operands": "RW2A, ZR"
+    },
+    {
+      "page": 116,
+      "pc": 26266,
+      "mnemonic": "ST",
+      "operands": "RW28, 0x29d8, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26271,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0x29da, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26276,
+      "mnemonic": "ADD",
+      "operands": "RW28, RW2C"
+    },
+    {
+      "page": 116,
+      "pc": 26279,
+      "mnemonic": "ADDC",
+      "operands": "RW2A, RW2E"
+    },
+    {
+      "page": 116,
+      "pc": 26282,
+      "mnemonic": "SUB",
+      "operands": "RW28, #0x100"
+    },
+    {
+      "page": 116,
+      "pc": 26286,
+      "mnemonic": "SUBC",
+      "operands": "RW2A, ZR"
+    },
+    {
+      "page": 116,
+      "pc": 26289,
+      "mnemonic": "ST",
+      "operands": "RW28, 0x29dc, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26294,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0x29de, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26299,
+      "mnemonic": "LD",
+      "operands": "RW48, #0x29d8"
+    },
+    {
+      "page": 116,
+      "pc": 26303,
+      "mnemonic": "LDBZE",
+      "operands": "RW4A, #0x14"
+    },
+    {
+      "page": 116,
+      "pc": 26306,
+      "mnemonic": "SCALL",
+      "operands": "0x66cd"
+    },
+    {
+      "page": 116,
+      "pc": 26308,
+      "mnemonic": "LD",
+      "operands": "RW48, #0x29d0"
+    },
+    {
+      "page": 116,
+      "pc": 26312,
+      "mnemonic": "LDBZE",
+      "operands": "RW4A, 0x29e2, LOOKUP[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26317,
+      "mnemonic": "SHL",
+      "operands": "RW4A, #0x4"
+    },
+    {
+      "page": 116,
+      "pc": 26320,
+      "mnemonic": "LD",
+      "operands": "RW28, #0xffff"
+    },
+    {
+      "page": 116,
+      "pc": 26324,
+      "mnemonic": "LD",
+      "operands": "RW2A, #0xff"
+    },
+    {
+      "page": 116,
+      "pc": 26328,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26329,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc400, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26334,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26335,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26336,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26341,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26342,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26343,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc402, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26348,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26349,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26350,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26355,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26356,
+      "mnemonic": "LD",
+      "operands": "RW28, [RW48]+"
+    },
+    {
+      "page": 116,
+      "pc": 26359,
+      "mnemonic": "LD",
+      "operands": "RW2A, [RW48]+"
+    },
+    {
+      "page": 116,
+      "pc": 26362,
+      "mnemonic": "SUB",
+      "operands": "RW28, #0x100"
+    },
+    {
+      "page": 116,
+      "pc": 26366,
+      "mnemonic": "SUBC",
+      "operands": "RW2A, ZR"
+    },
+    {
+      "page": 116,
+      "pc": 26369,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26370,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc406, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26375,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26376,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26377,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26382,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26383,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26384,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc408, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26389,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26390,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26391,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26396,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26397,
+      "mnemonic": "ADD",
+      "operands": "RW28, #0x100"
+    },
+    {
+      "page": 116,
+      "pc": 26401,
+      "mnemonic": "ADDC",
+      "operands": "RW2A, ZR"
+    },
+    {
+      "page": 116,
+      "pc": 26404,
+      "mnemonic": "PUSH",
+      "operands": "RW28"
+    },
+    {
+      "page": 116,
+      "pc": 26406,
+      "mnemonic": "PUSH",
+      "operands": "RW2A"
+    },
+    {
+      "page": 116,
+      "pc": 26408,
+      "mnemonic": "LD",
+      "operands": "RW28, [RW48]+"
+    },
+    {
+      "page": 116,
+      "pc": 26411,
+      "mnemonic": "LD",
+      "operands": "RW2A, [RW48]+"
+    },
+    {
+      "page": 116,
+      "pc": 26414,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26415,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc40a, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26420,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26421,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26422,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26427,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26428,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26429,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc40c, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26434,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26435,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26436,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26441,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26442,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26443,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc404, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26448,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26449,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26450,
+      "mnemonic": "LD",
+      "operands": "RW28, 0x29e0, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26455,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26460,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26461,
+      "mnemonic": "POP",
+      "operands": "RW2A"
+    },
+    {
+      "page": 116,
+      "pc": 26463,
+      "mnemonic": "POP",
+      "operands": "RW28"
+    },
+    {
+      "page": 116,
+      "pc": 26465,
+      "mnemonic": "SHRL",
+      "operands": "RL28, #0x5"
+    },
+    {
+      "page": 116,
+      "pc": 26468,
+      "mnemonic": "ORB",
+      "operands": "R2B, #-0x80"
+    },
+    {
+      "page": 116,
+      "pc": 26471,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26472,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc200, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26477,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26478,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26479,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xc010, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26484,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26485,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26486,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0xc012, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26491,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26492,
+      "mnemonic": "RET",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26493,
+      "mnemonic": "SHL",
+      "operands": "RW4A, #0x4"
+    },
+    {
+      "page": 116,
+      "pc": 26496,
+      "mnemonic": "LD",
+      "operands": "RW28, [RW48]+"
+    },
+    {
+      "page": 116,
+      "pc": 26499,
+      "mnemonic": "LD",
+      "operands": "RW2A, [RW48]+"
+    },
+    {
+      "page": 116,
+      "pc": 26502,
+      "mnemonic": "PUSH",
+      "operands": "RW28"
+    },
+    {
+      "page": 116,
+      "pc": 26504,
+      "mnemonic": "PUSH",
+      "operands": "RW2A"
+    },
+    {
+      "page": 116,
+      "pc": 26506,
+      "mnemonic": "LD",
+      "operands": "RW28, [RW48]+"
+    },
+    {
+      "page": 116,
+      "pc": 26509,
+      "mnemonic": "LD",
+      "operands": "RW2A, [RW48]+"
+    },
+    {
+      "page": 116,
+      "pc": 26512,
+      "mnemonic": "SUB",
+      "operands": "RW28, #0x100"
+    },
+    {
+      "page": 116,
+      "pc": 26516,
+      "mnemonic": "SUBC",
+      "operands": "RW2A, ZR"
+    },
+    {
+      "page": 116,
+      "pc": 26519,
+      "mnemonic": "SHRL",
+      "operands": "RL28, #0x8"
+    },
+    {
+      "page": 116,
+      "pc": 26522,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26523,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc400, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26528,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26529,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26530,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26535,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26536,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26537,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc402, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26542,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26543,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26544,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0xc014, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26549,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26550,
+      "mnemonic": "POP",
+      "operands": "RW2A"
+    },
+    {
+      "page": 116,
+      "pc": 26552,
+      "mnemonic": "POP",
+      "operands": "RW28"
+    },
+    {
+      "page": 116,
+      "pc": 26554,
+      "mnemonic": "SHRL",
+      "operands": "RL28, #0x5"
+    },
+    {
+      "page": 116,
+      "pc": 26557,
+      "mnemonic": "ORB",
+      "operands": "R2B, #-0x80"
+    },
+    {
+      "page": 116,
+      "pc": 26560,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26561,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc200, TABLE[RW4A]"
+    },
+    {
+      "page": 116,
+      "pc": 26566,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26567,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26568,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xc010, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26573,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26574,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26575,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0xc012, TABLE[ZR]"
+    },
+    {
+      "page": 116,
+      "pc": 26580,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "page": 116,
+      "pc": 26581,
+      "mnemonic": "RET",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21052,
+      "mnemonic": "PUSH",
+      "operands": "0x10c, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21056,
+      "mnemonic": "LD",
+      "operands": "RW1C, #0x299"
+    },
+    {
+      "page": 31,
+      "pc": 21060,
+      "mnemonic": "ST",
+      "operands": "RW1C, 0x10c, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21065,
+      "mnemonic": "LDB",
+      "operands": "RDA, 0x1ba4, LOOKUP[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21070,
+      "mnemonic": "POP",
+      "operands": "0x10c, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21074,
+      "mnemonic": "CMPB",
+      "operands": "ZRlo, RDA"
+    },
+    {
+      "page": 31,
+      "pc": 21077,
+      "mnemonic": "JNE",
+      "operands": "0x525d"
+    },
+    {
+      "page": 31,
+      "pc": 21079,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x4"
+    },
+    {
+      "page": 31,
+      "pc": 21083,
+      "mnemonic": "SJMP",
+      "operands": "0x5261"
+    },
+    {
+      "page": 31,
+      "pc": 21085,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x44"
+    },
+    {
+      "page": 31,
+      "pc": 21089,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xd800, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21094,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x17"
+    },
+    {
+      "page": 31,
+      "pc": 21098,
+      "mnemonic": "SHL",
+      "operands": "RW28, #0x5"
+    },
+    {
+      "page": 31,
+      "pc": 21101,
+      "mnemonic": "LDB",
+      "operands": "R28, #0x6"
+    },
+    {
+      "page": 31,
+      "pc": 21104,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xd804, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21109,
+      "mnemonic": "LD",
+      "operands": "RW28, #0xfff0"
+    },
+    {
+      "page": 31,
+      "pc": 21113,
+      "mnemonic": "LD",
+      "operands": "RW2A, #0xd840"
+    },
+    {
+      "page": 31,
+      "pc": 21117,
+      "mnemonic": "LDB",
+      "operands": "R42, #0x18"
+    },
+    {
+      "page": 31,
+      "pc": 21120,
+      "mnemonic": "ST",
+      "operands": "RW28, [RW2A]+"
+    },
+    {
+      "page": 31,
+      "pc": 21123,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xd806, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21128,
+      "mnemonic": "DJNZ",
+      "operands": "R42, 0x5280"
+    },
+    {
+      "page": 31,
+      "pc": 21131,
+      "mnemonic": "PUSH",
+      "operands": "0x10c, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21135,
+      "mnemonic": "LD",
+      "operands": "RW1C, #0x299"
+    },
+    {
+      "page": 31,
+      "pc": 21139,
+      "mnemonic": "ST",
+      "operands": "RW1C, 0x10c, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21144,
+      "mnemonic": "LDB",
+      "operands": "RDA, 0x1ba4, LOOKUP[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21149,
+      "mnemonic": "POP",
+      "operands": "0x10c, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21153,
+      "mnemonic": "CMPB",
+      "operands": "ZRlo, RDA"
+    },
+    {
+      "page": 31,
+      "pc": 21156,
+      "mnemonic": "JNE",
+      "operands": "0x52ac"
+    },
+    {
+      "page": 31,
+      "pc": 21158,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x104"
+    },
+    {
+      "page": 31,
+      "pc": 21162,
+      "mnemonic": "SJMP",
+      "operands": "0x52b0"
+    },
+    {
+      "page": 31,
+      "pc": 21164,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x144"
+    },
+    {
+      "page": 31,
+      "pc": 21168,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xd800, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21173,
+      "mnemonic": "RET",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21174,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x17"
+    },
+    {
+      "page": 31,
+      "pc": 21178,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xd014, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21183,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd010, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21188,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd012, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21193,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd016, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21198,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x19"
+    },
+    {
+      "page": 31,
+      "pc": 21202,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xd018, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21207,
+      "mnemonic": "LD",
+      "operands": "RW2A, #0x0"
+    },
+    {
+      "page": 31,
+      "pc": 21211,
+      "mnemonic": "ST",
+      "operands": "RW2A, 0xd040, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21216,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x200"
+    },
+    {
+      "page": 31,
+      "pc": 21220,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xd00a, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21225,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd008, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21230,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21232,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd022, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21237,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd020, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21242,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21244,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd02a, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21249,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd028, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21254,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21256,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd02e, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21261,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd02c, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21266,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21268,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd026, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21273,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd024, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21278,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21280,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd032, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21285,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd030, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21290,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21292,
+      "mnemonic": "LD",
+      "operands": "RW28, #0x7fff"
+    },
+    {
+      "page": 31,
+      "pc": 21296,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd036, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21301,
+      "mnemonic": "ST",
+      "operands": "RW28, 0xd034, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21306,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21308,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd002, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21313,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd000, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21318,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21320,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd00e, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21325,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd00c, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21330,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21332,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd006, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21337,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xd004, TABLE[ZR]"
+    },
+    {
+      "page": 31,
+      "pc": 21342,
+      "mnemonic": "SCALL",
+      "operands": "0x536b"
+    },
+    {
+      "page": 31,
+      "pc": 21344,
+      "mnemonic": "INC",
+      "operands": "RW2A"
+    },
+    {
+      "page": 31,
+      "pc": 21346,
+      "mnemonic": "CMP",
+      "operands": "RW2A, #0x20"
+    },
+    {
+      "page": 31,
+      "pc": 21350,
+      "mnemonic": "JE",
+      "operands": "0x537c"
+    },
+    {
+      "page": 31,
+      "pc": 21352,
+      "mnemonic": "LJMP",
+      "operands": "0x52db"
+    },
+    {
+      "page": 31,
+      "pc": 21355,
+      "mnemonic": "SKIP",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21357,
+      "mnemonic": "SKIP",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21359,
+      "mnemonic": "SKIP",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21361,
+      "mnemonic": "SKIP",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21363,
+      "mnemonic": "SKIP",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21365,
+      "mnemonic": "SKIP",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21367,
+      "mnemonic": "SKIP",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21369,
+      "mnemonic": "SKIP",
+      "operands": ""
+    },
+    {
+      "page": 31,
+      "pc": 21371,
+      "mnemonic": "RET",
+      "operands": ""
+    }
+  ],
+  "descriptor_witnesses": [
+    {
+      "slot": 4,
+      "start": 8,
+      "extent": 8381952,
+      "observed": [
+        58886,
+        127,
+        16384,
+        1792,
+        0,
+        1792,
+        32742
+      ],
+      "original_descriptor": [
+        58886,
+        127,
+        16384,
+        1792,
+        0,
+        1792,
+        32742
+      ],
+      "bsp_formula": [
+        58887,
+        127,
+        16384,
+        1792,
+        0,
+        2048,
+        32742
+      ]
+    },
+    {
+      "slot": 20,
+      "start": 8381960,
+      "extent": 8381952,
+      "observed": [
+        52230,
+        255,
+        16384,
+        1792,
+        32742,
+        1792,
+        65484
+      ],
+      "original_descriptor": [
+        52230,
+        255,
+        16384,
+        1792,
+        32742,
+        1792,
+        65484
+      ],
+      "bsp_formula": [
+        52231,
+        255,
+        16384,
+        1792,
+        32742,
+        2048,
+        65484
+      ]
+    }
+  ],
+  "startup_witnesses": [
+    {
+      "seconds": "7.886396500",
+      "fetch": "001F",
+      "pc": "52BF",
+      "physical": "101014",
+      "data": "0017",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.886399125",
+      "fetch": "001F",
+      "pc": "52CE",
+      "physical": "101016",
+      "data": "0000",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.886400625",
+      "fetch": "001F",
+      "pc": "52D7",
+      "physical": "101018",
+      "data": "0019",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889158000",
+      "fetch": "001F",
+      "pc": "5266",
+      "physical": "101800",
+      "data": "0004",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889161375",
+      "fetch": "001F",
+      "pc": "5275",
+      "physical": "101804",
+      "data": "0206",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889165000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889168000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889171000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889174000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889177000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889180000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889183000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889186000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889189000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889192000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889195000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889198000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889201000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889204000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889207000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889210000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889213000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889216000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889219000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889222000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889225000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889228000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889231000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889234000",
+      "fetch": "001F",
+      "pc": "5288",
+      "physical": "101806",
+      "data": "FFF0",
+      "mask": "FFFF"
+    },
+    {
+      "seconds": "7.889243375",
+      "fetch": "001F",
+      "pc": "52B5",
+      "physical": "101800",
+      "data": "0104",
+      "mask": "FFFF"
+    }
+  ],
+  "frozen_aud4_verified": true,
+  "bsp_boundary_formula_matches_original": false,
+  "physical_wrap_proven": false,
+  "mixer_program_qualified": false,
+  "conclusion": "Reopen recording boundary/completion qualification. Native stop-at-end and BSP-derived oracle cannot qualify original wrap-aware progress. Global TVF/MEQ startup remains omitted."
+}

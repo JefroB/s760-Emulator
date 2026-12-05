@@ -1,0 +1,11 @@
+{
+  "instructions": 45,
+  "warnings": 0,
+  "initial_commits": 554,
+  "selector_0600_seen": false,
+  "zero_commit_pc": "0166:9CED",
+  "empty_helper": "0166:9D78",
+  "manifest": "scripts/firmware_manifests/os_mixer_upload_helpers.json",
+  "firmware_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "scope": "bounded static helpers plus captured cold startup; no general hardware halt/start claim"
+}

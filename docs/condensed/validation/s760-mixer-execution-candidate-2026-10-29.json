@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-29",
+  "task": "25.3.5.6.3",
+  "status": "bounded arithmetic candidate; hardware execution unqualified",
+  "sha256": {
+    "compiler/s760_mixer_execution_candidate.py": "5c420c988862842bf3774eda32679c84edb171ffbee7ff3ba9e2be65c6dd1b81",
+    "tests/toolchain/test_mixer_execution_candidate.py": "bca35cd39525f7d918dc4a42ee623ea877d1ca8952efff6336634afa983327be",
+    "roms/System/S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd"
+  },
+  "verification": {
+    "combined_tests_passed": 63,
+    "skipped": 0,
+    "eq_rational_cases": 300,
+    "eq_stream_samples": 64,
+    "rejected_mutants": [
+      "omit B save",
+      "omit A forwarding",
+      "wrong add source",
+      "one-slot writeback",
+      "three-slot writeback"
+    ],
+    "complex_frequency_comparisons": 10,
+    "complex_absolute_tolerance": 1e-10
+  },
+  "limitations": [
+    "parallel operand supplied externally",
+    "uninterpreted control bits",
+    "unknown numeric precision and saturation",
+    "no new physical qualification",
+    "no SDK promotion"
+  ]
+}

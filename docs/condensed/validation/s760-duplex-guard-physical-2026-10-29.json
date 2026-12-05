@@ -1,0 +1,76 @@
+{
+  "records": 10,
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062
+  ],
+  "frames": 256,
+  "capture_error": 0,
+  "separate_guard_ownership_flag": 0,
+  "scratch_restored": true,
+  "board_owned_bits_restored": true,
+  "board_before": [
+    8,
+    193,
+    217
+  ],
+  "board_after": [
+    8,
+    225,
+    217
+  ],
+  "ownership_masks": [
+    240,
+    65,
+    12
+  ],
+  "stable_counts": [
+    16,
+    32
+  ],
+  "channels": [
+    {
+      "min": -1304,
+      "max": 1291,
+      "raw_crossings": 24,
+      "hysteretic_crossings": 16,
+      "tone_fraction": 0.996588738639232,
+      "other_fraction": 4.854077475043339e-05,
+      "clipped": 0
+    },
+    {
+      "min": -1327,
+      "max": 1326,
+      "raw_crossings": 40,
+      "hysteretic_crossings": 32,
+      "tone_fraction": 0.9869887266956283,
+      "other_fraction": 0.0002060829140144863,
+      "clipped": 0
+    }
+  ],
+  "passed": true,
+  "returned_sha256": "4e59e0d65d19f94d7743cacf224552ac3069d0536f674ba7aa139ea544211820",
+  "delivered_sha256": "d3f64dcb748a2b7bf900e7673b896aca1cedbaf1f286813d338488e68b590885",
+  "build_id": "3fc6e3e47d90e415bd13cddf5f4054ad",
+  "frozen_files": 668,
+  "negative_controls_rejected": [
+    "CRC",
+    "build",
+    "sequence",
+    "guard",
+    "stable count",
+    "raw sample",
+    "program",
+    "outside scratch"
+  ],
+  "provenance": "User physical S-760 return on K:, declared32MB GB-6/Gotek setup",
+  "auditor_sha256": "82ddfb67f8c9258b04d9f54b85e0e12dbe2c29f91fc2805c71a0d025f4152f20"
+}

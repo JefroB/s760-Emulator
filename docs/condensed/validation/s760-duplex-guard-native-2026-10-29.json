@@ -1,0 +1,12 @@
+{
+  "image": "S760DUP1.IMG",
+  "sha256": "d3f64dcb748a2b7bf900e7673b896aca1cedbaf1f286813d338488e68b590885",
+  "build_id": "3fc6e3e47d90e415bd13cddf5f4054ad",
+  "tests": 12,
+  "failures": 0,
+  "skips": 0,
+  "code_sections": 217,
+  "instructions": 42330,
+  "frozen_files": 668,
+  "physical": "pending separate guard return"
+}

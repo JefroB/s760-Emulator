@@ -73,6 +73,7 @@ roms/*
 # Copyrighted manuals and documentation PDFs
 Manuals/
 Manuals/*
+docs/STE100/
 *.pdf
 *.PDF
 
@@ -177,14 +178,26 @@ temp/*.bin
 temp/*.BIN
 temp/*.map
 
-# Local compiler/decompiler development, compatibility tools and supporting docs.
-/compiler/
+# Local compiler/decompiler build trees and derived tools.
+# Keep clean-room compiler source (compiler/*.py, bsp/, examples/, sysroot/, sdk/, rt/) tracked
+# so S760NEXT.IMG and S760FX.IMG can be compiled from a fresh checkout.
+/compiler/dist/
+/compiler/targets/
 /decompiler/
+
+# Retain clean-room built OS disk images in releases/os-images/ (all other *.IMG stay ignored)
+!releases/
+!releases/os-images/
+!releases/os-images/S760NEXT.IMG
+!releases/os-images/S760FX.IMG
 /docs/firmware/authoring/
 /docs/firmware/tooling/
 /docs/testing/evidence/toolchain/
 /examples/minimal_os/
+/examples/native_disk/
+/examples/native_rom/
 /include/s760_registers.inc
+/include/s760_registers_legacy_flat.inc
 /scripts/analyze_firmware_routines.py
 /scripts/build_firmware_image.py
 /scripts/decompile_firmware_routines.py

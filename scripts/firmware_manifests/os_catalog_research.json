@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "payload_offset": "0x4800",
+  "regions": [
+    {
+      "name": "catalog_selector_candidate",
+      "page": "0x110",
+      "start": "0x932a",
+      "end": "0x93b9",
+      "entries": [
+        "0x932a"
+      ],
+      "evidence": "Physical bytes049B2A..049BB8 form a five-way R4A dispatcher ending RET. Canonical synthetic fetch mapping0110:932A chosen from payload arithmetic, not observed runtime selector; caller context remains unproved.",
+      "summary": [
+        "Copies RW4C to RW36; selectorR4A 1..5 masks RW36 by007F/01FF/03FF/0FFF/1FFF and returns RW30=0504/050C/052C/056C/066C.",
+        "Returns RW32=8000/8800/9000/9800/A000, RW34=A800/A802/A804/A806/A808, RW44=FFFF/FFFE/FFFD/FFFC/FFFB. Valid selectors clear carry; other selectors set carry.",
+        "066C matches pinned JMD sample-directory logical sector1644, a correlation only. Media/revision dispatch, caller role and meaning of other outputs remain unproved."
+      ]
+    }
+  ]
+}

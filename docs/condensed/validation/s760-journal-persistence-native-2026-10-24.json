@@ -1,0 +1,396 @@
+{
+  "date": "2026-10-24",
+  "scope": "Focused journal software/native gate only; physical writes and persistence pending",
+  "image_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+  "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+  "inputs": {
+    "compiler\\diagnostic\\persistence.c": "94e71dc4ed181ae3477ccb39b688284b53123ad2b56ddecbb329871f9599e2fd",
+    "compiler\\diagnostic\\journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "compiler\\diagnostic\\journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "compiler\\diagnostic\\display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "compiler\\diagnostic\\display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "compiler\\bsp\\basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "compiler\\bsp\\media.c": "ecc9c82629a1061db8f051c50b6ff208b9db0c7405d5f6f68e89fe034556ea49",
+    "compiler\\bsp\\io.asm": "12f9e6110897416a1878a81964381c4f6f0ba4890b0e99aef55f14f4899100f9",
+    "runtime.json": "1b6f4fdd62b5739f639845fb854e800c40f89d0382f99e5d8e333a18221de0f9"
+  },
+  "source_tools": {
+    "compiler\\s760_persistence_build.py": "62130bb4a67beeaccad5d20ebd927960bcf38d38b44ea5f65b2b6aa91168292a",
+    "compiler\\s760_persistence_probe.py": "36543a7411220a49f5b522f3ff83a18217b02e924c017cfd3f82bb16d0fcda04",
+    "compiler\\s760_persistence_verify.py": "e772af4efde235f8f1ee235b195d81150ce8191ea28409b615ada9c89cf64af7",
+    "compiler\\s760_floppy_completion.py": "eae28137ae7c49a9778759e97e4c31ad77423f84f25e61ac9e6ccddafc8842c3"
+  },
+  "host_protocol_tests": 14,
+  "independent_decode": {
+    "instructions": 18406,
+    "sections": 157
+  },
+  "stock_rom_runs": [
+    {
+      "action": "cancel",
+      "image_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+      "export_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+      "prior_runs": 0,
+      "reads": 796,
+      "writes": 0,
+      "phase": 2,
+      "error": 0,
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+        "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+        "program_sha256": "cbcac743e587a05e8d6fb2c7637d5720244e77c5c963c8c5df9a9d0bf697005a",
+        "valid": true,
+        "records": [],
+        "problems": [],
+        "attempts": [],
+        "free_sectors": 795,
+        "appendable": true
+      }
+    },
+    {
+      "action": "protected",
+      "image_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+      "export_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+      "prior_runs": 0,
+      "reads": 800,
+      "writes": 0,
+      "phase": 9,
+      "error": 12,
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+        "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+        "program_sha256": "cbcac743e587a05e8d6fb2c7637d5720244e77c5c963c8c5df9a9d0bf697005a",
+        "valid": true,
+        "records": [],
+        "problems": [],
+        "attempts": [],
+        "free_sectors": 795,
+        "appendable": true
+      }
+    },
+    {
+      "action": "save",
+      "image_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+      "export_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+      "prior_runs": 0,
+      "reads": 806,
+      "writes": 2,
+      "phase": 5,
+      "error": 0,
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+        "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+        "program_sha256": "cbcac743e587a05e8d6fb2c7637d5720244e77c5c963c8c5df9a9d0bf697005a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 0,
+            "payload_hex": "533736302050455253495354454e434520434845434b205631"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      }
+    },
+    {
+      "action": "reboot",
+      "image_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+      "export_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+      "prior_runs": 1,
+      "reads": 797,
+      "writes": 0,
+      "phase": 2,
+      "error": 0,
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+        "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+        "program_sha256": "cbcac743e587a05e8d6fb2c7637d5720244e77c5c963c8c5df9a9d0bf697005a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 0,
+            "payload_hex": "533736302050455253495354454e434520434845434b205631"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      }
+    },
+    {
+      "action": "interrupted",
+      "image_sha256": "3cdc15a44f95f5c1eeb014495563e4c73308055dcb00726435b508af32d6fad5",
+      "export_sha256": "3cdc15a44f95f5c1eeb014495563e4c73308055dcb00726435b508af32d6fad5",
+      "prior_runs": 1,
+      "reads": 797,
+      "writes": 0,
+      "phase": 9,
+      "error": 22,
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "3cdc15a44f95f5c1eeb014495563e4c73308055dcb00726435b508af32d6fad5",
+        "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+        "program_sha256": "cbcac743e587a05e8d6fb2c7637d5720244e77c5c963c8c5df9a9d0bf697005a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "status": "unfinished"
+          }
+        ],
+        "free_sectors": 794,
+        "appendable": true
+      }
+    }
+  ],
+  "gb6_rom_runs": [
+    {
+      "action": "save",
+      "image_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+      "export_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+      "prior_runs": 0,
+      "reads": 806,
+      "writes": 2,
+      "phase": 5,
+      "error": 0,
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+        "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+        "program_sha256": "cbcac743e587a05e8d6fb2c7637d5720244e77c5c963c8c5df9a9d0bf697005a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 0,
+            "payload_hex": "533736302050455253495354454e434520434845434b205631"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      }
+    },
+    {
+      "action": "reboot",
+      "image_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+      "export_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+      "prior_runs": 1,
+      "reads": 797,
+      "writes": 0,
+      "phase": 2,
+      "error": 0,
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+        "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+        "program_sha256": "cbcac743e587a05e8d6fb2c7637d5720244e77c5c963c8c5df9a9d0bf697005a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 0,
+            "payload_hex": "533736302050455253495354454e434520434845434b205631"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 250,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      }
+    }
+  ],
+  "pc_preservation": {
+    "scope": "PC extraction and exact preservation; physical power-cycle evidence supplied separately",
+    "changed_sectors": [
+      2053,
+      2054
+    ],
+    "all_other_sectors_byte_identical": true,
+    "journal": {
+      "format_version": 1,
+      "image_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+      "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+      "program_sha256": "cbcac743e587a05e8d6fb2c7637d5720244e77c5c963c8c5df9a9d0bf697005a",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 250,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2054,
+          "sequence": 2,
+          "run": 1,
+          "test": 250,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 0,
+          "payload_hex": "533736302050455253495354454e434520434845434b205631"
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 250,
+          "attempt": 1,
+          "status": "pass"
+        }
+      ],
+      "free_sectors": 793,
+      "appendable": true
+    }
+  },
+  "limits": [
+    "Native result is not physical write or power-cycle acceptance.",
+    "Only two reserved log sectors2053/2054 changed; immutable descriptor/program/all remaining sectors byte-identical.",
+    "Journal pass alone does not qualify persistence or neighbor preservation; use whole-image comparison plus physical reboot photos.",
+    "LCD native pixel captures remain separately unqualified (BUG-267).",
+    "Original integrated diagnostic, GB-6, MIDI, CRT and full hardware matrix remain pending."
+  ]
+}

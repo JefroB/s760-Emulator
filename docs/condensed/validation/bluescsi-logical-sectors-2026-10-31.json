@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-31",
+  "tasks": [
+    "26.1.1",
+    "26.3.2"
+  ],
+  "scope": "Logical 512-byte sector transport foundation only",
+  "command": "python -m pytest tests/toolchain/test_collection_native.py::test_native_browser_logical_sectors tests/toolchain/test_collection_entry.py tests/toolchain/test_collection_probe.py -q --basetemp=temp/work/collection-sector512-verified --tb=short",
+  "result": {
+    "passed": 7,
+    "seconds": 77.82
+  },
+  "checks": [
+    "32 native logical reads: all bytes checked against independent sector/byte pattern",
+    "HDD direct and CD quarter-block translation",
+    "Out-of-range reads preserve output",
+    "Overlapping buffers reject",
+    "Reset invalidates read handle without modifying output",
+    "Both backing files unchanged",
+    "Target C O0/O2 and C++ header compilation; existing probe/entry regressions"
+  ],
+  "initial_attempt": "1200-frame harness budget expired during CD reads; no exit observed. Same coverage passed with 3600-frame budget.",
+  "limits": [
+    "No physical qualification",
+    "No catalog or sample decoding",
+    "No floppy adapter",
+    "32-bit logical sector index"
+  ],
+  "sha256": {
+    "compiler/bsp/media.c": "0c91bc01e33cc932d30f4ed969278153ed91c0f963a60028aec93a01fabdc11f",
+    "compiler/sysroot/include/s760/media.h": "a6de4ca70cecfb1390100695663c942b5e105fcf47657a4e6a83e065bddd8fbf",
+    "tests/toolchain/test_collection_native.py": "c489ee6b480a3cb39e518eca95035288ee8bd73a2a68fc929c631603649d7b76",
+    "mame-source/mames760.exe": "1c8ad3ace9a61ba76e1e53944ff97b5557f97552c41ef508a9e0ac5094452e9a"
+  }
+}

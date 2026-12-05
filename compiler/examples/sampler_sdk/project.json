@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "target_id": "roland-s760-s80c196kb-v1",
+  "abi_id": "s760-abi-v1",
+  "sources": [
+    {
+      "language": "c",
+      "path": "sampler_demo.c"
+    },
+    {
+      "language": "c++",
+      "path": "sampler_cpp.cpp"
+    }
+  ],
+  "includes": [
+    "."
+  ],
+  "layout": {
+    "profile": "ic15-loaded-disk",
+    "target": "os_disk",
+    "entry": "entry",
+    "entry_context": "boot",
+    "contexts": {
+      "boot": {
+        "fetch": [1920, 1936, 1952, 0],
+        "data": [1920, 1008, 1944, 1024]
+      },
+      "run": {
+        "fetch": [0, 16, 32, 0],
+        "data": [0, 16, 32, 1024]
+      }
+    },
+    "reservations": [
+      {"name": "stack", "kind": "stack", "physical": 4096, "size": 4096},
+      {"name": "heap", "kind": "heap", "physical": 16384, "size": 4096},
+      {"name": "dma", "kind": "dma", "physical": 1032192, "size": 16384},
+      {"name": "control", "kind": "control", "physical": 288, "size": 224}
+    ],
+    "sections": [
+      {"name": ".entry", "runtime_addr": 49152, "bank_context": "boot"},
+      {"name": ".start", "runtime_addr": 49280, "bank_context": "run"},
+      {"name": ".text", "runtime_addr": 50176, "bank_context": "run"},
+      {"name": ".result", "runtime_addr": 512, "bank_context": "run", "kind": "data"},
+      {"name": ".data", "runtime_addr": 12288, "bank_context": "run", "kind": "data"}
+    ]
+  },
+  "memory_budgets": {
+    "initialized": 65536,
+    "zero_fill": 8192
+  }
+}

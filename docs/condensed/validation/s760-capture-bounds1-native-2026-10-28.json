@@ -1,0 +1,21 @@
+{
+  "image_sha256": "9a97acc67b517affe827735705f58bce25dcc68599387ddb7a4c49ad1cea22e9",
+  "physical_status": "pending",
+  "tests_passed": 20,
+  "native_workflows": 5,
+  "frozen_hashes_verified": 366,
+  "recorded_memory_words": 704,
+  "raw_capture_pairs": 256,
+  "journal_records": 24,
+  "startup_reads": 2,
+  "total_journal_reads": 62,
+  "endpoint_programming_changed": false,
+  "independent_checks": {
+    "sections": 216,
+    "instructions": 42242,
+    "simulated_guard_index": 418,
+    "simulated_guard_detected": true,
+    "native_main_no_guard_change": true,
+    "private_board_profile": true
+  }
+}

@@ -424,17 +424,35 @@ macro resultFlags(res) {
 
 macro additionFlags(op1, op2, res) {
 	$(Z) = (res == 0);
-	$(N) = (res s< 0);
 	$(C) = carry(op1, op2);
 	$(V) = scarry(op1, op2);
+	$(N) = (res s< 0) != $(V);
 	$(VT) = $(V) | $(VT);
 }
 
 macro subtractFlags(op1, op2, res) {
-	$(N) = (res s< 0);
 	$(Z) = (res == 0);
 	$(C) = (op1 < op2) == 0;
 	$(V) = sborrow(op1, op2);
+	$(N) = (res s< 0) != $(V);
+	$(VT) = $(VT) | $(V);
+}
+
+macro addCarryFlags(a, b, cin, res) {
+	local partial = a + b;
+	$(Z) = $(Z) & (res == 0);
+	$(C) = carry(a, b) | carry(partial, cin);
+	$(V) = scarry(a, b) ^ scarry(partial, cin);
+	$(N) = (res s< 0) != $(V);
+	$(VT) = $(VT) | $(V);
+}
+
+macro subBorrowFlags(a, b, bin, res) {
+	local partial = a - b;
+	$(Z) = $(Z) & (res == 0);
+	$(C) = !((a < b) | (partial < bin));
+	$(V) = sborrow(a, b) ^ sborrow(partial, bin);
+	$(N) = (res s< 0) != $(V);
 	$(VT) = $(VT) | $(V);
 }
 
@@ -508,8 +526,8 @@ macro setSignedShiftRightCarryFlag(shiftee,amount) {
 # 3 op
 :ADD dwreg, wreg, oper16            is op6=0x11 ... & oper16; wreg; dwreg {
 	local tmpD = wreg + oper16;
-	dwreg = tmpD;
 	additionFlags(wreg, oper16, tmpD);
+	dwreg = tmpD;
 }
 
 # 2-op
@@ -521,25 +539,21 @@ macro setSignedShiftRightCarryFlag(shiftee,amount) {
 
 :ADDB dbreg, breg, oper8            is op6=0x15 ... & oper8; breg; dbreg {
 	local tmp = breg + oper8;
-	dbreg = tmp;
 	additionFlags(breg, oper8, tmp);
+	dbreg = tmp;
 }
 
 :ADDC wreg, oper16                  is op6=0x29 ... & oper16; wreg {
-	local tmp = oper16 + zext($(C));
-	local res = wreg + tmp;
-	local oldz = $(Z);
-	additionFlags(wreg, tmp, res);
-	$(Z) = oldz & $(Z); # only cleared, not set
+	local cin:2 = zext($(C));
+	local res = wreg + oper16 + cin;
+	addCarryFlags(wreg, oper16, cin, res);
 	wreg = res;
 }
 
 :ADDCB breg, oper8                  is op6=0x2d ... & oper8; breg {
-	local tmp = oper8 + $(C);
-	local res =breg + tmp;
-	local oldz = $(Z);
-	additionFlags(breg, tmp, res);
-	$(Z) = oldz & $(Z); # only cleared, not set
+	local cin:1 = $(C);
+	local res = breg + oper8 + cin;
+	addCarryFlags(breg, oper8, cin, res);
 	breg = res;
 }
 
@@ -615,13 +629,10 @@ macro setSignedShiftRightCarryFlag(shiftee,amount) {
 
 @if defined(C196KB) || defined(C196KC)
 :CMPL dlreg, lreg                   is op8=0xc5; lreg; dlreg {
-	op1:4 = lreg;
-	tmp:4 = dlreg - op1;
-	$(N) = (tmp s< 0);
-	$(Z) = (tmp == 0);
-	$(C) = scarry(dlreg, op1);
-	$(V) = (((dlreg & ~op1 & ~tmp) | (~dlreg & op1 & tmp)) & 0x80000000 ) != 0;
-	$(VT) = $(VT) | $(V);
+	local a = dlreg;
+	local b = lreg;
+	local tmp = a - b;
+	subtractFlags(a, b, tmp);
 }
 
 @endif
@@ -647,10 +658,8 @@ macro setSignedShiftRightCarryFlag(shiftee,amount) {
 	local den = oper16;
 	local div = num s/ sext(den);
 	local rem = num s% sext(den);
-	lreg = zext(div:2 << 16) | rem;
-@if defined(C196KB) || defined(C196KC)
-	$(V) = ((div s> 0x7fff) | (div s< 0x8001));
-@endif
+	lreg = zext(div:2) | (zext(rem:2) << 16);
+	$(V) = (div s> 0x7fff) | (div s< 0xffff8001);
 	$(VT) = $(VT) | $(V);
 }
 
@@ -659,10 +668,8 @@ macro setSignedShiftRightCarryFlag(shiftee,amount) {
 	local den = oper8;
 	local div = num s/ sext(den);
 	local rem = num s% sext(den);
-	wreg = zext(div:1 << 8) | rem;
-@if defined(C196KB) || defined(C196KC)
-	$(V) = ((div s> 0x7f) | (div s< 0x81));
-@endif
+	wreg = zext(div:1) | (zext(rem:1) << 8);
+	$(V) = (div s> 0x7f) | (div s< 0xff81);
 	$(VT) = $(VT) | $(V);
 }
 
@@ -671,8 +678,8 @@ macro setSignedShiftRightCarryFlag(shiftee,amount) {
 	local den = oper16;
 	local div = num / zext(den);
 	local rem = num % zext(den);
-	lreg = zext(div:2 << 16) | rem;
-	$(V) = (div > 0xffff);
+	lreg = zext(div:2) | (zext(rem:2) << 16);
+	$(V) = div > 0xffff;
 	$(VT) = $(VT) | $(V);
 }
 
@@ -681,8 +688,8 @@ macro setSignedShiftRightCarryFlag(shiftee,amount) {
 	local den = oper8;
 	local div = num / zext(den);
 	local rem = num % zext(den);
-	wreg = zext(div:1 << 8) | rem;
-	$(V) = (div > 0xff);
+	wreg = zext(div:1) | (zext(rem:1) << 8);
+	$(V) = div > 0xff;
 	$(VT) = $(VT) | $(V);
 }
 
@@ -718,13 +725,13 @@ macro setSignedShiftRightCarryFlag(shiftee,amount) {
 @endif
 
 :EXT lreg                           is op8=0x6; lreg {
-	tmp:4 = lreg & 0xffff;
+	tmp:2 = lreg:2;
 	lreg = sext(tmp);
 	resultFlags(lreg);
 }
 
 :EXTB wreg                          is op8=0x16; wreg {
-	tmp:2 = wreg & 0xff;
+	tmp:1 = wreg:1;
 	wreg = sext(tmp);
 	resultFlags(wreg);
 }
@@ -742,14 +749,18 @@ macro setSignedShiftRightCarryFlag(shiftee,amount) {
 }
 
 @if defined(C196KB) || defined(C196KC)
-:IDLPD                              is op8=0xf6 {
-	idlePowerdown();
+:IDLPD "#"immed8                    is op8=0xf6; immed8 {
+	# Intel 1991 Embedded Controller Handbook, 3-20: F6 followed by a key.
+	# Legal keys preserve flags; other keys execute a reset sequence.
+	idlePowerdown(immed8);
+	if ((immed8 == 1) || (immed8 == 2)) goto <done>;
 	$(Z) = 0;
 	$(N) = 0;
 	$(C) = 0;
 	$(V) = 0;
 	$(VT) = 0;
 	$(ST) = 0;
+<done>
 }
 
 @endif
@@ -892,14 +903,19 @@ cc: "E"    is cond=15 { tmp:1 = ($(Z) == 1); export tmp; }
 :NOP                                is op8=0xfd { } #NOP
 
 :NORML lreg, breg                   is op8=0xf; breg; lreg {
-	#The LONG-INTEGER operand is normalized; i.e., it is shifted to the left until its
-	#most significant bit is 1. If the most significant bit is still 0 after 31 shifts, the
-	#process stops and the zero flag is set. The number of shifts actually performed
-	#is stored in the second operand.
-	normalize(lreg, breg);
-	$(Z) = (lreg == 0);
+	local res = lreg;
+	local count:1 = 0;
+	<normalize_loop>
+	if (res s< 0) || (count == 31) goto <done>;
+	res = res << 1;
+	count = count + 1;
+	goto <normalize_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	$(C) = 0;
-# $(N) is undefined
+	breg = count;
+	lreg = res;
 }
 
 :NOT wreg                           is op8 = 0x2; wreg {
@@ -942,9 +958,8 @@ cc: "E"    is cond=15 { tmp:1 = ($(Z) == 1); export tmp; }
 	local resultHi = result >> 8;
 	INT_MASK1 = resultHi:1;
 	pop(result);
-	PSW = zext(result:1);
-	resultHi = result >> 8;
-	INT_MASK = resultHi:1;
+	PSW = result >> 8;
+	INT_MASK = result:1;
 }
 
 @endif
@@ -952,9 +967,8 @@ cc: "E"    is cond=15 { tmp:1 = ($(Z) == 1); export tmp; }
 :POPF                               is op8=0xf3 {
 	local result:2 = 0;
 	pop(result);
-	PSW = zext(result:1);
-	local resultHi = result >> 8;
-	INT_MASK = resultHi:1;
+	PSW = result >> 8;
+	INT_MASK = result:1;
 }
 
 :PUSH oper16                        is op6=0x32 ... & oper16 {
@@ -964,20 +978,22 @@ cc: "E"    is cond=15 { tmp:1 = ($(Z) == 1); export tmp; }
 
 @if defined(C196KB) || defined(C196KC)
 :PUSHA                              is op8=0xf4 {
-	local val:2 = (zext(INT_MASK) << 8) | zext(PSW);
+	local val:2 = (zext(PSW) << 8) | zext(INT_MASK);
 	push(val);
 	val = (zext(INT_MASK1) << 8) | zext(WSR);
 	push(val);
 	resetFlags();
+	INT_MASK = 0;
 	INT_MASK1 = 0;
 }
 
 @endif
 
 :PUSHF                              is op8=0xf2 {
-	val:2 = (zext(INT_MASK) << 8) | zext(PSW);
+	val:2 = (zext(PSW) << 8) | zext(INT_MASK);
 	push(val);
 	resetFlags();
+	INT_MASK = 0;
 }
 
 :RET                                is op8=0xf0 {
@@ -1003,214 +1019,387 @@ cc: "E"    is cond=15 { tmp:1 = ($(Z) == 1); export tmp; }
 }
 
 :SHL wreg, "#"immed8                is op8=0x09; immed8 & (highb = 0x0); wreg {
-	local source = wreg;
-	local shift = immed8;
-	setShiftLeftCarryFlag(source, shift);
-	local res = source << shift;
-	$(Z) = (res == 0);
+	local res = wreg;
+	local count:1 = immed8 & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	local oldSign:1 = res s< 0;
+	$(C) = oldSign;
+	res = res << 1;
+	local newSign:1 = res s< 0;
+	$(V) = $(V) | (oldSign != newSign);
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	$(VT) = $(VT) | $(V);
 	wreg = res;
 }
 
 :SHL wreg, breg                     is op8=0x09; breg & (highb != 0x0); wreg {
-	local source = wreg;
-	local shift = breg;
-	setShiftLeftCarryFlag(source, shift);
-	local res = source << shift;
-	$(Z) = (res == 0);
+	local res = wreg;
+	local count:1 = breg & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	local oldSign:1 = res s< 0;
+	$(C) = oldSign;
+	res = res << 1;
+	local newSign:1 = res s< 0;
+	$(V) = $(V) | (oldSign != newSign);
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	$(VT) = $(VT) | $(V);
 	wreg = res;
 }
 
 :SHLB dbreg, "#"immed8              is op8=0x19; immed8 & (highb = 0x0); dbreg {
-	local source = dbreg;
-	local shift = immed8;
-	setShiftLeftCarryFlag(source, shift);
-	local res = source << shift;
-	$(Z) = (res == 0);
+	local res = dbreg;
+	local count:1 = immed8 & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	local oldSign:1 = res s< 0;
+	$(C) = oldSign;
+	res = res << 1;
+	local newSign:1 = res s< 0;
+	$(V) = $(V) | (oldSign != newSign);
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	$(VT) = $(VT) | $(V);
 	dbreg = res;
 }
 
 :SHLB dbreg, breg                   is op8=0x19; breg & (highb != 0x0); dbreg {
-	local source = dbreg;
-	local shift = breg;
-	setShiftLeftCarryFlag(source, shift);
-	local res = source << shift;
-	$(Z) = (res == 0);
+	local res = dbreg;
+	local count:1 = breg & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	local oldSign:1 = res s< 0;
+	$(C) = oldSign;
+	res = res << 1;
+	local newSign:1 = res s< 0;
+	$(V) = $(V) | (oldSign != newSign);
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	$(VT) = $(VT) | $(V);
 	dbreg = res;
 }
 
 :SHLL lreg, "#"immed8               is op8=0x0d; immed8 & (highb = 0x0); lreg {
-	local source = lreg;
-	local shift = immed8;
-	setShiftLeftCarryFlag(source, shift);
-	local res = source << shift;
-	$(Z) = (res == 0);
+	local res = lreg;
+	local count:1 = immed8 & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	local oldSign:1 = res s< 0;
+	$(C) = oldSign;
+	res = res << 1;
+	local newSign:1 = res s< 0;
+	$(V) = $(V) | (oldSign != newSign);
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	$(VT) = $(VT) | $(V);
 	lreg = res;
 }
 
 :SHLL lreg, breg                    is op8=0x0d; breg & (highb != 0x0); lreg {
-	local source = lreg;
-	local shift = breg;
-	setShiftLeftCarryFlag(source, shift);
-	local res = source << shift;
-	$(Z) = (res == 0);
+	local res = lreg;
+	local count:1 = breg & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	local oldSign:1 = res s< 0;
+	$(C) = oldSign;
+	res = res << 1;
+	local newSign:1 = res s< 0;
+	$(V) = $(V) | (oldSign != newSign);
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	$(VT) = $(VT) | $(V);
 	lreg = res;
 }
 
 :SHR wreg, "#"immed8                is op8=0x08; immed8 & (highb = 0x0); wreg {
-	local source = wreg;
-	local shift = immed8;
-	$(ST) = 0;
-	setShiftRightCarryFlag(source, shift);
-	local res = source >> shift;
-	$(Z) = (res == 0);
-	$(N) = 0;
+	local res = wreg;
+	local count:1 = immed8 & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res >> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	wreg = res;
-	stickyFlagW(source, shift);
 }
 
 :SHR wreg, breg                     is op8=0x08; breg & (highb != 0x0); wreg {
-	local source = wreg;
-	local shift = breg;
-	setShiftRightCarryFlag(source, shift);
-	local res = source >> shift;
-	$(Z) = (res == 0);
-	$(N) = 0;
+	local res = wreg;
+	local count:1 = breg & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res >> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	wreg = res;
-	stickyFlagW(source, shift);
 }
 
 :SHRA wreg, "#"immed8               is op8=0x0a; immed8 & (highb = 0x0); wreg {
-	local source = wreg;
-	local shift = immed8;
-	setSignedShiftRightCarryFlag(source, shift);
-	local res = source s>> shift;
-	$(Z) = (res == 0);
-	$(N) = (res s< 0);
+	local res = wreg;
+	local count:1 = immed8 & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res s>> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	wreg = res;
-	stickyFlagW(source, shift);
 }
 
 :SHRA wreg, breg                    is op8=0x0a; breg & (highb != 0x0); wreg {
-	local source = wreg;
-	local shift = breg;
-	setSignedShiftRightCarryFlag(source, shift);
-	local res = source s>> shift;
-	$(Z) = (res == 0);
-	$(N) = (res s< 0);
+	local res = wreg;
+	local count:1 = breg & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res s>> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	wreg = res;
-	stickyFlagW(source, shift);
 }
 
 :SHRAB dbreg, "#"immed8             is op8=0x1a; immed8 & (highb = 0x0); dbreg {
-	local source = dbreg;
-	local shift = immed8;
-	setSignedShiftRightCarryFlag(source, shift);
-	local res = source s>> shift;
-	$(Z) = (res == 0);
-	$(N) = (res s< 0);
+	local res = dbreg;
+	local count:1 = immed8 & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res s>> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	dbreg = res;
-	stickyFlagB(source, shift);
 }
 
 :SHRAB dbreg, breg                  is op8=0x1a; breg & (highb != 0x0); dbreg {
-	local source = dbreg;
-	local shift = breg;
-	setSignedShiftRightCarryFlag(source, shift);
-	local res = source s>> shift;
-	$(Z) = (res == 0);
-	$(N) = (res s< 0);
+	local res = dbreg;
+	local count:1 = breg & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res s>> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	dbreg = res;
-	stickyFlagB(source, shift);
 }
 
 :SHRAL lreg, "#"immed8              is op8=0x0e; immed8 & (highb = 0x0); lreg {
-	local source = lreg;
-	local shift = immed8;
-	setSignedShiftRightCarryFlag(source, shift);
-	local res = source s>> shift;
-	$(Z) = (res == 0);
-	$(N) = (res s< 0);
+	local res = lreg;
+	local count:1 = immed8 & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res s>> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	lreg = res;
-	stickyFlagL(source, shift);
 }
 
 :SHRAL lreg, breg                   is op8=0x0e; breg & (highb != 0x0); lreg {
-	local source = lreg;
-	local shift = breg;
-	setSignedShiftRightCarryFlag(source, shift);
-	local res = source s>> shift;
-	$(Z) = (res == 0);
-	$(N) = (res s< 0);
+	local res = lreg;
+	local count:1 = breg & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res s>> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	lreg = res;
-	stickyFlagL(source, shift);
 }
 
 :SHRB dbreg, "#"immed8              is op8=0x18; immed8 & (highb = 0x0); dbreg {
-	local source = dbreg;
-	local shift = immed8;
-	setShiftRightCarryFlag(source, shift);
-	local res = source >> shift;
-	$(Z) = (res == 0);
-	$(N) = 0;
+	local res = dbreg;
+	local count:1 = immed8 & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res >> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	dbreg = res;
-	stickyFlagB(source, shift);
 }
 
 :SHRB dbreg, breg                   is op8=0x18; breg & (highb != 0x0); dbreg {
-	local source = dbreg;
-	local shift = breg;
-	setShiftRightCarryFlag(source, shift);
-	local res = source >> shift;
-	$(Z) = (res == 0);
-	$(N) = 0;
+	local res = dbreg;
+	local count:1 = breg & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res >> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	dbreg = res;
-	stickyFlagB(source, shift);
 }
 
 :SHRL lreg, "#"immed8               is op8=0x0c; immed8 & (highb = 0x0); lreg {
-	local source = lreg;
-	local shift = immed8;
-	setShiftRightCarryFlag(source, shift);
-	local res = source >> shift;
-	$(Z) = (res == 0);
-	$(N) = 0;
+	local res = lreg;
+	local count:1 = immed8 & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res >> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	lreg = res;
-	stickyFlagL(source, shift);
 }
 
 :SHRL lreg, breg                    is op8=0x0c; breg & (highb != 0x0); lreg {
-	local source = lreg;
-	local shift = breg;
-	setShiftRightCarryFlag(source, shift);
-	local res = source >> shift;
-	$(Z) = (res == 0);
-	$(N) = 0;
+	local res = lreg;
+	local count:1 = breg & 0x1f;
+	local previous:1 = 0;
 	$(V) = 0;
+	$(ST) = 0;
+	if count == 0 goto <done>;
+	$(C) = 0;
+	<shift_loop>
+	$(ST) = $(ST) | previous;
+	$(C) = (res & 1) != 0;
+	previous = $(C);
+	res = res >> 1;
+	count = count - 1;
+	if count != 0 goto <shift_loop>;
+	<done>
+	$(Z) = res == 0;
+	$(N) = res s< 0;
 	lreg = res;
-	stickyFlagL(source, shift);
 }
 
 :SJMP jmpdest11                     is op16=0x4 & jmpdest11 {
@@ -1239,35 +1428,36 @@ cc: "E"    is cond=15 { tmp:1 = ($(Z) == 1); export tmp; }
 
 # 3 op
 :SUB dwreg, wreg, oper16            is op6=0x12 ... & oper16; wreg; dwreg {
-	dwreg = wreg - oper16;
-	subtractFlags(wreg, oper16, dwreg);
+	local tmp = wreg - oper16;
+	subtractFlags(wreg, oper16, tmp);
+	dwreg = tmp;
 }
 
 # 2-op
 :SUBB breg, oper8                   is op6=0x1e ... & oper8; breg {
 	local tmp = breg - oper8;
 	subtractFlags(breg, oper8, tmp);
+	breg = tmp;
 }
 
 :SUBB dbreg, breg, oper8            is op6=0x16 ... & oper8; breg; dbreg {
-	dbreg = breg - oper8;
-	subtractFlags(breg, oper8, dbreg);
+	local tmp = breg - oper8;
+	subtractFlags(breg, oper8, tmp);
+	dbreg = tmp;
 }
 
 :SUBC wreg, oper16                  is op6=0x2a ... & oper16; wreg {
-	local tmp = wreg - oper16 - zext(1 - $(C));
-	local oldz = $(Z);
-	subtractFlags(wreg, oper16-zext(1-$(C)), tmp);
+	local bin:2 = zext(1 - $(C));
+	local tmp = wreg - oper16 - bin;
+	subBorrowFlags(wreg, oper16, bin, tmp);
 	wreg = tmp;
-	$(Z) = oldz & $(Z);
 }
 
 :SUBCB breg, oper8                  is op6=0x2e ... & oper8; breg {
-	local tmp = breg - oper8 - zext(1 - $(C));
-	local oldz = $(Z);
-	subtractFlags(breg, oper8-zext(1-$(C)), tmp);
+	local bin:1 = 1 - $(C);
+	local tmp = breg - oper8 - bin;
+	subBorrowFlags(breg, oper8, bin, tmp);
 	breg = tmp;
-	$(Z) = oldz & $(Z);
 }
 
 @if defined(C196KC)

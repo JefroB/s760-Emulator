@@ -1,0 +1,78 @@
+{
+  "task": "25.3.5.6",
+  "bug": "BUG-305",
+  "image": "S760ISO1.IMG",
+  "build_id": "664301436be8b8f4d948a90b425fa680",
+  "image_sha256": "266eb74dca4e193c20e1b61b6ab1ca0a8e826330eb1ef184f0dae6d4d51ec193",
+  "delivery": "K:/S760ISO1.IMG verified; previous files preserved",
+  "physical_status": "working control passes; authored audio fails; all800 high words match",
+  "private_resources": true,
+  "cases": [
+    "working compatibility control",
+    "authored scalar lifecycle and mixer"
+  ],
+  "native_scenarios": [
+    "normal GB6",
+    "normal stock",
+    "silence rejected",
+    "swap rejected",
+    "wrong-frequency rejected",
+    "cancel unchanged",
+    "protected unchanged"
+  ],
+  "records": 28,
+  "readback_words": 800,
+  "readback_scope": "settled high words; no low-word or complete ISA qualification",
+  "profile_audit": {
+    "control": {
+      "transactions": 2550,
+      "channels": [
+        1,
+        13
+      ],
+      "complete_board_sequence": true,
+      "cleanup": true,
+      "physical_status": "pending"
+    },
+    "authored_upload": {
+      "commits": 532,
+      "program_slots": 200,
+      "coefficient_slots": 200,
+      "physical_qualified": false
+    },
+    "authored_note": {
+      "channels": [
+        1,
+        13
+      ],
+      "writes_per_note": 40,
+      "minimum_adjacent_seconds": 9.000000000014552e-05,
+      "activity_masks": "owned by media.c",
+      "physical_qualified": false
+    }
+  },
+  "return_controls": {
+    "rejected": [
+      "crc",
+      "identity",
+      "case",
+      "raw",
+      "outside"
+    ],
+    "readback_mismatch_retained": true
+  },
+  "audio_mixer_tests": 42,
+  "firmware_analyzer_tests": 30,
+  "independent_disassembly": {
+    "code_sections": 245,
+    "instructions": 43334
+  },
+  "frozen_files": 635,
+  "limits": [
+    "Native ADC injected; capture is not analog evidence",
+    "Native PCM not accepted by this protocol diagnostic",
+    "Private compatibility control; not distributable SDK",
+    "No default promotion or physical task closure"
+  ],
+  "physical_evidence": "docs/condensed/validation/s760-mixer-isolation-return-2026-10-30.json"
+}

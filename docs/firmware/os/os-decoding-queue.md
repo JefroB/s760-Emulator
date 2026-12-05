@@ -18,6 +18,9 @@ Statuses: queued, active, static-qualified, runtime-qualified, blocked, done. Ac
 | OS-006 | active | Bank-transition analysis | Support safe state tracking or explicitly qualified transitions across selector writes and calls; reject stale-map decoding with meaningful tests. |
 | OS-007 | active | Boot-ROM decoding | Extend beyond reset metadata into loader, hardware setup and OS handoff using the separate IC15 mapping; explain relevant data tables and error paths. |
 | OS-008 | queued | Whole-image classification | Expand classified code/data/resources from evidence, deduplicate aliases, and maintain an uncertainty inventory covering the full input. No guessed padding or code classification. |
+| OS-009 | active | Floppy DMA lifecycle / compiler physical bring-up | Static/native audit published; establish completion source/vector or justified polling, exact F000 OR03/AND FD and011D acknowledgment, preservation/latency and independent negative oracle before another physical candidate. |
+
+| OS-010 | active | IC30 mixer execution and parameter semantics (compiler25) | Recover CPU field writers and bounded parameter producers, ISA/arithmetic/state/I/O/control/readback semantics; independently qualify an authored supported profile. Native pan audition is insufficient. See [contract](ic30-mixer-contract.md). |
 
 ## Resume checkpoint
 
@@ -322,3 +325,293 @@ User filter acceptance target2026-10-16: below1% waveform residual each directio
 
 
 2026-10-16 continuation: BUG-092/093 FIXED (30 CPU groups;49 timing cases,39 legacy cases exact;495 tests/runtime pass). [CPU evidence](../../condensed/validation/native-kb-control-state-time-fix-2026-10-16.json). Shape/state/latch/jitter checks do not approach1%; fresh frozen comparison2.024%opening/1.930%closing. [Dynamic tests](../../condensed/validation/filter-dynamic-residual-tests-2026-10-16.json). Next consume the prepared257second physical TVFGRID recording: [reproducible14-part midpoint stimulus and native validation](../../condensed/validation/filter-midpoint-capture-2026-10-16.json); no physical capture received yet. BUG-005 OPEN. Auxiliary observer disconnect BUG-094 OPEN; normal protocol passes all14 cases. Coverage unchangedOS77,680/1,032,192=7.53%(+0.00points),ROM26,277/32,768=80.19%(+0.00points);no functional-scope gate or overall semantic completion claim changed.
+
+
+### 2026-10-24 scoped audit checkpoint
+
+OS-009 now has a [full lifecycle contract](../boot-rom/ic15-floppy-driver-contract.md)
+and [durable evidence](../../condensed/validation/ic15-floppy-driver-contract-audit-2026-10-24.json).
+The next gate is compiler task25.3.2: resolve/document completion delivery or a
+bounded polling replacement, then an independent protocol oracle that detects
+missing/wrong strobe, premature result handling, incomplete data and suppressed
+errors. Current native original-ROM success bypasses the completion-stub writes
+and cannot close this gate. Physical timing/routing remains unqualified. Do not
+resume isolated image swaps or treat byte coverage as semantic completion.
+Fresh comparable classified bytes: ROM26277/32768=80.19%, OS77680/1032192=7.53%,
+both +0.00 points; overall decoding completion not yet quantifiable. The broader
+OS queue remains intact; this turn's user-directed scope was the boot floppy
+lifecycle needed before further compiler hardware candidates.
+
+
+## 2026-10-29 user-prioritized IC30 mixer investigation
+
+OS-010 CPU-side review is static-qualified only:16 instruction anchors,
+96 distinct routing tags across24 channels, paired65-word pan tables and two
+three-word coefficient lookup branches. Compact evidence:
+../../condensed/validation/s760-mixer-cpu-contract-2026-10-29.json.
+Reproduce: python docs/firmware/os/observers/audit-mixer-cpu-contract.py.
+No original program arrays exported; no new hardware or ISA equivalence claim.
+
+Next operation: follow producer bounds/selectors for0299:8FB8/8FB9/8F98/8FC7
+and parameter pairs4000/4008/4010/4018. Decode from justified entries, then
+establish silicon arithmetic/readback using independent evidence. Do not make
+another identical private-profile loopback disk. Compiler25 remains open.
+Coverage inventories unchanged:OS77680/1032192=7.53%, ROM26277/32768=80.19%,
++0.00 points each. These are existing measured inventories, not new whole-image
+classification. Overall semantic decoding completion remains not quantifiable.
+
+
+## 2026-10-29 IC30 MIDI producers and physical-readback checkpoint
+
+OS-010 remains active. [Mixer contract](ic30-mixer-contract.md) now establishes
+normal UI/MIDI producers,25x25 coefficient-table bounds,233 unchanged-OS native
+cases, all128 assigned-CC values and shared-CC fanout.15,744 coefficient commits
+match independent source-table addressing. The1993 manual corroborates the
+control ranges; the master/part-write version discrepancy is retained.
+
+Next required evidence: physical S760MEQ1 return, delivered on K:. It records
+five200-word high-word readbacks using known setup/routing, with no audio cable
+requirement or guessed DSP instructions. Native returnsFFFF and matches0/200
+expected initial/routed words, so it cannot answer silicon readback/ISA questions.
+[Procedure](../../testing/s760-mixer-readback-2026-10-29.md); independent return
+auditor: observers/audit-mixer-readback-return.py. Preserve the return, validate
+44 records per run and untouched media, then investigate actual readback before
+coefficient/program experiments. Authored audio profile/compiler25 remain open.
+
+Fresh existing-manifest OS inventory regenerated at
+ temp/work/ic30-mixer-20261029/known-regions/coverage.json:
+74275 code+3405 data=77680/1032192 bytes=7.53%, +0.00 percentage points.
+Boot-ROM accepted inventory unchanged:26277/32768=80.19%, +0.00 points.
+New semantic bounds were not silently promoted into byte-classification totals.
+Functional-scope acceptance unchanged82/156; overall semantic decoding completion
+not yet quantifiable. Physical return and IC30 instruction/arithmetic semantics
+remain separate from source/rebuild and native transport checks.
+
+
+2026-10-29 physical-readback update: S760MEQ1 returns44 valid records/1000 words,200/200 expected high words in all three post-startup/setup snapshots and identical repeat. Compiler25.3.5.6.3.2 closes for settled readback/same-assignment preservation; OS-010 remains active. [Physical report](../../hardware/ic30-readback-physical-2026-10-29.md). BUG-299 tracks nativeFFFF discrepancy. Next: bounded changed-routing and coefficient/state semantics; no identical readback rerun needed. Classified-byte inventories and overall decoding estimate unchanged.
+
+
+### 2026-10-29 mixer program structure checkpoint
+
+Compiler25.3.5.6.3 remains open. MIX1 physical campaign and bounded arithmetic
+are completed in the compiler checklist; no duplicate readback/campaign rerun
+is pending. The new [program structure audit](ic30-program-structure.md)
+proves all48 routing pairs have a two-slot relationship modulo192, across a
+200-word upload; EQ coefficient slots follow a shared interleaved schedule.
+This is not proof of the IC30 execution period or pipeline latency.
+
+Global assignment writes nine program words and six coefficients. Startup's
+0299:8FB6 -> CPU RAM1BA4 latch is mapped through selector-preserving callees;
+UI metadata names values0..3 as4st/MIX/1st+6outs/8outs. MIX selects template2;
+non-MIX uses the A/B-C/D parameter8FB8 to select template1/0. No raw firmware
+program arrays were promoted to SDK code. Independent arithmetic plus
+structural tests:19 passed. Compact evidence:
+../../condensed/validation/s760-mixer-program-structure-2026-10-29.json.
+
+Next operation: trace remaining RAM1BA4 writers and the original9D84 caller
+contexts, then correlate valid global-template differences with the known
+voice/EQ consumer slots. Candidate raw references are not classified code.
+Use temp/work/ic30-mixer-20261029/known-regions/analysis.json for established
+entry points, and the pinned audit for resource relationships. Unknown
+instruction operations/state/accumulation still prevent an authored program;
+SDK defaults and the final hardware acceptance remain unchanged.
+
+Classified-byte coverage unchanged against the latest generated OS inventory:
+77680/1032192=7.53% (+0.00 points). Accepted prior ROM inventory:
+26277/32768=80.19% (+0.00 points; not regenerated for this CPU-side OS analysis).
+No new manifest classification was claimed. Overall decoding completion:
+not yet quantifiable. These percentages do not measure compiler completion.
+
+
+2026-10-29 Gemini reconciliation and authored-pan follow-up: reviewed the new
+ic30-isa-and-producers.md plus both shared contract files. All89 bounded
+indexed-pattern hits independently decode; expanded ten-section structural
+suite passes22 checks. Qualified complete-ISA/latch/pipeline claims (BUG-300);
+static matching alone cannot uniquely prove those internal mechanisms.
+Authored pan formula matches all130 coefficients and normalized saved PCM to
+0.031dB; combined25 tests pass. See ic30-gemini-review-2026-10-29.md and the
+compact mixer-gemini-review/mixer-pan evidence. No fresh image/default changes.
+Next: compare the remaining low-word controls across the ten repeated sections,
+using the accepted producer inventory but treating its internal role names as
+hypotheses. Check Gemini's shared files before editing. Compiler25.3.5.6.3 stays
+open; no new mandatory hardware campaign was added. Classified-byte coverage
+unchanged: OS77680/1032192 (7.53%, +0.00 points), prior ROM26277/32768 (80.19%,
++0.00 points); neither inventory regenerated for this structural review.
+Overall decoding completion: not yet quantifiable.
+
+
+2026-10-29 ordered closure step 1: source schematic page19 confirms parallel
+IC29 WO / IC30 WB connection, separate from SDI/SDO. The proposed one-latch
+fixed-delay model fails all192 delays; bit2 two-tap extension fails all4608
+combinations. Five focused checks include constructive and negative controls;
+combined32 tests pass. See ic30-execution-model-constraints.md. Next operation:
+separate multiplier/accumulator controls and model the ten repeated EQ schedules
+against their coefficient bindings; parallel sample retention remains unknown.
+No authored instruction implementation/default promotion or new disk yet.
+Classified-byte inventories unchanged and not regenerated: OS77680/1032192,
+7.53%, +0.00 points; ROM26277/32768,80.19%, +0.00 points. Overall decoding
+completion not yet quantifiable. Task25.3.5.6.3 remains open.
+
+
+2026-10-29 execution-model continuation: bounded single-bit latch search across
+all three assignment templates retains three alternative predicates (bit0 clear,
+bit5 set, bit6 set; delays0/1). Fifteen voices distinguish predicted captures;
+voice14 slots152/153 and voice1 slots44/45 are compact discriminators.
+Six focused tests pass. See ic30-execution-model-constraints.md and
+s760-mixer-input-hypotheses-2026-10-29.json. No candidate promoted to semantics.
+Remaining: correlate multiplier/accumulator source selection and EQ coefficient
+issue timing; obtain independent timing evidence to select input hypotheses.
+Step1/task25.3.5.6.3 stays open. Classified-byte inventories remain unchanged
+(not regenerated): OS77680/1032192=7.53%, ROM26277/32768=80.19%, both+0.00pp.
+Overall decoding completion not yet quantifiable.
+
+
+2026-10-29 task25.3.5.6.3: whole-frame review rejects current-slot bit0
+parallel-source generalization for monitor operations. Separate pipelined
+operand candidate retains EQ/DC checks and explains monitor plus two deferred
+voices through cells1C/1D. With storage paths included, bit1 latch search now
+has24 distinct voices at delays0/96 (phase unresolved), with duplicate-source
+negative control.100 focused tests pass; sixteen prior physical EQ gains
+match instruction-slice execution within0.024835dB. See
+`docs/firmware/os/ic30-execution-model-constraints.md`. Next: selector2,
+serial input/output and numeric limits, then whole assignment matrix.
+No SDK defaults, fresh disk, or completion checkbox changed. Classified-byte
+inventories were not regenerated: OS77680/1032192=7.53%, ROM26277/32768=80.19%,
+both+0.00pp. Overall decoding completion not yet quantifiable.
+
+
+2026-10-29 continued whole-frame refinement: separate multiply/add RAM latches
+and old-B selector2 explain all three output assignment templates. Eight-frame
+runs cover24 distinct voices, four stereo destinations, gains, two deferred
+voices and eight booster retirement events. Missing-store and late-input faults
+reject in every mode.110 focused tests pass, no skips. Evidence:
+`docs/condensed/validation/s760-mixer-whole-frame-candidate-2026-10-29.json`.
+Remaining step1 dependency is finite-precision/control-bit7/coefficient-bit15
+behavior and physical I/O timing; saved unclipped MIX1 gains do not select an
+overflow policy. Next operation: define the bounded numeric policies that the
+supported authored profile needs, check whether prior raw PCM distinguishes
+them, and batch any necessary discriminators. Do not repeat passed baseline
+playback. No SDK default/disk/checkmark changed; task25.3.5.6.3 remains open.
+Classified-byte coverage remains the last generated inventory, not regenerated:
+OS77680/1032192=7.53%, ROM26277/32768=80.19%, both+0.00pp. Overall decoding
+completion not yet quantifiable.
+
+
+2026-10-29 task25.3.5.6.3: NUM1 numeric campaign built and frozen at
+compiler/dist/s760-mixer-numeric-20261029. Twenty-five cases batch matched-output
+headroom pairs, bit15 coefficient pairs, authored shelf settings and reset
+repeats. No unknown instruction bits are changed. Full native run:25 cases,
+252 records, guards/restoration and independent transaction audit pass;117
+focused checks and8 journal corruption/interruption checks pass. Cancel,
+write-protection and deliberate restoration failure verified. Independent
+extractor confirms only journal sectors2053..2304 changed. Native ADC is
+synthetic; arithmetic claims await physical return. See
+`docs/testing/s760-mixer-numeric-campaign-2026-10-29.md` and
+`docs/condensed/validation/s760-mixer-numeric-preflight-2026-10-29.json`.
+Next: analyze returned NUM1 pairs before authored-program/SDK promotion.
+Task25 remains open. Classified coverage unchanged from last generated
+inventory:OS77680/1032192=7.53%,ROM26277/32768=80.19%,both+0.00pp;
+overall decoding completion not yet quantifiable.
+
+
+2026-10-29 NUM1 physical return:25 cases/252 records; both decoders agree,
+all preservation checks pass. Four authored shelves match eight fundamental
+gains within0.002717dB. Bit15 pair differences <=0.001718dB are smaller than
+baseline repeat variation. Matched-output headroom tests show nonlinear changes
+at intermediate levels and nonmonotonic unity output: preserve raw PCM as an
+arithmetic constraint, not a pass or proof of a particular overflow rule.
+See docs/hardware/mixer-numeric-physical-2026-10-29.md. Next: sample-level
+candidate comparison against this saved capture; no repeat disk needed for EQ.
+Task25/step1 remain open; no SDK defaults promoted. Classified inventories not
+regenerated:OS7.53%,ROM80.19%,both+0.00pp; overall completion unquantified.
+
+
+2026-10-29 BUG-301 correction: NUM1 source_divisor returned unsigned, so C
+converted negative sine words to unsigned before division. Actual native
+wave-armed witnesses reproduce the corrupt stimuli; headroom/clean-sine
+qualification from NUM1 is withdrawn. Signed divisor in NUM2 now passes all25
+uploaded-wave comparisons and the same oracle rejects NUM1. Full native run252
+records, guards/restoration, bus audit, cancel/write-protection pass. Frozen
+compiler/dist/s760-mixer-numeric2-20261029; delivered K:/S760NUM2.IMG with hash
+1cf7d7dbae5c320308459f739977131352845a1fe5a235e995e0ae580774f23d.
+Next: corrected physical return. This is a diagnostic source defect, not a
+compiler-codegen or established IC30 overflow defect. Task25 remains open.
+
+
+2026-10-29 corrected NUM2 return, task25.3.5.6.3.4: all25 cases/252 records
+verified by two decoders;690 frozen files match; only owned journal sectors
+changed and all preservation checks pass. Four authored shelves/eight tone
+gains differ from prediction by <=0.030523dB. Matched-output headroom pairs
+agree within0.051653dB. Bit15 differences<=0.019011dB are below baseline repeat
+variation0.021759dB.91 focused regression checks pass, including rejection of
+NUM1 as invalid stimulus. Evidence:docs/hardware/mixer-numeric2-physical-2026-10-29.md.
+Generated settings are bounded physically qualified in the private program;
+no overflow boundary, exact rounding/width or universal bit15 meaning inferred.
+NUM1 nonlinear interpretation withdrawn (BUG-301); no rerun needed. Next remains
+supported authored instruction-program semantics/implementation, then ordinary
+SDK defaults and combined acceptance. Parent25 remains open. Classified-byte
+inventory unchanged:OS7.53%,ROM80.19%,both+0.00pp; overall completion unquantified.
+
+
+2026-10-30 focused AUT1 follow-up: reusable os_amplitude_command_window.json
+retains the original amplitude command bracket and correct instruction versus
+post-store PC identities. Actual AUT1 omits that bracket; causal silicon
+meaning remains open under BUG-305/compiler25.3.5.6. See
+[physical failure investigation](../../hardware/authored-aut1-failure-2026-10-30.md).
+Classified-byte coverage was not recomputed; no whole-OS understanding claim.
+
+
+2026-10-30 focused mixer startup correction: pinned helper9CDF commits zero
+to program selector0;9D78 is RET. Removed unsupported0600 halt/start prose.
+Reusable os_mixer_upload_helpers.json and native cold554-commit inventory agree;
+45 instructions/zero warnings, one unresolved edge retained. Evidence:
+[helper correction](../../condensed/validation/s760-mixer-upload-helper-correction-2026-10-30.json).
+ISO1 adds working-control/authored captures plus physical high-word readback;
+results pending under compiler25.3.5.6/BUG-305. Classified-byte coverage was not
+recomputed; no whole-OS semantic-completion claim.
+
+
+2026-10-30 ISO1 physical return: working control passes, authored stage
+near-silent; all800 settled program high words match. This rules out high-word
+upload corruption for the failure, not low-word/coefficient delivery or
+execution. Two parsers agree. [Physical evidence](../../hardware/mixer-isolation-physical-2026-10-30.md).
+Compiler25.3.5.6/BUG-305 remain open; classified-byte inventory unchanged.
+
+
+2026-10-30 wider audio interface research: logical/TVF channel, doubled word
+offset and sparse IC20 slot identities now corroborated by unchanged-OS24-note
+read-only trace. Conditional original input order exposes an authored synthetic
+identity false pass; absolute IC29/mixer phase remains unqualified. BUG-306
+fixed explicit audio/VDP context annotations. Six routines/182 instructions
+regenerate with zero warnings, six unresolved edges retained; byte-exact OS
+rebuild passes. [Research and next dependencies](audio-interface-contracts-2026-10-30.md).
+Compiler25.3.5.6.3.5/BUG-305 remain active. Classified-byte coverage not recomputed;
+no whole-OS semantic percentage or hardware fix claimed.
+
+### 2026-10-31 input-phase correction / ISO2 candidate
+
+The earlier comparison rotated phase labels without the corresponding input delay. Replay now normalizes both: the retained phases share consumer order 20,21,22,23,0..19. Forty-eight channel/phase probes verify conditional gain ownership. Original dated evidence is preserved; see docs/condensed/validation/s760-audio-interface-order-2026-10-31.json. This does not prove electrical input timing.
+
+ISO2 changes four compiled live gain selectors only; the working control and 200 program words match ISO1. Twenty-six focused tests and seven native controls pass; two return parsers reject five corruption controls. Physical result pending. Procedure: docs/testing/s760-mixer-isolation2-2026-10-31.md. Task 25.3.5.6.3.5.2 stays open; low-word/coefficient execution and wider clock/output ownership remain open. No SDK default or coverage count promoted.
+
+### 2026-10-31 ISO2 physical return
+
+Both working-control and corrected authored stages pass physical stereo capture. Expected-tone fractions: control .996691/.987340, authored .996553/.987200; stable crossings16/32 both. All800 high words match, capture/guard errors0, restoration1. Two parsers validate28 records and only sectors2053–2080 changed;635 frozen hashes verify. Four gain-selector changes restore bounded authored output; this supports the input-binding correction without proving absolute phase or all channels/rates. Integrate into the shared profile before promoting defaults or closing task25. See docs/hardware/mixer-isolation2-physical-2026-10-31.md.
+
+### 2026-10-31 AUT3 standalone physical pass
+
+User-returned AUT3 passes from cold boot without the compatibility-control stage. Two decoders agree on10 records/256 frames; expected-tone fractions .996582/.987318, stable crossings16/32, capture/guard errors0, restoration1. Only2053–2062 change;329 package hashes verify and five corruption controls reject. Shared authored binding/lifecycle now has bounded standalone physical qualification for logical1/13 at44.1kHz. BUG-305 fixed for this case. Broader channel/phase, rate/EQ and parent task25 gates remain open; full regressions still running. Evidence: docs/hardware/authored-shared-physical-2026-10-31.md.
+
+Task25 scope clarification2026-10-31: absolute serial phase, unused modes/rates and exhaustive IC30 precision/ISA recovery remain OS-010 follow-ups. They do not independently block the physically passing44.1kHz authored media profile; see docs/testing/task25-closure-ledger-2026-10-31.md.
+
+### 2026-10-31 — Task26.3.1 catalog dispatcher research
+
+Retained physical049B2A..049BB8 in focused os_catalog_research manifest;
+canonical mapping0110:932A is synthetic, not observed. Analyzer/exporter/
+decompiler regenerate45 instructions without warnings. One byte/decode test
+passes (0.84s). Five selector outputs include066C, matching the pinned CD
+sample-directory sector only as a correlation. Next: establish callers,
+media/revision context and geometry consumers. No universal catalog semantics,
+runtime acceptance or completion claimed;26.3.1 remains open. Contract:
+docs/project/roland-catalog-contract.md; evidence:
+docs/condensed/validation/roland-catalog-dispatch-2026-10-31.json.

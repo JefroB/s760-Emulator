@@ -1,0 +1,31 @@
+{
+  "task": "25.3.5.6.3.3",
+  "status": "implemented and native-verified; physical pending",
+  "image": "S760MIX1.IMG",
+  "build_id": "2b4612a0ad2213f46c3a0b498ef6e17f",
+  "image_sha256": "4747a9bea9b4926b6d01f32cc603431e8b13ee7104b0013d7f9aa1eb315df82c",
+  "native_sha256": "47d5bea8afe73772d827bc6e5b172d529163af892bc83c19df00dd2c3f0abc77",
+  "frozen_files": 714,
+  "cases": 25,
+  "journal_records": 252,
+  "native_return_sha256": "10572fa6d5039b635f595dfa81134354fa6e0d664ec477c7ef5a7f69416fccb2",
+  "native_elapsed_case_seconds": 158.046319,
+  "tests_passed": 12,
+  "compiled_restore_negative": {
+    "phase": 97,
+    "completed_cases": 1,
+    "journal_records": 12
+  },
+  "independent_rejected_controls": 8,
+  "delivery": {
+    "drive": "K:",
+    "prior_images_preserved": 20
+  },
+  "limits": [
+    "private original-backed baseline, not authored mixer",
+    "native IC30 readback FFFF: two routing cases flag eight differences each",
+    "native input is injected PCM, not analog loopback",
+    "fixed tones do not recover full EQ response or unused ISA",
+    "authored supported profile and final SDK C/C++ hardware acceptance remain open"
+  ]
+}

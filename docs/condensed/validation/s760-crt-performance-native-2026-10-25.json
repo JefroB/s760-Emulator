@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "scope": "Native CRT transfer/update throughput; physical performance pending",
+  "image_sha256": "a1f05761c4c7d79267ae765db7bc291448f9954c1562caaf3f67db395fb3c7c9",
+  "package": "compiler/dist/s760-crt-performance-20261025/S760FPS.IMG",
+  "rom_sha256": {
+    "gb6": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+    "stock": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+  },
+  "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+  "runtime_manifest_sha256": "1b6f4fdd62b5739f639845fb854e800c40f89d0382f99e5d8e333a18221de0f9",
+  "sources": {
+    "compiler\\diagnostic\\crt_bench_application.c": "4daa93ea554f17d291a819e97f984e7ab2df91c737af85d88f8d51f2cca2630e",
+    "compiler\\diagnostic\\crt.c": "d4a68b0f5a5efad7dc15fea1b017f9dfa8e10ede1cb5ab79a8cb534651b7741e",
+    "compiler\\diagnostic\\crt.h": "8a700b74d537238d5d77f16cef26290c0fe6a7fbb0d5590a8c2a34a66d0c468b",
+    "compiler\\diagnostic\\crt_timing.h": "5b0fae7f19f9501b2f67f1684d0f402cb123dc350fd92bebcd6b7b8166a6c698",
+    "compiler\\diagnostic\\crt_boot_mode.asm": "7405c9c6e68dbff6089a2727bf8e86e0f997ef788cb7f8b5becfdf0f66983200",
+    "compiler\\diagnostic\\crt_fast_io.asm": "1326db0c44bb43901a994e6a01a68ffcd49a5508e040a3bac3feb8fe049c2ea9",
+    "compiler\\diagnostic\\journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "compiler\\diagnostic\\journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "compiler\\diagnostic\\dialog.c": "1cf90bae58166e71431fe139ee31f7872c52ac25c9ba7465912f8f3f3df2cf9d",
+    "compiler\\diagnostic\\dialog.h": "dbb53eb5ee8fc1b48460392d3d13ea3edff15585c727f4c631a076b8f33fc718",
+    "compiler\\diagnostic\\display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "compiler\\diagnostic\\display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "compiler\\bsp\\basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "compiler\\bsp\\media.c": "ecc9c82629a1061db8f051c50b6ff208b9db0c7405d5f6f68e89fe034556ea49",
+    "compiler\\bsp\\io.asm": "12f9e6110897416a1878a81964381c4f6f0ba4890b0e99aef55f14f4899100f9",
+    "runtime.json": "1b6f4fdd62b5739f639845fb854e800c40f89d0382f99e5d8e333a18221de0f9"
+  },
+  "tools": {
+    "compiler\\s760_crt_benchmark.py": "ef3782bbcf78670d197890d7a2b675ee271dcf93ae3e773cb7542f05e53acdfe",
+    "compiler\\s760_diagnostic_build.py": "9521adaeb8cd03e94689459f83810bbf03ecb7c818344736cb379836812511d4",
+    "compiler\\s760_crt_probe.py": "dbbce546415a3818b7c7e054d7b4c136c76a36b3e2c3500c7a1f9368aeb5f311",
+    "compiler\\diagnostic\\crt_observer.lua": "281a9f497569641cefbaf70b2e77b2da066d9f545b7def2e237b5000594d30b9"
+  },
+  "results": [
+    {
+      "case": 100,
+      "batched": false,
+      "words_per_update": 128,
+      "updates": 8,
+      "ticks": 603625,
+      "verify_ticks": 5078,
+      "updates_per_second": 0.0,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 576,
+      "native_elapsed_seconds": 0.6038298749999989
+    },
+    {
+      "case": 101,
+      "batched": true,
+      "words_per_update": 128,
+      "updates": 8,
+      "ticks": 28354,
+      "verify_ticks": 5078,
+      "updates_per_second": 0.0,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 336,
+      "native_elapsed_seconds": 0.028560124999998493
+    },
+    {
+      "case": 102,
+      "batched": true,
+      "words_per_update": 16000,
+      "updates": 4,
+      "ticks": 1747168,
+      "verify_ticks": 611824,
+      "updates_per_second": 2.28,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 336,
+      "native_elapsed_seconds": 1.7473725000000009
+    },
+    {
+      "case": 103,
+      "batched": true,
+      "words_per_update": 32000,
+      "updates": 2,
+      "ticks": 1747111,
+      "verify_ticks": 1223462,
+      "updates_per_second": 1.14,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 335,
+      "native_elapsed_seconds": 1.7473158749999982
+    },
+    {
+      "case": 104,
+      "batched": true,
+      "words_per_update": 1024,
+      "updates": 32,
+      "ticks": 1392027,
+      "verify_ticks": 103551,
+      "updates_per_second": 22.98,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 1926,
+      "native_elapsed_seconds": 1.3922321249999996
+    },
+    {
+      "case": 105,
+      "batched": true,
+      "words_per_update": 1024,
+      "updates": 90,
+      "ticks": 3916674,
+      "verify_ticks": 103552,
+      "updates_per_second": 22.97,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 1948,
+      "native_elapsed_seconds": 3.916878749999995
+    }
+  ],
+  "equal_workload_speedup_native": 21.288883402694506,
+  "native_clock_check": {
+    "tolerance": "2ms + 2% of independent elapsed time",
+    "mismatches": [],
+    "raw_mark_times": [
+      [
+        100,
+        1,
+        26.734095125
+      ],
+      [
+        100,
+        2,
+        27.337925
+      ],
+      [
+        101,
+        1,
+        28.13720675
+      ],
+      [
+        101,
+        2,
+        28.165766875
+      ],
+      [
+        102,
+        1,
+        28.9650845
+      ],
+      [
+        102,
+        2,
+        30.712457
+      ],
+      [
+        103,
+        1,
+        32.131322375
+      ],
+      [
+        103,
+        2,
+        33.87863825
+      ],
+      [
+        104,
+        1,
+        35.906365
+      ],
+      [
+        104,
+        2,
+        37.298597125
+      ],
+      [
+        105,
+        1,
+        38.20749725
+      ],
+      [
+        105,
+        2,
+        42.124376
+      ]
+    ]
+  },
+  "invariants": {
+    "protocol_violations": 0,
+    "invalid_call_vdp_counters_before": [
+      33797,
+      17365,
+      16000
+    ],
+    "invalid_call_vdp_counters_after": [
+      33797,
+      17365,
+      16000
+    ],
+    "guard_stack_irq_bank_checks": "pass; includes direct assembly selector probe before C veneers",
+    "final_vram_independent_raster": "pass",
+    "inherited_font_unchanged": true,
+    "only_log_sectors_changed": [
+      2053,
+      2064
+    ],
+    "all_six_journal_results": "automatic pass; no operator override"
+  },
+  "negative_controls": {
+    "busy": {
+      "image_sha256": "ed438225ddbba409864358ae649555931c7d65cae2625dc360022eb0f623932c",
+      "rejected_by_guest": true,
+      "error": 7
+    },
+    "restore": {
+      "image_sha256": "cdef7eebd0ec1543caadbde899a39ec6bd277e047f8cd644b275cfa6ee3bb02d",
+      "rejected_by_guest": true,
+      "error": 31
+    },
+    "timing": {
+      "image_sha256": "c7b6dd1bbcf577677290224589e796bb221717de4d2ff8e7ebd81fdc5add15d8",
+      "rejected_by_host": true,
+      "timing_mismatches": [
+        {
+          "case": 100,
+          "guest": 0.301812,
+          "native_elapsed": 0.6038352499999995
+        },
+        {
+          "case": 101,
+          "guest": 0.014177,
+          "native_elapsed": 0.028564124999999052
+        },
+        {
+          "case": 102,
+          "guest": 0.873583,
+          "native_elapsed": 1.747377874999998
+        },
+        {
+          "case": 103,
+          "guest": 0.873555,
+          "native_elapsed": 1.7473212499999988
+        },
+        {
+          "case": 104,
+          "guest": 0.696013,
+          "native_elapsed": 1.3922375000000002
+        },
+        {
+          "case": 105,
+          "guest": 1.958336,
+          "native_elapsed": 3.916884125000003
+        }
+      ]
+    }
+  },
+  "functional_crt_runs": [
+    {
+      "mutation": "None",
+      "image_sha256": "2b29dc0c564f79b0488825cb3061b9e43319bfda88c8eaeb9e5c46ad90457131"
+    },
+    {
+      "mutation": "unpaced",
+      "image_sha256": "07ccbdc1911b446fbb844963dfba645c679038228050844b8551b72afb08ce78"
+    },
+    {
+      "mutation": "color",
+      "image_sha256": "0c7925e53df4f9e02a5fb13aed7b7a112e5d78a23469dac303bee4a7eb6aaaea"
+    },
+    {
+      "mutation": "busy",
+      "image_sha256": "3baa79b07c84f7b65bdd1124487fed8e6c6811afd1935f7a01e15265e562b122"
+    }
+  ],
+  "final_helper_functional": "1cc9809372cf8bf975c2d86abed66cd429139ee632bab849c1d47a0305a68265",
+  "limits": [
+    "No physical performance results yet.",
+    "Nominal 16MHz oscillator / 16 = 1MHz Timer1, not calibrated oscillator accuracy.",
+    "Full-buffer workloads upload prebuilt static data; generation and readback excluded from upload timing.",
+    "Partial region includes moving-bar generation and upload; 30Hz target is best effort.",
+    "640 case measures 32000-word transfer size only, without changing display mode.",
+    "These are completed VRAM updates per second, not scan refresh, tearing qualification or maximum silicon throughput.",
+    "BUG-269 native higher-mode/light-dark rendering limitation remains."
+  ]
+}

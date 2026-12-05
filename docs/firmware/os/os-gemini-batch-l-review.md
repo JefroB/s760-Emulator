@@ -1,5 +1,7 @@
 # Independent review of Gemini cumulative batch L
 
+**2026-10-21 correction:** The historical IDLPD1 conclusion below is superseded by Intel's explicit F6/key diagram (1991 Embedded Controller Handbook p.3-20). IDLPD is two bytes; agreement with the old MAME decoder did not independently prove the table correct. See BUG-179. Frozen comparison counts have not been regenerated and must not qualify current boundaries.
+
 The saved batchL represents substantial candidate exploration, but its raw totals cannot yet be promoted as verified OS code. Original image bytes and file mapping match throughout; the maintained baseline is retained; all33,184 direct targets agree independently; no declared code/data conflicts were found.
 
 The snapshot contains7,157 regions and129,491 unique instruction encodings, covering377,306 candidate code bytes plus3,405 data bytes (36.88% of the loaded payload). Independent checks examine163,961 PC/file locations, including aliases:138,103 agree in length/mnemonic and25,858 disagree. These location counts are distinct from the unique-encoding metric.

@@ -1,0 +1,161 @@
+--- a/src/BlueSCSI_Toolbox.cpp
++++ b/src/BlueSCSI_Toolbox.cpp
+@@ -115,14 +115,12 @@
+             break;
+         }
+         bool isDir = file.isDirectory();
+-        size_t len = file.getName(name, MAX_FILE_PATH);
++        file.getName(name, MAX_FILE_PATH);
+         file.close();
+         if (isCD && isDir)
+             continue;
+-        // truncate filename the same way listing does, before validating name
+-        if (len > MAX_MAC_PATH)
+-            name[MAX_MAC_PATH] = 0x0;
+-        dbgmsg("TOOLBOX COUNT FILES: truncated filename is '", name, "'");
++        // Validate the same name as listing and selection, before wire truncation.
++        dbgmsg("TOOLBOX COUNT FILES: filename is '", name, "'");
+         // only count valid files.
+         if(toolboxFilenameValid(name, isCD))
+         {
+@@ -224,10 +222,8 @@
+             file_test.close();
+             continue;
+         }
+-        // truncate filename the same way listing does, before validating name
+-        size_t len = file_test.getName(name, MAX_FILE_PATH);
+-        if (len > MAX_MAC_PATH)
+-            name[MAX_MAC_PATH] = 0x0;
++        // Index the same pre-display-truncation name used by count and listing.
++        file_test.getName(name, MAX_FILE_PATH);
+         // validate filename
+         if(!toolboxFilenameValid(name, isCD))
+         {
+@@ -271,12 +267,50 @@
+ }
+ 
+ // Returns API version and capability flags
++
++// Private collection extension: all picker operations share this resolver.
++static bool toolboxConfiguredCollections()
++{
++    return ini_getbool("SCSI", "ToolBoxUseImgDir", 0, CONFIGFILE) != 0;
++}
++static bool toolboxImageDirectory(int target, char *dir, size_t size)
++{
++    if (toolboxConfiguredCollections())
++    {
++        char section[16];
++        snprintf(section, sizeof(section), "SCSI%d", target);
++        // Disk configuration reads ImgDir into 32 bytes. Reject instead of
++        // selecting a directory different from startup/cycling after truncation.
++        int length = ini_gets(section, "ImgDir", "", dir, size, CONFIGFILE);
++        if (length >= 31)
++        {
++            scsiDev.dataLen = 0;
++            scsiDev.status = CHECK_CONDITION;
++            scsiDev.target->sense.code = ILLEGAL_REQUEST;
++            scsiDev.target->sense.asc = INVALID_FIELD_IN_CDB;
++            scsiDev.phase = STATUS;
++            return false;
++        }
++        if (length > 0) return true;
++    }
++    snprintf(dir, size, CD_IMG_DIR, scsiEncodeID(target));
++    return true;
++}
++
+ static void onGetCapabilities()
+ {
+     memset(scsiDev.data, 0, 8);
+     scsiDev.data[0] = TOOLBOX_API_VERSION;
+     scsiDev.data[1] = TOOLBOX_CAP_LARGE_TRANSFERS | TOOLBOX_CAP_LARGE_SEND | TOOLBOX_CAP_SET_WORKING_DIR;
+-    // bytes 2-7 reserved
++    // Private versioned identity; a reserved capability bit alone is ambiguous.
++    if (toolboxConfiguredCollections())
++    {
++        scsiDev.data[1] |= 0x08;
++        memcpy(scsiDev.data + 2, "S7CD", 4);
++        scsiDev.data[6] = 1; // contract version
++        scsiDev.data[7] = 0; // revision
++    }
++    // bytes 2-7 remain zero when the private extension is disabled
+     scsiDev.dataLen = 8;
+     scsiDev.phase = DATA_IN;
+ }
+@@ -412,10 +446,20 @@
+     uint8_t file_index = scsiDev.cdb[1];
+     image_config_t &img = *(image_config_t*)scsiDev.target->cfg;
+     FsFile next_cd = get_file_from_index(file_index, img_dir, true);
+-    next_cd.getName(name, sizeof(name));
++    bool valid = next_cd.isOpen() && next_cd.getName(name, sizeof(name)) > 0;
+     next_cd.close();
+-    snprintf(full_path, (MAX_FILE_PATH * 2), "%s/%s", img_dir, name);
+-    switchNextImage(img, full_path);
++    int path_length = snprintf(full_path, sizeof(full_path), "%s/%s", img_dir, name);
++    // The switcher accepts MAX_FILE_PATH - 1 bytes plus NUL. Reject a long
++    // path before closing the current image; never mount a truncated prefix.
++    if (!valid || path_length < 0 || path_length >= MAX_FILE_PATH ||
++        !switchNextImage(img, full_path))
++    {
++        scsiDev.dataLen = 0;
++        scsiDev.status = CHECK_CONDITION;
++        scsiDev.target->sense.code = ILLEGAL_REQUEST;
++        scsiDev.target->sense.asc = INVALID_FIELD_IN_CDB;
++        scsiDev.phase = STATUS;
++    }
+ }
+ 
+ FsFile gFile; // global so we can keep it open while transferring.
+@@ -644,16 +688,16 @@
+     }
+     else if(unlikely(command == BLUESCSI_TOOLBOX_LIST_CDS))
+     {
+-        char img_dir[4]; // "CDF" + NUL
++        char img_dir[MAX_FILE_PATH];
+         dbgmsg("BLUESCSI_TOOLBOX_LIST_CDS");
+-        snprintf(img_dir, sizeof(img_dir), CD_IMG_DIR, scsiEncodeID(img.getTargetId()));
++        if (!toolboxImageDirectory(img.getTargetId(), img_dir, sizeof(img_dir))) return 1;
+         onListFiles(img_dir, true);
+     }
+     else if(unlikely(command == BLUESCSI_TOOLBOX_SET_NEXT_CD))
+     {
+-        char img_dir[4]; // "CDF" + NUL
++        char img_dir[MAX_FILE_PATH];
+         dbgmsg("BLUESCSI_TOOLBOX_SET_NEXT_CD");
+-        snprintf(img_dir, sizeof(img_dir), CD_IMG_DIR, scsiEncodeID(img.getTargetId()));
++        if (!toolboxImageDirectory(img.getTargetId(), img_dir, sizeof(img_dir))) return 1;
+         onSetNextCD(img_dir);
+     }
+     else if(unlikely(command == BLUESCSI_TOOLBOX_METADATA))
+@@ -663,9 +707,9 @@
+     }
+     else if (unlikely(command == BLUESCSI_TOOLBOX_COUNT_CDS))
+     {
+-        char img_dir[4]; // "CDF" + NUL
++        char img_dir[MAX_FILE_PATH];
+         dbgmsg("BLUESCSI_TOOLBOX_COUNT_CDS");
+-        snprintf(img_dir, sizeof(img_dir), CD_IMG_DIR, scsiEncodeID(img.getTargetId()));
++        if (!toolboxImageDirectory(img.getTargetId(), img_dir, sizeof(img_dir))) return 1;
+         doCountFiles(img_dir, true);
+     }
+     else
+--- a/src/BlueSCSI_disk.cpp
++++ b/src/BlueSCSI_disk.cpp
+@@ -1478,7 +1478,15 @@
+     }
+     else
+     {
+-        strncpy(filename, next_filename, MAX_FILE_PATH);
++        size_t length = 0;
++        while (length < sizeof(filename) && next_filename[length] != '\0')
++            ++length;
++        if (length == sizeof(filename))
++        {
++            logmsg("Switch to next image failed because target path is too long.");
++            return false;
++        }
++        memcpy(filename, next_filename, length + 1);
+     }
+ 
+ #ifdef ENABLE_AUDIO_OUTPUT

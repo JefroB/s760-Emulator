@@ -1,0 +1,644 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-26",
+  "status": "physical-qualified-bounded-irq-timer",
+  "completed_task": "25.2.10",
+  "requirements": [
+    "12.3",
+    "12.6",
+    "16.2",
+    "16.3",
+    "16.7",
+    "16.12"
+  ],
+  "parent_tasks_open": [
+    "25",
+    "25.1.4",
+    "25.1.5",
+    "25.2",
+    "25.3"
+  ],
+  "hardware": {
+    "machine": "User physical Roland S-760",
+    "boot_rom": "Reported GB-6-selectable patched IC15; chip contents not independently read",
+    "storage": "Same reported Gotek setup",
+    "video": "Reported S-video through HDMI converter",
+    "configuration_source": "Existing session setup; no change reported with this return",
+    "completed_runs": 1
+  },
+  "pristine_image": {
+    "path": "compiler/dist/s760-irq-20261025/S760IRQ.IMG",
+    "sha256": "0ce495c6c0261a414081124a5817766ca5791f8c6f5ed01a902bc40206c9e5f2",
+    "bytes": 1474560,
+    "build_id": "949b88f0e728c06d443b6571b9058230",
+    "program_sha256": "9a0b80f3e81b8dd8377417b1dea87373f64ec3a3c1ae6c978b98062a35514e06",
+    "journal_initially_empty": true
+  },
+  "returned_image": {
+    "source": "K:/S760IRQ.IMG",
+    "preserved_path": "temp/work/irq-physical-20261026/S760IRQ-returned.IMG",
+    "bytes": 1474560,
+    "sha256": "a1c15fb7acdbff0353ab671d4260d4f82c0b965ef3f811f7b4e61a2325369ebf",
+    "source_hash_before_after_and_copy_match": true,
+    "preserved_utc": "2026-10-26T11:53:11.444724+00:00"
+  },
+  "audit": {
+    "changed_sectors": [
+      2053,
+      2054,
+      2055,
+      2056,
+      2057,
+      2058
+    ],
+    "changed_bytes": 338,
+    "program_sha256": "9a0b80f3e81b8dd8377417b1dea87373f64ec3a3c1ae6c978b98062a35514e06",
+    "records": [
+      {
+        "sector": 2053,
+        "sequence": 1,
+        "run": 1,
+        "test": 140,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2054,
+        "sequence": 2,
+        "run": 1,
+        "test": 140,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 0,
+        "payload_hex": "01002100ffff0000000010006000000000001000200000040000100060000000000010002000000401000100010001000000010002000300000000760176027603760476057606760776087609760a760b760c760d760e760f761076117612761376fecaefbe1080288a"
+      },
+      {
+        "sector": 2055,
+        "sequence": 3,
+        "run": 1,
+        "test": 141,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2056,
+        "sequence": 4,
+        "run": 1,
+        "test": 141,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 0,
+        "payload_hex": "01002300ffff000000001000600000000000100020000004000010006000000000001000200000040000401f0000000001000000010000005540c96174210100803e0000000001000000010000004f9404d5b5400100c05d000000000100000001000000b807cd67156001000000"
+      },
+      {
+        "sector": 2057,
+        "sequence": 5,
+        "run": 1,
+        "test": 142,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2058,
+        "sequence": 6,
+        "run": 1,
+        "test": 142,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 0,
+        "payload_hex": "01000c00ffff00000000100060000000000010002000000400001000600000000000100020000004000000000000000001000000010000000100000032420000"
+      }
+    ],
+    "cases": [
+      {
+        "test": 140,
+        "words": 33,
+        "observed": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          2,
+          3,
+          0,
+          30208,
+          30209,
+          30210,
+          30211,
+          30212,
+          30213,
+          30214,
+          30215,
+          30216,
+          30217,
+          30218,
+          30219,
+          30220,
+          30221,
+          30222,
+          30223,
+          30224,
+          30225,
+          30226,
+          30227,
+          51966,
+          48879,
+          32784,
+          35368
+        ],
+        "selectors_before": [
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "selectors_after": [
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "passed": true
+      },
+      {
+        "test": 141,
+        "words": 35,
+        "observed": [
+          0,
+          8000,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          16469,
+          25033,
+          8564,
+          1,
+          16000,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          37967,
+          54532,
+          16565,
+          1,
+          24000,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1976,
+          26573,
+          24597,
+          1,
+          0
+        ],
+        "selectors_before": [
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "selectors_after": [
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "passed": true
+      },
+      {
+        "test": 142,
+        "words": 12,
+        "observed": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          16946,
+          0
+        ],
+        "selectors_before": [
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "selectors_after": [
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "passed": true
+      }
+    ],
+    "result_words": 80,
+    "complete": true,
+    "negative_controls": [
+      {
+        "control": "record-bitflip",
+        "rejected": true,
+        "reason": "record magic/CRC"
+      },
+      {
+        "control": "false-pass-valid-crc",
+        "rejected": true,
+        "reason": "nesting/count/atomic"
+      },
+      {
+        "control": "selector-valid-crc",
+        "rejected": true,
+        "reason": "selector restoration"
+      },
+      {
+        "control": "timestamp-valid-crc",
+        "rejected": true,
+        "reason": "timestamp arithmetic"
+      },
+      {
+        "control": "masked-early-callback-valid-crc",
+        "rejected": true,
+        "reason": "masked/deferred delivery"
+      },
+      {
+        "control": "scratch-write",
+        "rejected": true,
+        "reason": "unowned or missing writes"
+      },
+      {
+        "control": "missing-completion",
+        "rejected": true,
+        "reason": "unowned or missing writes"
+      }
+    ],
+    "standard_decoder_agrees": true,
+    "native_comparison": [
+      {
+        "reference": "final-mouse.json",
+        "sha256": "c7095e0cea6abff2e4a50162111cebe534cea02a2e06b14f43c26b7b278afed0",
+        "all_non_timestamp_words_match": true,
+        "differences": [
+          {
+            "test": 141,
+            "index": 8,
+            "physical": 16469,
+            "native": 7053,
+            "delta": 9416,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 9,
+            "physical": 25033,
+            "native": 15506,
+            "delta": 9527,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 10,
+            "physical": 8564,
+            "native": 8453,
+            "delta": 111,
+            "kind": "elapsed ticks"
+          },
+          {
+            "test": 141,
+            "index": 19,
+            "physical": 37967,
+            "native": 27330,
+            "delta": 10637,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 20,
+            "physical": 54532,
+            "native": 43793,
+            "delta": 10739,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 21,
+            "physical": 16565,
+            "native": 16463,
+            "delta": 102,
+            "kind": "elapsed ticks"
+          },
+          {
+            "test": 141,
+            "index": 30,
+            "physical": 1976,
+            "native": 55534,
+            "delta": -53558,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 31,
+            "physical": 26573,
+            "native": 14450,
+            "delta": 12123,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 32,
+            "physical": 24597,
+            "native": 24452,
+            "delta": 145,
+            "kind": "elapsed ticks"
+          },
+          {
+            "test": 142,
+            "index": 10,
+            "physical": 16946,
+            "native": 16761,
+            "delta": 185,
+            "kind": "elapsed ticks"
+          }
+        ]
+      },
+      {
+        "reference": "final-gb6.json",
+        "sha256": "6cc1458b81283e3307136d2b911833086db208e04f5d0abdf0d159abdf078571",
+        "all_non_timestamp_words_match": true,
+        "differences": [
+          {
+            "test": 141,
+            "index": 8,
+            "physical": 16469,
+            "native": 5006,
+            "delta": 11463,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 9,
+            "physical": 25033,
+            "native": 13459,
+            "delta": 11574,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 10,
+            "physical": 8564,
+            "native": 8453,
+            "delta": 111,
+            "kind": "elapsed ticks"
+          },
+          {
+            "test": 141,
+            "index": 19,
+            "physical": 37967,
+            "native": 25283,
+            "delta": 12684,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 20,
+            "physical": 54532,
+            "native": 41746,
+            "delta": 12786,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 21,
+            "physical": 16565,
+            "native": 16463,
+            "delta": 102,
+            "kind": "elapsed ticks"
+          },
+          {
+            "test": 141,
+            "index": 30,
+            "physical": 1976,
+            "native": 53487,
+            "delta": -51511,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 31,
+            "physical": 26573,
+            "native": 12410,
+            "delta": 14163,
+            "kind": "raw timestamp"
+          },
+          {
+            "test": 141,
+            "index": 32,
+            "physical": 24597,
+            "native": 24459,
+            "delta": 138,
+            "kind": "elapsed ticks"
+          },
+          {
+            "test": 142,
+            "index": 10,
+            "physical": 16946,
+            "native": 16761,
+            "delta": 185,
+            "kind": "elapsed ticks"
+          }
+        ]
+      }
+    ],
+    "frozen_package_hashes_match": true,
+    "audit_script_sha256": "4c11ba4c39704ec2a0f178a87f9c509b46207bb5e185dd2ce2858466a50602c9"
+  },
+  "acceptance": {
+    "record_count": 6,
+    "case_ids": [
+      140,
+      141,
+      142
+    ],
+    "run": 1,
+    "attempt": 1,
+    "raw_word_counts": [
+      33,
+      35,
+      12
+    ],
+    "operator_answers_used": false,
+    "nested_expected_prefix": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      2,
+      3,
+      0
+    ],
+    "register_canaries": "20 successive words 0x7600..0x7613",
+    "fp_bp_flags_wsr_mask_witness": [
+      51966,
+      48879,
+      32784,
+      35368
+    ],
+    "selectors": [
+      0,
+      16,
+      96,
+      0,
+      0,
+      16,
+      32,
+      1024
+    ],
+    "one_shot_requested_ticks": [
+      8000,
+      16000,
+      24000
+    ],
+    "one_shot_elapsed_bounds": [
+      [
+        8000,
+        28000
+      ],
+      [
+        16000,
+        36000
+      ],
+      [
+        24000,
+        44000
+      ]
+    ],
+    "one_shot_timestamp_check": "(callback - pre-arm) modulo 65536 equals saved elapsed",
+    "callback_count_per_arm": 1,
+    "callback_depth": 1,
+    "service_return": 0,
+    "pending_after_service": 0,
+    "no_duplicate_observation_ticks": 2000,
+    "masked_wait_ticks": 16000,
+    "masked_callback_count_before_enable": 0,
+    "masked_callback_count_after_enable": 1,
+    "masked_elapsed_bounds": [
+      16000,
+      40000
+    ]
+  },
+  "timing": {
+    "units": "raw Timer1 ticks, including setup/dispatch/measurement overhead",
+    "physical_elapsed": [
+      8564,
+      16565,
+      24597,
+      16946
+    ],
+    "native_stock_elapsed": [
+      8453,
+      16463,
+      24452,
+      16761
+    ],
+    "native_gb6_elapsed": [
+      8453,
+      16463,
+      24459,
+      16761
+    ],
+    "physical_minus_native_gb6": [
+      111,
+      102,
+      138,
+      185
+    ],
+    "calibrated_frequency_or_latency_claim": false,
+    "interpretation": "All intervals meet predeclared completion bounds; no cycle-parity claim. Absolute timestamp origins vary by boot."
+  },
+  "tools": [
+    {
+      "path": "temp/work/irq-physical-20261026/verify_return.py",
+      "sha256": "4c11ba4c39704ec2a0f178a87f9c509b46207bb5e185dd2ce2858466a50602c9"
+    },
+    {
+      "path": "compiler/s760_irq_probe.py",
+      "sha256": "c700f5fa8f4e53943cc3944d163fb317d23cf4090e8fae28c535b69827120e8f"
+    },
+    {
+      "path": "compiler/s760_diagnostic_disk.py",
+      "sha256": "fa463a1fdb45c19b0abe353175043fc544aac70a3811aa95bd78fe3e70a82e16"
+    }
+  ],
+  "native_predecessor": {
+    "path": "docs/condensed/validation/s760-irq-native-2026-10-25.json",
+    "sha256": "5c9a1b581fb41afdc96f5c2d853218d8f40875a40c456d800505bc97e4662e9a"
+  },
+  "reproduction": {
+    "extract": "python -m compiler.s760_irq_probe extract temp/work/irq-physical-20261026/S760IRQ-returned.IMG --build-id 949b88f0e728c06d443b6571b9058230",
+    "independent_audit": "python temp/work/irq-physical-20261026/verify_return.py"
+  },
+  "new_correctness_defect": false,
+  "production_code_changed": false,
+  "limitations": [
+    "One returned completed run on reported GB-6/Gotek configuration",
+    "No photographs or new display/startup appearance claim",
+    "Nested IRQ3 stimulus is authored software assertion; timer cases use public BSP HSO one-shot API",
+    "Physical evidence is persisted measurements; native-only PC/frame/SP observation is not physical bus evidence",
+    "No all-source IRQ, every bank interleaving, periodic scheduler, stack maximum or calibrated latency/frequency claim",
+    "No duration/concurrency stress, SCSI/audio/sampling, capacity or broad task25 completion",
+    "Explicit O2 fixture; global compiler optimization default unchanged"
+  ]
+}

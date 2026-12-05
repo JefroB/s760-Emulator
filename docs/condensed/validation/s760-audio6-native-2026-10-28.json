@@ -1,0 +1,27 @@
+{
+  "image_sha256": "7a21d4dfb4f0ea8778296bdadf73d41837cdbd5771f6a4431e48e2f03246def7",
+  "build_id": "e64c9b2d5a7f7f559e895a6ac420fd17",
+  "physical_status": "pending",
+  "native_adc_injected": true,
+  "private_compatibility_profile": true,
+  "endpoint_programming_changed": false,
+  "regression_tests": 39,
+  "exact_image_workflows": 8,
+  "scripted_cursor_cases": [
+    "wrap",
+    "stalled",
+    "out-of-range",
+    "one-channel-stalled"
+  ],
+  "frozen_files": 444,
+  "extra_checks": {
+    "omissions_rejected": [
+      "filter",
+      "output",
+      "mixer",
+      "live-routing"
+    ],
+    "sections": 212,
+    "instructions": 41947
+  }
+}

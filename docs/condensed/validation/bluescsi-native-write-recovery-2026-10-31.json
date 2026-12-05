@@ -1,0 +1,68 @@
+{
+  "task": "26.1.1",
+  "date": "2026-10-31",
+  "layer": "compiled SDK on native emulator, isolated synthetic block images",
+  "command": "python -m pytest tests/toolchain/test_collection_native.py tests/toolchain/test_collection_mount.py tests/toolchain/test_scsi_handshake.py -q --basetemp=temp/work/collections-write-recovery --tb=short",
+  "passed": 13,
+  "skipped": 0,
+  "seconds": 55.39,
+  "hashes": {
+    "tests/toolchain/test_collection_native.py": "91d29610cfa9ae1196cb4174293ed50d12f5b1666dd3c295be512812724ed31b",
+    "compiler/bsp/media.c": "9cf4320871d9d8b03ac63e185eba9fc35825c81e9d0a8c65fecd5f9c4a1a37d3",
+    "mame-source/mames760.exe": "1c8ad3ace9a61ba76e1e53944ff97b5557f97552c41ef508a9e0ac5094452e9a"
+  },
+  "results": [
+    [
+      0,
+      0,
+      0,
+      16,
+      0,
+      0,
+      0,
+      239,
+      4,
+      1,
+      0,
+      12,
+      10,
+      0,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      239,
+      0,
+      0,
+      0,
+      16,
+      4,
+      1,
+      0,
+      12,
+      10,
+      0,
+      4,
+      0,
+      0,
+      0
+    ]
+  ],
+  "checks": [
+    "First cold boot persisted exactly sector 3 of HD10/A.img with inverted bytes",
+    "Second cold boot read persisted bytes and restored complete original image",
+    "All other sectors and all four other fixture files compared byte-for-byte after each run",
+    "Stale HDD write rejected with BAD_HANDLE; out-of-range write INVALID; CD write READ_ONLY",
+    "Malformed image selection IO, output mount zero, old HDD handle rejected; explicit reselection/read succeeds"
+  ],
+  "limits": [
+    "Synthetic native block fixtures, not Roland filesystem writes",
+    "No physical BlueSCSI qualification or card changes",
+    "Previously recorded broad-suite/build issues remain open"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-31",
+  "image": "S760ISO2.IMG",
+  "sha256": "6982cfce80e5d57503a63a96da729b09f9e10bdff55cc28fbede9986bbc1f445",
+  "build_id": "d07f4273bf1aa7b35df4d9f2019fa6f8",
+  "frozen_files": 635,
+  "focused_tests_passed": 26,
+  "native_cases": [
+    "GB6",
+    "stock",
+    "silence",
+    "swap",
+    "wrong-frequency",
+    "cancel",
+    "protected"
+  ],
+  "independent_disassembly": {
+    "sections": 245,
+    "instructions": 43334
+  },
+  "return_controls": {
+    "parsers": 2,
+    "rejected_mutations": 5,
+    "readback_mismatch_retained": true
+  },
+  "compiled_bus_difference": "Only four live gain-selector writes; working control and all 200 program words unchanged",
+  "binding_proof": "s760-mixer-input-binding-2026-10-31.json",
+  "physical_result": "pending",
+  "sdk_default_changed": false,
+  "qualification_limit": "Native ADC is injected; physical authored audio remains unqualified"
+}

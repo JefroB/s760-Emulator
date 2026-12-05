@@ -1,0 +1,116 @@
+.section .text.abi_bridges
+.global assembly_varargs,assembly_pair,assembly_mixed,asm_cpp
+.align 2
+.type assembly_varargs,function
+assembly_varargs:
+ LD 2[0x18],0x20
+ LD 4[0x18],0x40
+ ADD 0x40,0x20
+ LD 6[0x18],0x40
+ SHL 0x40,#1
+ ADD 0x40,0x20
+ LD 8[0x18],0x40
+ SHL 0x40,#2
+ ADD 0x40,0x20
+ RET
+.align 2
+.type assembly_pair,function
+assembly_pair:
+ LD 2[0x18],0x42
+ LD [0x42],0x20
+ LD 2[0x42],0x40
+ ADD 0x40,0x20
+ LD 4[0x18],0x40
+ ADD 0x40,0x20
+ LD #0xaaaa,0x40
+ ST 0x40,[0x42]
+ RET
+.align 2
+.type assembly_mixed,function
+assembly_mixed:
+ LD 2[0x18],0x20
+ LD 4[0x18],0x40
+ ADD 0x40,0x20
+ LD 8[0x18],0x40
+ ADD 0x40,0x20
+ LD 10[0x18],0x40
+ ADD 0x40,0x20
+ LD 12[0x18],0x40
+ ADD 0x40,0x20
+ LD 14[0x18],0x40
+ ADD 0x40,0x20
+ RET
+.align 2
+.type asm_cpp,function
+asm_cpp:
+ LD 2[0x18],0x20
+ XOR #0x4321,0x20
+ RET
+.section .data.abi_object,kind=data,align=2
+.global abi_object
+abi_object: .word abi_vtable,0x1234
+abi_vtable: .funcaddr _ZN9AbiObject14virtual_methodEj
+.section .bss.abi_pairbuf,kind=bss,align=2
+.global abi_pairbuf
+abi_pairbuf: .zero 4
+.section .text.abi_veneer
+.global abi_bank_veneer
+.align 2
+.type abi_bank_veneer,function
+abi_bank_veneer:
+ LD 2[0x18],0x40
+ LD 0x100[0],0x42
+ PUSH 0x42
+ LD #64,0x42
+ ST 0x42,0x100[0]
+abi_bank_set:
+ PUSH 0x40
+ LCALL abi_foreign
+ ADD #2,0x18
+ POP 0x42
+ ST 0x42,0x100[0]
+abi_bank_restored:
+ RET
+
+.section .text.abi_extra_bridges
+.global assembly_local_alignment,assembly_aligned,assembly_var_pair
+.align 2
+.type assembly_local_alignment,function
+assembly_local_alignment:
+ LD 2[0x18],0x42
+ LD [0x42],0x20
+ AND #15,0x42
+ ADD 0x42,0x20
+ RET
+.align 2
+.type assembly_aligned,function
+assembly_aligned:
+ LD 2[0x18],0x42
+ LD [0x42],0x20
+ AND #15,0x42
+ ADD 0x42,0x20
+ LD 4[0x18],0x40
+ ADD 0x40,0x20
+ LD 2[0x18],0x42
+ LD #0xaaaa,0x40
+ ST 0x40,[0x42]
+ RET
+.align 2
+.type assembly_var_pair,function
+assembly_var_pair:
+ LD 2[0x18],0x20
+ LD 4[0x18],0x42
+ LD [0x42],0x40
+ ADD 0x40,0x20
+ LD 2[0x42],0x40
+ SHL 0x40,#1
+ ADD 0x40,0x20
+ LD #0xaaaa,0x40
+ ST 0x40,[0x42]
+ RET
+.section .data.abi_derived,kind=data,align=2
+.global abi_derived
+abi_derived: .word 0,0x5555,0x1234
+.section .bss.abi_membercopy,kind=bss,align=16
+.global abi_membercopy
+abi_membercopy: .zero 16

@@ -1,0 +1,738 @@
+{
+  "revision": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+  "license": "Apache-2.0 WITH LLVM-exception",
+  "license_sha256": "a7de191338d328257ecec5ba1ea971ebd67633d0b4fce7d6272a39749547ec6b",
+  "files": {
+    "__assert": {
+      "adapted_sha256": "28b14125156fceeef21939212689c9f5bf21f309da50abd128e750621a6a0315",
+      "upstream_sha256": "28b14125156fceeef21939212689c9f5bf21f309da50abd128e750621a6a0315"
+    },
+    "__assertion_handler": {
+      "adapted_sha256": "98789943ff22501c3a94f1c71fc8dacf52305be33497dcb1eed53f1f5fb154e7",
+      "authored_target_configuration": true
+    },
+    "__atomic/aliases.h": {
+      "adapted_sha256": "e0d4f86868e7600e7e7651d9bf97f2b19f41a0cfdea41a461ac5ffa0fa8e1dba",
+      "upstream_sha256": "e0d4f86868e7600e7e7651d9bf97f2b19f41a0cfdea41a461ac5ffa0fa8e1dba"
+    },
+    "__atomic/atomic.h": {
+      "adapted_sha256": "905095e32786086c4afee4465bb9f57882df57149f6729e1db4530fbe0021ac6",
+      "upstream_sha256": "905095e32786086c4afee4465bb9f57882df57149f6729e1db4530fbe0021ac6"
+    },
+    "__atomic/atomic_flag.h": {
+      "adapted_sha256": "a2f616ea25089a6391e1461c23c72bd14031b0f08e55e23e072840b394e63471",
+      "upstream_sha256": "a2f616ea25089a6391e1461c23c72bd14031b0f08e55e23e072840b394e63471"
+    },
+    "__atomic/atomic_init.h": {
+      "adapted_sha256": "e4de16a9ebfbc7d88646225398d200ae1ca83447766eea7adc93b0d7ae871976",
+      "upstream_sha256": "e4de16a9ebfbc7d88646225398d200ae1ca83447766eea7adc93b0d7ae871976"
+    },
+    "__atomic/atomic_lock_free.h": {
+      "adapted_sha256": "07b7f4f325f9ded805daad74ff06d5ae290096f59f5ddfa3fbe69071ff13bd15",
+      "upstream_sha256": "07b7f4f325f9ded805daad74ff06d5ae290096f59f5ddfa3fbe69071ff13bd15"
+    },
+    "__atomic/atomic_sync.h": {
+      "adapted_sha256": "d9274d41f07933cf152828863d94bbcbcda36bb4ffccd1c4dc973cccbf7ec605",
+      "upstream_sha256": "6fad2e65781b48c11a891bc2c71352feea4f8d264160445d3d8e081775f9b34a",
+      "adaptation": "--- a/libcxx/include/__atomic/atomic_sync.h\n+++ b/libcxx/include/__atomic/atomic_sync.h\n@@ -15,7 +15,10 @@\n #include <__chrono/duration.h>\n #include <__config>\n #include <__memory/addressof.h>\n+#include <__config>\n+#if _LIBCPP_STD_VER >= 20\n #include <__thread/poll_with_backoff.h>\n+#endif\n #include <__type_traits/conjunction.h>\n #include <__type_traits/decay.h>\n #include <__type_traits/invoke.h>\n"
+    },
+    "__atomic/check_memory_order.h": {
+      "adapted_sha256": "61b92f64a6ac346cf42e4e6f521c4256b958d3fd73afcac1a53d57958f828890",
+      "upstream_sha256": "61b92f64a6ac346cf42e4e6f521c4256b958d3fd73afcac1a53d57958f828890"
+    },
+    "__atomic/contention_t.h": {
+      "adapted_sha256": "74d69eb7f98784d84a89b91c8777e7983ef3c4f9a6ac59b5e61bff64bb0ac9d1",
+      "upstream_sha256": "74d69eb7f98784d84a89b91c8777e7983ef3c4f9a6ac59b5e61bff64bb0ac9d1"
+    },
+    "__atomic/fence.h": {
+      "adapted_sha256": "1051476f012a37b3235f58e4b4fe709bfeaeaf679f16f863f8314bb63fc7b955",
+      "upstream_sha256": "1051476f012a37b3235f58e4b4fe709bfeaeaf679f16f863f8314bb63fc7b955"
+    },
+    "__atomic/is_always_lock_free.h": {
+      "adapted_sha256": "8a0ed54aecbd7d14f1fe482f4ff441baf67a15bfe28d17f25b8d8b13a1762b05",
+      "upstream_sha256": "8a0ed54aecbd7d14f1fe482f4ff441baf67a15bfe28d17f25b8d8b13a1762b05"
+    },
+    "__atomic/kill_dependency.h": {
+      "adapted_sha256": "9ddaafaa32b06b9813af8b8e858f2f13d83d2b6bcfdb4fa2723c3332c58e5f5b",
+      "upstream_sha256": "9ddaafaa32b06b9813af8b8e858f2f13d83d2b6bcfdb4fa2723c3332c58e5f5b"
+    },
+    "__atomic/memory_order.h": {
+      "adapted_sha256": "0e47b3301364e6837ba8f57a41d7c4083d6a4e8691b1df7b17f203d60ea64cb9",
+      "upstream_sha256": "0e47b3301364e6837ba8f57a41d7c4083d6a4e8691b1df7b17f203d60ea64cb9"
+    },
+    "__atomic/support/c11.h": {
+      "adapted_sha256": "e78b4f8ab4ee79b05bb363a45f50eb422f53d9605fda50c71bb45fcb1a09d04d",
+      "upstream_sha256": "e78b4f8ab4ee79b05bb363a45f50eb422f53d9605fda50c71bb45fcb1a09d04d"
+    },
+    "__atomic/support.h": {
+      "adapted_sha256": "ce716aea88e26c721be84ec6f232bce28dded3d04291d754ef66817c8e1b4361",
+      "upstream_sha256": "ce716aea88e26c721be84ec6f232bce28dded3d04291d754ef66817c8e1b4361"
+    },
+    "__atomic/to_gcc_order.h": {
+      "adapted_sha256": "92974b1a48fc6feef90f7a339b95d66b2736a9c256a0199302854173c43a5f04",
+      "upstream_sha256": "92974b1a48fc6feef90f7a339b95d66b2736a9c256a0199302854173c43a5f04"
+    },
+    "__chrono/duration.h": {
+      "adapted_sha256": "3bb3ccfe1e88ab727b55185b97be0d0b7b628006e2e3370bb47d96e17ec80c04",
+      "upstream_sha256": "3bb3ccfe1e88ab727b55185b97be0d0b7b628006e2e3370bb47d96e17ec80c04"
+    },
+    "__compare/common_comparison_category.h": {
+      "adapted_sha256": "75820e14f01ea08ed81c54676d3bc8f5e1ce1f50585ea870ee89e167cb7ac58a",
+      "upstream_sha256": "75820e14f01ea08ed81c54676d3bc8f5e1ce1f50585ea870ee89e167cb7ac58a"
+    },
+    "__compare/ordering.h": {
+      "adapted_sha256": "819914c7480e798a0c341ab265c556eff29325aa09c649c7381dbce84c420726",
+      "upstream_sha256": "819914c7480e798a0c341ab265c556eff29325aa09c649c7381dbce84c420726"
+    },
+    "__compare/three_way_comparable.h": {
+      "adapted_sha256": "a7c56626a3dcd4503355f16c980faab6eb03d4ff2783c8eba5fb746d2465d6d1",
+      "upstream_sha256": "a7c56626a3dcd4503355f16c980faab6eb03d4ff2783c8eba5fb746d2465d6d1"
+    },
+    "__concepts/boolean_testable.h": {
+      "adapted_sha256": "15941da90a93bfca9fbe22a20326620e3320e0c591cbef21d1ec1ebb25452dc7",
+      "upstream_sha256": "15941da90a93bfca9fbe22a20326620e3320e0c591cbef21d1ec1ebb25452dc7"
+    },
+    "__concepts/common_reference_with.h": {
+      "adapted_sha256": "11fabc676bd695fccfd124d3a39da0d8dd56e0e67fdb789fc7b3b2115cfc9a42",
+      "upstream_sha256": "11fabc676bd695fccfd124d3a39da0d8dd56e0e67fdb789fc7b3b2115cfc9a42"
+    },
+    "__concepts/convertible_to.h": {
+      "adapted_sha256": "639ce535c8f7b9d0d5b6e3d2f4c22c77cafd20be89f657b4e149df3d90f431d6",
+      "upstream_sha256": "639ce535c8f7b9d0d5b6e3d2f4c22c77cafd20be89f657b4e149df3d90f431d6"
+    },
+    "__concepts/equality_comparable.h": {
+      "adapted_sha256": "3c306d3b35fd5ded03e795e5d871c25a70e3cb70fb690098232090dbf6d424c1",
+      "upstream_sha256": "3c306d3b35fd5ded03e795e5d871c25a70e3cb70fb690098232090dbf6d424c1"
+    },
+    "__concepts/same_as.h": {
+      "adapted_sha256": "f8150f3dc454fb06c10557506c30142b17f0156279ca7fc373172627dccb8678",
+      "upstream_sha256": "f8150f3dc454fb06c10557506c30142b17f0156279ca7fc373172627dccb8678"
+    },
+    "__concepts/totally_ordered.h": {
+      "adapted_sha256": "689cd8457254e8a299f4b69246f99455a6480ab6fafcbef5c07681534075ec07",
+      "upstream_sha256": "689cd8457254e8a299f4b69246f99455a6480ab6fafcbef5c07681534075ec07"
+    },
+    "__config": {
+      "adapted_sha256": "0cb32093ae039ecc4e6e9a36ada74689aef7e6c64c7adca127dd404ec76cd15e",
+      "upstream_sha256": "0cb32093ae039ecc4e6e9a36ada74689aef7e6c64c7adca127dd404ec76cd15e"
+    },
+    "__config_site": {
+      "adapted_sha256": "c0bc2c76834559c2b5a28f88f115ade7944028c7c3d526609d343083f8cd9cf5",
+      "authored_target_configuration": true
+    },
+    "__configuration/abi.h": {
+      "adapted_sha256": "41190dd98a0b0eeb3ef1ceb1a28475652a7f971f598b7b8d7db7a40fa39ae67c",
+      "upstream_sha256": "41190dd98a0b0eeb3ef1ceb1a28475652a7f971f598b7b8d7db7a40fa39ae67c"
+    },
+    "__configuration/availability.h": {
+      "adapted_sha256": "1ee0f2623c91f291970fd7f100768e20ce92928a202770e70cce1d483b1f3f1c",
+      "upstream_sha256": "1ee0f2623c91f291970fd7f100768e20ce92928a202770e70cce1d483b1f3f1c"
+    },
+    "__configuration/compiler.h": {
+      "adapted_sha256": "fa307b2dffad790fa3494c6b11073940142fc45d1d8b4ad9e7396e42f4e4c646",
+      "upstream_sha256": "fa307b2dffad790fa3494c6b11073940142fc45d1d8b4ad9e7396e42f4e4c646"
+    },
+    "__configuration/language.h": {
+      "adapted_sha256": "292410b3a7387ceadd241e37b1c2719040c606fd930146c881ad4b2f1301a357",
+      "upstream_sha256": "292410b3a7387ceadd241e37b1c2719040c606fd930146c881ad4b2f1301a357"
+    },
+    "__configuration/platform.h": {
+      "adapted_sha256": "ae59b4517a3d8b3d1c8cb46d8dd38ccce8713b55adbf1a7bbe5f0c24e522ea97",
+      "upstream_sha256": "ae59b4517a3d8b3d1c8cb46d8dd38ccce8713b55adbf1a7bbe5f0c24e522ea97"
+    },
+    "__cstddef/byte.h": {
+      "adapted_sha256": "a6db8b550b37b89d0fc530bb7bacfd8158875fca23f2b7199142f8e889710e89",
+      "upstream_sha256": "a6db8b550b37b89d0fc530bb7bacfd8158875fca23f2b7199142f8e889710e89"
+    },
+    "__cstddef/max_align_t.h": {
+      "adapted_sha256": "8059ac8e9e9b74f07b53e7e7246a9d577eac57cca8a96e303b66b8b05f0041d8",
+      "upstream_sha256": "8059ac8e9e9b74f07b53e7e7246a9d577eac57cca8a96e303b66b8b05f0041d8"
+    },
+    "__cstddef/nullptr_t.h": {
+      "adapted_sha256": "f449815bb98e67eb903ae9a6be7291f57bf4c47e595c70250143803659aca50a",
+      "upstream_sha256": "f449815bb98e67eb903ae9a6be7291f57bf4c47e595c70250143803659aca50a"
+    },
+    "__cstddef/ptrdiff_t.h": {
+      "adapted_sha256": "bdf6fb2448e86a119be911fb2944ac8d08a62861a02291d3c17e82a1a2f7170f",
+      "upstream_sha256": "bdf6fb2448e86a119be911fb2944ac8d08a62861a02291d3c17e82a1a2f7170f"
+    },
+    "__cstddef/size_t.h": {
+      "adapted_sha256": "d031005c08c86169ec791cb04e2dcdcd2373246a6b331e5be149a0105d366334",
+      "upstream_sha256": "d031005c08c86169ec791cb04e2dcdcd2373246a6b331e5be149a0105d366334"
+    },
+    "__exception/exception.h": {
+      "adapted_sha256": "8fcfef877120733edb398cc8b7a938f18a225a3b3c1cc1340db4dcba2843b4ae",
+      "upstream_sha256": "8fcfef877120733edb398cc8b7a938f18a225a3b3c1cc1340db4dcba2843b4ae"
+    },
+    "__exception/exception_ptr.h": {
+      "adapted_sha256": "3b3bcc72e448d86f4804077397098603e6d4c946a2ec2cbe4c852104161fe4e6",
+      "upstream_sha256": "3b3bcc72e448d86f4804077397098603e6d4c946a2ec2cbe4c852104161fe4e6"
+    },
+    "__exception/nested_exception.h": {
+      "adapted_sha256": "c52cbaddfadd98e02ccff67f8b49493c7505684eb3fe95eb11febe5540e5d19f",
+      "upstream_sha256": "c52cbaddfadd98e02ccff67f8b49493c7505684eb3fe95eb11febe5540e5d19f"
+    },
+    "__exception/operations.h": {
+      "adapted_sha256": "97102eeb9204c36870244cb44002d523a42182bc656bb53f5b8edd6d00dad204",
+      "upstream_sha256": "97102eeb9204c36870244cb44002d523a42182bc656bb53f5b8edd6d00dad204"
+    },
+    "__exception/terminate.h": {
+      "adapted_sha256": "82b2906ccab86788b0abc86480ed4433430bfc6bb6504b08944782a311aa14ea",
+      "upstream_sha256": "82b2906ccab86788b0abc86480ed4433430bfc6bb6504b08944782a311aa14ea"
+    },
+    "__fwd/byte.h": {
+      "adapted_sha256": "1be5eeed6c688da7ce63327a452e019f019ee856c542556ffff508366f9a5d0e",
+      "upstream_sha256": "1be5eeed6c688da7ce63327a452e019f019ee856c542556ffff508366f9a5d0e"
+    },
+    "__fwd/functional.h": {
+      "adapted_sha256": "69ef4bb4c5f1055ce00948045aab2c096f7e981ad1d42709414fb0f94430b928",
+      "upstream_sha256": "69ef4bb4c5f1055ce00948045aab2c096f7e981ad1d42709414fb0f94430b928"
+    },
+    "__iterator/access.h": {
+      "adapted_sha256": "9b276cc61b6aecbb8e77edfb69b64028650de590d05a953c776753343749d181",
+      "upstream_sha256": "9b276cc61b6aecbb8e77edfb69b64028650de590d05a953c776753343749d181"
+    },
+    "__memory/addressof.h": {
+      "adapted_sha256": "f030532da8b5d92049e0bcefba684c6bdee054a618c8cc7df0d7e22aa32cc0ae",
+      "upstream_sha256": "f030532da8b5d92049e0bcefba684c6bdee054a618c8cc7df0d7e22aa32cc0ae"
+    },
+    "__memory/construct_at.h": {
+      "adapted_sha256": "569a63720f2e8c26a7e76a404dedd90a90729df6ccd635b520d0ec05ed65df45",
+      "upstream_sha256": "569a63720f2e8c26a7e76a404dedd90a90729df6ccd635b520d0ec05ed65df45"
+    },
+    "__new/align_val_t.h": {
+      "adapted_sha256": "263dfe7f518fcfdbc99a92fc4ed05fb92cebe17dae38e6049a715cf3406c513f",
+      "upstream_sha256": "263dfe7f518fcfdbc99a92fc4ed05fb92cebe17dae38e6049a715cf3406c513f"
+    },
+    "__new/allocate.h": {
+      "adapted_sha256": "a460846d570710298cda1d51b460df2a806c64fcba641d861be238d85242c98f",
+      "upstream_sha256": "a460846d570710298cda1d51b460df2a806c64fcba641d861be238d85242c98f"
+    },
+    "__new/exceptions.h": {
+      "adapted_sha256": "1cf93004d6efa21bec651c28434d6e704326df701d809ec86afda2867d4a8d1c",
+      "upstream_sha256": "1cf93004d6efa21bec651c28434d6e704326df701d809ec86afda2867d4a8d1c"
+    },
+    "__new/global_new_delete.h": {
+      "adapted_sha256": "3b82c52041895b49aac52c68783e50e696e7b104e1cc002609b1d191f49e6b10",
+      "upstream_sha256": "3b82c52041895b49aac52c68783e50e696e7b104e1cc002609b1d191f49e6b10"
+    },
+    "__new/interference_size.h": {
+      "adapted_sha256": "c8cbd0941136ff14c414a4d7be25e8cc0c3aae2786687bb701efae5d01593ca7",
+      "upstream_sha256": "c8cbd0941136ff14c414a4d7be25e8cc0c3aae2786687bb701efae5d01593ca7"
+    },
+    "__new/launder.h": {
+      "adapted_sha256": "b91e670add9ca07c703835f0d17f72a116e0b6b7ebbea5a32f635fa43903800c",
+      "upstream_sha256": "b91e670add9ca07c703835f0d17f72a116e0b6b7ebbea5a32f635fa43903800c"
+    },
+    "__new/new_handler.h": {
+      "adapted_sha256": "ce9fedfecc2a2f481e027c22d59bdf380644471ba7f07787a9dbf59f00f02951",
+      "upstream_sha256": "ce9fedfecc2a2f481e027c22d59bdf380644471ba7f07787a9dbf59f00f02951"
+    },
+    "__new/nothrow_t.h": {
+      "adapted_sha256": "b2f54f0d66ea65ea95c7c923dde9dc6684197212cd913ba0079ff41ae6c46b48",
+      "upstream_sha256": "b2f54f0d66ea65ea95c7c923dde9dc6684197212cd913ba0079ff41ae6c46b48"
+    },
+    "__new/placement_new_delete.h": {
+      "adapted_sha256": "46d537710fa5775cf8aa0c34df9ed6837fb552ee94b6d85432eda4278e080c1a",
+      "upstream_sha256": "46d537710fa5775cf8aa0c34df9ed6837fb552ee94b6d85432eda4278e080c1a"
+    },
+    "__thread/support.h": {
+      "adapted_sha256": "4ee46fe13847c3ba75063d8082c9042a39947e70fa00e0dd93ff499739094175",
+      "upstream_sha256": "4ee46fe13847c3ba75063d8082c9042a39947e70fa00e0dd93ff499739094175"
+    },
+    "__type_traits/add_cv_quals.h": {
+      "adapted_sha256": "803ddda65d5b44814e7ae6a6bc0919dbbfe51745725afd57d242a5676f97a6c5",
+      "upstream_sha256": "803ddda65d5b44814e7ae6a6bc0919dbbfe51745725afd57d242a5676f97a6c5"
+    },
+    "__type_traits/add_lvalue_reference.h": {
+      "adapted_sha256": "a00db1437d2aa29a68d6f15c2d55e0367815d6bad42e2278484a4d16f0b72dad",
+      "upstream_sha256": "a00db1437d2aa29a68d6f15c2d55e0367815d6bad42e2278484a4d16f0b72dad"
+    },
+    "__type_traits/add_pointer.h": {
+      "adapted_sha256": "7daed2c7d1905b5b1d48efdc9010aabdd413e9df59a2519c7416f0b90603f4b8",
+      "upstream_sha256": "7daed2c7d1905b5b1d48efdc9010aabdd413e9df59a2519c7416f0b90603f4b8"
+    },
+    "__type_traits/add_rvalue_reference.h": {
+      "adapted_sha256": "5a198a79c75d5798cea81f9ef83225874ca7f8692ce9df0fc555a6e1d917772a",
+      "upstream_sha256": "5a198a79c75d5798cea81f9ef83225874ca7f8692ce9df0fc555a6e1d917772a"
+    },
+    "__type_traits/aligned_storage.h": {
+      "adapted_sha256": "c3feb2cd4f62e3377da2bb25ae4e1a8f29e5e045d7cf1020b5d2d7b31bafbb52",
+      "upstream_sha256": "c3feb2cd4f62e3377da2bb25ae4e1a8f29e5e045d7cf1020b5d2d7b31bafbb52"
+    },
+    "__type_traits/aligned_union.h": {
+      "adapted_sha256": "bf0a2e4992a54cb307f8377f34d275070a0c9be76e45d32230b1e3a9d680fd17",
+      "upstream_sha256": "bf0a2e4992a54cb307f8377f34d275070a0c9be76e45d32230b1e3a9d680fd17"
+    },
+    "__type_traits/alignment_of.h": {
+      "adapted_sha256": "f2229fa6bfc90f0ccae7be2c07c5dfc651d96d3786949e1d0f0ec5983ac59d31",
+      "upstream_sha256": "f2229fa6bfc90f0ccae7be2c07c5dfc651d96d3786949e1d0f0ec5983ac59d31"
+    },
+    "__type_traits/common_reference.h": {
+      "adapted_sha256": "899c926d6c16630526530283d86ab778486dd4e1fb9384073c5f62621275800a",
+      "upstream_sha256": "899c926d6c16630526530283d86ab778486dd4e1fb9384073c5f62621275800a"
+    },
+    "__type_traits/common_type.h": {
+      "adapted_sha256": "f5c59715fafc12882d660341ab58f73385548dab6a6699d6cd5ad0fc7692fd56",
+      "upstream_sha256": "f5c59715fafc12882d660341ab58f73385548dab6a6699d6cd5ad0fc7692fd56"
+    },
+    "__type_traits/conditional.h": {
+      "adapted_sha256": "70151fe9d0771f52dc56b5870b61b11de2b0fb7cf836f082930ee7cb313032db",
+      "upstream_sha256": "70151fe9d0771f52dc56b5870b61b11de2b0fb7cf836f082930ee7cb313032db"
+    },
+    "__type_traits/conjunction.h": {
+      "adapted_sha256": "6dea3025bca2b6306fa1f345d449e116e0b86ed2e8f75e6d62ac3ec4a23e11d3",
+      "upstream_sha256": "6dea3025bca2b6306fa1f345d449e116e0b86ed2e8f75e6d62ac3ec4a23e11d3"
+    },
+    "__type_traits/copy_cv.h": {
+      "adapted_sha256": "58c9490883db0361426f2cd2a67d42ef700eada6552fc0bf98aafe7f93713e9a",
+      "upstream_sha256": "58c9490883db0361426f2cd2a67d42ef700eada6552fc0bf98aafe7f93713e9a"
+    },
+    "__type_traits/copy_cvref.h": {
+      "adapted_sha256": "6e025a36c40d05f56472b3086e821bff9de4cf5888a0ac470fee8a7525c52ff9",
+      "upstream_sha256": "6e025a36c40d05f56472b3086e821bff9de4cf5888a0ac470fee8a7525c52ff9"
+    },
+    "__type_traits/decay.h": {
+      "adapted_sha256": "9bd59a0be8d45f7e19c777195e093fb363392c8fc298de35cd9c19f3874c381b",
+      "upstream_sha256": "9bd59a0be8d45f7e19c777195e093fb363392c8fc298de35cd9c19f3874c381b"
+    },
+    "__type_traits/disjunction.h": {
+      "adapted_sha256": "23e8b86b0018271a671f3b155d290cfb05afb590ec40c876ef4ed66ecaa3f3b1",
+      "upstream_sha256": "23e8b86b0018271a671f3b155d290cfb05afb590ec40c876ef4ed66ecaa3f3b1"
+    },
+    "__type_traits/enable_if.h": {
+      "adapted_sha256": "48490bce22cb5d8e2b8b286fb6bdec39caeee733b7d976ea0b5f306a6396c840",
+      "upstream_sha256": "48490bce22cb5d8e2b8b286fb6bdec39caeee733b7d976ea0b5f306a6396c840"
+    },
+    "__type_traits/extent.h": {
+      "adapted_sha256": "154300b9343eabd3358b0d7944beaa77a62b3dd85c6b6bf9358fe478d03f905c",
+      "upstream_sha256": "154300b9343eabd3358b0d7944beaa77a62b3dd85c6b6bf9358fe478d03f905c"
+    },
+    "__type_traits/has_unique_object_representation.h": {
+      "adapted_sha256": "a1d3f2f9e5ceb33eaeb56cc7e8539377dba043470573e42e25e92a079711c8ff",
+      "upstream_sha256": "a1d3f2f9e5ceb33eaeb56cc7e8539377dba043470573e42e25e92a079711c8ff"
+    },
+    "__type_traits/has_virtual_destructor.h": {
+      "adapted_sha256": "df90a71f547ac3c54ca084a401debf5bb9ba1504c048e8736d40d5cf404b3355",
+      "upstream_sha256": "df90a71f547ac3c54ca084a401debf5bb9ba1504c048e8736d40d5cf404b3355"
+    },
+    "__type_traits/integral_constant.h": {
+      "adapted_sha256": "32d64eb89241568df225b74b36bfba59cd1cbe7931421026065fa2db04d5e204",
+      "upstream_sha256": "32d64eb89241568df225b74b36bfba59cd1cbe7931421026065fa2db04d5e204"
+    },
+    "__type_traits/invoke.h": {
+      "adapted_sha256": "0160fca6c896d6d6e2222a05e93f688e311712e130f0e58aa001598171c98f51",
+      "upstream_sha256": "0160fca6c896d6d6e2222a05e93f688e311712e130f0e58aa001598171c98f51"
+    },
+    "__type_traits/is_abstract.h": {
+      "adapted_sha256": "ab658753f5259974a288a384d49d292107e62d570ff5f17d56d4dc171da7b533",
+      "upstream_sha256": "ab658753f5259974a288a384d49d292107e62d570ff5f17d56d4dc171da7b533"
+    },
+    "__type_traits/is_aggregate.h": {
+      "adapted_sha256": "a02604fde04c41c5aea63d530cca4148e4a613d6da7bb1b5bb27423f1c2eacd1",
+      "upstream_sha256": "a02604fde04c41c5aea63d530cca4148e4a613d6da7bb1b5bb27423f1c2eacd1"
+    },
+    "__type_traits/is_arithmetic.h": {
+      "adapted_sha256": "69b5f9886631fbefc034577b1b98e1c4fabfce1f5a4a79fad3282f5895072282",
+      "upstream_sha256": "69b5f9886631fbefc034577b1b98e1c4fabfce1f5a4a79fad3282f5895072282"
+    },
+    "__type_traits/is_array.h": {
+      "adapted_sha256": "b43f9ba8cf59133c926429b0a72aa6ad602c4da36785881f04035dabd3a24612",
+      "upstream_sha256": "b43f9ba8cf59133c926429b0a72aa6ad602c4da36785881f04035dabd3a24612"
+    },
+    "__type_traits/is_assignable.h": {
+      "adapted_sha256": "eeaaa6a0cf6c83b7315469194705b6adea4bbb2ec3974e4391fa89f5c68bcdb5",
+      "upstream_sha256": "eeaaa6a0cf6c83b7315469194705b6adea4bbb2ec3974e4391fa89f5c68bcdb5"
+    },
+    "__type_traits/is_base_of.h": {
+      "adapted_sha256": "c89e800c6363235257c8adc9fc5f6cbccc78a77a6030162b9aff22a26cd2d62d",
+      "upstream_sha256": "c89e800c6363235257c8adc9fc5f6cbccc78a77a6030162b9aff22a26cd2d62d"
+    },
+    "__type_traits/is_class.h": {
+      "adapted_sha256": "4d1add36d89bbb69ddb0e0b2db0593b7efdceabe5f7bf536985be27170d1d912",
+      "upstream_sha256": "4d1add36d89bbb69ddb0e0b2db0593b7efdceabe5f7bf536985be27170d1d912"
+    },
+    "__type_traits/is_compound.h": {
+      "adapted_sha256": "4abf68da8484c3682fb4444e6d9f34fab881174c625888c9cfd23c133ff959c5",
+      "upstream_sha256": "4abf68da8484c3682fb4444e6d9f34fab881174c625888c9cfd23c133ff959c5"
+    },
+    "__type_traits/is_const.h": {
+      "adapted_sha256": "279e60ae61470b8e1b85a1b4a2e101d69a91ae341710b64d53d8136dda170f76",
+      "upstream_sha256": "279e60ae61470b8e1b85a1b4a2e101d69a91ae341710b64d53d8136dda170f76"
+    },
+    "__type_traits/is_constant_evaluated.h": {
+      "adapted_sha256": "f73811d7e16f56fbb29af48e57300dc396f2c667bd667471f776433482188ea2",
+      "upstream_sha256": "f73811d7e16f56fbb29af48e57300dc396f2c667bd667471f776433482188ea2"
+    },
+    "__type_traits/is_constructible.h": {
+      "adapted_sha256": "089721e0975dc64e7fea111607d329ee9f88dfc3ce7e980998faee9594c45419",
+      "upstream_sha256": "089721e0975dc64e7fea111607d329ee9f88dfc3ce7e980998faee9594c45419"
+    },
+    "__type_traits/is_convertible.h": {
+      "adapted_sha256": "44c6855e5f575c041db66a1044b67986c7afc65a02e93c3c2b14674c45314b3b",
+      "upstream_sha256": "44c6855e5f575c041db66a1044b67986c7afc65a02e93c3c2b14674c45314b3b"
+    },
+    "__type_traits/is_core_convertible.h": {
+      "adapted_sha256": "0c513e27569cfe9ed3f03b6494c91c88f8aad8ef7e36ff3b2f4de5eb18b43c88",
+      "upstream_sha256": "0c513e27569cfe9ed3f03b6494c91c88f8aad8ef7e36ff3b2f4de5eb18b43c88"
+    },
+    "__type_traits/is_destructible.h": {
+      "adapted_sha256": "25d2cbc50dea1e8cdd631ae686e48118ba71f65a8d651409cb27f6621d829628",
+      "upstream_sha256": "25d2cbc50dea1e8cdd631ae686e48118ba71f65a8d651409cb27f6621d829628"
+    },
+    "__type_traits/is_empty.h": {
+      "adapted_sha256": "80517473eed535e103cfd8408273d426e0f11e7040686198e8bb53e2871b6228",
+      "upstream_sha256": "80517473eed535e103cfd8408273d426e0f11e7040686198e8bb53e2871b6228"
+    },
+    "__type_traits/is_enum.h": {
+      "adapted_sha256": "35ff68bb5f70c0b20af8138bac2e59fba5e7707cf2e4620207b5bab748bdf561",
+      "upstream_sha256": "35ff68bb5f70c0b20af8138bac2e59fba5e7707cf2e4620207b5bab748bdf561"
+    },
+    "__type_traits/is_final.h": {
+      "adapted_sha256": "637c5acd1af402b7fe91eae980550850125d04baaef225c8b8fb2ac912569c63",
+      "upstream_sha256": "637c5acd1af402b7fe91eae980550850125d04baaef225c8b8fb2ac912569c63"
+    },
+    "__type_traits/is_floating_point.h": {
+      "adapted_sha256": "8389d202bf0fff1c08ea2ceaa3c1144316c9bca6725d27028be080e6ab9c1f2c",
+      "upstream_sha256": "8389d202bf0fff1c08ea2ceaa3c1144316c9bca6725d27028be080e6ab9c1f2c"
+    },
+    "__type_traits/is_function.h": {
+      "adapted_sha256": "31efd45710695e2bff518e5e6ce71c8100989e96f482c9d2985532e5d0ee5770",
+      "upstream_sha256": "31efd45710695e2bff518e5e6ce71c8100989e96f482c9d2985532e5d0ee5770"
+    },
+    "__type_traits/is_fundamental.h": {
+      "adapted_sha256": "781195e044866c5dae994ecb5865e670b2d72a999d32cc55682f0dfd78812b94",
+      "upstream_sha256": "781195e044866c5dae994ecb5865e670b2d72a999d32cc55682f0dfd78812b94"
+    },
+    "__type_traits/is_integral.h": {
+      "adapted_sha256": "53d54179e1523d54701b241f8483bf9324bf1ddda52f1cf47b9539f1fcabcf84",
+      "upstream_sha256": "53d54179e1523d54701b241f8483bf9324bf1ddda52f1cf47b9539f1fcabcf84"
+    },
+    "__type_traits/is_literal_type.h": {
+      "adapted_sha256": "2cca4fa3022f83f1e219c3061929daea3c12a0b6ac7ab4febdc1f60bbe8912d1",
+      "upstream_sha256": "2cca4fa3022f83f1e219c3061929daea3c12a0b6ac7ab4febdc1f60bbe8912d1"
+    },
+    "__type_traits/is_member_pointer.h": {
+      "adapted_sha256": "262cba282db3bfec15b180281ce062c93c45e09d875fd5f346f935f251d8ca08",
+      "upstream_sha256": "262cba282db3bfec15b180281ce062c93c45e09d875fd5f346f935f251d8ca08"
+    },
+    "__type_traits/is_nothrow_assignable.h": {
+      "adapted_sha256": "899cdbcbbad14c2c74e87f2021e6a33362e656da72ebc5ca042ca978ec96a1f0",
+      "upstream_sha256": "899cdbcbbad14c2c74e87f2021e6a33362e656da72ebc5ca042ca978ec96a1f0"
+    },
+    "__type_traits/is_nothrow_constructible.h": {
+      "adapted_sha256": "410960a63b553c7dfc67f8831a4044df0e1420eb49cd0b5ff8d41bddf753cfb7",
+      "upstream_sha256": "410960a63b553c7dfc67f8831a4044df0e1420eb49cd0b5ff8d41bddf753cfb7"
+    },
+    "__type_traits/is_nothrow_destructible.h": {
+      "adapted_sha256": "b0a945af011b23554b730812e7e4439179f29007e9e772edcece87e14190fd4d",
+      "upstream_sha256": "b0a945af011b23554b730812e7e4439179f29007e9e772edcece87e14190fd4d"
+    },
+    "__type_traits/is_null_pointer.h": {
+      "adapted_sha256": "b795ffcf8d51a7b6e1c7a6c48934800ad5059294db5eede8d54b3f45908e6fe5",
+      "upstream_sha256": "b795ffcf8d51a7b6e1c7a6c48934800ad5059294db5eede8d54b3f45908e6fe5"
+    },
+    "__type_traits/is_object.h": {
+      "adapted_sha256": "e0c195f18985dee926748fab824ccfd1be115fab4b0fc845215b88c8e50ed906",
+      "upstream_sha256": "e0c195f18985dee926748fab824ccfd1be115fab4b0fc845215b88c8e50ed906"
+    },
+    "__type_traits/is_pod.h": {
+      "adapted_sha256": "d287cc742272949fab99f1c03a277dfdffcaf84d51ad6991ae35ac40eb892853",
+      "upstream_sha256": "d287cc742272949fab99f1c03a277dfdffcaf84d51ad6991ae35ac40eb892853"
+    },
+    "__type_traits/is_pointer.h": {
+      "adapted_sha256": "cd9680081d23e2a4f1e260da14db051f3be0af7209e90d2e74a5d4797c34da25",
+      "upstream_sha256": "cd9680081d23e2a4f1e260da14db051f3be0af7209e90d2e74a5d4797c34da25"
+    },
+    "__type_traits/is_polymorphic.h": {
+      "adapted_sha256": "c2ba1425a7017ebc86fb31c7e01393926b0758cc64b71270ecd45ab59866a632",
+      "upstream_sha256": "c2ba1425a7017ebc86fb31c7e01393926b0758cc64b71270ecd45ab59866a632"
+    },
+    "__type_traits/is_reference.h": {
+      "adapted_sha256": "124e3869f98194ab80660f0054b92bcf59f635e6dd9c4b74181c66ba87c9ef9d",
+      "upstream_sha256": "124e3869f98194ab80660f0054b92bcf59f635e6dd9c4b74181c66ba87c9ef9d"
+    },
+    "__type_traits/is_reference_wrapper.h": {
+      "adapted_sha256": "9c4ce1b035da404be1ed197bb93cb20d09b78ee0d86c57779256cefe51353ca6",
+      "upstream_sha256": "9c4ce1b035da404be1ed197bb93cb20d09b78ee0d86c57779256cefe51353ca6"
+    },
+    "__type_traits/is_referenceable.h": {
+      "adapted_sha256": "97170d9fe403da92d3c4da571f4233de38773e46a765b0d0679771f0f3a9bb50",
+      "upstream_sha256": "97170d9fe403da92d3c4da571f4233de38773e46a765b0d0679771f0f3a9bb50"
+    },
+    "__type_traits/is_same.h": {
+      "adapted_sha256": "62c61d7e66f2f9505786fb3b2b1b340ac6f64406bce6441ac883878acdcc387e",
+      "upstream_sha256": "62c61d7e66f2f9505786fb3b2b1b340ac6f64406bce6441ac883878acdcc387e"
+    },
+    "__type_traits/is_scalar.h": {
+      "adapted_sha256": "465d4111761c8818c42e8a186b65d9bf0761976d7322dbbc4586e915a3b0cc26",
+      "upstream_sha256": "465d4111761c8818c42e8a186b65d9bf0761976d7322dbbc4586e915a3b0cc26"
+    },
+    "__type_traits/is_signed.h": {
+      "adapted_sha256": "e6b2451590224ceac30b96f0d4a7783f2f3a5136dcf04832fc5bdef462545cb5",
+      "upstream_sha256": "e6b2451590224ceac30b96f0d4a7783f2f3a5136dcf04832fc5bdef462545cb5"
+    },
+    "__type_traits/is_standard_layout.h": {
+      "adapted_sha256": "c17ec5e11e274f66ff99e17b28972ddc4315ae5e06509ebf4d5377c36f718569",
+      "upstream_sha256": "c17ec5e11e274f66ff99e17b28972ddc4315ae5e06509ebf4d5377c36f718569"
+    },
+    "__type_traits/is_swappable.h": {
+      "adapted_sha256": "5d603c423250ebd890a38f093bbf4977620e28601090442a9cd76b22cea7d30f",
+      "upstream_sha256": "5d603c423250ebd890a38f093bbf4977620e28601090442a9cd76b22cea7d30f"
+    },
+    "__type_traits/is_trivial.h": {
+      "adapted_sha256": "2ab00a6004a8f9a1fe52667d428888429ad1b993e7a025916f94bcd4e5d7c9d4",
+      "upstream_sha256": "2ab00a6004a8f9a1fe52667d428888429ad1b993e7a025916f94bcd4e5d7c9d4"
+    },
+    "__type_traits/is_trivially_assignable.h": {
+      "adapted_sha256": "600edf2d4481446fcc84a3ec688a4a4ce5a6d2b4351559bd89325a44af9a9c71",
+      "upstream_sha256": "600edf2d4481446fcc84a3ec688a4a4ce5a6d2b4351559bd89325a44af9a9c71"
+    },
+    "__type_traits/is_trivially_constructible.h": {
+      "adapted_sha256": "19ed9931027434bcd08150cc1a578a4c3d78ed9ed6c5f44e4ba861ffdd8c9e56",
+      "upstream_sha256": "19ed9931027434bcd08150cc1a578a4c3d78ed9ed6c5f44e4ba861ffdd8c9e56"
+    },
+    "__type_traits/is_trivially_copyable.h": {
+      "adapted_sha256": "50788e17e07ea5926baea929b95afe069ff07e579eb1b655103a8c7e7fd92104",
+      "upstream_sha256": "50788e17e07ea5926baea929b95afe069ff07e579eb1b655103a8c7e7fd92104"
+    },
+    "__type_traits/is_trivially_destructible.h": {
+      "adapted_sha256": "c8c1f19f6f0bbabf0735f282f94876bd3612cfdb3983316eb2ffe222efb98231",
+      "upstream_sha256": "c8c1f19f6f0bbabf0735f282f94876bd3612cfdb3983316eb2ffe222efb98231"
+    },
+    "__type_traits/is_union.h": {
+      "adapted_sha256": "1fb966e5c901bb66ede8142270dff05b8750604526dcc2993bc350bf77ab365f",
+      "upstream_sha256": "1fb966e5c901bb66ede8142270dff05b8750604526dcc2993bc350bf77ab365f"
+    },
+    "__type_traits/is_unsigned.h": {
+      "adapted_sha256": "5f4a48a3c68bff4c49ad89dc088a7227223f2d686c033da484c9332c527fd0a3",
+      "upstream_sha256": "5f4a48a3c68bff4c49ad89dc088a7227223f2d686c033da484c9332c527fd0a3"
+    },
+    "__type_traits/is_void.h": {
+      "adapted_sha256": "94afbe709f6df39458870b06223cd548e76151b1c9c9c7abbf22a0cfd5806e9f",
+      "upstream_sha256": "94afbe709f6df39458870b06223cd548e76151b1c9c9c7abbf22a0cfd5806e9f"
+    },
+    "__type_traits/is_volatile.h": {
+      "adapted_sha256": "37e5ba36d943dbd65920d22f1296b991500b89e5159c6b3f5d112bab2d80abd2",
+      "upstream_sha256": "37e5ba36d943dbd65920d22f1296b991500b89e5159c6b3f5d112bab2d80abd2"
+    },
+    "__type_traits/make_const_lvalue_ref.h": {
+      "adapted_sha256": "88b5e701d2127a5d1b32078b004a3f37e87c01196db5394e77fb2a18e7e4cdb4",
+      "upstream_sha256": "88b5e701d2127a5d1b32078b004a3f37e87c01196db5394e77fb2a18e7e4cdb4"
+    },
+    "__type_traits/make_signed.h": {
+      "adapted_sha256": "d6dbbd2eb20098f9617f5649fbc1feed42428e065271a63591fb98d44becaa9d",
+      "upstream_sha256": "d6dbbd2eb20098f9617f5649fbc1feed42428e065271a63591fb98d44becaa9d"
+    },
+    "__type_traits/make_unsigned.h": {
+      "adapted_sha256": "b35741d0fa6fcd3c4ce78a89454c968af2c1c6d27ec1a87476d3c346ea52daf1",
+      "upstream_sha256": "b35741d0fa6fcd3c4ce78a89454c968af2c1c6d27ec1a87476d3c346ea52daf1"
+    },
+    "__type_traits/nat.h": {
+      "adapted_sha256": "bbd1e639f544b8f6b808c3effa85d75c93d3cd6f83c1585f0010a5cdb746e6bf",
+      "upstream_sha256": "bbd1e639f544b8f6b808c3effa85d75c93d3cd6f83c1585f0010a5cdb746e6bf"
+    },
+    "__type_traits/negation.h": {
+      "adapted_sha256": "5dd1f75d1a40320ab7055fb79dc4612df1b04e0541f326d6bccb4f3e64507f9b",
+      "upstream_sha256": "5dd1f75d1a40320ab7055fb79dc4612df1b04e0541f326d6bccb4f3e64507f9b"
+    },
+    "__type_traits/rank.h": {
+      "adapted_sha256": "48199c0a05425127ee17124d765215ab785663f610b943e1d7d6031cae9e3c86",
+      "upstream_sha256": "48199c0a05425127ee17124d765215ab785663f610b943e1d7d6031cae9e3c86"
+    },
+    "__type_traits/remove_all_extents.h": {
+      "adapted_sha256": "cc6cee21e735751c0fee24a5cda4e28f3e935a518f39e02896a6c4aa9172ba66",
+      "upstream_sha256": "cc6cee21e735751c0fee24a5cda4e28f3e935a518f39e02896a6c4aa9172ba66"
+    },
+    "__type_traits/remove_const.h": {
+      "adapted_sha256": "2768a0bb72fbb70a5a46bd4df533b658d79fa19802d7b47b212c98e536b1b95d",
+      "upstream_sha256": "2768a0bb72fbb70a5a46bd4df533b658d79fa19802d7b47b212c98e536b1b95d"
+    },
+    "__type_traits/remove_cv.h": {
+      "adapted_sha256": "08591ad2be27faa36cf34f6edb41abc29deffd76f7c73477ba3b6ee55c97a643",
+      "upstream_sha256": "08591ad2be27faa36cf34f6edb41abc29deffd76f7c73477ba3b6ee55c97a643"
+    },
+    "__type_traits/remove_cvref.h": {
+      "adapted_sha256": "cc608728648f1fbe8166c648f3e28a519b920f7e4fed3bbc8efe9a6e8d09c6db",
+      "upstream_sha256": "cc608728648f1fbe8166c648f3e28a519b920f7e4fed3bbc8efe9a6e8d09c6db"
+    },
+    "__type_traits/remove_extent.h": {
+      "adapted_sha256": "419f1279b92e54c6a34a158a4aa979e44e404317605bced171a9f328d6f6e619",
+      "upstream_sha256": "419f1279b92e54c6a34a158a4aa979e44e404317605bced171a9f328d6f6e619"
+    },
+    "__type_traits/remove_pointer.h": {
+      "adapted_sha256": "8af8053e0fef9787a65310214f689d2afea5de5a71476435cb7a76155121987d",
+      "upstream_sha256": "8af8053e0fef9787a65310214f689d2afea5de5a71476435cb7a76155121987d"
+    },
+    "__type_traits/remove_reference.h": {
+      "adapted_sha256": "e81071b34eaa7f5014bc266f1807ca4b7cd2fd9f9a93c1a3ba4b5527fcdb86bc",
+      "upstream_sha256": "e81071b34eaa7f5014bc266f1807ca4b7cd2fd9f9a93c1a3ba4b5527fcdb86bc"
+    },
+    "__type_traits/remove_volatile.h": {
+      "adapted_sha256": "0d9214cb0f63bbb33f87e68fdac1e335d4da33be2d085a2d33d182da12f2c80f",
+      "upstream_sha256": "0d9214cb0f63bbb33f87e68fdac1e335d4da33be2d085a2d33d182da12f2c80f"
+    },
+    "__type_traits/result_of.h": {
+      "adapted_sha256": "26a6d47856d4ad47f208dfddd4ef79215cdb1088f875acc48b12f203de33d326",
+      "upstream_sha256": "26a6d47856d4ad47f208dfddd4ef79215cdb1088f875acc48b12f203de33d326"
+    },
+    "__type_traits/type_identity.h": {
+      "adapted_sha256": "05583d00ccbab6e1a790996acca5efd2dc421b089c42c45147aef5befda553c6",
+      "upstream_sha256": "05583d00ccbab6e1a790996acca5efd2dc421b089c42c45147aef5befda553c6"
+    },
+    "__type_traits/type_list.h": {
+      "adapted_sha256": "1027796b72479e5ec5c26ca492245c0e66af8c8f778e22354d087463984cec44",
+      "upstream_sha256": "1027796b72479e5ec5c26ca492245c0e66af8c8f778e22354d087463984cec44"
+    },
+    "__type_traits/underlying_type.h": {
+      "adapted_sha256": "70cc5f7c7dcb07ce9c82ea2da8e3d535de99a14d5d36265696ef8d600d03ed4e",
+      "upstream_sha256": "70cc5f7c7dcb07ce9c82ea2da8e3d535de99a14d5d36265696ef8d600d03ed4e"
+    },
+    "__type_traits/void_t.h": {
+      "adapted_sha256": "9d477ad923d1e81f70e90aba7eade996acb001f1e5457e0b1148ac11db967712",
+      "upstream_sha256": "9d477ad923d1e81f70e90aba7eade996acb001f1e5457e0b1148ac11db967712"
+    },
+    "__undef_macros": {
+      "adapted_sha256": "7a3022e3d1f31c16ee76579e1eb0b7cb1fb006d9b20b6cc2f2f12ce14f8d10c1",
+      "upstream_sha256": "7a3022e3d1f31c16ee76579e1eb0b7cb1fb006d9b20b6cc2f2f12ce14f8d10c1"
+    },
+    "__utility/declval.h": {
+      "adapted_sha256": "bcfc22cac08b5cdbbbcce2803d49c0bc5c93c73511b7ec9869fd8ed108dd3d5d",
+      "upstream_sha256": "bcfc22cac08b5cdbbbcce2803d49c0bc5c93c73511b7ec9869fd8ed108dd3d5d"
+    },
+    "__utility/element_count.h": {
+      "adapted_sha256": "ce03ac2d9c974610efa22fe3de9b849d9bdd6eb9ed4a2deb5f7204080b60cc29",
+      "upstream_sha256": "ce03ac2d9c974610efa22fe3de9b849d9bdd6eb9ed4a2deb5f7204080b60cc29"
+    },
+    "__utility/empty.h": {
+      "adapted_sha256": "05882f38e0f8da294d0d4d204250c5ed18ecc47ab3d09db5fb62f7896346e85a",
+      "upstream_sha256": "05882f38e0f8da294d0d4d204250c5ed18ecc47ab3d09db5fb62f7896346e85a"
+    },
+    "__utility/forward.h": {
+      "adapted_sha256": "f34cd9056f42e3e8cd5cffd0a8f730afc0d49c1a8e492cb50cb742885d9f0a55",
+      "upstream_sha256": "f34cd9056f42e3e8cd5cffd0a8f730afc0d49c1a8e492cb50cb742885d9f0a55"
+    },
+    "__utility/move.h": {
+      "adapted_sha256": "831b6fe74ff40626669a2f6201110a67c95cf6894a5574c96364ec8201ed67ac",
+      "upstream_sha256": "831b6fe74ff40626669a2f6201110a67c95cf6894a5574c96364ec8201ed67ac"
+    },
+    "__verbose_abort": {
+      "adapted_sha256": "e0094283ccf60e594e6bb166c8a500e1a4e5137e160f3a03674e9541ef34ac0e",
+      "upstream_sha256": "e0094283ccf60e594e6bb166c8a500e1a4e5137e160f3a03674e9541ef34ac0e"
+    },
+    "atomic": {
+      "adapted_sha256": "b2d85104d1edd4cedd095110020a90b12e0934fd66f93aa8de3466ce665e1ee9",
+      "upstream_sha256": "b2d85104d1edd4cedd095110020a90b12e0934fd66f93aa8de3466ce665e1ee9"
+    },
+    "cfloat": {
+      "adapted_sha256": "565b3cc6346569a4fae1781f80e19785844ad8b07b68c9aed9deac3f528ee58c",
+      "upstream_sha256": "565b3cc6346569a4fae1781f80e19785844ad8b07b68c9aed9deac3f528ee58c"
+    },
+    "ciso646": {
+      "adapted_sha256": "611266634ff32ec9e2f96651e92d24d8c6c91ca40246a6b0e3bafb46696a06ce",
+      "upstream_sha256": "611266634ff32ec9e2f96651e92d24d8c6c91ca40246a6b0e3bafb46696a06ce"
+    },
+    "climits": {
+      "adapted_sha256": "64293303553cfa676aa6b64df7a88f7846e3c6395188589227a7147427ff423c",
+      "upstream_sha256": "64293303553cfa676aa6b64df7a88f7846e3c6395188589227a7147427ff423c"
+    },
+    "cstdalign": {
+      "adapted_sha256": "e0c643f211631d877ee38abc9e4a20bbe80603044690b0bc5b1ce67072c3916c",
+      "upstream_sha256": "e0c643f211631d877ee38abc9e4a20bbe80603044690b0bc5b1ce67072c3916c"
+    },
+    "cstdarg": {
+      "adapted_sha256": "27d21b465e88ab327a447529ba7f6e81f98a0190873d7805107717bf7b22faa2",
+      "upstream_sha256": "27d21b465e88ab327a447529ba7f6e81f98a0190873d7805107717bf7b22faa2"
+    },
+    "cstdbool": {
+      "adapted_sha256": "7eb5684104c594fe160f9ba0026c98f81f3928df46b796f458dd2fb393a06990",
+      "upstream_sha256": "7eb5684104c594fe160f9ba0026c98f81f3928df46b796f458dd2fb393a06990"
+    },
+    "cstddef": {
+      "adapted_sha256": "68e89dcddda745e9177347a855c8bdf2fbad757bdb33558183671e941c92706b",
+      "upstream_sha256": "68e89dcddda745e9177347a855c8bdf2fbad757bdb33558183671e941c92706b"
+    },
+    "cstdint": {
+      "adapted_sha256": "b8d99a59a63372b8b25ad4ea53f56e3dd18f75b39484063dfa74045c68517c1d",
+      "upstream_sha256": "b8d99a59a63372b8b25ad4ea53f56e3dd18f75b39484063dfa74045c68517c1d"
+    },
+    "cstdlib": {
+      "adapted_sha256": "93b1a76428596e974a35b07a5bcf9e3d8b2aaf230ee2dbdd9a75168e0ec20f00",
+      "upstream_sha256": "93b1a76428596e974a35b07a5bcf9e3d8b2aaf230ee2dbdd9a75168e0ec20f00"
+    },
+    "cstring": {
+      "adapted_sha256": "3a11f4ee02bf26476a73d50dc5321f8ab7d98ff4843ef88d135d61ff2f8fe8a3",
+      "upstream_sha256": "3a11f4ee02bf26476a73d50dc5321f8ab7d98ff4843ef88d135d61ff2f8fe8a3"
+    },
+    "exception": {
+      "adapted_sha256": "9d868ed9e81d374d4fef063c9c4313c16dc6f6b176fac9ae3868c986ce814151",
+      "upstream_sha256": "9d868ed9e81d374d4fef063c9c4313c16dc6f6b176fac9ae3868c986ce814151"
+    },
+    "float.h": {
+      "adapted_sha256": "ffc730ebd8e60b4713ea4b9fa6ce12c4425786a90d9f5dc759155dddcad42264",
+      "upstream_sha256": "ffc730ebd8e60b4713ea4b9fa6ce12c4425786a90d9f5dc759155dddcad42264"
+    },
+    "initializer_list": {
+      "adapted_sha256": "d409e8b1886468175d3502976f815145f323d573d02c906d705c293484036a91",
+      "upstream_sha256": "d409e8b1886468175d3502976f815145f323d573d02c906d705c293484036a91"
+    },
+    "limits": {
+      "adapted_sha256": "168d05d384369f46b682b075433881f2979fec6d182b6e047a4c5b566175487a",
+      "upstream_sha256": "168d05d384369f46b682b075433881f2979fec6d182b6e047a4c5b566175487a"
+    },
+    "new": {
+      "adapted_sha256": "3885113673dc9f5cd20632009374ffc7977979cb4a3c83ed14985daf219ef920",
+      "upstream_sha256": "3885113673dc9f5cd20632009374ffc7977979cb4a3c83ed14985daf219ef920"
+    },
+    "ratio": {
+      "adapted_sha256": "2ba21ff5732c2d4f5584be60ec8e0164511d361055c4a7ec2bda6fa3a2a77283",
+      "upstream_sha256": "2ba21ff5732c2d4f5584be60ec8e0164511d361055c4a7ec2bda6fa3a2a77283"
+    },
+    "stddef.h": {
+      "adapted_sha256": "42a1eeb570c1c3ab077495ad723681a6fc28f60a5a0d12d611f634a4b9874eb9",
+      "upstream_sha256": "42a1eeb570c1c3ab077495ad723681a6fc28f60a5a0d12d611f634a4b9874eb9"
+    },
+    "stdlib.h": {
+      "adapted_sha256": "90635e8532f18a80ff333c8d9ff63eff71312be6b7a2664608e79fee1e8d0042",
+      "upstream_sha256": "3825e11f28e660d9d39e81b816bdc0e8f9b3dc66d0d55f6ad0af7e5a8206c8f5",
+      "adaptation": "--- a/libcxx/include/stdlib.h\n+++ b/libcxx/include/stdlib.h\n@@ -138,10 +138,12 @@\n \n // MSVCRT already has the correct prototype in <stdlib.h> if __cplusplus is defined\n #      if !defined(_LIBCPP_MSVCRT)\n+#if !defined(_LIBCPP_FREESTANDING)\n inline _LIBCPP_HIDE_FROM_ABI ldiv_t div(long __x, long __y) _NOEXCEPT { return ::ldiv(__x, __y); }\n #        if !(defined(__FreeBSD__) && !defined(__LONG_LONG_SUPPORTED))\n inline _LIBCPP_HIDE_FROM_ABI lldiv_t div(long long __x, long long __y) _NOEXCEPT { return ::lldiv(__x, __y); }\n #        endif\n+#endif // hosted div overloads\n #      endif // _LIBCPP_MSVCRT\n } // extern \"C++\"\n #    endif   // __cplusplus\n"
+    },
+    "string.h": {
+      "adapted_sha256": "5d4847555f73cb8c25d80171bb8d610d273eb705ed875699c473d7559dca7181",
+      "upstream_sha256": "5d4847555f73cb8c25d80171bb8d610d273eb705ed875699c473d7559dca7181"
+    },
+    "type_traits": {
+      "adapted_sha256": "18a71113da937d2a396284982dfe9333d610cbdc2ebe56ff4f943735cb96b8bc",
+      "upstream_sha256": "18a71113da937d2a396284982dfe9333d610cbdc2ebe56ff4f943735cb96b8bc"
+    },
+    "typeinfo": {
+      "adapted_sha256": "4e1eea989346bd2533b94204e3c9543ed641f270eba66ff8296920bb09a82ea9",
+      "upstream_sha256": "4e1eea989346bd2533b94204e3c9543ed641f270eba66ff8296920bb09a82ea9"
+    },
+    "version": {
+      "adapted_sha256": "1c7b89094611e3002bcdeb7db809753831c03c470b8790f2edd7103d4f3295cd",
+      "upstream_sha256": "1c7b89094611e3002bcdeb7db809753831c03c470b8790f2edd7103d4f3295cd"
+    }
+  },
+  "mandatory_headers": [
+    "ciso646",
+    "cstddef",
+    "cfloat",
+    "limits",
+    "climits",
+    "cstdint",
+    "cstdlib",
+    "new",
+    "typeinfo",
+    "exception",
+    "initializer_list",
+    "cstdarg",
+    "type_traits",
+    "atomic",
+    "cstdalign",
+    "cstdbool"
+  ],
+  "standard": "N4659 Table19",
+  "standard_url": "https://timsong-cpp.github.io/cppwp/n4659/compliance",
+  "scope": "C++17 header inventory; runtime/native qualification separate"
+}

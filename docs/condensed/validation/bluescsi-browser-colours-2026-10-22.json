@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-22",
+  "qualification": "Native emulator colour repair; physical input defect and discovery failure remain open",
+  "tests": {
+    "command": "python -X utf8 -m pytest tests/test_os_patch_bundles.py tests/test_bluescsi_browser_latency.py tests/test_bluescsi_config_examples.py -q",
+    "passed": 11
+  },
+  "os_sha256": "14ebe7b71d201c316e6abeee0add4fbbf981b40c5f734083ca8e40b3f0c926cf",
+  "diagnostic_sha256": "1ff4eb03bbbc0494ad4a4b87ec4702acbd47061d456e863f5bae7d9ef6aeca9e",
+  "emulator_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+  "colours": {
+    "selected": "green",
+    "hover": "cyan",
+    "error": "red",
+    "scope_descriptor": [
+      15,
+      40144
+    ],
+    "helper_bytes": 241
+  },
+  "open_bugs": {
+    "BUG-213": "Physical E22 S00 W0000; discovery rejection cause unresolved",
+    "BUG-217": "Physical blank lower-right CD1 click produces pink box and next command has no effect; initial native mouse and saved GB6 probes did not reproduce pink capture"
+  },
+  "evidence_root": "temp/work/bluescsi-hardware-2026-10-22/colour-acceptance",
+  "superseded": "User withdrew the custom palette. See bluescsi-native-menu-colours-2026-10-22.json for current validation."
+}

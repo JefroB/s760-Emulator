@@ -45,6 +45,8 @@ void mcs96_device::device_start()
 	state_add(MCS96_PC,        "PC",        PC);
 	state_add(MCS96_PSW,       "PSW",       PSW);
 	state_add(MCS96_INT_PENDING, "INT_PENDING", pending_irq);
+	state_add(MCS96_POWER_MODE, "POWER_MODE", m_power_mode);
+	state_add(MCS96_CCR, "CCR", m_ccr);
 	state_add(MCS96_SP,        "SP",        register_file[0]);
 	state_add(MCS96_AX,        "AX",        register_file[2]);
 	state_add(MCS96_DX,        "DX",        register_file[3]);
@@ -73,14 +75,25 @@ void mcs96_device::device_start()
 	save_item(NAME(m_pending1));
 	save_item(NAME(m_mask1));
 	save_item(NAME(m_wsr));
+	save_item(NAME(m_power_mode));
+	save_item(NAME(m_ccr));
+	save_item(NAME(m_ccr_fetch_pending));
+	save_item(NAME(m_powerdown_start));
+	save_item(NAME(m_stopped_cycles));
 }
 
 void mcs96_device::device_reset()
 {
+	wake_powerdown(true);
+	m_power_mode = 0;
 	m_pending1 = m_mask1 = m_wsr = 0;
 	PC = m_reset_pc;
 	PPC = PC;
 	PSW = 0;
+	// KB Guide 15.1/15.2: sample DATA[2018] during the reset sequence,
+	// before the first instruction. MAME's board reset mapping is not ready
+	// until after device_reset returns; defer this bus cycle to execute_run.
+	m_ccr_fetch_pending = m_kb_mode;
 	irq_requested = false;
 	inst_state = STATE_FETCH;
 }
@@ -97,11 +110,46 @@ uint32_t mcs96_device::execute_max_cycles() const noexcept
 
 void mcs96_device::recompute_bcount(uint64_t event_time)
 {
-	if(!event_time || event_time >= total_cycles() + icount) {
+	if(!event_time || event_time >= peripheral_cycles() + icount) {
 		bcount = 0;
 		return;
 	}
-	bcount = total_cycles() + icount - event_time;
+	bcount = peripheral_cycles() + icount - event_time;
+}
+
+u64 mcs96_device::peripheral_cycles() const
+{
+	return (m_power_mode == 2 ? m_powerdown_start : total_cycles()) - m_stopped_cycles;
+}
+
+void mcs96_device::wake_powerdown(bool reset)
+{
+	if (m_power_mode == 2) {
+		// KB Guide 14.2: phase clocks restart only below about 1V on VPP.
+		// A board which ties VPP to VCC cannot discharge it with EXTINT.
+		if (!reset && m_powerdown_vpp_tied_high)
+			return;
+		m_stopped_cycles += total_cycles() - m_powerdown_start;
+		m_power_mode = 0;
+	}
+}
+
+void mcs96_device::idlpd(u8 key)
+{
+	// Intel 1991 Embedded Controller Handbook, 3-20. The key has already
+	// been fetched and PC points past it. Invalid keys reset the CPU and its
+	// peripherals, rather than resetting just PC or falling through.
+	if (key == 1) {
+		m_power_mode = 1;
+	} else if (key == 2) {
+		if (m_kb_mode && !BIT(m_ccr, 0))
+			return; // CCR disables powerdown entry, not IDLE or the key byte.
+		m_powerdown_start = total_cycles();
+		m_power_mode = 2;
+		powerdown_enter();
+	} else {
+		device_reset();
+	}
 }
 
 void mcs96_device::check_irq()
@@ -185,21 +233,48 @@ u8 mcs96_device::int_pending_r()
 
 void mcs96_device::execute_run()
 {
-	internal_update(total_cycles());
+	if (m_power_mode == 2) {
+		icount = 0;
+		return;
+	}
+	internal_update(peripheral_cycles());
 
 	//  if(inst_substate)
 	//      do_exec_partial();
 
 	while(icount > 0) {
 		while(icount > bcount) {
+			if (m_power_mode == 2) {
+				icount = bcount = 0;
+				break;
+			}
+			if (m_power_mode == 1) {
+				if (irq_requested)
+					m_power_mode = 0;
+				else {
+					// Stop fetching, but advance to the next peripheral event
+					// (or slice boundary) so an enabled interrupt can wake us.
+					icount = bcount;
+					break;
+				}
+			}
+			if (m_ccr_fetch_pending) {
+				m_ccr = program->read_byte(0x2018); // Data access, not opcode fetch.
+				m_ccr_fetch_pending = false;
+			}
 			int picount = inst_state >= 0x200 ? -1 : icount;
 			do_exec_full();
 			if(icount == picount) {
 				fatalerror("Unhandled %x (%04x)\n", inst_state, PPC);
 			}
 		}
+		if (m_power_mode == 2) {
+			if (icount > 0) icount = 0;
+			bcount = 0;
+			return;
+		}
 		while(bcount && icount <= bcount)
-			internal_update(total_cycles() + icount - bcount);
+			internal_update(peripheral_cycles() + icount - bcount);
 		//      if(inst_substate)
 		//          do_exec_partial();
 	}
@@ -428,12 +503,12 @@ uint8_t mcs96_device::do_addb(uint8_t v1, uint8_t v2)
 	PSW &= ~(F_Z|F_N|F_C|F_V);
 	if(!uint8_t(sum))
 		PSW |= F_Z;
-	else if(int8_t(sum) < 0)
-		PSW |= F_N;
 	if(~(v1^v2) & (v1^sum) & 0x80)
 		PSW |= F_V|F_VT;
 	if(sum & 0xff00)
 		PSW |= F_C;
+	if ((int8_t(sum) < 0) != bool(PSW & F_V))
+		PSW |= F_N;
 	return sum;
 }
 
@@ -443,12 +518,12 @@ uint16_t mcs96_device::do_add(uint16_t v1, uint16_t v2)
 	PSW &= ~(F_Z|F_N|F_C|F_V);
 	if(!uint16_t(sum))
 		PSW |= F_Z;
-	else if(int16_t(sum) < 0)
-		PSW |= F_N;
 	if(~(v1^v2) & (v1^sum) & 0x8000)
 		PSW |= F_V|F_VT;
 	if(sum & 0xffff0000)
 		PSW |= F_C;
+	if ((int16_t(sum) < 0) != bool(PSW & F_V))
+		PSW |= F_N;
 	return sum;
 }
 
@@ -458,12 +533,12 @@ uint8_t mcs96_device::do_subb(uint8_t v1, uint8_t v2)
 	PSW &= ~(F_N|F_V|F_Z|F_C);
 	if(!uint8_t(diff))
 		PSW |= F_Z;
-	else if(int8_t(diff) < 0)
-		PSW |= F_N;
 	if((v1^v2) & (v1^diff) & 0x80)
-		PSW |= F_V;
+		PSW |= F_V|F_VT;
 	if(!(diff & 0xff00))
 		PSW |= F_C;
+	if ((int8_t(diff) < 0) != bool(PSW & F_V))
+		PSW |= F_N;
 	return diff;
 }
 
@@ -473,72 +548,76 @@ uint16_t mcs96_device::do_sub(uint16_t v1, uint16_t v2)
 	PSW &= ~(F_N|F_V|F_Z|F_C);
 	if(!uint16_t(diff))
 		PSW |= F_Z;
-	else if(int16_t(diff) < 0)
-		PSW |= F_N;
 	if((v1^v2) & (v1^diff) & 0x8000)
-		PSW |= F_V;
+		PSW |= F_V|F_VT;
 	if(!(diff & 0xffff0000))
 		PSW |= F_C;
+	if ((int16_t(diff) < 0) != bool(PSW & F_V))
+		PSW |= F_N;
 	return diff;
 }
 
 uint8_t mcs96_device::do_addcb(uint8_t v1, uint8_t v2)
 {
+	const u16 oldz = PSW & F_Z;
 	uint16_t sum = v1+v2+(PSW & F_C ? 1 : 0);
 	PSW &= ~(F_Z|F_N|F_C|F_V);
 	if(!uint8_t(sum))
-		PSW |= F_Z;
-	else if(int8_t(sum) < 0)
-		PSW |= F_N;
+		PSW |= oldz;
 	if(~(v1^v2) & (v1^sum) & 0x80)
 		PSW |= F_V|F_VT;
 	if(sum & 0xff00)
 		PSW |= F_C;
+	if ((int8_t(sum) < 0) != bool(PSW & F_V))
+		PSW |= F_N;
 	return sum;
 }
 
 uint16_t mcs96_device::do_addc(uint16_t v1, uint16_t v2)
 {
+	const u16 oldz = PSW & F_Z;
 	uint32_t sum = v1+v2+(PSW & F_C ? 1 : 0);
 	PSW &= ~(F_Z|F_N|F_C|F_V);
 	if(!uint16_t(sum))
-		PSW |= F_Z;
-	else if(int16_t(sum) < 0)
-		PSW |= F_N;
+		PSW |= oldz;
 	if(~(v1^v2) & (v1^sum) & 0x8000)
 		PSW |= F_V|F_VT;
 	if(sum & 0xffff0000)
 		PSW |= F_C;
+	if ((int16_t(sum) < 0) != bool(PSW & F_V))
+		PSW |= F_N;
 	return sum;
 }
 
 uint8_t mcs96_device::do_subcb(uint8_t v1, uint8_t v2)
 {
+	const u16 oldz = PSW & F_Z;
 	uint16_t diff = v1 - v2 - (PSW & F_C ? 0 : 1);
 	PSW &= ~(F_N|F_V|F_Z|F_C);
 	if(!uint8_t(diff))
-		PSW |= F_Z;
-	else if(int8_t(diff) < 0)
-		PSW |= F_N;
+		PSW |= oldz;
 	if((v1^v2) & (v1^diff) & 0x80)
-		PSW |= F_V;
+		PSW |= F_V|F_VT;
 	if(!(diff & 0xff00))
 		PSW |= F_C;
+	if ((int8_t(diff) < 0) != bool(PSW & F_V))
+		PSW |= F_N;
 	return diff;
 }
 
 uint16_t mcs96_device::do_subc(uint16_t v1, uint16_t v2)
 {
+	const u16 oldz = PSW & F_Z;
 	uint32_t diff = v1 - v2 - (PSW & F_C ? 0 : 1);
 	PSW &= ~(F_N|F_V|F_Z|F_C);
 	if(!uint16_t(diff))
-		PSW |= F_Z;
-	else if(int16_t(diff) < 0)
-		PSW |= F_N;
+		PSW |= oldz;
 	if((v1^v2) & (v1^diff) & 0x8000)
-		PSW |= F_V;
+		PSW |= F_V|F_VT;
 	if(!(diff & 0xffff0000))
 		PSW |= F_C;
+	if ((int16_t(diff) < 0) != bool(PSW & F_V))
+		PSW |= F_N;
 	return diff;
 }
 
@@ -549,6 +628,34 @@ void mcs96_device::set_nz8(uint8_t v)
 		PSW |= F_Z;
 	else if(int8_t(v) < 0)
 		PSW |= F_N;
+}
+
+uint32_t mcs96_device::do_shift(uint32_t value, unsigned width, unsigned count, bool left, bool arithmetic)
+{
+	const uint32_t mask = uint32_t(0xffffffffU >> (32 - width));
+	const uint32_t sign = uint32_t(1U << (width - 1));
+	value &= mask;
+	// Per-instruction pseudocode assigns C only inside the shift loop.
+	PSW &= ~(F_Z | F_N | (count ? F_C : 0) | F_V | (left ? 0 : F_ST));
+	bool carry = false;
+	for (unsigned i = 0; i < count; ++i) {
+		if (left) {
+			carry = bool(value & sign);
+			const uint32_t shifted = (value << 1) & mask;
+			if ((value ^ shifted) & sign)
+				PSW |= F_V | F_VT;
+			value = shifted;
+		} else {
+			if (i && carry)
+				PSW |= F_ST;
+			carry = bool(value & 1);
+			value = (value >> 1) | ((arithmetic && (value & sign)) ? sign : 0);
+		}
+	}
+	if (carry) PSW |= F_C;
+	if (!value) PSW |= F_Z;
+	if (value & sign) PSW |= F_N;
+	return value;
 }
 
 void mcs96_device::set_nz16(uint16_t v)

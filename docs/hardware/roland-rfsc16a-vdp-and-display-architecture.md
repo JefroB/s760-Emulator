@@ -13,3 +13,19 @@ The modeled cursor uses E80C/E810 for X and E80E for Y; X=512 parks it in the ob
 The native CRT frame is currently 640 by 240 pixels; a host may normalize it to 640 by 480 for presentation. These software frame sizes do not establish the physical CRT scan timing or pixel aspect ratio. The previous 27-register table, calibrated palette claims and fixed plane-layout specification were unsupported and have been removed.
 
 See [display research](../condensed/README.md), [screen evidence limits](screens/00-ui-architecture-and-palette.md) and [open questions](evidence-and-open-questions.md). This page documents a bounded firmware/native contract, not a complete RFSC16A programming manual.
+
+
+## 2026-10-25 primary-source and qualification refinement
+
+Ricoh's [RF5C16A data book](https://archive.decromancer.ca/bitsavers.org/components/ricoh/1988_Ricoh_Electronic_Devices_Data_Book.pdf)
+identifies the controller and describes R/G/B/light-dark planes and320/640 modes.
+RFSC16A is a legacy transcription in these filenames/notes. The fourth byte
+must not be promoted as an established mask. The current native renderer leaves
+its light/dark behavior and the640-dot mode unimplemented (BUG-269).
+
+The [authored CRT candidate contract](../firmware/boot-rom/ic15-crt-driver-contract.md)
+separates native baseline checks, experimental mode transactions and pending
+physical output. The user's video path is S-video through a converter to HDMI;
+converter sharpness is not evidence of controller addressability. The native
+640x240 frame size remains a software presentation dimension, not a new physical
+resolution measurement. BUG-264 remains open until the new disk is photographed.

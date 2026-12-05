@@ -1,0 +1,26 @@
+{
+  "bug": "BUG-306",
+  "status": "fixed for explicit audio/VDP aliases",
+  "routines": 6,
+  "instructions": 182,
+  "warnings": 0,
+  "unresolved_edges": 6,
+  "views_explicit_context": true,
+  "byte_exact_roundtrip_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "focused_checks": 47,
+  "export_layout_schedule_checks": 36,
+  "test_count_note": "Separate overlapping suites, not summed unique tests",
+  "hashes": {
+    "decompiler/analyze_firmware_routines.py": "03a11554d09d65135b2441d7363bad0fa5c042e860981756f2737cf8c9164400",
+    "decompiler/export_firmware_source.py": "c1a443a0e4d7b1017deecc45ea783e55affab1eb38207e03a8b371473efa9e77",
+    "decompiler/decompile_firmware_routines.py": "485024d9cda8dce430f8160c5eb7f8a719e151f1929f38f45f35709bdbcdcaa0",
+    "scripts/firmware_manifests/s760_mmio_contexts.json": "53e6ec89c8900b42afd47b398b8308f3fd9ddef937edc7e84980d38cede0eca0",
+    "scripts/firmware_manifests/os_audio_interface_research.json": "475b69c23b3d9c6d5af0541b645c77461d389dca45c0d9e681204fbcc6088e88",
+    "tests/test_decompiler_mmio_context.py": "45179fdddc012c0705dc4f8554415eccb5187ed7a3aac09fd7352b5336cdeaa6"
+  },
+  "limits": [
+    "Explicit caller condition is not automatically propagated bank state",
+    "Other existing hardware labels not exhaustively reaudited",
+    "No hardware audio fix or SDK promotion"
+  ]
+}

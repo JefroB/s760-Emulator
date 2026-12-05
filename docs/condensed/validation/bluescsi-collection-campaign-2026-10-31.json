@@ -1,0 +1,65 @@
+{
+  "task": "26.1.1",
+  "physical_status": "pending",
+  "image_sha256": "4db159c79af7b28b8fea11b4c289c134bc344408216d206b55c2f1d518b8b6ed",
+  "build_id": "93f02ff0b9c5bd0f0db8c369acf00348",
+  "firmware_sha256": "dcac7c4f1531056f96ee9dbb2cf2dc9c47e24f30b70689aefdfae83609fcb12c",
+  "command": "python -m pytest tests/toolchain/test_collection_diagnostic.py -q --basetemp=temp/work/collections-campaign-check2",
+  "result": "4 passed in 72.59s",
+  "scenarios": [
+    "pass",
+    "wrong-fixture",
+    "legacy",
+    "cancel"
+  ],
+  "observed": {
+    "collection_phase": [
+      5
+    ],
+    "collection_error": [
+      0
+    ],
+    "collection_log_error": [
+      0
+    ],
+    "collection_stage": [
+      8
+    ],
+    "collection_results": [
+      12,
+      6,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "journal": {
+    "valid": true,
+    "cases": [
+      {
+        "run": 1,
+        "passed": true,
+        "error": 0,
+        "stage": 8,
+        "reads": 12,
+        "recoveries": 6,
+        "write_error": 0,
+        "restore_error": 0,
+        "restored": 1,
+        "lifecycle": 1
+      }
+    ],
+    "complete": true
+  },
+  "invariants": [
+    "all twelve full images unchanged in every scenario",
+    "pass includes write/reselect/readback and exact restoration"
+  ],
+  "remaining": [
+    "physical C1-C6",
+    "C7 browser observations",
+    "C8 power cycle and returned file hashes",
+    "parent26.1 service matrix"
+  ]
+}

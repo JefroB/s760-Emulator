@@ -12,13 +12,28 @@ from your original firmware. Its default output folder is
 `temp/work/patches/gb6-scsi/`.
 
 - `S760224-BS-IM1.IMG`: patched 1,474,560-byte OS floppy image.
-- SHA256: `606e277e5f11a4ca1b59dadaf4e9a8395e6c8eed1e3674b4efa78bf3bf1767e4`.
+- SHA256: `f21ddc2c0e2de16d445b699eb3cc946953ae45e7c56c687b3ce67415f9c41b36`.
 - `SHA256SUMS.txt` and `bluescsi.example.ini` accompany it.
 
 Put the OS image on the Gotek USB and select it using your usual system-disk
 boot procedure. Keep your already working GB-6 boot ROM installed. This OS
 retains the **GB-6 v9** code; this handoff does not require another ROM burn.
 The OS floppy image is separate from the HDD image collection below.
+
+The2026-10-22 image removes the browser's5ms idle cutoff after the physical log
+showed46ms of directory-count processing. It keeps the existing total/poll
+budgets and cancellation. Keep the corrected directory-mode INI, with Debug
+enabled for the next single ISO A attempt. Five native delay/stall/mount cases
+and eight focused tests pass; physical confirmation is pending.
+
+The current image uses the default native menu colours: red selection and
+inverted text on hover. Blank text cells use white text attributes so the
+native inversion has readable contrast; no custom palette hooks remain.
+The green/cyan palette was withdrawn at the user's
+request. BUG-217 remains open: the user previously reported a pink box and an
+ineffective next command after a blank lower-right click in the CD1 list, but
+has not reproduced it again. This does not establish an input fix. Hardware
+diagnostic E22/S00/W0000 is also unresolved.
 
 ## SD-card layout
 
@@ -66,7 +81,12 @@ The conservative supported limit is 100 total entries per collection.
 Merge the accompanying example's sections into your existing `bluescsi.ini`;
 replace the example filenames with files actually present. It explicitly sets
 IDs1/3/6 to `Type=2`, `BlockSize=2048`, and ID2 to `Type=0`, `BlockSize=512`.
-Each `Img0` points at an initial image in the corresponding folder. Preserve
+Set `ImgDir = CD1` (and correspondingly CD2/CD3/CD6), with `Img0` containing
+only the initial image's filename, for example `Img0 = Roland01.iso`.
+In BlueSCSI2026.08.17 directory mode the firmware prepends the directory:
+`Img0 = /CD1/Roland01.iso` incorrectly becomes `CD1//CD1/Roland01.iso`.
+Explicit `ImgDir = CD2` is also required to keep HDD cycling in CD2 after
+`Type = 0` makes its device class fixed disk. Preserve
 other devices/settings you use and resolve duplicate IDs. The S-760 self ID
 must differ from1/2/3/6; use7 if available.
 

@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "scope": "Physical S760FPS throughput and reserved-journal validation; not scan refresh or all-subsystems acceptance",
+  "pristine_sha256": "a1f05761c4c7d79267ae765db7bc291448f9954c1562caaf3f67db395fb3c7c9",
+  "returned_sha256": "684f8e5da0a3fefbbb0ce56e1db6e5c3917d36d377d3f2997f084736a4e0fe17",
+  "photo": {
+    "name": "IMG_0727.jpeg",
+    "sha256": "7968985da81592cb9033783e49dd6beb7ccb2d6f017fbece07576443b97f2cdc",
+    "observation": "Readable final CRT results; all six displayed decimal values match extracted raw counts"
+  },
+  "setup": {
+    "machine": "physical Roland S-760",
+    "boot_rom": "user-reported GB-6-selectable patched IC15 from preceding runs; not independently redumped",
+    "media": "Gotek writable image",
+    "video": "user-reported S-video through HDMI converter; model unknown"
+  },
+  "journal": {
+    "format_version": 1,
+    "image_sha256": "684f8e5da0a3fefbbb0ce56e1db6e5c3917d36d377d3f2997f084736a4e0fe17",
+    "build_id": "e1d1e2ad180609e163dd5f4bda0456d0",
+    "program_sha256": "3e30ba62da607416a496b11d54859254bc54bd2045d4d538aaec9d9c9cabd41e",
+    "valid": true,
+    "records": [
+      {
+        "sector": 2053,
+        "sequence": 1,
+        "run": 1,
+        "test": 100,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2054,
+        "sequence": 2,
+        "run": 1,
+        "test": 100,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 0,
+        "payload_hex": "5337364352543100010064000000800008000000e1c00b00fe18000000000000db0240420f000000"
+      },
+      {
+        "sector": 2055,
+        "sequence": 3,
+        "run": 1,
+        "test": 101,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2056,
+        "sequence": 4,
+        "run": 1,
+        "test": 101,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 0,
+        "payload_hex": "53373643525431000100650001008000080000002f9e0000051e000000000000a70140420f000000"
+      },
+      {
+        "sector": 2057,
+        "sequence": 5,
+        "run": 1,
+        "test": 102,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2058,
+        "sequence": 6,
+        "run": 1,
+        "test": 102,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 0,
+        "payload_hex": "5337364352543100010066000100803e04000000ea532600c7070d009f000000a70140420f000000"
+      },
+      {
+        "sector": 2059,
+        "sequence": 7,
+        "run": 1,
+        "test": 103,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2060,
+        "sequence": 8,
+        "run": 1,
+        "test": 103,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 0,
+        "payload_hex": "5337364352543100010067000100007d02000000fe51260050311a004f000000a60140420f000000"
+      },
+      {
+        "sector": 2061,
+        "sequence": 9,
+        "run": 1,
+        "test": 104,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2062,
+        "sequence": 10,
+        "run": 1,
+        "test": 104,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 0,
+        "payload_hex": "5337364352543100010068000100000420000000642a1d00152202008a0600008b0940420f000000"
+      },
+      {
+        "sector": 2063,
+        "sequence": 11,
+        "run": 1,
+        "test": 105,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2064,
+        "sequence": 12,
+        "run": 1,
+        "test": 105,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 0,
+        "payload_hex": "533736435254310001006900010000045a000000e5f85100b82002008b060000a30940420f000000"
+      }
+    ],
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 100,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 1,
+        "test": 101,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 1,
+        "test": 102,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 1,
+        "test": 103,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 1,
+        "test": 104,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 1,
+        "test": 105,
+        "attempt": 1,
+        "status": "pass"
+      }
+    ],
+    "free_sectors": 783,
+    "appendable": true
+  },
+  "measurements": [
+    {
+      "case": 100,
+      "batched": false,
+      "words_per_update": 128,
+      "updates": 8,
+      "ticks": 770273,
+      "verify_ticks": 6398,
+      "updates_per_second": 0.0,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 731
+    },
+    {
+      "case": 101,
+      "batched": true,
+      "words_per_update": 128,
+      "updates": 8,
+      "ticks": 40495,
+      "verify_ticks": 7685,
+      "updates_per_second": 0.0,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 423
+    },
+    {
+      "case": 102,
+      "batched": true,
+      "words_per_update": 16000,
+      "updates": 4,
+      "ticks": 2511850,
+      "verify_ticks": 853959,
+      "updates_per_second": 1.59,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 423
+    },
+    {
+      "case": 103,
+      "batched": true,
+      "words_per_update": 32000,
+      "updates": 2,
+      "ticks": 2511358,
+      "verify_ticks": 1716560,
+      "updates_per_second": 0.79,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 422
+    },
+    {
+      "case": 104,
+      "batched": true,
+      "words_per_update": 1024,
+      "updates": 32,
+      "ticks": 1911396,
+      "verify_ticks": 139797,
+      "updates_per_second": 16.74,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 2443
+    },
+    {
+      "case": 105,
+      "batched": true,
+      "words_per_update": 1024,
+      "updates": 90,
+      "ticks": 5372133,
+      "verify_ticks": 139448,
+      "updates_per_second": 16.75,
+      "timer_hz_nominal": 1000000,
+      "max_sample_gap_ticks": 2467
+    }
+  ],
+  "equal_workload_speedup": 19.021434745030252,
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064
+  ],
+  "non_log_bytes_unchanged": true,
+  "native_comparison": [
+    {
+      "case": 100,
+      "physical_ticks": 770273,
+      "native_ticks": 603625,
+      "physical_duration_over_native": 1.2760786912404225,
+      "physical_verify_ticks": 6398,
+      "native_verify_ticks": 5078
+    },
+    {
+      "case": 101,
+      "physical_ticks": 40495,
+      "native_ticks": 28354,
+      "physical_duration_over_native": 1.428193552937857,
+      "physical_verify_ticks": 7685,
+      "native_verify_ticks": 5078
+    },
+    {
+      "case": 102,
+      "physical_ticks": 2511850,
+      "native_ticks": 1747168,
+      "physical_duration_over_native": 1.4376694170222897,
+      "physical_verify_ticks": 853959,
+      "native_verify_ticks": 611824
+    },
+    {
+      "case": 103,
+      "physical_ticks": 2511358,
+      "native_ticks": 1747111,
+      "physical_duration_over_native": 1.4374347136501344,
+      "physical_verify_ticks": 1716560,
+      "native_verify_ticks": 1223462
+    },
+    {
+      "case": 104,
+      "physical_ticks": 1911396,
+      "native_ticks": 1392027,
+      "physical_duration_over_native": 1.3731026768877328,
+      "physical_verify_ticks": 139797,
+      "native_verify_ticks": 103551
+    },
+    {
+      "case": 105,
+      "physical_ticks": 5372133,
+      "native_ticks": 3916674,
+      "physical_duration_over_native": 1.3716058574188201,
+      "physical_verify_ticks": 139448,
+      "native_verify_ticks": 103552
+    }
+  ],
+  "validation": {
+    "six_automatic_checks": "pass",
+    "transfer_readback_and_guards": "pass as recorded by guest",
+    "image_identity": "all program and non-log bytes match qualified pristine image",
+    "photo_values_match_raw_ticks": true,
+    "max_observed_sample_gap_ticks": 2467
+  },
+  "limitations": [
+    "Single physical run; nominal1MHz Timer1 conversion, not externally calibrated.",
+    "No retrace/tearing or monitor-refresh claim.",
+    "Full-buffer input generation is excluded; readback timing is separate.",
+    "640 workload transfers twice-sized buffer without selecting640 mode.",
+    "No new independent physical pixel capture for each timed transfer; final visible CRT text and guest readback support bounded correctness.",
+    "Native throughput is optimistic relative to hardware; BUG-271 remains open."
+  ]
+}

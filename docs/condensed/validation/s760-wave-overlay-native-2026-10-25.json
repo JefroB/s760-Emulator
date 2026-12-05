@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "scope": "Native small wave-RAM program storage / copy-back execution; physical gate pending",
+  "image_sha256": "9e783c430eeb22956deea13d1cfd1e4368b7643f5c0977387de629a9a114c0db",
+  "package": "compiler/dist/s760-wave-overlay-20261025/S760OVL.IMG",
+  "source_inputs": {
+    "compiler\\diagnostic\\overlay_application.c": "9522a048508359af103e9ab44dcfdbc3d9920c83480605d31509cff73b3b8118",
+    "compiler\\diagnostic\\crt.c": "d4a68b0f5a5efad7dc15fea1b017f9dfa8e10ede1cb5ab79a8cb534651b7741e",
+    "compiler\\diagnostic\\crt.h": "8a700b74d537238d5d77f16cef26290c0fe6a7fbb0d5590a8c2a34a66d0c468b",
+    "compiler\\diagnostic\\crt_timing.h": "5b0fae7f19f9501b2f67f1684d0f402cb123dc350fd92bebcd6b7b8166a6c698",
+    "compiler\\diagnostic\\crt_boot_mode.asm": "7405c9c6e68dbff6089a2727bf8e86e0f997ef788cb7f8b5becfdf0f66983200",
+    "compiler\\diagnostic\\crt_fast_io.asm": "1326db0c44bb43901a994e6a01a68ffcd49a5508e040a3bac3feb8fe049c2ea9",
+    "compiler\\diagnostic\\journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "compiler\\diagnostic\\journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "compiler\\diagnostic\\dialog.c": "1cf90bae58166e71431fe139ee31f7872c52ac25c9ba7465912f8f3f3df2cf9d",
+    "compiler\\diagnostic\\dialog.h": "dbb53eb5ee8fc1b48460392d3d13ea3edff15585c727f4c631a076b8f33fc718",
+    "compiler\\diagnostic\\display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "compiler\\diagnostic\\display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "compiler\\diagnostic\\overlay_payload.c": "bb3a15b211df79a8ea30748aaa6497b50aff1128ab37ea7ac9a2c4df2cda4ead",
+    "compiler\\bsp\\basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "compiler\\bsp\\media.c": "ecc9c82629a1061db8f051c50b6ff208b9db0c7405d5f6f68e89fe034556ea49",
+    "compiler\\bsp\\io.asm": "12f9e6110897416a1878a81964381c4f6f0ba4890b0e99aef55f14f4899100f9",
+    "runtime.json": "1b6f4fdd62b5739f639845fb854e800c40f89d0382f99e5d8e333a18221de0f9"
+  },
+  "tools": {
+    "compiler\\s760_diagnostic_build.py": "9c190552f922614510aeab7101acf54f1f7a5de189781fe83c0d28d271443b17",
+    "compiler\\s760_overlay_probe.py": "381292966f8cca9256d31d12699ed8159a36d715ed6714b0593749f1cebd8b7f",
+    "compiler\\s760_startup_probe.py": "887eaf6daf5709091ce295559b7bb1919dc5d9343f51d4b980f459dbff48ebb5"
+  },
+  "runtime_manifest_sha256": "1b6f4fdd62b5739f639845fb854e800c40f89d0382f99e5d8e333a18221de0f9",
+  "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+  "rom_sha256": {
+    "stock": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "gb6": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb"
+  },
+  "payload": {
+    "bytes": 46,
+    "sha256": "c691333b3bd2e2ba46110ea54bb0b22818fd99c8849da00a6f7ac20a5c38477e",
+    "compiler_optimization": "O2",
+    "external_calls": false,
+    "relocations": "REL8/REL16 internal only; ABI metadata excluded from executable blob",
+    "independent_decode_instructions": 16,
+    "decode_covers_every_byte": true,
+    "formula": "((x XOR 0x7601) + 0x1234) mod 65536",
+    "inputs": [
+      0,
+      4660,
+      65535,
+      30209
+    ],
+    "results": [
+      34869,
+      30313,
+      39986,
+      4660
+    ]
+  },
+  "memory": {
+    "wave_scratch_byte_range_inclusive": [
+      8160,
+      8287
+    ],
+    "stored_program_region_bytes": [
+      8192,
+      8255
+    ],
+    "program_bytes": 46,
+    "left_guard_bytes": 32,
+    "right_guard_bytes": 32,
+    "cpu_execution_address": 15130,
+    "cpu_fetch_data_window0": 0,
+    "restored_snapshot_byte_range": [
+      0,
+      12287
+    ],
+    "restored_snapshot_exact": true,
+    "independent_written_payload_matches_compiled_bytes": true
+  },
+  "acceptance": {
+    "gb6_calls_and_trace_hits": [
+      4,
+      4
+    ],
+    "stock_calls_and_trace_hits": [
+      4,
+      4
+    ],
+    "error": 0,
+    "restored": true,
+    "journal_valid": true,
+    "only_reserved_log_sectors_changed": [
+      2053,
+      2054
+    ],
+    "actual_values_in_journal": [
+      {
+        "error": 0,
+        "calls": 4,
+        "restored": true,
+        "routine_bytes": 46,
+        "execution_address": 15130,
+        "wave_word_address": 4096,
+        "saved_checksum": 0,
+        "restored_checksum": 0,
+        "returned_values": [
+          34869,
+          30313,
+          39986,
+          4660
+        ],
+        "failed_stage": 0
+      }
+    ],
+    "crt_results_visually_reviewed": true
+  },
+  "negative_controls": {
+    "corrupt": {
+      "image_sha256": "4969affa00734c08163978d4f89f0fe3adae6dde20105c23c318b7234e2c6e27",
+      "error": 41,
+      "calls": 0,
+      "trace_hits": 0,
+      "restored": true,
+      "measurements": [
+        {
+          "error": 41,
+          "calls": 0,
+          "restored": true,
+          "routine_bytes": 46,
+          "execution_address": 15130,
+          "wave_word_address": 4096,
+          "saved_checksum": 0,
+          "restored_checksum": 0,
+          "returned_values": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "failed_stage": 4
+        }
+      ]
+    },
+    "result": {
+      "image_sha256": "60f1d5964b53c224600f73bf8d1e1931ee4d10a323e69546844a99c000d62693",
+      "error": 43,
+      "calls": 1,
+      "trace_hits": 1,
+      "restored": true,
+      "measurements": [
+        {
+          "error": 43,
+          "calls": 1,
+          "restored": true,
+          "routine_bytes": 46,
+          "execution_address": 15130,
+          "wave_word_address": 4096,
+          "saved_checksum": 0,
+          "restored_checksum": 0,
+          "returned_values": [
+            34869,
+            0,
+            0,
+            0
+          ],
+          "failed_stage": 5
+        }
+      ]
+    }
+  },
+  "trace_sha256": "eb0428502c4a9ef2d3940cd019c6a835cc86a54ac0c7c94703567a34e43723da",
+  "limits": [
+    "No physical overlay result yet.",
+    "Not direct instruction fetch from wave RAM.",
+    "No expanded-capacity/aliasing/16MiB split claim.",
+    "No concurrent playback or DMA timing claim.",
+    "Native wave DMA is an implementation supported by prior firmware analysis; this disk requests physical qualification."
+  ]
+}

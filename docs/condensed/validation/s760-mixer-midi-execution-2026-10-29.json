@@ -1,0 +1,85 @@
+{
+  "date": "2026-10-29",
+  "scope": "original OS CPU execution only; no IC30 silicon arithmetic claim",
+  "off": {
+    "cases": 36,
+    "control_channel": "Off",
+    "eq_writes": 0,
+    "eq_coefficient_commits": 576,
+    "cc7_part_writes": 3,
+    "cc7_control_writes": 0,
+    "wrong_channel_eq_cases": 12,
+    "all_128_values_qualified": false,
+    "shared_cc_fanout_qualified": false,
+    "source_trace_sha256": {
+      "mixer-parameters.tsv": "9b4612d3a0d3121e9a9e00aac838c3424688d44cf35e3dbd763ec425d135e04f",
+      "mixer-config-reads.tsv": "21ff6b5daaab2f66257e7fea911238b8a0016294eea30c354a78175fc95ad073",
+      "downstream.tsv": "a11c43ffd10e3eaa6b97549bfd1aed485494aaf915e095c56fd687e8fd9b8169",
+      "mixer-midi-cases.json": "f66d28f34be7af77b52a3db7d11972a7a14a4ddd8bb926df3bef5dbbab1b7504"
+    },
+    "observer_lua_sha256": "2a7f71e2eebb37d6065f7eb7719c73b4707d6405fc1bd22ad8d94f31c4215696",
+    "inputs": {
+      "roms\\System\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+      "roms\\BOOT\\Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "roms\\FDD\\ROBO_TVF.IMG": "1bcbd06688769883ad0f1477608fd80a134e4b22e7bea76709a98283007f3fad",
+      "mame-source\\mames760.exe": "47d5bea8afe73772d827bc6e5b172d529163af892bc83c19df00dd2c3f0abc77",
+      "compiler\\dist\\s760-audio3-20261027\\S760AUD3.IMG": "5dcf473fc45e5c313d7cc53521981ef06ff5a1966e79036bee55ee2b47f9b627",
+      "docs\\firmware\\os\\observers\\trace-audio-controls.py": "f884d8d2b31f562aa7c7e7fb928a2715c65c0044a5f57105ee8ef5d2d07cc9b2"
+    }
+  },
+  "on": {
+    "cases": 161,
+    "control_channel": "1",
+    "eq_writes": 137,
+    "eq_coefficient_commits": 13728,
+    "cc7_part_writes": 3,
+    "cc7_control_writes": 3,
+    "wrong_channel_eq_cases": 12,
+    "all_128_values_qualified": true,
+    "shared_cc_fanout_qualified": false,
+    "source_trace_sha256": {
+      "mixer-parameters.tsv": "a60d6d602e335a922b8b720c43f79dd69ba67ab0b093e04582f3646a01886f58",
+      "mixer-config-reads.tsv": "2dd01c2a380a7bea264df69f9fb9f4ed62d7c672e3b24c97eb3f336dae0ef076",
+      "downstream.tsv": "33f54c8579acb56feee40643878ea4490d306ba72f983c0bd88f239d0e72500e",
+      "mixer-midi-cases.json": "991cb94877dee4678aa135a8988adf3bbf58b12bb74b2279a26d6fc54a3a8a96"
+    },
+    "observer_lua_sha256": "2a7f71e2eebb37d6065f7eb7719c73b4707d6405fc1bd22ad8d94f31c4215696",
+    "inputs": {
+      "roms\\System\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+      "roms\\BOOT\\Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "roms\\FDD\\ROBO_TVF.IMG": "1bcbd06688769883ad0f1477608fd80a134e4b22e7bea76709a98283007f3fad",
+      "mame-source\\mames760.exe": "47d5bea8afe73772d827bc6e5b172d529163af892bc83c19df00dd2c3f0abc77",
+      "compiler\\dist\\s760-audio3-20261027\\S760AUD3.IMG": "5dcf473fc45e5c313d7cc53521981ef06ff5a1966e79036bee55ee2b47f9b627",
+      "docs\\firmware\\os\\observers\\trace-audio-controls.py": "f884d8d2b31f562aa7c7e7fb928a2715c65c0044a5f57105ee8ef5d2d07cc9b2"
+    }
+  },
+  "fanout": {
+    "cases": 36,
+    "control_channel": "1",
+    "eq_writes": 12,
+    "eq_coefficient_commits": 1440,
+    "cc7_part_writes": 3,
+    "cc7_control_writes": 3,
+    "wrong_channel_eq_cases": 9,
+    "all_128_values_qualified": false,
+    "shared_cc_fanout_qualified": true,
+    "source_trace_sha256": {
+      "mixer-parameters.tsv": "f7b46eabb05861923b7f4ab98fdc79b4a7e7f1e37639e7127d3a9e917fa1de95",
+      "mixer-config-reads.tsv": "3bb2d562d86bfd2a8701dd4438568564a064559fac95e49d70020da04a876a0b",
+      "downstream.tsv": "75a5fca9b92993b8e22ec3f2a2021b31aad980545a81367216ff523e997b5a28",
+      "mixer-midi-cases.json": "04e3899277f96c88e5f027c9d1ae9c03b27b190bbd3c4b2e766ef05f0b64465b"
+    },
+    "observer_lua_sha256": "2a7f71e2eebb37d6065f7eb7719c73b4707d6405fc1bd22ad8d94f31c4215696",
+    "inputs": {
+      "roms\\System\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+      "roms\\BOOT\\Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "roms\\FDD\\ROBO_TVF.IMG": "1bcbd06688769883ad0f1477608fd80a134e4b22e7bea76709a98283007f3fad",
+      "mame-source\\mames760.exe": "47d5bea8afe73772d827bc6e5b172d529163af892bc83c19df00dd2c3f0abc77",
+      "compiler\\dist\\s760-audio3-20261027\\S760AUD3.IMG": "5dcf473fc45e5c313d7cc53521981ef06ff5a1966e79036bee55ee2b47f9b627",
+      "docs\\firmware\\os\\observers\\trace-audio-controls.py": "f884d8d2b31f562aa7c7e7fb928a2715c65c0044a5f57105ee8ef5d2d07cc9b2"
+    }
+  },
+  "wrong_conversion_rejected": true,
+  "wrong_coefficient_rejected": true,
+  "auditor_sha256": "009f0e4869618e01131e8197911e9dfd545bdab637956c8e043d079e674fe19b"
+}

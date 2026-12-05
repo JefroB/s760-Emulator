@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-31",
+  "scope": "Documentation consolidation before task 26; no code or qualification scope change",
+  "catalog_documents": 202,
+  "local_links_checked": 240,
+  "physical_categories": 15,
+  "unique_evidence_hashes_verified": 9,
+  "limits": [
+    "Catalog classification is not independent revalidation of every historical firmware hypothesis.",
+    "Dated validation JSON and frozen SDK bundles were not rewritten.",
+    "Task 26 examples and final project checkpoint remain open."
+  ]
+}

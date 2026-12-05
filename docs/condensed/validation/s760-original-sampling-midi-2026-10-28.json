@@ -1,0 +1,2102 @@
+{
+  "runs": [
+    {
+      "adc_model": false,
+      "firmware_unchanged": true,
+      "guest_state_forcing": false,
+      "capture_seconds": 0.032936875000004306,
+      "record_slots": [
+        4,
+        20
+      ],
+      "stages": [
+        {
+          "stage": "ordinary-playback",
+          "bus_rows": 1137,
+          "controls": [
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "4C10"
+            },
+            {
+              "slot": 4,
+              "mode": 4,
+              "position": 64,
+              "fetch": "002D",
+              "pc": "9ADD"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "4C10"
+            }
+          ],
+          "record_enables": []
+        },
+        {
+          "stage": "sampling-menu",
+          "bus_rows": 2899,
+          "controls": [
+            {
+              "slot": 0,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 1,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 2,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 3,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 5,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 6,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 7,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 8,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 9,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 10,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 11,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 12,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 13,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 14,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 15,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 16,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 17,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 18,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 19,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 20,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 21,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 22,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 23,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 24,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 25,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 26,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 27,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 28,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 29,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 30,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 31,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 0,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 1,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 2,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 3,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 5,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 6,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 7,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 8,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 9,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 10,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 11,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 12,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 13,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 14,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 15,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 16,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 17,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 18,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 19,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 20,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 21,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 22,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 23,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 24,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 25,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 26,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 27,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 28,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 29,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 30,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 31,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            }
+          ],
+          "record_enables": []
+        },
+        {
+          "stage": "sampling-note",
+          "bus_rows": 0,
+          "controls": [],
+          "record_enables": []
+        },
+        {
+          "stage": "ready",
+          "bus_rows": 141,
+          "controls": [
+            {
+              "slot": 20,
+              "mode": 8,
+              "position": 67424320,
+              "fetch": "0074",
+              "pc": "677B"
+            },
+            {
+              "slot": 4,
+              "mode": 8,
+              "position": 774208,
+              "fetch": "0074",
+              "pc": "677B"
+            },
+            {
+              "slot": 4,
+              "mode": 8,
+              "position": 774208,
+              "fetch": "0074",
+              "pc": "67D4"
+            },
+            {
+              "slot": 20,
+              "mode": 8,
+              "position": 67424320,
+              "fetch": "0074",
+              "pc": "67D4"
+            }
+          ],
+          "record_enables": []
+        },
+        {
+          "stage": "start-recording",
+          "bus_rows": 69,
+          "controls": [],
+          "record_enables": [
+            {
+              "seconds": 91.68134075,
+              "address": "100002",
+              "value": 16,
+              "pc": "65FE"
+            },
+            {
+              "seconds": 91.681341625,
+              "address": "100000",
+              "value": 16,
+              "pc": "6603"
+            },
+            {
+              "seconds": 91.714277625,
+              "address": "100002",
+              "value": 0,
+              "pc": "6615"
+            },
+            {
+              "seconds": 91.7142785,
+              "address": "100000",
+              "value": 0,
+              "pc": "661A"
+            }
+          ]
+        },
+        {
+          "stage": "recording-note",
+          "bus_rows": 3684,
+          "controls": [
+            {
+              "slot": 0,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 1,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 2,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 3,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 5,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 6,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 7,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 8,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 9,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 10,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 11,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 12,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 13,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 14,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 15,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 16,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 17,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 18,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 19,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 20,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 21,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 22,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 23,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 24,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 25,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 26,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 27,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 28,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 29,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 30,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 31,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "4C10"
+            },
+            {
+              "slot": 5,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "4C10"
+            },
+            {
+              "slot": 4,
+              "mode": 4,
+              "position": 774208,
+              "fetch": "002D",
+              "pc": "9ADD"
+            },
+            {
+              "slot": 5,
+              "mode": 4,
+              "position": 67424320,
+              "fetch": "002D",
+              "pc": "9ADD"
+            },
+            {
+              "slot": 0,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 1,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 2,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 3,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 5,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 6,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 7,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 8,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 9,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 10,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 11,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 12,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 13,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 14,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 15,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 16,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 17,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 18,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 19,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 20,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 21,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 22,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 23,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 24,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 25,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 26,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 27,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 28,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 29,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 30,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 31,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            }
+          ],
+          "record_enables": []
+        },
+        {
+          "stage": "stop",
+          "bus_rows": 0,
+          "controls": [],
+          "record_enables": []
+        }
+      ],
+      "artifacts": {
+        "downstream.tsv": "4548fd2bd17f8d9632706bcb5346341dcf665bed96eaee79a6b92334ff02c2f6",
+        "duplex-events.json": "db6a42a12b78188168b8c5472a3aa2c4bf1e46ab854743ff6b6e1a63c4cee547",
+        "observer.lua": "62457e9c430a5472998c666ed737bbce06a1a97cd75bdbf12efc7487edda667d"
+      }
+    },
+    {
+      "adc_model": true,
+      "firmware_unchanged": true,
+      "guest_state_forcing": false,
+      "capture_seconds": 2.8867956249999907,
+      "record_slots": [
+        4,
+        20
+      ],
+      "stages": [
+        {
+          "stage": "ordinary-playback",
+          "bus_rows": 1137,
+          "controls": [
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "4C10"
+            },
+            {
+              "slot": 4,
+              "mode": 4,
+              "position": 64,
+              "fetch": "002D",
+              "pc": "9ADD"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "4C10"
+            }
+          ],
+          "record_enables": []
+        },
+        {
+          "stage": "sampling-menu",
+          "bus_rows": 2899,
+          "controls": [
+            {
+              "slot": 0,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 1,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 2,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 3,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 5,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 6,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 7,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 8,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 9,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 10,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 11,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 12,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 13,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 14,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 15,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 16,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 17,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 18,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 19,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 20,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 21,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 22,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 23,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 24,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 25,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 26,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 27,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 28,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 29,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 30,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 31,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 0,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 1,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 2,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 3,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 5,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 6,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 7,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 8,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 9,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 10,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 11,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 12,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 13,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 14,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 15,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 16,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 17,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 18,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 19,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 20,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 21,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 22,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 23,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 24,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 25,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 26,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 27,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 28,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 29,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 30,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 31,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            }
+          ],
+          "record_enables": []
+        },
+        {
+          "stage": "sampling-note",
+          "bus_rows": 0,
+          "controls": [],
+          "record_enables": []
+        },
+        {
+          "stage": "ready",
+          "bus_rows": 141,
+          "controls": [
+            {
+              "slot": 20,
+              "mode": 8,
+              "position": 67424320,
+              "fetch": "0074",
+              "pc": "677B"
+            },
+            {
+              "slot": 4,
+              "mode": 8,
+              "position": 774208,
+              "fetch": "0074",
+              "pc": "677B"
+            },
+            {
+              "slot": 4,
+              "mode": 8,
+              "position": 774208,
+              "fetch": "0074",
+              "pc": "67D4"
+            },
+            {
+              "slot": 20,
+              "mode": 8,
+              "position": 67424320,
+              "fetch": "0074",
+              "pc": "67D4"
+            }
+          ],
+          "record_enables": []
+        },
+        {
+          "stage": "start-recording",
+          "bus_rows": 2,
+          "controls": [],
+          "record_enables": [
+            {
+              "seconds": 91.33209575,
+              "address": "100002",
+              "value": 16,
+              "pc": "65FE"
+            },
+            {
+              "seconds": 91.332096625,
+              "address": "100000",
+              "value": 16,
+              "pc": "6603"
+            }
+          ]
+        },
+        {
+          "stage": "recording-note",
+          "bus_rows": 0,
+          "controls": [],
+          "record_enables": []
+        },
+        {
+          "stage": "stop",
+          "bus_rows": 3653,
+          "controls": [
+            {
+              "slot": 0,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 1,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 2,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 3,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 5,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 6,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 7,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 8,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 9,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 10,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 11,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 12,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 13,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 14,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 15,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 16,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 17,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 18,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 19,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 20,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 21,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 22,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 23,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 24,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 25,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 26,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 27,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 28,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 29,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 30,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 31,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 0,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 1,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 2,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 3,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 4,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 5,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 6,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 7,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 8,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 9,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 10,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 11,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 12,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 13,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 14,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 15,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 16,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 17,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 18,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 19,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 20,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 21,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 22,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 23,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 24,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 25,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 26,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 27,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 28,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 29,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 30,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            },
+            {
+              "slot": 31,
+              "mode": 12,
+              "position": 0,
+              "fetch": "001F",
+              "pc": "5204"
+            }
+          ],
+          "record_enables": [
+            {
+              "seconds": 94.218891375,
+              "address": "100002",
+              "value": 0,
+              "pc": "6615"
+            },
+            {
+              "seconds": 94.21889225,
+              "address": "100000",
+              "value": 0,
+              "pc": "661A"
+            }
+          ]
+        }
+      ],
+      "artifacts": {
+        "downstream.tsv": "de465d70d9601bd43c5eca982cc788e66af91fd97c2cfaea4d53e12905734c1b",
+        "duplex-events.json": "287d16f329773dd83e8302b14f65dcc4e66445046b301a4c2f2173de6d5a9b33",
+        "observer.lua": "62457e9c430a5472998c666ed737bbce06a1a97cd75bdbf12efc7487edda667d"
+      }
+    }
+  ],
+  "wrapper_sha256": "cb948a7dca5af944d0b8b19d67b21c1de2905403f1ee8efd77e41c77ff9a60c8",
+  "qualification": "Original Sampling workflow suppresses/defer normal note playback; hardware duplex capability remains unknown.",
+  "physical_aud6_headphone_observation": "User heard no tone; short unpaced capture is not a sustained listening test."
+}

@@ -1,0 +1,20 @@
+{
+  "image_sha256": "3ee55ae6a875e3d1bc102bbbad5b740f6cd10f53906b26dbd71cd83827537b2b",
+  "physical_status": "pending",
+  "private_compatibility_profile": true,
+  "authored_mixer_replacement": false,
+  "frozen_files": 287,
+  "generator_tests": 9,
+  "cpp_regression_tests": 1,
+  "native_scenarios": [
+    "pass",
+    "gb6",
+    "protected",
+    "cancel",
+    "timeout"
+  ],
+  "independent_decode_sections": 216,
+  "independent_decode_instructions": 42242,
+  "independent_sdk_bus_pcm_restoration": true,
+  "omission_controls": 3
+}

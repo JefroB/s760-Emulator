@@ -1,0 +1,223 @@
+{
+  "image_sha256": "7bb97ebbba4c8c257b569e786307b10d5a97e7f75d650a43506f134c3f320608",
+  "records": 252,
+  "verified_frozen_files": 328,
+  "all_transport_and_preservation_ok": true,
+  "changed_sector_min": 2053,
+  "changed_sector_max": 2304,
+  "baseline_span_db": [
+    0.03802547605245623,
+    0.018857496317521646
+  ],
+  "max_tail_absolute_delta_db": 0.04001562147858483,
+  "max_bit7_d4_absolute_delta_db": 0.029362027217058703,
+  "max_bit7_d16_normalized_absolute_delta_db": 0.06026967795629557,
+  "cases": [
+    {
+      "case": 1,
+      "name": "BASELINE",
+      "fundamental_delta_db_normalized": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "case": 2,
+      "name": "EQ BIT7 O1 D16",
+      "fundamental_delta_db_normalized": [
+        0.05644982229204955,
+        -0.030784468250182905
+      ]
+    },
+    {
+      "case": 3,
+      "name": "EQ BIT7 O2 D16",
+      "fundamental_delta_db_normalized": [
+        0.06026967795629557,
+        -0.05460488151896907
+      ]
+    },
+    {
+      "case": 4,
+      "name": "EQ BIT7 O3 D16",
+      "fundamental_delta_db_normalized": [
+        -0.015180727774312223,
+        -0.013088609940435978
+      ]
+    },
+    {
+      "case": 5,
+      "name": "EQ BIT7 O4 D16",
+      "fundamental_delta_db_normalized": [
+        0.035251093937970414,
+        -0.021027697592161106
+      ]
+    },
+    {
+      "case": 6,
+      "name": "EQ BIT7 O1 D4",
+      "fundamental_delta_db_normalized": [
+        0.024565426911533274,
+        -0.01796813502106209
+      ]
+    },
+    {
+      "case": 7,
+      "name": "EQ BIT7 O2 D4",
+      "fundamental_delta_db_normalized": [
+        0.008457417054768422,
+        -0.008336360053254097
+      ]
+    },
+    {
+      "case": 8,
+      "name": "EQ BIT7 O3 D4",
+      "fundamental_delta_db_normalized": [
+        0.029362027217058703,
+        -0.01704313713184315
+      ]
+    },
+    {
+      "case": 9,
+      "name": "EQ BIT7 O4 D4",
+      "fundamental_delta_db_normalized": [
+        0.00030579130379128583,
+        -0.0006120866819252083
+      ]
+    },
+    {
+      "case": 10,
+      "name": "TAIL 192 REC L",
+      "fundamental_delta_db_normalized": [
+        0.02581292962982304,
+        -0.012474753844168037
+      ]
+    },
+    {
+      "case": 11,
+      "name": "TAIL 193 REC L",
+      "fundamental_delta_db_normalized": [
+        0.04001562147858483,
+        -0.017208952524264264
+      ]
+    },
+    {
+      "case": 12,
+      "name": "TAIL 194 REC L",
+      "fundamental_delta_db_normalized": [
+        0.018141617452053768,
+        -0.009841596574481032
+      ]
+    },
+    {
+      "case": 13,
+      "name": "TAIL 195 REC L",
+      "fundamental_delta_db_normalized": [
+        0.004589478706288913,
+        -0.005778374480281165
+      ]
+    },
+    {
+      "case": 14,
+      "name": "TAIL 196 REC L",
+      "fundamental_delta_db_normalized": [
+        0.00918426657445132,
+        -0.011133967706085646
+      ]
+    },
+    {
+      "case": 15,
+      "name": "TAIL 197 REC L",
+      "fundamental_delta_db_normalized": [
+        0.005797568602140857,
+        -0.009408454250551163
+      ]
+    },
+    {
+      "case": 16,
+      "name": "TAIL 198 REC L",
+      "fundamental_delta_db_normalized": [
+        0.034292113010820205,
+        -0.02300029081757297
+      ]
+    },
+    {
+      "case": 17,
+      "name": "TAIL 199 REC L",
+      "fundamental_delta_db_normalized": [
+        0.039191336038294146,
+        -0.019615763371867958
+      ]
+    },
+    {
+      "case": 18,
+      "name": "TAIL 199 REC R",
+      "fundamental_delta_db_normalized": [
+        0.008987469784445007,
+        -0.011002460639951445
+      ]
+    },
+    {
+      "case": 19,
+      "name": "RESTORE BASE 0",
+      "fundamental_delta_db_normalized": [
+        0.007086131854168128,
+        -0.004688756238478088
+      ]
+    },
+    {
+      "case": 20,
+      "name": "RESTORE BASE 1",
+      "fundamental_delta_db_normalized": [
+        0.017654328129889624,
+        -0.014642856192190943
+      ]
+    },
+    {
+      "case": 21,
+      "name": "RESTORE BASE 2",
+      "fundamental_delta_db_normalized": [
+        0.031097655636156032,
+        -0.015517991693086913
+      ]
+    },
+    {
+      "case": 22,
+      "name": "RESTORE BASE 3",
+      "fundamental_delta_db_normalized": [
+        0.008346057165089996,
+        -0.008760231539007242
+      ]
+    },
+    {
+      "case": 23,
+      "name": "RESTORE BASE 4",
+      "fundamental_delta_db_normalized": [
+        0.03413023320932123,
+        -0.018857496317521646
+      ]
+    },
+    {
+      "case": 24,
+      "name": "RESTORE BASE 5",
+      "fundamental_delta_db_normalized": [
+        -0.003895242843135001,
+        -0.0012395369432365337
+      ]
+    },
+    {
+      "case": 25,
+      "name": "RESTORE BASE 6",
+      "fundamental_delta_db_normalized": [
+        0.032579776576876274,
+        -0.017569363703083502
+      ]
+    }
+  ],
+  "limitations": [
+    "No matched divisor16 unmodified baseline; scaling comparison is not an isolated bit7 effect.",
+    "Only settled two-tone capture tested; no exact bit7 or frame-period conclusion.",
+    "No physical low-word readback qualification.",
+    "Tail write may be overwritten before recording consumption; lack of PCM effect does not prove nonexecution."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "profile": "pinned JMD K4 allocation subset",
+  "source_sha256": "1e3e25be27366d9499927417cf9a8194cc66269bca263466ce576e26b8291618",
+  "samples": 79,
+  "allocation_bytes": 6054912,
+  "original_os_allocation_hashes_match": true,
+  "limits": "No general detection, object graph, sample metadata, writes or target SDK parser",
+  "date": "2026-10-31",
+  "task": "26.3.1",
+  "tests": {
+    "command": "python -m pytest tests/test_roland_catalog_audit.py -q --basetemp=temp/work/roland-catalog-audit-final --tb=short",
+    "passed": 9,
+    "seconds": 0.68
+  },
+  "reproduction": "python scripts/audit_roland_catalog.py --jmd sample_cds/roland/JMD_S760_Freeware_CD.iso --reference docs/condensed/validation/milestone-5-roland-scsi-load-2026-10-14.json --compare-header roms/FDD/waves760.sdk --compare-header roms/SCSI/HD40_512.img",
+  "headers": {
+    "sample_cds\\roland\\JMD_S760_Freeware_CD.iso": {
+      "bytes": 606709760,
+      "signature_at_4": true,
+      "signature_at_0": false,
+      "header_100_12f_hex": "4944303a466f726d6174746564202020d41412000a000a005d0078013202ffffffffffffffffffffffffffffffffffff",
+      "classification": "unqualified; signature alone does not select a layout"
+    },
+    "roms\\FDD\\waves760.sdk": {
+      "bytes": 737280,
+      "signature_at_4": true,
+      "signature_at_0": false,
+      "header_100_12f_hex": "000005007e25010001001600170017001700ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "classification": "unqualified; signature alone does not select a layout"
+    },
+    "roms\\SCSI\\HD40_512.img": {
+      "bytes": 10485760,
+      "signature_at_4": false,
+      "signature_at_0": true,
+      "header_100_12f_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "classification": "unqualified; signature alone does not select a layout"
+    }
+  },
+  "source_sha256_records": {
+    "scripts\\audit_roland_catalog.py": "e5b808c5232077b85bc140f88e3f95e91a25aecb55eb2035f9e7d6cf48f3d2d1",
+    "tests\\test_roland_catalog_audit.py": "d18a1ada4c5c4f1a3e4d8e9da1538d366858f4cce05c08c8393a948b8e95eb6b",
+    "docs\\condensed\\validation\\milestone-5-roland-scsi-load-2026-10-14.json": "cc1c04457d2e7072d771556daf81dca51bf12f3bce6ac93e831fe5ae23362cd7"
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "date": "2026-10-25",
+  "task": "25.1.4.10",
+  "scope": "Original OS static and read-only cold-boot native wave-memory caller context; not physical causality",
+  "inputs": {
+    "D:\\S-760\\temp\\work\\diag25-gb6-rom-check\\IC15-GB6.BIN": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+    "D:\\S-760\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+    "D:\\S-760\\mame-source\\mames760.exe": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+  },
+  "service_notes_sha256": "9657ce49efe297d04ffe0ab57ae47aab19cde3f72c7e38162c1208081b66a4a5",
+  "service_notes_pages": [
+    18,
+    19
+  ],
+  "observer": "docs\\firmware\\os\\observers\\wave-bringup-context.py",
+  "observer_sha256": "0dc9fce9dd00c3618968f37ea353cc7fa1efb3c943871a9c01bb2bf587ac4995",
+  "decoder_sha256": "5e5c95dbf46fd3f03afb78438726cf3d50f10285af6aae83cc7acb4ecb9fb6b4",
+  "spans": [
+    {
+      "name": "test-caller",
+      "fetch": "003B",
+      "start": "6F8A",
+      "end_exclusive": "6FE1",
+      "file_offset": 91018,
+      "bytes": 87,
+      "sha256": "8b2e17b492c6138886e8fcd81d237bc5a5422522e6457ef144669d705dacbc18"
+    },
+    {
+      "name": "configuration-probes",
+      "fetch": "003B",
+      "start": "6FE1",
+      "end_exclusive": "71FE",
+      "file_offset": 91105,
+      "bytes": 541,
+      "sha256": "37b589ddd543db625b78624dc4cbbb2d9520faa4d598954316cf7360767c2cf1"
+    },
+    {
+      "name": "resume-ras",
+      "fetch": "0000",
+      "start": "C8FC",
+      "end_exclusive": "C909",
+      "file_offset": 20732,
+      "bytes": 13,
+      "sha256": "6bb03298bb3c74969c64fa584b29207422da84b1ca67e4a7c18754f582c31769"
+    },
+    {
+      "name": "word-pio",
+      "fetch": "000F",
+      "start": "3C78",
+      "end_exclusive": "3CD2",
+      "file_offset": 49272,
+      "bytes": 90,
+      "sha256": "3ed08fc917bdb9c98d661d9c0bfaa7a3e566bd06d9daf4dcd440fa53b3b38423"
+    },
+    {
+      "name": "wave-init",
+      "fetch": "001F",
+      "start": "5150",
+      "end_exclusive": "523C",
+      "file_offset": 54608,
+      "bytes": 236,
+      "sha256": "78a1ffb6d0c8e9e36e5c9cc077726f935b9870ea436adda7006ec7f65055eeab"
+    }
+  ],
+  "observation": {
+    "time": 44.983333333,
+    "total": 338030,
+    "counts": {
+      "W:001F:5210:C01A:FFFF": 64,
+      "W:001F:51BF:C014:FFFF": 64,
+      "W:0780:3CA9:C002:FFFF": 1,
+      "W:0780:3C9F:C006:FFFF": 1,
+      "R:000F:3CCE:C000:00FF": 51900,
+      "W:000F:3C87:C00C:FFFF": 25940,
+      "W:001F:5193:C014:FFFF": 64,
+      "W:000F:3CC9:C008:FFFF": 51900,
+      "R:000F:3CA1:C000:00FF": 25940,
+      "W:001F:5155:C000:FFFF": 2,
+      "R:000F:3C9C:C00A:FFFF": 25940,
+      "W:001F:5176:C01C:FFFF": 2,
+      "W:001F:51CF:C014:FFFF": 64,
+      "W:001F:51B1:C014:FFFF": 64,
+      "W:001F:523B:C006:FFFF": 2,
+      "W:000F:3C82:C00E:FFFF": 25940,
+      "W:001F:5204:C012:FFFF": 64,
+      "W:0000:C90F:C002:FFFF": 1,
+      "R:001F:522C:C016:FFFF": 2,
+      "W:001F:51F9:C010:FFFF": 64,
+      "R:000F:3CA9:C00A:FFFF": 25940,
+      "W:001F:517F:C01E:FFFF": 2,
+      "R:0780:3CB8:C016:FFFF": 1,
+      "W:001F:5168:C004:FFFF": 2,
+      "W:001F:516D:C016:FFFF": 2,
+      "W:001F:51ED:C014:FFFF": 64,
+      "W:001F:515A:C002:FFFF": 2,
+      "W:0780:3CA4:C000:FFFF": 1,
+      "W:001F:51DB:C014:FFFF": 64,
+      "W:001F:51A1:C014:FFFF": 64,
+      "W:001F:4027:C002:FFFF": 1,
+      "W:001F:4022:C000:FFFF": 1,
+      "W:0000:C914:C000:FFFF": 1,
+      "W:001F:521C:C01A:FFFF": 64,
+      "W:001F:5163:C006:FFFF": 2,
+      "W:000F:3CAF:C00E:FFFF": 51900,
+      "W:000F:3CB4:C00C:FFFF": 51900
+    }
+  },
+  "memory_context_counts": {
+    "W:000F:3CC9:C008:E5": 2048,
+    "R:000F:3C9C:C00A:D5": 23892,
+    "R:000F:3C9C:C00A:E5": 1024,
+    "W:000F:3CC9:C008:C5": 2048,
+    "R:000F:3C9C:C00A:C5": 1024,
+    "W:000F:3CC9:C008:D5": 47804,
+    "R:000F:3CA9:C00A:D5": 23892,
+    "R:000F:3CA9:C00A:E5": 1024,
+    "R:000F:3CA9:C00A:C5": 1024
+  },
+  "first_three_actual_reads": [
+    "5555",
+    "AAAA",
+    "0000"
+  ],
+  "first_read_return": "003B:70B3",
+  "first_read_selectors": "000F,003B,0166,0000,0204,02DB,0299,0400",
+  "first_read_sp": "1110",
+  "first_read_psw": "5220",
+  "gate_timeline": {
+    "boot": "D9",
+    "before_test": "DD",
+    "test_acquire": "D5",
+    "configuration_modes": [
+      "D5",
+      "E5",
+      "C5"
+    ],
+    "selected_after_probe": "D5",
+    "resume": "DD"
+  },
+  "previous_v6": {
+    "image_sha256": "620e4993156823d0199a4e49fc82b6e1308e23d3e50080cce4617eda3c8f039f",
+    "word_context": {
+      "transactions": 320,
+      "selector_writes_inside": 0,
+      "ras_high": 320,
+      "gate_values": {
+        "D9": 320
+      }
+    }
+  },
+  "raw_output_hashes": {
+    "counts.json": "d43b2a2857f047a77044c90a349209d274552de1e075c8e653e15655bcdcc129",
+    "transactions.tsv": "e9be0ff471acde796ac27379832e4d7700562cbdb5d0f8025db766a20e0886b0",
+    "gate.tsv": "ebf8a513ea6e9a770076f782e7abf348d4e2e0e3a15391875ed4155be70199ae",
+    "memory-context.json": "c16f9bbaf83fa62c6eb3d4e63d801059ed7a0316e0566b3a2e60719422940b33",
+    "wave-callers.log": "e5984af0064cff507ed5b6375476b80c51526f8e9348bc35d3294d285ade7ebf",
+    "final-context.json": "761d26af82e5540177eb468ce3caed97cd0ea05ed9244bfbff95eab3caf418c2"
+  },
+  "limits": [
+    "Program-space reads of internal CPU registers in the preliminary capture were invalid; final capture uses exposed CPU SP/PSW and omits those invalid fields.",
+    "All port operations counted to 44.983333333 emulated seconds; at most32 transaction samples per origin, no global event cutoff.",
+    "Original OS remains immutable and reaches its main screen. No guest memory/register writes, injected IRQs or altered PC.",
+    "PA3 RAS_CNT wiring plus original clear-before-test behavior does not prove the physical cause of V6 failure.",
+    "Bits4/5 are tested by original firmware; inherited bit4 already matches its first configuration, so new candidate preserves those bits.",
+    "Native m_ga_ctrl stores bit3 but native_wave_r/w do not model that signal. Model passes alone are insufficient."
+  ]
+}

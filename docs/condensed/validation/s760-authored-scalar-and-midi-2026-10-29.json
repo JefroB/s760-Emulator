@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-29",
+  "scope": "authored scalar startup and explicit MIDI readiness; private mixer retained",
+  "checks": {
+    "generator2": {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "4edff2379b5e562f033824ebf54a7e058a500b7b810a6596b79fd5ee3d23b87d"
+    },
+    "native": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "9c0afe996764a28a42d45725cc91dca264bc58e0b395e56120eeb8b7b82d937b"
+    },
+    "midi": {
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_sha256": "ec2caa5448d3f6205c7bd291bcdf63ef5327ee48fcdbe1c73f1d65608db6b16d"
+    }
+  },
+  "source_sha256": {
+    "compiler/bsp/audio_global.c": "a5bd656a35faaa013453dcd469beca4524f3bd0adb30f054e82c06c5be294aed",
+    "compiler/s760_private_audio_profile.py": "b109d31f452c400bbbc426637946a41ce4c51b605d1b75bec224c318def25ab0",
+    "compiler/diagnostic/integrated/application.c": "dc24dda3dc312fa4ad8dedcb30a591f5cca8a0d9033d1fc06fbf0cea47a8f6ec",
+    "compiler/targets/s760/integrated-observer.lua": "ad4e823fedc1e996bb4494a65e38361fd2c0a33ec3192b043c16b79c8814d0bc"
+  },
+  "physical_audio_profile_replacement": false,
+  "total_passed": 45
+}

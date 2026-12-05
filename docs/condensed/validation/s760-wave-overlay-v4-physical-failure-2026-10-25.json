@@ -1,0 +1,64 @@
+{
+  "date": "2026-10-25",
+  "scope": "Physical V4 detailed data failure; no overlay success",
+  "pristine_sha256": "de529b49976de7b019abfbf968b6e67b218cfa5c35490f736adc2f8703373c83",
+  "returned_sha256": "41abb0d71628c98422219c78fb10dfdf2bf278fefaf088e5938198c9fd4a6a98",
+  "photos": {
+    "IMG_0735.jpeg": "c76f6417770065b504b6c46c23514e1485c77d2eec43f9c163267067bf430e77",
+    "IMG_0736.jpeg": "e8166c3be21a2488c5bba5ec6ca72f8fd9f63ea74f83ae432059324a944c9eae"
+  },
+  "result": {
+    "error": 40,
+    "calls": 0,
+    "restored": false,
+    "routine_bytes": 46,
+    "execution_address": 14756,
+    "wave_word_address": 4096,
+    "saved_checksum": 0,
+    "restored_checksum": 0,
+    "returned_values": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "failed_stage": 3,
+    "snapshot_valid": true,
+    "mismatch_count": 46,
+    "first_mismatch_index": 7,
+    "expected_word": 65535,
+    "actual_word": 0
+  },
+  "snapshot_hashes": {
+    "initial_words": "1230c0bfdbcff4a77855fd8b649678a48ad4aff93a9939bf8f2469716ff8bbab",
+    "expected_words": "cbd40c11f45c93ac20ab8c281e6ce8e4dd767812b3363c3d63ce6ee8946c7735",
+    "readback_words": "3a7fe90067c0a98970e731a674cbbe90eabf4fb437cfd481696388af7fea4735"
+  },
+  "pattern_summary": {
+    "initial_nonzero_values": [
+      65535
+    ],
+    "initial_nonzero_word_indices": [
+      7,
+      42
+    ],
+    "readback_nonzero_word_indices": [
+      17,
+      52
+    ],
+    "same_length_nonzero_runs": 36,
+    "exact_cyclic_shift_words": 10,
+    "authored_program_words_observed": false
+  },
+  "changed_sectors": [
+    2053,
+    2054
+  ],
+  "non_log_bytes_unchanged": true,
+  "limits": [
+    "Cyclic match in this64-word capture is not proof of a circular FIFO or fixed read latency.",
+    "No code calls; full readback compare fails and restoration is not confirmed.",
+    "Both16-bit checksums are zero despite different data; full byte comparisons prevent false pass.",
+    "Raw user snapshots remain in private extraction, not promoted as firmware/sample content."
+  ]
+}

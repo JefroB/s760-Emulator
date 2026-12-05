@@ -1,0 +1,40 @@
+{
+  "original_os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "trace_sha256": "f866ae95be442dffa244dafaf0e72d6f034999ec0ab7b00b6e49580ebaac9313",
+  "instructions": [
+    {
+      "pc": 39645,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc604, TABLE[RW60]"
+    },
+    {
+      "pc": 39650,
+      "mnemonic": "LD",
+      "operands": "RW5C, #0x1fff"
+    },
+    {
+      "pc": 39654,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 39655,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 39656,
+      "mnemonic": "ST",
+      "operands": "RW5C, 0xc01a, TABLE[ZR]"
+    },
+    {
+      "pc": 39661,
+      "mnemonic": "RET",
+      "operands": ""
+    }
+  ],
+  "slot": 4,
+  "auxiliary_index": 2,
+  "value": 8191,
+  "physical_cause_proven": false
+}

@@ -1,0 +1,12 @@
+{
+  "build_id": "5fca28affb48ec17340c254921379615",
+  "image_sha256": "1cf7d7dbae5c320308459f739977131352845a1fe5a235e995e0ae580774f23d",
+  "native_records": 252,
+  "actual_uploaded_stimuli_checked": 25,
+  "old_num1_stimulus_rejected": true,
+  "bus_cases_checked": 25,
+  "cancel": 98,
+  "protected": 99,
+  "physical_status": "pending",
+  "bug": "BUG-301"
+}

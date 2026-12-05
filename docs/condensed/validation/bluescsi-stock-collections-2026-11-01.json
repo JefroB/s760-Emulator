@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-01",
+  "task": "26.1.1",
+  "image": "compiler\\dist\\s760-collections-stock-20261101\\S760COL3.IMG",
+  "sha256": "a14d54bdf0ea3954a02765656b881ed55eafd66faba18e343bdd6db08af59d62",
+  "build_id": "db9b68298112e595e38f1cb1f4ec945b",
+  "profile": "official-api0-CD1-CD6-v1",
+  "validation": {
+    "host_stock_and_private_regressions": "13 passed in 63.37s",
+    "extended_vendor_identity_controls": "4 passed in 9.44s",
+    "native_stock_directory_and_build": "2 passed in 45.18s",
+    "final_campaign": "4 passed in 81.35s",
+    "campaign_cases": [
+      "pass",
+      "wrong-fixture",
+      "missing-scratch",
+      "cancel"
+    ],
+    "success_writes": "two writes, target 1, scratch A index 1, LBA 3; write and restoration",
+    "other_case_writes": 0,
+    "fixture_bytes_unchanged": true
+  },
+  "limits": [
+    "Six-target campaign uses synthetic custom-directory model; separate stock test uses actual CD1/CD4 and official replies.",
+    "Physical acceptance pending.",
+    "C7/C8 and parent contracts remain open."
+  ],
+  "raw": "temp/work/collections-stock-campaign-final-20261101"
+}

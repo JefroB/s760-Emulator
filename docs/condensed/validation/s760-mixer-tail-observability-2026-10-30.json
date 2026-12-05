@@ -1,0 +1,164 @@
+{
+  "probes": [
+    {
+      "case": 9,
+      "slot": 192,
+      "destination": 31,
+      "consumer": 30,
+      "intervening_overwrites": [],
+      "capture_difference_rms": {
+        "192": [
+          0.0,
+          0.0
+        ],
+        "200": [
+          0.17677116598559212,
+          0.0
+        ]
+      }
+    },
+    {
+      "case": 10,
+      "slot": 193,
+      "destination": 31,
+      "consumer": 30,
+      "intervening_overwrites": [],
+      "capture_difference_rms": {
+        "192": [
+          0.0,
+          0.0
+        ],
+        "200": [
+          0.17677116598559212,
+          0.0
+        ]
+      }
+    },
+    {
+      "case": 11,
+      "slot": 194,
+      "destination": 31,
+      "consumer": 30,
+      "intervening_overwrites": [],
+      "capture_difference_rms": {
+        "192": [
+          0.0,
+          0.0
+        ],
+        "200": [
+          0.17677116598559212,
+          0.0
+        ]
+      }
+    },
+    {
+      "case": 12,
+      "slot": 195,
+      "destination": 31,
+      "consumer": 30,
+      "intervening_overwrites": [],
+      "capture_difference_rms": {
+        "192": [
+          0.0,
+          0.0
+        ],
+        "200": [
+          0.17677116598559212,
+          0.0
+        ]
+      }
+    },
+    {
+      "case": 13,
+      "slot": 196,
+      "destination": 31,
+      "consumer": 30,
+      "intervening_overwrites": [],
+      "capture_difference_rms": {
+        "192": [
+          0.0,
+          0.0
+        ],
+        "200": [
+          0.17677116598559212,
+          0.0
+        ]
+      }
+    },
+    {
+      "case": 14,
+      "slot": 197,
+      "destination": 31,
+      "consumer": 30,
+      "intervening_overwrites": [],
+      "capture_difference_rms": {
+        "192": [
+          0.0,
+          0.0
+        ],
+        "200": [
+          0.17677116598559212,
+          0.0
+        ]
+      }
+    },
+    {
+      "case": 15,
+      "slot": 198,
+      "destination": 31,
+      "consumer": 30,
+      "intervening_overwrites": [],
+      "capture_difference_rms": {
+        "192": [
+          0.0,
+          0.0
+        ],
+        "200": [
+          0.17677116598559212,
+          0.0
+        ]
+      }
+    },
+    {
+      "case": 16,
+      "slot": 199,
+      "destination": 31,
+      "consumer": 30,
+      "intervening_overwrites": [],
+      "capture_difference_rms": {
+        "192": [
+          0.0,
+          0.0
+        ],
+        "200": [
+          0.17677116598559212,
+          0.0
+        ]
+      }
+    },
+    {
+      "case": 17,
+      "slot": 199,
+      "destination": 32,
+      "consumer": 94,
+      "intervening_overwrites": [],
+      "capture_difference_rms": {
+        "192": [
+          0.0,
+          0.0
+        ],
+        "200": [
+          0.0,
+          0.17677116598559212
+        ]
+      }
+    }
+  ],
+  "hardware_period_qualified": false,
+  "assumptions": [
+    "candidate operand/store timing",
+    "recording observations at slots33 and97",
+    "explicit synthetic serial ingress; parallel bus zero",
+    "unbounded floating arithmetic; no silicon precision claim"
+  ]
+}

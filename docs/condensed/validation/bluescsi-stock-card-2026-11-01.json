@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-01",
+  "task": "26.1.1",
+  "drive": "L:",
+  "folders_already_CD1_through_CD6": true,
+  "initial_images_verified": 6,
+  "backup": "L:/bluescsi-before-stock-20261101.ini.bak",
+  "mutations": [
+    "bluescsi.ini only"
+  ],
+  "firmware_from_prior_startup_log": "2026.08.17-rel Pico2/W",
+  "hashes": [
+    {
+      "Path": "L:\\bluescsi.ini",
+      "Hash": "12C05AA12D27BEF85F2E36F49872F13EDBBCF5B9902529D2AF9F38D10F56C8E3"
+    },
+    {
+      "Path": "L:\\CD1\\A.img",
+      "Hash": "4D083586FA4F5F3C8B225C0BF36651F6DEA7BAE852EFFFEAA0B1547D5870877F"
+    },
+    {
+      "Path": "L:\\CD1\\B.img",
+      "Hash": "9BC4499B65A13879CD776FD9391BC5D2D8C8707361F82893423CB2943424AA22"
+    }
+  ],
+  "scratch_A_B_match_original": true,
+  "stock_diagnostic_ready": false,
+  "hardware_acceptance": "pending"
+}

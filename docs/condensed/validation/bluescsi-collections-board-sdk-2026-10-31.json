@@ -1,0 +1,75 @@
+{
+  "date": "2026-10-31",
+  "task": "26.1.1",
+  "status": "board compilation and SDK capability probe verified; collection workflow and physical acceptance pending",
+  "board": {
+    "target": "Pico_2_DaynaPORT",
+    "board": "pico2_w",
+    "basis": "Prior physical log identifies Pico2/W; this is a build candidate, not a flashed-board claim."
+  },
+  "sources": {
+    "bluescsi": "5e64e3b4a09088c67a2a6728385600ea67ddbe0d",
+    "pico_sdk": "172e68dc3893eab515b08751d2a701c58d7cadb0",
+    "picotool": "a7eb3988f0645239185fadb4e25d8279478c2dbb",
+    "sdfat": "688c9e17e80214bf55d52bf33bfcb52d75d833a9",
+    "patch_sha256": "901afa7e838e5ea401be2cdd31c6afb8e8ad0b328311feebbef010f54a593708"
+  },
+  "toolchain": {
+    "name": "Arm GNU 14.3.Rel1, compiler 14.3.1",
+    "archive_sha256": "864c0c8815857d68a1bbba2e5e2782255bb922845c71c97636004a3d74f60986",
+    "url": "https://armkeil.blob.core.windows.net/developer/Files/downloads/gnu/14.3.rel1/binrel/arm-gnu-toolchain-14.3.rel1-mingw-w64-x86_64-arm-none-eabi.zip",
+    "cmake": "4.0",
+    "host_tools": "MSVC 19.43; embedded debug information for host tools"
+  },
+  "artifacts": {
+    "BlueSCSI_Pico_2_DaynaPORT.uf2": {
+      "bytes": 1395200,
+      "sha256": "dcac7c4f1531056f96ee9dbb2cf2dc9c47e24f30b70689aefdfae83609fcb12c"
+    },
+    "BlueSCSI_Pico_2_DaynaPORT.elf": {
+      "bytes": 8130192,
+      "sha256": "9f0aeef9a607407e527895bf93ffcf5da2b5cfc3ddeaf18c0e2eeb17e822120b"
+    }
+  },
+  "sdk": {
+    "api": "s760_scsi_collections_probe",
+    "command": "D9 01 00 00 00 00 00 00 08 00",
+    "acceptance": "Toolbox API0, byte1 bit8, S7CD, contract1.0; transport errors propagated",
+    "source_sha256": "59d748c4d076d5c82fdb0a63b19a9bd755bd9414687e87d01ff02c8f4ad9c560",
+    "header_sha256": "a332146b4793511518ac7f1bf083631967304f1a5229d2e02a427221a3a62fb9",
+    "test_sha256": "b5e13217655c192bf9a7dc25c5747fa669a06be622796243f3529e756d4e31c4"
+  },
+  "verification": {
+    "command": "python -m pytest tests/toolchain/test_collection_probe.py tests/toolchain/test_scsi_handshake.py -q --basetemp=temp/work/collection-probe-final2-20261031 --tb=short",
+    "passed": 10,
+    "skipped": 0,
+    "seconds": 44.04,
+    "scope": [
+      "Host probe checks exact command, all identity bytes, invalid input and transport errors",
+      "C BSP and C++ client compile at O0/O2",
+      "Native ordinary-disk short reply is rejected; subsequent block read succeeds; exported disk bytes unchanged",
+      "Delayed SPC protocol negative controls remain passing"
+    ],
+    "prior_attempts": [
+      "Native expectation corrected from CHECK CONDITION to observed SHORT, consistent with freestanding fixture unknown-command path",
+      "Export assertion required explicit observer export and target0; no product behavior changed to pass"
+    ]
+  },
+  "build": {
+    "exit_code": 0,
+    "warnings": 30,
+    "warnings_scope": "upstream code/dependencies; not a warning-free build",
+    "log_sha256": "eea4c039f2c693b617805c6f738c84f1c90952c13f7d1c8a01bf0df01358f5f1",
+    "environment_repairs": [
+      "Explicit host MSVC compiler/linker instead of legacy FPC GCC on PATH",
+      "Embedded host debug information avoids sandbox PDB failure",
+      "Escalated local build for Git MSYS named-object permissions; no flash"
+    ]
+  },
+  "pending": [
+    "SDK count/list/select and media-generation ownership",
+    "Failed-switch recovery and stale-handle tests",
+    "Finite physical six-collection qualification",
+    "Explicit approval before flashing or SD migration"
+  ]
+}

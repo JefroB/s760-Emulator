@@ -1,0 +1,11 @@
+--- upstream/fp_extend_impl.inc
++++ s760/fp_extend_impl.inc
+@@ -70,6 +70,8 @@
+     // a is NaN or infinity.
+     dstExp = dstInfExp;
+     dstSigFrac = (dst_rep_t)srcSigFrac << (dstSigFracBits - srcSigFracBits);
++    // S-760 fixed environment quiets signaling NaNs on format conversion.
++    if (srcSigFrac) dstSigFrac |= DST_REP_C(1) << (dstSigFracBits - 1);
+   }
+ 
+   else if (srcSigFrac) {

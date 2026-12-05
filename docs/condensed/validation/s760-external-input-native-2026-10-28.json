@@ -1,0 +1,22 @@
+{
+  "image_sha256": "9e1e7edc53b0d52b5bb15b161763c48f7d42e3dadf68db68e64f8d93b7851c64",
+  "physical_status": "pending",
+  "private_compatibility_profile": true,
+  "native_adc_injected": true,
+  "capture_only": true,
+  "rounds": [
+    "quiet",
+    "left",
+    "right"
+  ],
+  "tests": 16,
+  "native_workflows": 6,
+  "frozen_hashes_verified": 300,
+  "decode_sections": 212,
+  "decode_instructions": 42048,
+  "omission_controls": 3,
+  "limits": [
+    "RS-09 source does not qualify exact PCM or calibrated clock",
+    "Simultaneous duplex remains open"
+  ]
+}

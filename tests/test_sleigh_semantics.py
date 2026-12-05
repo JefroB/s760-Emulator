@@ -5,7 +5,7 @@ pypcode = pytest.importorskip('pypcode')
 
 
 def test_bug086_instruction_lengths():
-    """Intel 80C196KB Table 3-2B: SKIP is 2 bytes (0x00 <byte>), IDLPD is 1 byte (0xF6)."""
+    """SKIP and keyed IDLPD are two bytes (Intel 1991 Handbook, 3-20)."""
     ctx = pypcode.Context('MCS96:LE:16:default')
 
     # Test SKIP (0x00 0x12) -> length 2
@@ -14,24 +14,36 @@ def test_bug086_instruction_lengths():
     assert d_skip.instructions[0].mnem.upper() == 'SKIP'
     assert d_skip.instructions[0].length == 2
 
-    # Test IDLPD (0xF6 0x00) -> first instruction is 1 byte
+    # An invalid key is still an operand, not the following instruction.
     d_idlpd = ctx.disassemble(bytes.fromhex('f600'), base_address=0x4000, max_instructions=1)
     assert len(d_idlpd.instructions) == 1
     assert d_idlpd.instructions[0].mnem.upper() == 'IDLPD'
-    assert d_idlpd.instructions[0].length == 1
+    assert d_idlpd.instructions[0].length == 2
+
+
+@pytest.mark.parametrize('key', range(256))
+def test_idlpd_key_consumed_before_next_instruction(key):
+    ctx = pypcode.Context('MCS96:LE:16:default')
+    rows = ctx.disassemble(bytes([0xf6, key, 0xf0]), base_address=0x4000).instructions
+    assert [(r.mnem.upper(), r.length, r.addr.offset) for r in rows] == [
+        ('IDLPD', 2, 0x4000), ('RET', 1, 0x4002)]
+    # The lifter must pass the key through to the CPU-mode operation.
+    ops = ctx.translate(bytes([0xf6, key]), base_address=0x4000).ops
+    mode_op = next(op for op in ops if op.opcode == pypcode.OpCode.CALLOTHER)
+    assert len(mode_op.inputs) == 2 and mode_op.inputs[1].offset == key
 
 
 def test_bug084_pusha_popa_lifting_semantics():
     """Intel 80C196KB User's Guide (270651-003):
 
     PUSHA:
-      (SP) <- (SP) - 2; ((SP)) <- INT_MASK, PSW
+      (SP) <- (SP) - 2; ((SP)) <- PSW(high), INT_MASK(low)
       (SP) <- (SP) - 2; ((SP)) <- INT_MASK1, WSR
-      PSW <- 0; INT_MASK1 <- 0
+      PSW <- 0; INT_MASK <- 0; INT_MASK1 <- 0
 
     POPA:
       WSR <- ((SP)); INT_MASK1 <- ((SP) + 1); (SP) <- (SP) + 2
-      PSW <- ((SP)); INT_MASK <- ((SP) + 1); (SP) <- (SP) + 2
+      INT_MASK <- ((SP)); PSW <- ((SP) + 1); (SP) <- (SP) + 2
     """
     ctx = pypcode.Context('MCS96:LE:16:default')
 
@@ -40,7 +52,7 @@ def test_bug084_pusha_popa_lifting_semantics():
     pusha_ops = [str(op) for op in tr_pusha.ops]
 
     # Verify flags word pushed first, then extension word pushed second
-    # Flags word: RAM[8] (INT_MASK) in high byte, PSW in low byte
+    # Flags word: PSW condition byte high, RAM[8] (INT_MASK) low
     # Extension word: RAM[13] (INT_MASK1) in high byte, RAM[14] (WSR) in low byte
     has_flags_push = any('RAM[8:1]' in op for op in pusha_ops)
     has_ext_push = any('RAM[13:1]' in op and 'RAM[14:1]' not in op for op in pusha_ops)

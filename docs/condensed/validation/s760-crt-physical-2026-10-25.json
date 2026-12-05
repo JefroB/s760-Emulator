@@ -1,0 +1,243 @@
+{
+  "date": "2026-10-25",
+  "evidence_layer": "Physical CRT photographs, operator observations and returned checksummed journal",
+  "configuration": "Physical S-760, reported GB-6-selectable IC15, Gotek, S-video converter to HDMI; converter model unknown",
+  "returned_sha256": "caa0d06ca12d4f9b5ec229db8c4cc2fe937274b8da1ac6b903837cb25f55ba72",
+  "original_sha256": "d9aed65342324b64c19a898875a00662cce07e4866bf14266da7dda3bbdb7aec",
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064
+  ],
+  "all_non_log_bytes_identical": true,
+  "photos": [
+    {
+      "filename": "IMG_0724.jpeg",
+      "sha256": "275ad3e8351bb0ae9da2a58b512a3845f52a1e15b273bedac9f664f1222e6e5d",
+      "content": "baseline geometry/text/border"
+    },
+    {
+      "filename": "IMG_0725.jpeg",
+      "sha256": "8eb98ebbaa555571733ba5d2598939573402417c67903965324fddf1984c8d50",
+      "content": "baseline fine-detail page"
+    },
+    {
+      "filename": "IMG_0726.jpeg",
+      "sha256": "0173613a33a6283c7eefd097e784c22199dc6fbbeb494596cf0ef1cc8c429f20",
+      "content": "experimental640x200 output"
+    }
+  ],
+  "operator_reports": {
+    "colour_bars": "looked good; not photographed",
+    "dialogs": "Select/Confirm appeared on both CRT and LCD",
+    "performance": "drawing these screens was very slow"
+  },
+  "extraction": {
+    "format_version": 1,
+    "image_sha256": "caa0d06ca12d4f9b5ec229db8c4cc2fe937274b8da1ac6b903837cb25f55ba72",
+    "build_id": "fd495e8109a79fa1b4aafd92cc7fe824",
+    "program_sha256": "791c27c0192af9f942d87c67c324c9fe5d2c3df19e6d0294660f31ddea76a485",
+    "valid": true,
+    "records": [
+      {
+        "sector": 2053,
+        "sequence": 1,
+        "run": 1,
+        "test": 90,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2054,
+        "sequence": 2,
+        "run": 1,
+        "test": 90,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 1,
+        "payload_hex": "010000000400000000000000"
+      },
+      {
+        "sector": 2055,
+        "sequence": 3,
+        "run": 1,
+        "test": 91,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2056,
+        "sequence": 4,
+        "run": 1,
+        "test": 91,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 1,
+        "payload_hex": "020000000400000000000000"
+      },
+      {
+        "sector": 2057,
+        "sequence": 5,
+        "run": 1,
+        "test": 92,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2058,
+        "sequence": 6,
+        "run": 1,
+        "test": 92,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 4,
+        "payload_hex": "030000000400000000000000"
+      },
+      {
+        "sector": 2059,
+        "sequence": 7,
+        "run": 1,
+        "test": 92,
+        "attempt": 2,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2060,
+        "sequence": 8,
+        "run": 1,
+        "test": 92,
+        "attempt": 2,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 1,
+        "payload_hex": "030000000400000000000000"
+      },
+      {
+        "sector": 2061,
+        "sequence": 9,
+        "run": 1,
+        "test": 93,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2062,
+        "sequence": 10,
+        "run": 1,
+        "test": 93,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 1,
+        "payload_hex": "040000000400000000000000"
+      },
+      {
+        "sector": 2063,
+        "sequence": 11,
+        "run": 1,
+        "test": 94,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2064,
+        "sequence": 12,
+        "run": 1,
+        "test": 94,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 0,
+        "operator": 1,
+        "payload_hex": "01000000fc007e00"
+      }
+    ],
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 90,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 1,
+        "test": 91,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 1,
+        "test": 92,
+        "attempt": 1,
+        "status": "retry"
+      },
+      {
+        "run": 1,
+        "test": 92,
+        "attempt": 2,
+        "status": "pass"
+      },
+      {
+        "run": 1,
+        "test": 93,
+        "attempt": 1,
+        "status": "pass"
+      },
+      {
+        "run": 1,
+        "test": 94,
+        "attempt": 1,
+        "status": "pass"
+      }
+    ],
+    "free_sectors": 783,
+    "appendable": true
+  },
+  "interpretation": {
+    "baseline": "All four transfer/readback cases pass; operator passes with a retained Retry on geometry. Pictures confirm text/border, checker/cross and baseline fine-detail layout.",
+    "experimental": "Test94 tried modeFC->7E, no recorded draw/restore error, operator Pass; photo shows full framed higher-mode comparison with fine left detail strongly attenuated relative to coarser right.",
+    "resolution_limit": "Supports bounded operation of the programmed640x200 candidate on this path; does not establish lossless end-to-end640-dot visibility or isolate converter, S-video, camera and display filtering.",
+    "restoration": "Record completion requires attempted normal-mode restoration and successful baseline redraw; no separate post-restoration photograph."
+  },
+  "acceptance": {
+    "baseline_task": "25.2.5 PASS with operator colour/dialog evidence distinguished from photos",
+    "experimental_task": "25.2.6 bounded evaluation complete; sharpness/model limits retained"
+  },
+  "limits": [
+    "Colour bars and CRT dialog have operator confirmation rather than new photographs.",
+    "Fine-detail attenuation cause not isolated; no RGB comparison or converter bandwidth measurement.",
+    "No full native higher-mode rendering qualification; BUG-269 remains open.",
+    "No claim that a single change isolated the old physical rectangle cause.",
+    "New slow-drawing performance report is a separate optimization/benchmark task."
+  ]
+}

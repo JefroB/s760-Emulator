@@ -1,0 +1,177 @@
+{
+  "original_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "physical_return_sha256": "32e8fa8bc95a9dc913a16dcf5f87a50a8dc483e8ae7376418cdde1870ac8d1e7",
+  "physical_summary_sha256": "c609be07147df29ed9e1a9f7627be2a41af3cf0493c19b04d7754ddebc0b28af",
+  "original_coefficients_matched": 130,
+  "formula": "q(i)=round(2047/63 * round(63*cos((i+1)*pi/130))); L=q(p+32), R=q(32-p)",
+  "max_nonzero_residual_db": 0.030951524542983718,
+  "max_muted_ratio": 0.0016064481802388587,
+  "comparisons": [
+    {
+      "position": -32,
+      "side": 0,
+      "tone": 0,
+      "expected_ratio": 1.0,
+      "observed_ratio": 1.0,
+      "residual_db": 0.0
+    },
+    {
+      "position": -32,
+      "side": 0,
+      "tone": 1,
+      "expected_ratio": 1.0,
+      "observed_ratio": 1.0,
+      "residual_db": 0.0
+    },
+    {
+      "position": -32,
+      "side": 1,
+      "tone": 0,
+      "expected_ratio": 0.0,
+      "observed_ratio": 0.0006980491413326896,
+      "residual_db": null
+    },
+    {
+      "position": -32,
+      "side": 1,
+      "tone": 1,
+      "expected_ratio": 0.0,
+      "observed_ratio": 0.00032022629672190796,
+      "residual_db": null
+    },
+    {
+      "position": -16,
+      "side": 0,
+      "tone": 0,
+      "expected_ratio": 0.9208597948216902,
+      "observed_ratio": 0.9204957772398024,
+      "residual_db": -0.0034342270789588856
+    },
+    {
+      "position": -16,
+      "side": 0,
+      "tone": 1,
+      "expected_ratio": 0.9208597948216902,
+      "observed_ratio": 0.9202424236058903,
+      "residual_db": -0.0058252262079472135
+    },
+    {
+      "position": -16,
+      "side": 1,
+      "tone": 0,
+      "expected_ratio": 0.38104543234000976,
+      "observed_ratio": 0.38139594171735997,
+      "residual_db": 0.007986151032296246
+    },
+    {
+      "position": -16,
+      "side": 1,
+      "tone": 1,
+      "expected_ratio": 0.38104543234000976,
+      "observed_ratio": 0.3809769132227402,
+      "residual_db": -0.0015620263520373945
+    },
+    {
+      "position": 0,
+      "side": 0,
+      "tone": 0,
+      "expected_ratio": 0.6985832926233513,
+      "observed_ratio": 0.6985357876538517,
+      "residual_db": -0.0005906768124730444
+    },
+    {
+      "position": 0,
+      "side": 0,
+      "tone": 1,
+      "expected_ratio": 0.6985832926233513,
+      "observed_ratio": 0.6988059944240071,
+      "residual_db": 0.0027685388703096595
+    },
+    {
+      "position": 0,
+      "side": 1,
+      "tone": 0,
+      "expected_ratio": 0.6985832926233513,
+      "observed_ratio": 0.6984151227525527,
+      "residual_db": -0.0020912048706466383
+    },
+    {
+      "position": 0,
+      "side": 1,
+      "tone": 1,
+      "expected_ratio": 0.6985832926233513,
+      "observed_ratio": 0.6989437882336871,
+      "residual_db": 0.00448109406783514
+    },
+    {
+      "position": 16,
+      "side": 0,
+      "tone": 0,
+      "expected_ratio": 0.38104543234000976,
+      "observed_ratio": 0.3824056816565707,
+      "residual_db": 0.030951524542983718
+    },
+    {
+      "position": 16,
+      "side": 0,
+      "tone": 1,
+      "expected_ratio": 0.38104543234000976,
+      "observed_ratio": 0.38122595057281533,
+      "residual_db": 0.00411391930030805
+    },
+    {
+      "position": 16,
+      "side": 1,
+      "tone": 0,
+      "expected_ratio": 0.9208597948216902,
+      "observed_ratio": 0.9208493925527466,
+      "residual_db": -9.811859619384287e-05
+    },
+    {
+      "position": 16,
+      "side": 1,
+      "tone": 1,
+      "expected_ratio": 0.9208597948216902,
+      "observed_ratio": 0.9208922801898668,
+      "residual_db": 0.0003064085841858363
+    },
+    {
+      "position": 32,
+      "side": 0,
+      "tone": 0,
+      "expected_ratio": 0.0,
+      "observed_ratio": 0.0016064481802388587,
+      "residual_db": null
+    },
+    {
+      "position": 32,
+      "side": 0,
+      "tone": 1,
+      "expected_ratio": 0.0,
+      "observed_ratio": 0.000825733294259422,
+      "residual_db": null
+    },
+    {
+      "position": 32,
+      "side": 1,
+      "tone": 0,
+      "expected_ratio": 1.0,
+      "observed_ratio": 1.0,
+      "residual_db": 0.0
+    },
+    {
+      "position": 32,
+      "side": 1,
+      "tone": 1,
+      "expected_ratio": 1.0,
+      "observed_ratio": 1.0,
+      "residual_db": 0.0
+    }
+  ],
+  "tests_passed": 25,
+  "scope": "host generator; no SDK default change or newly executed hardware candidate",
+  "source_hashes": {
+    "compiler\\s760_mixer_math.py": "be950293e9c4e162e060cc5551b2a91882907a0d392be59c5c5e0615828b9fc7",
+    "tests\\toolchain\\test_mixer_pan.py": "87d2f4d0f62023a4095043b7a3114768cec6952432efa7aa15f79c5621c5ea94"
+  }
+}

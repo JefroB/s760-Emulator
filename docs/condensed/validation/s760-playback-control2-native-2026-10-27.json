@@ -1,0 +1,650 @@
+{
+  "image_sha256": "90e3632e96e360e853cd55fa1317e02c43ab9797434b8e78d036c3c4cca139ae",
+  "build_id": "1e7f59548598f8023e2e08acbf1c9c40",
+  "scenarios": [
+    {
+      "scenario": "pass",
+      "records": 10,
+      "reference_bus_transactions": 9896,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "silent",
+      "records": 10,
+      "reference_bus_transactions": 9896,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "not-tested",
+      "records": 10,
+      "reference_bus_transactions": 9896,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "retry",
+      "records": 12,
+      "reference_bus_transactions": null,
+      "speaker_checks": 5,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "cancel",
+      "records": 0,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "protected",
+      "records": 0,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "timeout",
+      "records": 1,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": 20.266666666666005
+    },
+    {
+      "scenario": "corrupt",
+      "records": 1,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "gb6",
+      "records": 10,
+      "reference_bus_transactions": 9896,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "wait-witness",
+      "records": 10,
+      "reference_bus_transactions": 9896,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    }
+  ],
+  "negative_controls_rejected": [
+    "global-startup",
+    "mixer-program",
+    "mixer-read",
+    "wave-auxiliary-start",
+    "crc",
+    "operator-answer",
+    "build",
+    "reference-resource",
+    "program"
+  ],
+  "physical_status": "pending",
+  "private_original_reference": true,
+  "shared_sdk_playback_qualified": false,
+  "reference_wait_witnesses": [
+    [
+      180,
+      10,
+      0,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      1,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      2,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      3,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      4,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      5,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      6,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      7,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      8,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      9,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      10,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      11,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      12,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      13,
+      30000,
+      64
+    ],
+    [
+      180,
+      10,
+      14,
+      30000,
+      64
+    ],
+    [
+      180,
+      11,
+      15,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      0,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      1,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      2,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      3,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      4,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      5,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      6,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      7,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      8,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      9,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      10,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      11,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      12,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      13,
+      30000,
+      64
+    ],
+    [
+      181,
+      10,
+      14,
+      30000,
+      64
+    ],
+    [
+      181,
+      11,
+      15,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      0,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      1,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      2,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      3,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      4,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      5,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      6,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      7,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      8,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      9,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      10,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      11,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      12,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      13,
+      30000,
+      64
+    ],
+    [
+      182,
+      10,
+      14,
+      30000,
+      64
+    ],
+    [
+      182,
+      11,
+      15,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      0,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      1,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      2,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      3,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      4,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      5,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      6,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      7,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      8,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      9,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      10,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      11,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      12,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      13,
+      30000,
+      64
+    ],
+    [
+      183,
+      10,
+      14,
+      30000,
+      64
+    ],
+    [
+      183,
+      11,
+      15,
+      30000,
+      64
+    ]
+  ],
+  "auxiliary_helper": [
+    {
+      "pc": 48748,
+      "mnemonic": "LD",
+      "operands": "RW40, 0x2[SP]"
+    },
+    {
+      "pc": 48752,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "pc": 48753,
+      "mnemonic": "LDB",
+      "operands": "WSR, #0x0"
+    },
+    {
+      "pc": 48756,
+      "mnemonic": "PUSH",
+      "operands": "0x10e, TABLE[ZR]"
+    },
+    {
+      "pc": 48760,
+      "mnemonic": "LD",
+      "operands": "RW42, #0x400"
+    },
+    {
+      "pc": 48764,
+      "mnemonic": "ST",
+      "operands": "RW42, 0x10e, TABLE[ZR]"
+    },
+    {
+      "pc": 48769,
+      "mnemonic": "SHL",
+      "operands": "RW40, #0x4"
+    },
+    {
+      "pc": 48772,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc604, TABLE[RW40]"
+    },
+    {
+      "pc": 48777,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 48778,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 48779,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 48780,
+      "mnemonic": "LD",
+      "operands": "RW42, #0x1fff"
+    },
+    {
+      "pc": 48784,
+      "mnemonic": "ST",
+      "operands": "RW42, 0xc01a, TABLE[ZR]"
+    },
+    {
+      "pc": 48789,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 48790,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 48791,
+      "mnemonic": "POP",
+      "operands": "RW42"
+    },
+    {
+      "pc": 48793,
+      "mnemonic": "ST",
+      "operands": "RW42, 0x10e, TABLE[ZR]"
+    },
+    {
+      "pc": 48798,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "pc": 48799,
+      "mnemonic": "RET",
+      "operands": ""
+    }
+  ],
+  "disassembly": {
+    "sections": 190,
+    "instructions": 24049
+  },
+  "scripted_byte_preservation_checks": 6,
+  "package_files_verified": 1110,
+  "delivery": {
+    "path": "K:/S760PLY2.IMG",
+    "bytes": 1474560,
+    "sha256": "90e3632e96e360e853cd55fa1317e02c43ab9797434b8e78d036c3c4cca139ae",
+    "exclusive_create": true,
+    "prior_return_sha256_unchanged": "82f9886af8536e31dbc3d38b6ef26ae19f22663484a9dda20696cdcb5eb2b5aa"
+  }
+}

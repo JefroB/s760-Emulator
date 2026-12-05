@@ -1,0 +1,398 @@
+{
+  "image_sha256": "eeef75e05e1ba1eba14fea91d3c2b0a1988bb63f06160265ab100f782a4ac672",
+  "records": 252,
+  "verified_files": 331,
+  "changed_sectors": [
+    2053,
+    2304
+  ],
+  "transport_and_preservation_ok": true,
+  "probes": [
+    {
+      "case": 2,
+      "name": "SLOT 2 REC L",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        null,
+        0.006796512411399367
+      ],
+      "channels": [
+        {
+          "min": 0,
+          "max": 0,
+          "mean": 0.0,
+          "rms_ac": 0.0,
+          "clipped": 0,
+          "tone_fractions": [
+            0,
+            0
+          ]
+        },
+        {
+          "min": -327,
+          "max": 348,
+          "mean": 4.0,
+          "rms_ac": 230.610382328073,
+          "clipped": 0,
+          "tone_fractions": [
+            0.00020028266545430232,
+            0.9866599328656763
+          ]
+        }
+      ]
+    },
+    {
+      "case": 4,
+      "name": "SLOT 2 REC R",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        -0.0020557572704281144,
+        null
+      ],
+      "channels": [
+        {
+          "min": -325,
+          "max": 337,
+          "mean": 4.125,
+          "rms_ac": 228.07961877379574,
+          "clipped": 0,
+          "tone_fractions": [
+            0.9962663744682163,
+            5.1975604930138564e-05
+          ]
+        },
+        {
+          "min": 0,
+          "max": 0,
+          "mean": 0.0,
+          "rms_ac": 0.0,
+          "clipped": 0,
+          "tone_fractions": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "case": 6,
+      "name": "SLOT 5 REC L",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        null,
+        -0.0025754709518514053
+      ],
+      "channels": [
+        {
+          "min": 0,
+          "max": 0,
+          "mean": 0.0,
+          "rms_ac": 0.0,
+          "clipped": 0,
+          "tone_fractions": [
+            0,
+            0
+          ]
+        },
+        {
+          "min": -336,
+          "max": 353,
+          "mean": 3.46875,
+          "rms_ac": 230.77171611992986,
+          "clipped": 0,
+          "tone_fractions": [
+            0.00020807028415979008,
+            0.9863726180189609
+          ]
+        }
+      ]
+    },
+    {
+      "case": 8,
+      "name": "SLOT 5 REC R",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        0.010124896756998493,
+        null
+      ],
+      "channels": [
+        {
+          "min": -329,
+          "max": 337,
+          "mean": 1.97265625,
+          "rms_ac": 228.40384335332305,
+          "clipped": 0,
+          "tone_fractions": [
+            0.9955031050680356,
+            4.547533083068417e-05
+          ]
+        },
+        {
+          "min": 0,
+          "max": 0,
+          "mean": 0.0,
+          "rms_ac": 0.0,
+          "clipped": 0,
+          "tone_fractions": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "case": 10,
+      "name": "SLOT 184 REC L",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        -14.249715092973874,
+        0.00016489747347491282
+      ],
+      "channels": [
+        {
+          "min": -70,
+          "max": 175,
+          "mean": -2.2265625,
+          "rms_ac": 49.37527133529085,
+          "clipped": 0,
+          "tone_fractions": [
+            0.7996346593231188,
+            0.00018447827982061863
+          ]
+        },
+        {
+          "min": -348,
+          "max": 324,
+          "mean": -9.12890625,
+          "rms_ac": 230.64382330105593,
+          "clipped": 0,
+          "tone_fractions": [
+            0.00017907374652432461,
+            0.986467879979351
+          ]
+        }
+      ]
+    },
+    {
+      "case": 12,
+      "name": "SLOT 184 REC R",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        -0.0010313414072452396,
+        -50.95155485993128
+      ],
+      "channels": [
+        {
+          "min": -343,
+          "max": 328,
+          "mean": -6.9453125,
+          "rms_ac": 228.09935844227476,
+          "clipped": 0,
+          "tone_fractions": [
+            0.9954918193978489,
+            5.04402623003348e-05
+          ]
+        },
+        {
+          "min": -70,
+          "max": 193,
+          "mean": -2.2578125,
+          "rms_ac": 49.45953935000652,
+          "clipped": 0,
+          "tone_fractions": [
+            0.7980090439963005,
+            0.0001723370496374731
+          ]
+        }
+      ]
+    },
+    {
+      "case": 14,
+      "name": "SLOT 192 REC L",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        0.00522939946828351,
+        0.005204268028707873
+      ],
+      "channels": [
+        {
+          "min": -342,
+          "max": 332,
+          "mean": -6.8828125,
+          "rms_ac": 228.1820004504953,
+          "clipped": 0,
+          "tone_fractions": [
+            0.9953991360890941,
+            4.1616369528209494e-05
+          ]
+        },
+        {
+          "min": -356,
+          "max": 355,
+          "mean": -6.55078125,
+          "rms_ac": 230.88211734295197,
+          "clipped": 0,
+          "tone_fractions": [
+            0.00019659935875752086,
+            0.986381385676453
+          ]
+        }
+      ]
+    },
+    {
+      "case": 16,
+      "name": "SLOT 192 REC R",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        0.01660676119420624,
+        -0.004188685137147926
+      ],
+      "channels": [
+        {
+          "min": -328,
+          "max": 335,
+          "mean": -3.72265625,
+          "rms_ac": 228.59027303057832,
+          "clipped": 0,
+          "tone_fractions": [
+            0.9961694372307943,
+            6.879853635866633e-05
+          ]
+        },
+        {
+          "min": -334,
+          "max": 336,
+          "mean": -3.88671875,
+          "rms_ac": 230.5623196905956,
+          "clipped": 0,
+          "tone_fractions": [
+            0.00017766988240235272,
+            0.9868268697022435
+          ]
+        }
+      ]
+    },
+    {
+      "case": 18,
+      "name": "SLOT 194 REC L",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        -0.008588508579823797,
+        -0.001719423816400286
+      ],
+      "channels": [
+        {
+          "min": -341,
+          "max": 326,
+          "mean": -9.41015625,
+          "rms_ac": 228.22581619549658,
+          "clipped": 0,
+          "tone_fractions": [
+            0.9960283551760833,
+            4.937118995994688e-05
+          ]
+        },
+        {
+          "min": -353,
+          "max": 348,
+          "mean": -9.39453125,
+          "rms_ac": 230.53418903460454,
+          "clipped": 0,
+          "tone_fractions": [
+            0.00021131937304904322,
+            0.9870065112905064
+          ]
+        }
+      ]
+    },
+    {
+      "case": 20,
+      "name": "SLOT 194 REC R",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        -0.007330540470867941,
+        0.0023078481520595853
+      ],
+      "channels": [
+        {
+          "min": -328,
+          "max": 337,
+          "mean": 3.08203125,
+          "rms_ac": 228.3192604164704,
+          "clipped": 0,
+          "tone_fractions": [
+            0.9958394208099778,
+            5.116327152784118e-05
+          ]
+        },
+        {
+          "min": -333,
+          "max": 343,
+          "mean": 2.9296875,
+          "rms_ac": 230.67970840247813,
+          "clipped": 0,
+          "tone_fractions": [
+            0.0001993474010897892,
+            0.9861962358162744
+          ]
+        }
+      ]
+    },
+    {
+      "case": 22,
+      "name": "SLOT 199 REC L",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        -0.00895680824919511,
+        0.006149262682461223
+      ],
+      "channels": [
+        {
+          "min": -341,
+          "max": 327,
+          "mean": -6.62109375,
+          "rms_ac": 228.17436320455397,
+          "clipped": 0,
+          "tone_fractions": [
+            0.9953389867499793,
+            4.514928526193847e-05
+          ]
+        },
+        {
+          "min": -343,
+          "max": 333,
+          "mean": -6.16015625,
+          "rms_ac": 230.8616539320153,
+          "clipped": 0,
+          "tone_fractions": [
+            0.00021640214528066335,
+            0.9858671677206007
+          ]
+        }
+      ]
+    },
+    {
+      "case": 24,
+      "name": "SLOT 199 REC R",
+      "fundamental_delta_db_vs_adjacent_baselines": [
+        -0.011573356308261479,
+        0.0029910621902842775
+      ],
+      "channels": [
+        {
+          "min": -324,
+          "max": 338,
+          "mean": 3.65625,
+          "rms_ac": 227.95877291395806,
+          "clipped": 0,
+          "tone_fractions": [
+            0.9962009552239788,
+            6.0060876225071894e-05
+          ]
+        },
+        {
+          "min": -338,
+          "max": 364,
+          "mean": 3.92578125,
+          "rms_ac": 230.70059389352934,
+          "clipped": 0,
+          "tone_fractions": [
+            0.00019997766081934776,
+            0.9869701508735255
+          ]
+        }
+      ]
+    }
+  ],
+  "max_tail_absolute_fundamental_delta_db": 0.01660676119420624,
+  "scope": "Effective recording stores at active controls; no observed effective stores at tested tail slots. Not exact hardware frame-period qualification."
+}

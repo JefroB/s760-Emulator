@@ -1,0 +1,147 @@
+#ifndef S760_OS_STORAGE_H
+#define S760_OS_STORAGE_H
+
+#include <s760/media.h>
+#include <s760/roland_fs.h>
+#include <s760/akai_fs.h>
+#include "os_wav.h"
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Full BlueSCSI Toolbox collection limit (100 images x 40 bytes = 4000 bytes). */
+#define OS_MAX_BROWSE_IMAGES  100U
+#define OS_MAX_LOADED_SAMPLES 16U
+#define OS_WAVE_USER_BASE     0x001000UL
+#define OS_WAVE_AUDITION_BASE 0x180000UL
+#define OS_WAVE_AUDITION_MAX  32768UL
+
+enum os_device_slot {
+    OS_DEV_HD0 = 0, /* Target 0: Fixed SCSI HDD */
+    OS_DEV_HD1 = 1, /* Target 1: BlueSCSI HD10/ folder (up to 100 .img files) */
+    OS_DEV_CD2 = 2, /* Target 2: BlueSCSI CD20/ folder (up to 100 .iso files) */
+    OS_DEV_CD3 = 3, /* Target 3: BlueSCSI CD30/ folder (up to 100 .iso files) */
+    OS_DEV_CD4 = 4, /* Target 4: BlueSCSI CD40/ folder (up to 100 .iso files) */
+    OS_DEV_FDD = 5, /* Floppy drive */
+    OS_DEV_COUNT = 6
+};
+
+enum os_fs_format {
+    OS_FS_NONE   = 0,
+    OS_FS_ROLAND = 1,
+    OS_FS_AKAI   = 2,
+    OS_FS_FAT16  = 3
+};
+
+enum os_browse_level {
+    OS_BROWSE_IMAGES  = 0, /* BlueSCSI .img/.iso collection list (up to 100 images) */
+    OS_BROWSE_VOLUMES = 1, /* Akai S1000/S3000 multi-volume list inside an ISO/HDD */
+    OS_BROWSE_ENTRIES = 2  /* Mounted Roland / Akai volume / FAT16 WAV sample list */
+};
+
+typedef struct {
+    char name[34];     /* Full 33-byte BlueSCSI image name or Roland/Akai/WAV name */
+    char tag[4];       /* "IMG", "VOL", "ROL", "AKA", "WAV" */
+    uint16_t index;
+    uint32_t size_info;
+} os_browse_item;
+
+typedef struct {
+    char name[17];
+    uint32_t wave_word_addr;
+    uint32_t frame_count;
+    uint32_t loop_start;
+    uint32_t loop_end;
+    uint32_t sample_rate_hz;
+    uint8_t  loop_mode;
+    uint8_t  root_key;
+    uint8_t  source_fs;
+    uint8_t  in_use;
+} os_loaded_sample;
+
+typedef struct {
+    s760_media media;
+    uint8_t media_open;
+    uint8_t active_dev;       /* enum os_device_slot */
+    uint8_t browse_level;     /* enum os_browse_level */
+    uint8_t mounted_fs;       /* enum os_fs_format */
+    uint8_t bluescsi_active;  /* 1 if current SCSI target uses BlueSCSI Toolbox */
+    uint8_t audition_active;
+    uint8_t scsi_block_is_cd; /* 1 for 2048-byte CD sectors */
+    uint32_t total_sectors;
+
+    /* BlueSCSI Toolbox browser (holds up to all 100 images in a folder) */
+    s760_scsi_browser scsi_browser;
+    uint16_t scsi_rows_words[OS_MAX_BROWSE_IMAGES * 20U]; /* 4000 bytes, word-aligned */
+
+    /* Active filesystem handles */
+    s760_roland_fs roland_fs;
+    s760_akai_fs   akai_fs;
+    s760_akai_volume akai_vol;
+    uint16_t akai_entry_count;
+    os_fat16_fs    fat_fs;
+
+    /* Aligned sector scratch buffers */
+    uint16_t sector512_words[256];
+    uint16_t cd_scratch_words[1024];
+
+    /* Total items at current browse_level (paginated on demand, no 16-item cap!) */
+    uint16_t item_count;
+
+    /* Cached 6-row visible window so rendering never does SCSI I/O per scanline */
+    uint16_t window_start;
+    uint8_t  window_count;
+    os_browse_item window_items[6];
+
+    /* Non-destructive Append/Merge loaded sample workspace */
+    os_loaded_sample loaded[OS_MAX_LOADED_SAMPLES];
+    uint8_t loaded_count;
+    uint32_t next_wave_word;
+    uint16_t rec_count;
+    uint16_t save_count;
+    int16_t  last_io_err;
+    uint8_t  write_protect;   /* 1 = block destructive writes/saves */
+    uint16_t rec_threshold;   /* Auto-trigger recording threshold (0 = immediate) */
+
+    char summary[40];
+} os_storage_ctx;
+
+extern os_storage_ctx g_storage;
+int os_storage_init(os_storage_ctx *st, uint32_t wave_words);
+void os_storage_close(os_storage_ctx *st);
+
+/* Select device slot (HD0 / CD1 / HD2 / FDD), probe BlueSCSI or mount FS directly. */
+int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot);
+
+/* Populate the 6-row visible window starting at window_start (paged on demand). */
+void os_storage_load_window(os_storage_ctx *st, uint16_t start_idx);
+
+/* Open item at absolute index: mounts BlueSCSI ISO/IMG, enters Akai Volume, or appends sample. */
+int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx);
+
+/* Step back: Entries -> Akai Volumes -> BlueSCSI Image List (and stop audition). */
+int os_storage_back(os_storage_ctx *st);
+
+/* Load selected sample into scratch Wave RAM slot and audition via s760_audio_play. */
+int os_storage_audition_item(os_storage_ctx *st, uint16_t item_idx);
+void os_storage_stop_audition(os_storage_ctx *st);
+
+/* Save a loaded workspace sample back to a writable Roland OS 2.24 floppy/HDD. */
+int os_storage_save_roland_sample(os_storage_ctx *st, uint8_t loaded_idx, uint16_t target_sample_idx);
+
+/* Capture external audio into a new workspace sample slot in Wave RAM. */
+int os_storage_record_sample(os_storage_ctx *st, const char *name, uint16_t frames);
+
+/* Unload/delete a loaded workspace sample and reclaim its slot. */
+int os_storage_delete_loaded(os_storage_ctx *st, uint8_t loaded_idx);
+
+/* Format a writable floppy/SCSI target with a clean Roland OS 2.24 header. */
+int os_storage_format_roland(os_storage_ctx *st, const char *vol_label);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* S760_OS_STORAGE_H */

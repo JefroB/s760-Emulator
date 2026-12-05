@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "status": "physical-qualified-tested-profile",
+  "completed_task": "25.3.5.4",
+  "requirements": [
+    "16.3",
+    "16.7",
+    "16.15"
+  ],
+  "parent_task_open": "25.3.5",
+  "bug_fixed": "BUG-274",
+  "hardware": {
+    "machine": "User physical Roland S-760",
+    "boot_rom": "Reported GB-6-selectable patched IC15; chip bytes not independently read",
+    "storage": "Same Gotek setup",
+    "video": "Reported S-video through HDMI converter",
+    "completed_runs": 1
+  },
+  "pristine_image": {
+    "path": "compiler/dist/s760-sdk-console-20261025/S760UI1.IMG",
+    "bytes": 1474560,
+    "sha256": "abe951b1b242770b5d9812255f64ebd32bf0d10af540d175d20d767b580af027",
+    "build_id": "4f30d3655d3a49e9237142f9870df966",
+    "program_sha256": "5463f6c178ab9c1911f1dd4c918324e5fe97a32fd5e2fd83c8368c046ac333cf",
+    "journal_initially_empty": true
+  },
+  "returned_image": {
+    "source": "K:/S760UI1.IMG",
+    "preserved_path": "temp/work/sdk-console-physical-return-20261025/S760UI1.IMG",
+    "bytes": 1474560,
+    "sha256": "6e3855cfaced3bc41264e2421fade7853591e54eb441a37a577acea5fb4d333a",
+    "source_hash_before_after_and_copy_match": true,
+    "preserved_at": "2026-10-25T17:45:46.4014627-06:00"
+  },
+  "journal": {
+    "format_version": 1,
+    "image_sha256": "6e3855cfaced3bc41264e2421fade7853591e54eb441a37a577acea5fb4d333a",
+    "build_id": "4f30d3655d3a49e9237142f9870df966",
+    "program_sha256": "5463f6c178ab9c1911f1dd4c918324e5fe97a32fd5e2fd83c8368c046ac333cf",
+    "valid": true,
+    "records": [
+      {
+        "sector": 2053,
+        "sequence": 1,
+        "run": 1,
+        "test": 120,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2054,
+        "sequence": 2,
+        "run": 1,
+        "test": 120,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 1,
+        "payload_hex": "010101010101010101010101010101010101010000000000"
+      }
+    ],
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 120,
+        "attempt": 1,
+        "status": "pass"
+      }
+    ],
+    "free_sectors": 793,
+    "appendable": true
+  },
+  "result": {
+    "startup_default_text_observation": "pass",
+    "checked_cpp_text_shortened_row_observation": "pass",
+    "pointer_checks": {
+      "left": true,
+      "right": true,
+      "up": true,
+      "down": true,
+      "button_one": true,
+      "button_two": true
+    },
+    "front_panel_value_then_f1": true,
+    "controller": {
+      "value": 1,
+      "name": "GB6"
+    },
+    "crt_present": true,
+    "api_checks": {
+      "invalid_policy": true,
+      "unsupported_rc100": true,
+      "write_before_open": true,
+      "duplicate_open_busy": true,
+      "invalid_row": true,
+      "invalid_characters": true,
+      "overlength_text": true,
+      "null_input_outputs": true
+    },
+    "reserved_byte": 0,
+    "default_observation_retries": 0,
+    "checked_observation_retries": 0
+  },
+  "operator_confirmation": {
+    "question": "The log records a Pass for startup and text look good. Did you watch the startup transition and confirm the text-over-Roland-logo glitch was gone?",
+    "answer_verbatim": "Yes, startup was clean",
+    "source": "Direct user reply in this chat, 2026-10-25",
+    "photos_supplied_for_this_return": false
+  },
+  "independent_pc_checks": {
+    "changed_sectors": [
+      2053,
+      2054
+    ],
+    "all_other_disk_bytes_unchanged": true,
+    "descriptor_and_record_crc32": {
+      "2052": "2fb5d800",
+      "2053": "b4994d60",
+      "2054": "ea96af60"
+    },
+    "raw_identity_sequence_pairing_status_padding_and_payload_checks": true,
+    "source_hashes_match_exact_native_qualification": {
+      "compiler/bsp/basic.c": true,
+      "compiler/bsp/io.asm": true,
+      "compiler/bsp/console.c": true,
+      "compiler/bsp/console_io.asm": true,
+      "compiler/sysroot/include/s760/bsp.h": true,
+      "compiler/sysroot/include/s760/console.h": true,
+      "compiler/sysroot/manifest.json": true,
+      "compiler/s760_console_probe.py": true,
+      "compiler/s760_startup_probe.py": true,
+      "compiler/targets/s760/console-observer.lua": true,
+      "compiler/examples/console_sdk/application.c": true,
+      "compiler/examples/console_sdk/cpp_client.cpp": true,
+      "compiler/diagnostic/dialog.c": true,
+      "compiler/diagnostic/dialog.h": true,
+      "compiler/sdk/run_example.py": true,
+      "compiler/sdk/files.json": true
+    },
+    "package_inputs_match_native_qualification": true,
+    "protected_inputs_unchanged": {
+      "roms/BOOT/Roland_S-760_v1.11.BIN": true,
+      "S760224.IMG": true,
+      "mame-source/mames760.exe": true,
+      "temp/work/diag25-gb6-rom-check/IC15-GB6.BIN": true
+    }
+  },
+  "limits": [
+    "One physical GB-6+CRT run. Front-panel controls work in that profile; a separate panel-only boot, mouse, absent CRT and RC100 are not physically qualified.",
+    "Visual quality is the saved operator observation plus direct startup confirmation; no photographs or physical framebuffer/bus trace accompany this return.",
+    "Default and checked paths pass, but this run records no timing measurement or interrupt latency.",
+    "The returned hash equals the deterministic native GB-6 pass hash. It is content identity, not independent provenance; physical attribution comes from the user-supplied K: return and operator report.",
+    "Physical forced timeouts, invalid-request zero-bus-write behavior, cancel/fail/retry paths and per-word protocol observations remain native-only.",
+    "No generic DMA, emulator timing/model fidelity, new resolution, compiler optimization policy, memory capacity or playback-concurrency qualification."
+  ],
+  "related_evidence": [
+    "s760-sdk-console-native-2026-10-25.json"
+  ],
+  "analysis_tools": {
+    "compiler/s760_diagnostic_disk.py": "fa463a1fdb45c19b0abe353175043fc544aac70a3811aa95bd78fe3e70a82e16",
+    "temp/work/sdk-console-physical-return-20261025/review.py": "a18ae2837c672071468a359a519724b205eac421b47f93b10e0a8d132ac34736"
+  },
+  "provenance_hashes": {
+    "docs/condensed/validation/s760-sdk-console-native-2026-10-25.json": "2f05a70eb752d19784d5555d3aeb369f91c09f3c5879e66d90b9970441a9a491",
+    "compiler/dist/s760-sdk-console-20261025/build-package.json": "629cbea4a37988c52ea76c1cc2045c1e1035c1f41279a18674638804458bde1a",
+    "extracted_journal": "fd473b6ecd17daa9740d3f179f0a96b38ac590163509703405a12ea76be2d330",
+    "preservation_record": "f9a09b811a18c78562dff4e198a6e9c1530910571b9b575a7b05f73fcf2a7f2d"
+  }
+}

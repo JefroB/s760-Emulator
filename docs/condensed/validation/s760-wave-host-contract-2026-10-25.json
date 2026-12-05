@@ -1,0 +1,38 @@
+{
+  "input_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "scope": "Static original-OS anchors; authored native PIO and physical acceptance are separate",
+  "spans": [
+    {
+      "fetch_selector": 15,
+      "logical_start": 15480,
+      "logical_end_exclusive": 15570,
+      "file_offset": 49272,
+      "sha256": "3ed08fc917bdb9c98d661d9c0bfaa7a3e566bd06d9daf4dcd440fa53b3b38423",
+      "bytes": 90
+    },
+    {
+      "fetch_selector": 90,
+      "logical_start": 28947,
+      "logical_end_exclusive": 28978,
+      "file_offset": 123155,
+      "sha256": "83391ca49b607f16f38b6116a9897abf2771a57b896fb9e191ba4a6906beebd0",
+      "bytes": 31
+    },
+    {
+      "fetch_selector": 90,
+      "logical_start": 29633,
+      "logical_end_exclusive": 29720,
+      "file_offset": 123841,
+      "sha256": "10574dcf4e238a95d3d4027ae058bbe28e08f41af6c164cb305898400f6a898c",
+      "bytes": 87
+    },
+    {
+      "fetch_selector": 90,
+      "logical_start": 27185,
+      "logical_end_exclusive": 27260,
+      "file_offset": 121393,
+      "sha256": "a17561d8fcddc6f76015813986e39002bbd15fa286cfffaa1479fcc1263dad3e",
+      "bytes": 75
+    }
+  ]
+}

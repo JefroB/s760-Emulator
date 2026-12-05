@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "payload_offset": "0x4800",
+  "regions": [
+    {
+      "name": "mixer_upload_helpers",
+      "page": "0x166",
+      "start": "0x9cdf",
+      "end": "0x9d79",
+      "entries": ["0x9cdf", "0x9cf3", "0x9d14", "0x9d3d", "0x9d63", "0x9d78"],
+      "evidence": "Pinned OS2.24 bytes and private initial board trace. Helpers are direct targets in startup0166:9C1E. Data selector02A6 is established by the caller at9C62/9C66, not inferred by this helper window.",
+      "summary": [
+        "9CDF writes DC00=0, DC02=0, loads RW30=0 and commits DC06=0 at9CED. It does not commit selector0600 or a halt value3.",
+        "9CF3 clears128 selectors0400..047F;9D14 uploads200 program words;9D3D uploads200 coefficient words.",
+        "9D63 reads two words starting at data8000 and writes DC08/DC0A; the identified cold baseline writes58BD/009F.",
+        "9D78 is a single RET. No DSP-start selector0600/value000B is established by this helper. Such halt/start claims in earlier producer prose were unsupported."
+      ]
+    }
+  ],
+  "bank_links": []
+}

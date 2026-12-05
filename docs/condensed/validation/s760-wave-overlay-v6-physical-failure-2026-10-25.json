@@ -1,0 +1,64 @@
+{
+  "date": "2026-10-25",
+  "scope": "Physical V6 single-mapping helper still fails before execution",
+  "pristine_sha256": "620e4993156823d0199a4e49fc82b6e1308e23d3e50080cce4617eda3c8f039f",
+  "returned_sha256": "42c75cdbfe37dc19aae8507fe87cbe7e0c238b3fb7411acb71f5dc3ce901a0a2",
+  "photos": {
+    "IMG_0739.jpeg": "f7c0a99d6748f96829670cfbb906b40d955b02b8a9aad44b2eb1b374c9a8974e",
+    "IMG_0740.jpeg": "621811db3040413f29194d5913b52fb88bc76d372ece435f510b0ef475ada969"
+  },
+  "result": {
+    "error": 40,
+    "calls": 0,
+    "restored": false,
+    "routine_bytes": 46,
+    "execution_address": 14758,
+    "wave_word_address": 4096,
+    "saved_checksum": 65535,
+    "restored_checksum": 0,
+    "returned_values": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "failed_stage": 3,
+    "snapshot_valid": true,
+    "mismatch_count": 51,
+    "first_mismatch_index": 2,
+    "expected_word": 0,
+    "actual_word": 65535
+  },
+  "snapshot_hashes": {
+    "initial_words": "1be2f198f6ee4550b92e996635254a86ea4c6310dadd94c940d7c9b2f01e2df7",
+    "expected_words": "9d777928859d783bdd98d9f12ffbc07f1fc51d41ef612a6dd08e1402dd32eb4a",
+    "readback_words": "6dced19243aeddce996c4a8b430564d0da205cd5814280add53e28b30e779361"
+  },
+  "pattern_summary": {
+    "initial_words": {
+      "value_counts": {
+        "0000": 35,
+        "FFFF": 29
+      }
+    },
+    "readback_words": {
+      "value_counts": {
+        "0000": 33,
+        "FFFF": 31
+      }
+    },
+    "authored_program_words_observed": false
+  },
+  "changed_sectors": [
+    2053,
+    2054
+  ],
+  "non_log_bytes_unchanged": true,
+  "limits": [
+    "Single-mapping word transactions did not resolve physical readback.",
+    "51 versus64 mismatches does not establish improvement: initial samples differ between runs.",
+    "No authored program words observed; no execution and no confirmed restoration.",
+    "No selector side effect, fixed latency or DRAM initialization cause has been identified.",
+    "Raw user memory snapshots remain private."
+  ]
+}

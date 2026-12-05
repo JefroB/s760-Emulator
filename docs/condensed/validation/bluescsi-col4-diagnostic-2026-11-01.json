@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-01",
+  "task": "26.1.1",
+  "bug": "BUG-313",
+  "build_id": "dde6ef7970a0442ceb85a57134157456",
+  "image_sha256": "16d78f25b7ab71ce06604464db29ae88821a2140143a832f8e6e835ad2d23afc",
+  "image": "compiler\\dist\\s760-collections-col4-20261101\\S760COL4.IMG",
+  "change": "Preserve transaction snapshot before reset/journal commands overwrite transport diagnostics. No transport fix claimed.",
+  "checks": [
+    "13 transport/native tests passed in127.49s",
+    "1 independent synthetic timeout decoder test passed"
+  ],
+  "physical_status": "pending",
+  "raw": "temp/work/collections-col4-20261101"
+}

@@ -1,0 +1,102 @@
+{
+  "date": "2026-10-22",
+  "input_sha256": "24fd810f915b68a0c502f7875785021937e6eac4dfdb0dfbf5931edc7aa176ee",
+  "input_bytes": 232051,
+  "command_count": 308,
+  "inquiry_only_attempts_ms": [
+    68403,
+    152141,
+    253353,
+    308565,
+    330315
+  ],
+  "extended_inquiry_count": 10,
+  "count_commands": 12,
+  "list_commands": 12,
+  "switch_commands": [
+    {
+      "t": 133397,
+      "target": 1,
+      "op": "0xD8",
+      "notes": [
+        "[133426ms] DBG ---- STATUS: 0 GOOD"
+      ],
+      "cdb": " 0xD8 0x1B 0x00 0x00 0x00 0x00  0x00 0x00 0x00 0x00 "
+    }
+  ],
+  "interpretation": "Board reports GOOD for repeated inquiry-only attempts; exact guest rejection unknown.12 count/list pairs complete GOOD; one D8/index27 completes GOOD. No timeout in this capture.",
+  "diagnostic_os_sha256": "24dce7dd0f293b051e5b24db4f1298b41315bd543a25fb6740b2be94c736dd70",
+  "normal_os_sha256": "43d9b6d8c3142e6b6f2f8c782d0a80dba08d5e8d6e71ec04ee56933684be58b5",
+  "physical_confirmation_pending": true,
+  "tests_passed": 9,
+  "diagnostic_native_test": {
+    "message": "SCSI E23 S00",
+    "names": [
+      "????-",
+      "1.00BlueSCSIvTEST?",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "bank": 15,
+    "mode": 0,
+    "error": 35,
+    "count": 0
+  },
+  "diagnostic_native_retry": {
+    "message": "SCSI E23 S00",
+    "names": [
+      "000.iso",
+      "001.iso",
+      "002.iso",
+      "003.iso",
+      "004.iso",
+      "005.iso",
+      "006.iso"
+    ],
+    "bank": 15,
+    "mode": 1,
+    "error": 0,
+    "count": 50
+  },
+  "physical_reported_error": "SCSI E22 S00",
+  "word_diagnostic_os_sha256": "676f9fdff2f133b148ea22be55ce586a78cc557d6f9e7289756cac76a8916d58",
+  "word_diagnostic_tests_passed": 10,
+  "word_diagnostic_fault_cases": [
+    {
+      "error": 35,
+      "bank": 15,
+      "count": 0,
+      "names": [
+        "????-",
+        "1.00BlueSCSIvTEST?",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "mode": 0,
+      "message": "SCSI E23 S00 W0000"
+    },
+    {
+      "mode": 0,
+      "count": 0,
+      "names": [
+        "????-",
+        "1.00ClueSCSIvTEST",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "error": 34,
+      "bank": 15,
+      "message": "SCSI E22 S00 W6C43"
+    }
+  ],
+  "limitations": "Actual physical mismatched word pending. Synthetic corruptions validate diagnostics/retry, not root cause. Default OS unchanged; no automatic retry or validation bypass."
+}

@@ -1,0 +1,63 @@
+{
+  "date": "2026-10-25",
+  "scope": "Physical failure photograph; used disk not yet supplied",
+  "image_expected_sha256": "9e783c430eeb22956deea13d1cfd1e4368b7643f5c0977387de629a9a114c0db",
+  "photos": {
+    "IMG_0728.jpeg": "28e0049a15b2fc5abd88412037e86fe8deeb85246826c47ecfda1f300fd2f93a",
+    "IMG_0729.jpeg": "aacd5322c56a5f135ded9f4fdb212d74bd36c73048d180b29c58970ccfe6893f"
+  },
+  "display": {
+    "title": "OVERLAY STOPPED NO LOG",
+    "error_hex": "000A",
+    "stage_hex": "0007"
+  },
+  "interpretation": {
+    "error": "S760_IO=10",
+    "stage": "completion logging attempted; may also be subsequent media-close error because stage remains7",
+    "underlying_test_result": "unknown; early handler overwrites overlay_error with log/close error and omits calls/restored/failed-stage",
+    "wave_storage_execution_accepted": false
+  },
+  "gate": "25.2.8 remains pending",
+  "returned_image_review": {
+    "sha256": "be3f4b74cbe53fc1839194f3eae3894624af142aea18e2b1dccb479408cbbfc5",
+    "extraction": {
+      "journal": {
+        "format_version": 1,
+        "image_sha256": "be3f4b74cbe53fc1839194f3eae3894624af142aea18e2b1dccb479408cbbfc5",
+        "build_id": "15597fd5773241aabfabda99a24159e4",
+        "program_sha256": "46d3b0e0910b3970ae713d60a779162f73fe0ea6873a6c43e724847476523a64",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 110,
+            "attempt": 1,
+            "status": "unfinished"
+          }
+        ],
+        "free_sectors": 794,
+        "appendable": true
+      },
+      "measurements": []
+    },
+    "changed_sectors": [
+      2053
+    ],
+    "non_log_bytes_match_pristine": true,
+    "conclusion": "Valid start record only; completion outcome not persisted; original wave/execution result remains unknown"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "image_sha256": "c480d6aa42e0f6d87b6d92d41d9e0e89acaaa26afaaae0d5d0072bbf1f6c0809",
+  "build_id": "3a23e3763964ec2909ac35e69310d27d",
+  "native_records": 252,
+  "native_cases": 25,
+  "all_native_transport_and_preservation_ok": true,
+  "unit_checks": 117,
+  "journal_negative_checks": 8,
+  "cancel_phase": 98,
+  "protected_phase": 99,
+  "restoration_negative_phase": 97,
+  "physical_status": "pending",
+  "scope": "test machinery only; synthetic ADC does not qualify IC30 arithmetic",
+  "frozen_files": 851
+}

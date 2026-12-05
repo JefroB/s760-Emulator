@@ -1,0 +1,198 @@
+{
+  "date": "2026-10-31",
+  "requirements": [
+    "16.2",
+    "16.3",
+    "16.12",
+    "16.15"
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "system": "GB-6",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-integrated-physical-run2-pass-2026-10-25.json",
+          "sha256": "10c6e4e0b3cf5c4cda91865b4a3a77782fd02a217c55434d1e6f84a43614b3a4"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 2,
+      "system": "LCD",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-integrated-physical-run2-pass-2026-10-25.json",
+          "sha256": "10c6e4e0b3cf5c4cda91865b4a3a77782fd02a217c55434d1e6f84a43614b3a4"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 3,
+      "system": "MIDI",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-integrated-physical-run2-pass-2026-10-25.json",
+          "sha256": "10c6e4e0b3cf5c4cda91865b4a3a77782fd02a217c55434d1e6f84a43614b3a4"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 4,
+      "system": "Floppy journal persistence",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-journal-persistence-physical-2026-10-25.json",
+          "sha256": "65580fccddb7e6ac34023b613bd95e923b4feb41eed6ad6214cbbadaa3c94b2f"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 5,
+      "system": "Assembly/C/C++ and mixed language",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+          "sha256": "d2d0685dfd9d627707b7bdc3260e99952ecf8b641df93119f66dabc3868a28c6"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 6,
+      "system": "CPU and arithmetic",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+          "sha256": "d2d0685dfd9d627707b7bdc3260e99952ecf8b641df93119f66dabc3868a28c6"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 7,
+      "system": "RAM and banks",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+          "sha256": "d2d0685dfd9d627707b7bdc3260e99952ecf8b641df93119f66dabc3868a28c6"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 8,
+      "system": "Interrupts and timers",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+          "sha256": "d2d0685dfd9d627707b7bdc3260e99952ecf8b641df93119f66dabc3868a28c6"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 9,
+      "system": "CRT",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-crt-physical-2026-10-25.json",
+          "sha256": "a2f401a8ad3d9b01bc2a7c6ffd9f6279db2c2581693cc41f2e0a6558bdc26575"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 10,
+      "system": "Panel and Value encoder",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+          "sha256": "d2d0685dfd9d627707b7bdc3260e99952ecf8b641df93119f66dabc3868a28c6"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 11,
+      "system": "Floppy scratch transfers",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+          "sha256": "d2d0685dfd9d627707b7bdc3260e99952ecf8b641df93119f66dabc3868a28c6"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 12,
+      "system": "SCSI",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+          "sha256": "d2d0685dfd9d627707b7bdc3260e99952ecf8b641df93119f66dabc3868a28c6"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 13,
+      "system": "Wave RAM and DMA",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-sdk-wave-physical-pass-2026-10-25.json",
+          "sha256": "faa57437c3efb9495280a99e00adc3439bc2ae317706dfcb240164b066fdf515"
+        },
+        {
+          "path": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+          "sha256": "d2d0685dfd9d627707b7bdc3260e99952ecf8b641df93119f66dabc3868a28c6"
+        },
+        {
+          "path": "docs/hardware/duplex-dma-physical-2026-10-28.md",
+          "sha256": "64d7f26b323d80ce92bf23ae8d5a4c509776057b938720cc70ee50093cced8e8"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 14,
+      "system": "Audio playback",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-authored-shared-return-2026-10-31.json",
+          "sha256": "535f78c20473a22a4b045f77c867a2a52a788ed2389fbf14778bfa19e0136326"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    },
+    {
+      "id": 15,
+      "system": "Sampling input",
+      "evidence": [
+        {
+          "path": "docs/condensed/validation/s760-external-input4-return-2026-10-28.json",
+          "sha256": "7379f4f59a8edaf502fc7e57ca7359651687cdff28a62424b4c799cd290bb75a"
+        },
+        {
+          "path": "docs/condensed/validation/s760-duplex-guard-physical-2026-10-29.json",
+          "sha256": "8f25165306951843ed5cd97cfc098febaf11e7289da60c09979f3474f32f6460"
+        },
+        {
+          "path": "docs/condensed/validation/s760-authored-shared-return-2026-10-31.json",
+          "sha256": "535f78c20473a22a4b045f77c867a2a52a788ed2389fbf14778bfa19e0136326"
+        }
+      ],
+      "status": "physical pass within named procedure"
+    }
+  ],
+  "all_categories_accounted_for": true,
+  "new_hardware_gaps_identified": [],
+  "single_combined_image_claim": false,
+  "regression_gate": "complete; s760-task25-final-2026-10-31.json",
+  "broader_research_not_a_new_gate": true,
+  "task25_status": "complete for declared profile"
+}

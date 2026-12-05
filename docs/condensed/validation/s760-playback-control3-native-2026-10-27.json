@@ -1,0 +1,459 @@
+{
+  "image_sha256": "b0feaade63ba9a34032776a067f24411cb8bc7ac273206e4ea10326c6ed3bc1f",
+  "build_id": "d1b192989314f0690fb40c1d70555034",
+  "scenarios": [
+    {
+      "scenario": "pass",
+      "records": 10,
+      "reference_bus_transactions": 4948,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "silent",
+      "records": 10,
+      "reference_bus_transactions": 4948,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "not-tested",
+      "records": 10,
+      "reference_bus_transactions": 4948,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "retry",
+      "records": 12,
+      "reference_bus_transactions": null,
+      "speaker_checks": 5,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "cancel",
+      "records": 0,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "protected",
+      "records": 0,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "timeout",
+      "records": 1,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": 20.283333333332997
+    },
+    {
+      "scenario": "corrupt",
+      "records": 5,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "gb6",
+      "records": 10,
+      "reference_bus_transactions": 4948,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "wait-witness",
+      "records": 10,
+      "reference_bus_transactions": 4948,
+      "speaker_checks": 4,
+      "tone_cutoff_seconds": null
+    }
+  ],
+  "negative_controls_rejected": [
+    "global-startup",
+    "mixer-program",
+    "mixer-read",
+    "wave-auxiliary-start",
+    "crc",
+    "operator-answer",
+    "build",
+    "reference-resource",
+    "program"
+  ],
+  "physical_status": "pending",
+  "private_original_reference": true,
+  "shared_sdk_playback_qualified": false,
+  "reference_wait_witnesses": [
+    [
+      192,
+      10,
+      0,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      1,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      2,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      3,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      4,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      5,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      6,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      7,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      8,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      9,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      10,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      11,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      12,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      13,
+      30000,
+      64
+    ],
+    [
+      192,
+      10,
+      14,
+      30000,
+      64
+    ],
+    [
+      192,
+      11,
+      15,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      0,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      1,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      2,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      3,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      4,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      5,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      6,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      7,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      8,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      9,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      10,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      11,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      12,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      13,
+      30000,
+      64
+    ],
+    [
+      193,
+      10,
+      14,
+      30000,
+      64
+    ],
+    [
+      193,
+      11,
+      15,
+      30000,
+      64
+    ]
+  ],
+  "auxiliary_helper": [
+    {
+      "pc": 40548,
+      "mnemonic": "LD",
+      "operands": "RW40, 0x2[SP]"
+    },
+    {
+      "pc": 40552,
+      "mnemonic": "PUSHA",
+      "operands": ""
+    },
+    {
+      "pc": 40553,
+      "mnemonic": "LDB",
+      "operands": "WSR, #0x0"
+    },
+    {
+      "pc": 40556,
+      "mnemonic": "PUSH",
+      "operands": "0x10e, TABLE[ZR]"
+    },
+    {
+      "pc": 40560,
+      "mnemonic": "LD",
+      "operands": "RW42, #0x400"
+    },
+    {
+      "pc": 40564,
+      "mnemonic": "ST",
+      "operands": "RW42, 0x10e, TABLE[ZR]"
+    },
+    {
+      "pc": 40569,
+      "mnemonic": "SHL",
+      "operands": "RW40, #0x4"
+    },
+    {
+      "pc": 40572,
+      "mnemonic": "ST",
+      "operands": "ZR, 0xc604, TABLE[RW40]"
+    },
+    {
+      "pc": 40577,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 40578,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 40579,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 40580,
+      "mnemonic": "LD",
+      "operands": "RW42, #0x1fff"
+    },
+    {
+      "pc": 40584,
+      "mnemonic": "ST",
+      "operands": "RW42, 0xc01a, TABLE[ZR]"
+    },
+    {
+      "pc": 40589,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 40590,
+      "mnemonic": "NOP",
+      "operands": ""
+    },
+    {
+      "pc": 40591,
+      "mnemonic": "POP",
+      "operands": "RW42"
+    },
+    {
+      "pc": 40593,
+      "mnemonic": "ST",
+      "operands": "RW42, 0x10e, TABLE[ZR]"
+    },
+    {
+      "pc": 40598,
+      "mnemonic": "POPA",
+      "operands": ""
+    },
+    {
+      "pc": 40599,
+      "mnemonic": "RET",
+      "operands": ""
+    }
+  ],
+  "disassembly": {
+    "sections": 189,
+    "instructions": 24150
+  },
+  "scripted_byte_preservation_checks": 6,
+  "sdk_checks": [
+    {
+      "report": "audio.xml",
+      "tests": 26,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "report": "regressions.xml",
+      "tests": 35,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "report": "cpp-final.xml",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  ],
+  "hardware_status": "Reference PLY2 audible; this clean SDK path pending physical return",
+  "current_screen_previews": [
+    "ply3-final-crt.png",
+    "ply3-final-lcd.png",
+    "ply3-test-190-1-crt.png",
+    "ply3-test-190-1-lcd.png",
+    "ply3-test-192-1-crt.png",
+    "ply3-test-192-1-lcd.png"
+  ],
+  "sdk_first": true,
+  "package_files_verified": 16387,
+  "delivery": {
+    "path": "K:/S760PLY3.IMG",
+    "bytes": 1474560,
+    "sha256": "b0feaade63ba9a34032776a067f24411cb8bc7ac273206e4ea10326c6ed3bc1f",
+    "exclusive_create": true,
+    "prior_return_sha256_unchanged": "79584729c49ccdeef6546f7ce129bec4e014e74ab6785b59ea72f31e0065cf40"
+  }
+}

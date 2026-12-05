@@ -1,0 +1,53 @@
+{
+  "contexts": {
+    "page_a": {
+      "fetch": [
+        0,
+        16,
+        64,
+        0
+      ],
+      "data": [
+        0,
+        16,
+        32,
+        1024
+      ]
+    },
+    "page_b": {
+      "fetch": [
+        0,
+        16,
+        80,
+        0
+      ],
+      "data": [
+        0,
+        16,
+        32,
+        1024
+      ]
+    }
+  },
+  "banking": {
+    "resident_context": "run",
+    "contexts": [
+      "page_a",
+      "page_b"
+    ],
+    "code_start": 51712,
+    "code_capacity": 1024,
+    "state_start": 3840,
+    "max_depth": 8
+  },
+  "sections": {
+    ".text._ZNK4Left5applyEj": {
+      "runtime_addr": 32768,
+      "bank_context": "page_a"
+    },
+    ".text._ZNK5Right5applyEj": {
+      "runtime_addr": 32768,
+      "bank_context": "page_b"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-01",
+  "task": "26.1.1",
+  "source": "K:/S760COL3.IMG",
+  "raw_copy": "temp\\work\\collections-col3-return-20261101\\S760COL3.IMG",
+  "journal": {
+    "format_version": 1,
+    "image_sha256": "644e2dcfdc0dea995daf60ebb17d04dd1f9ab3ad6d69bf2d27f91ee5213da71c",
+    "build_id": "db9b68298112e595e38f1cb1f4ec945b",
+    "program_sha256": "7f73b226dc47dedcb77f525ba7e83364247674f43076c5ba3c8f8c50bbd1d81a",
+    "valid": true,
+    "records": [
+      {
+        "sector": 2053,
+        "sequence": 1,
+        "run": 1,
+        "test": 260,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2054,
+        "sequence": 2,
+        "run": 1,
+        "test": 260,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 2,
+        "operator": 0,
+        "payload_hex": "533736434f4c33000700010003000000000000000000000004000000000000000000000000000000000000000000000003000000000000000000000000000000"
+      }
+    ],
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 260,
+        "attempt": 1,
+        "status": "fail"
+      }
+    ],
+    "free_sectors": 793,
+    "appendable": true
+  },
+  "decoded": {
+    "valid": true,
+    "cases": [
+      {
+        "populated": true,
+        "counts": [
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "run": 1,
+        "passed": false,
+        "error": 7,
+        "stage": 1,
+        "reads": 3,
+        "recoveries": 0,
+        "write_error": 0,
+        "restore_error": 0,
+        "restored": 0,
+        "lifecycle": 0
+      }
+    ],
+    "complete": false
+  },
+  "current_entry_position_zero_based": 3,
+  "interpretation": "Timeout while processing fourth CD1 entry after three complete image read checks. Exact command and filename not recorded. Scratch write stage not reached.",
+  "next": "Inspect BlueSCSI debug log; retain physical acceptance pending.",
+  "target_log": {
+    "sha256": "f673e1cd2922a543874982a148d742848791dce39dbfc678290c1bc22be31838",
+    "path": "temp\\work\\collections-col3-return-20261101\\bluescsi-log.txt",
+    "selected_image": "CD1/B.img",
+    "last_command": "INQUIRY 12 00 00 00 24 00",
+    "observations": [
+      "D8 index3 completed GOOD and MESSAGE_IN.",
+      "TUR initially CHECK_CONDITION 02/3A00, REQUEST_SENSE completed, next TUR GOOD.",
+      "INQUIRY sent 36 bytes then GOOD at 1092615ms. No subsequent MESSAGE_IN before BUS RESET at 1093576ms."
+    ],
+    "interpretation": "Status/message completion handshake stalls; exact initiator/target cause remains unproven."
+  }
+}

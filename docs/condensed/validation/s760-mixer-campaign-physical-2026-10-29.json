@@ -1,0 +1,1153 @@
+{
+  "image_sha256": "32e8fa8bc95a9dc913a16dcf5f87a50a8dc483e8ae7376418cdde1870ac8d1e7",
+  "fresh_sha256": "4747a9bea9b4926b6d01f32cc603431e8b13ee7104b0013d7f9aa1eb315df82c",
+  "records": 252,
+  "verified_files": 714,
+  "runs": [
+    {
+      "run": 1,
+      "requested": [
+        0,
+        25
+      ],
+      "complete": true,
+      "cases": [
+        {
+          "index": 0,
+          "name": "BASELINE",
+          "summary": [
+            1,
+            0,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            21959,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -328,
+              "max": 336,
+              "mean": -0.43359375,
+              "rms_ac": 228.47778262384716,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9953649766144668,
+                7.68505342957392e-05
+              ]
+            },
+            {
+              "min": -333,
+              "max": 340,
+              "mean": -0.76953125,
+              "rms_ac": 230.81368807526403,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0001600132758950834,
+                0.9858420868401199
+              ]
+            }
+          ],
+          "pcm_sha256": "c813625c4cdb90efc7c4ad1d704e1cff3b627d1527e108f825075928f60519c6",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 1,
+          "name": "PAN -32",
+          "summary": [
+            1,
+            1,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            42863,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -654,
+              "max": 415,
+              "mean": -8.8359375,
+              "rms_ac": 320.75061567906005,
+              "clipped": 0,
+              "tone_fractions": [
+                0.5155561605669411,
+                0.47600181468051084
+              ]
+            },
+            {
+              "min": -23,
+              "max": -2,
+              "mean": -9.19140625,
+              "rms_ac": 5.398792216548155,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0009391721315237893,
+                0.00018290132605287265
+              ]
+            }
+          ],
+          "pcm_sha256": "e9bfe5ae910cd662e904a3d915510c3ef147688df94b6b7fc75528e9f7cb1aa3",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 2,
+          "name": "PAN -16",
+          "summary": [
+            1,
+            2,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            12819,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -585,
+              "max": 395,
+              "mean": 1.640625,
+              "rms_ac": 295.2535651344609,
+              "clipped": 0,
+              "tone_fractions": [
+                0.515542268821098,
+                0.47572700612077706
+              ]
+            },
+            {
+              "min": -254,
+              "max": 174,
+              "mean": 1.58203125,
+              "rms_ac": 126.12007976874271,
+              "clipped": 0,
+              "tone_fractions": [
+                0.5137479364668887,
+                0.4743784353666857
+              ]
+            }
+          ],
+          "pcm_sha256": "0bb645ba3da468a22fe259a2dd2ebdfb2f802ab7240b7fcf79fa36c4a07983b8",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 3,
+          "name": "PAN +0",
+          "summary": [
+            1,
+            3,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            50663,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -453,
+              "max": 305,
+              "mean": 2.11328125,
+              "rms_ac": 224.196845313685,
+              "clipped": 0,
+              "tone_fractions": [
+                0.5149076039909568,
+                0.47577087724447653
+              ]
+            },
+            {
+              "min": -469,
+              "max": 313,
+              "mean": 1.81640625,
+              "rms_ac": 230.84468171171923,
+              "clipped": 0,
+              "tone_fractions": [
+                0.5142259046102786,
+                0.47658552350815947
+              ]
+            }
+          ],
+          "pcm_sha256": "760ccc1d9ef70e6579ad7d57bbdb36f42c5d1d59ca7ba0a3f2da3a606b571055",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 4,
+          "name": "PAN +16",
+          "summary": [
+            1,
+            4,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            9072,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -250,
+              "max": 157,
+              "mean": -5.01953125,
+              "rms_ac": 122.47890287629242,
+              "clipped": 0,
+              "tone_fractions": [
+                0.5170553971133172,
+                0.47444507506515815
+              ]
+            },
+            {
+              "min": -609,
+              "max": 393,
+              "mean": -5.53125,
+              "rms_ac": 304.11228234557956,
+              "clipped": 0,
+              "tone_fractions": [
+                0.5150812246357063,
+                0.47670075294018266
+              ]
+            }
+          ],
+          "pcm_sha256": "63084871c43d71093c935edfb987a8f384f2251264aedf81c9fa38aac3d4a241",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 5,
+          "name": "PAN +32",
+          "summary": [
+            1,
+            5,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            33018,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -14,
+              "max": 1,
+              "mean": -5.81640625,
+              "rms_ac": 1.9529335843701745,
+              "clipped": 0,
+              "tone_fractions": [
+                0.03588967056974115,
+                0.00875484073374921
+              ]
+            },
+            {
+              "min": -657,
+              "max": 425,
+              "mean": -5.7734375,
+              "rms_ac": 330.2268447324257,
+              "clipped": 0,
+              "tone_fractions": [
+                0.5151594596199164,
+                0.476728751005718
+              ]
+            }
+          ],
+          "pcm_sha256": "c9854a2fbaa52edb8cd2e7459c0208a3a60bae2ab9e55ba24cdbf2226954aeb5",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 6,
+          "name": "LEFT ONLY",
+          "summary": [
+            1,
+            6,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            42574,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -324,
+              "max": 330,
+              "mean": 0.9375,
+              "rms_ac": 227.9202591505415,
+              "clipped": 0,
+              "tone_fractions": [
+                0.99670394514843,
+                4.8769298207445737e-05
+              ]
+            },
+            {
+              "min": -4,
+              "max": 6,
+              "mean": 1.1171875,
+              "rms_ac": 1.7616624505970915,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0046295097410331615,
+                0.0024637841983088846
+              ]
+            }
+          ],
+          "pcm_sha256": "fcafb8209a7fab7a063d7c61688a9e8264dd862d4be2dd2fbabbcaff68d7fe39",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 7,
+          "name": "RIGHT ONLY",
+          "summary": [
+            1,
+            7,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            52745,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -24,
+              "max": -3,
+              "mean": -9.23046875,
+              "rms_ac": 5.520346719661133,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0014019184155231914,
+                0.00018304613084127292
+              ]
+            },
+            {
+              "min": -349,
+              "max": 325,
+              "mean": -9.00390625,
+              "rms_ac": 230.75217526816775,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0001862452800575533,
+                0.986396601853634
+              ]
+            }
+          ],
+          "pcm_sha256": "debb00d3c5c6f96e4c9c41729f185c825c69019b14102094d43c258393c57fb8",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 8,
+          "name": "BOOST -6 DB",
+          "summary": [
+            1,
+            8,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            13918,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -342,
+              "max": 328,
+              "mean": -7.50390625,
+              "rms_ac": 228.0756624395536,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9955927260990912,
+                4.776342256746354e-05
+              ]
+            },
+            {
+              "min": -349,
+              "max": 332,
+              "mean": -7.3203125,
+              "rms_ac": 230.92766161701448,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00021343954363512254,
+                0.9861643025923992
+              ]
+            }
+          ],
+          "pcm_sha256": "5a37a03fce466d5b0ed260cb85cc07ffcc11aafc7f12ec28faf54be18509f52c",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 9,
+          "name": "BOOST +0 DB",
+          "summary": [
+            1,
+            9,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            39808,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -671,
+              "max": 656,
+              "mean": -5.65625,
+              "rms_ac": 456.26842321536725,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9962807498767885,
+                5.0173886963955504e-05
+              ]
+            },
+            {
+              "min": -686,
+              "max": 696,
+              "mean": -5.57421875,
+              "rms_ac": 461.4765220778595,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00021573839022758423,
+                0.9868531003714427
+              ]
+            }
+          ],
+          "pcm_sha256": "6fbe2da4641eec4ee4808a0efd1945d1a2719cffd4df74110e63a87038d4fcea",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 10,
+          "name": "BOOST +6 DB",
+          "summary": [
+            1,
+            10,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            53410,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -1294,
+              "max": 1297,
+              "mean": 0.7421875,
+              "rms_ac": 912.4353679687207,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9965771086238114,
+                5.0085811515027146e-05
+              ]
+            },
+            {
+              "min": -1316,
+              "max": 1328,
+              "mean": 0.8203125,
+              "rms_ac": 923.0100929973097,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00020799933848967167,
+                0.9869698212501283
+              ]
+            }
+          ],
+          "pcm_sha256": "27bafd1ed30853d35169e1e5008ce12f4469ff8abc0a86950c2c53050d5306e9",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 11,
+          "name": "BOOST +12 DB",
+          "summary": [
+            1,
+            11,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            35228,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -2598,
+              "max": 2616,
+              "mean": 1.2109375,
+              "rms_ac": 1824.915249112372,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9966559776251965,
+                4.989464182404804e-05
+              ]
+            },
+            {
+              "min": -2684,
+              "max": 2784,
+              "mean": 1.26171875,
+              "rms_ac": 1845.7786291724005,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00020401511738184168,
+                0.9871829190323976
+              ]
+            }
+          ],
+          "pcm_sha256": "5b9bca9852b26a1ce397cdb9333feb9ed7324e9b94f112f476743d9e3ab2a1d1",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 12,
+          "name": "LOW F-12 G-12",
+          "summary": [
+            1,
+            12,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            47496,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -341,
+              "max": 327,
+              "mean": -6.6171875,
+              "rms_ac": 227.78843738124604,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9952933382185732,
+                4.022484492276169e-05
+              ]
+            },
+            {
+              "min": -347,
+              "max": 346,
+              "mean": -6.32421875,
+              "rms_ac": 230.93128450569913,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00022934428830505087,
+                0.9858550202851253
+              ]
+            }
+          ],
+          "pcm_sha256": "73f3d382c902e437a89f80711eb67a81abcc5a17a7c0c59a6b8126d57048a256",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 13,
+          "name": "LOW F-12 G+12",
+          "summary": [
+            1,
+            13,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            13110,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -330,
+              "max": 338,
+              "mean": -2.95703125,
+              "rms_ac": 228.74930436492374,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9960641158749372,
+                6.965871212505747e-05
+              ]
+            },
+            {
+              "min": -341,
+              "max": 346,
+              "mean": -3.4140625,
+              "rms_ac": 230.64573170177266,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00017862116356083147,
+                0.9868301830175167
+              ]
+            }
+          ],
+          "pcm_sha256": "876eabed1de9c14dfa961e4d294dd80f40cb7d3294ad444648466c201e71d006",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 14,
+          "name": "LOW F+12 G-12",
+          "summary": [
+            1,
+            14,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            38192,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -242,
+              "max": 233,
+              "mean": -5.17578125,
+              "rms_ac": 158.21303243475913,
+              "clipped": 0,
+              "tone_fractions": [
+                0.990468666122568,
+                7.294148901391885e-05
+              ]
+            },
+            {
+              "min": -307,
+              "max": 358,
+              "mean": -4.5,
+              "rms_ac": 204.49883480719396,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0001418551242460171,
+                0.9822210067393421
+              ]
+            }
+          ],
+          "pcm_sha256": "a04f0129facf8d6706da56139b9f04b017fc21b6169cbeb55fc9c575245e24da",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 15,
+          "name": "LOW F+12 G+12",
+          "summary": [
+            1,
+            15,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            50667,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -482,
+              "max": 464,
+              "mean": -8.5859375,
+              "rms_ac": 328.9308325693201,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9978278583086233,
+                2.8605150494291716e-05
+              ]
+            },
+            {
+              "min": -389,
+              "max": 379,
+              "mean": -8.0234375,
+              "rms_ac": 260.9987267941811,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0003493907780564096,
+                0.9881502062098424
+              ]
+            }
+          ],
+          "pcm_sha256": "06fc5a251f4fdcbc05bbeadc0becaff68ee90aeb6315d7a5964dcd040c3d48f9",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 16,
+          "name": "HIGH F-12 G-12",
+          "summary": [
+            1,
+            16,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            61229,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -101,
+              "max": 116,
+              "mean": 3.8984375,
+              "rms_ac": 71.0228660190406,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9926217477162642,
+                5.9038716545851346e-05
+              ]
+            },
+            {
+              "min": -89,
+              "max": 107,
+              "mean": 4.1640625,
+              "rms_ac": 61.91220817412422,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00024374264202791756,
+                0.9812953120982157
+              ]
+            }
+          ],
+          "pcm_sha256": "7162268080ebffcf3edef7d047c7eec6350d876167a80e202efefc6d3bc9cc0e",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 17,
+          "name": "HIGH F-12 G+12",
+          "summary": [
+            1,
+            17,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            32058,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -1041,
+              "max": 1099,
+              "mean": -0.16796875,
+              "rms_ac": 734.7666609238943,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9950526057518677,
+                6.895353876337422e-05
+              ]
+            },
+            {
+              "min": -1223,
+              "max": 1504,
+              "mean": 0.3203125,
+              "rms_ac": 863.1385492563766,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00014689288193142958,
+                0.9861364108321263
+              ]
+            }
+          ],
+          "pcm_sha256": "24b475a2dfb5713d05cce802c5e3232c892af98b60a4a27577e08ff911247299",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 18,
+          "name": "HIGH F+12 G-12",
+          "summary": [
+            1,
+            18,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            56519,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -339,
+              "max": 319,
+              "mean": -7.9609375,
+              "rms_ac": 227.52990539513942,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9982005443154285,
+                6.602851062524688e-05
+              ]
+            },
+            {
+              "min": -341,
+              "max": 322,
+              "mean": -8.18359375,
+              "rms_ac": 226.71733822005092,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00018300342083326447,
+                0.9943416580221284
+              ]
+            }
+          ],
+          "pcm_sha256": "6a22fc7721251c1e13d913d116df03abb0d3c0f7fe618b2df51d21cb9e704d3c",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 19,
+          "name": "HIGH F+12 G+12",
+          "summary": [
+            1,
+            19,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            43883,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -351,
+              "max": 360,
+              "mean": -7.55859375,
+              "rms_ac": 230.46733364898475,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9818822556647394,
+                5.0103883822542765e-05
+              ]
+            },
+            {
+              "min": -380,
+              "max": 520,
+              "mean": -7.13671875,
+              "rms_ac": 240.37947063285876,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0001993394833177727,
+                0.9367009042469256
+              ]
+            }
+          ],
+          "pcm_sha256": "49f9f2fbc5e28ff85f7d73d08b124feec02e4debd8f08f195c8f877a870484fe",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 20,
+          "name": "SWAPPED DESTINATIONS",
+          "summary": [
+            1,
+            20,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            30382,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -337,
+              "max": 320,
+              "mean": -7.28125,
+              "rms_ac": 224.1386442270442,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00018931006471554655,
+                0.9858312385698218
+              ]
+            },
+            {
+              "min": -349,
+              "max": 337,
+              "mean": -7.21484375,
+              "rms_ac": 235.2302328271455,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9955414025768501,
+                6.147043900934986e-05
+              ]
+            }
+          ],
+          "pcm_sha256": "ac2910ca3ca34ba4bf27231f7947ad181fdfeeca4f476386a50ea02073820817",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 21,
+          "name": "ROUTE OUT 3 AND 4",
+          "summary": [
+            1,
+            21,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            58705,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -23,
+              "max": 0,
+              "mean": -9.65234375,
+              "rms_ac": 5.6215470630277515,
+              "clipped": 0,
+              "tone_fractions": [
+                0.00011117522455007956,
+                6.851677045973672e-05
+              ]
+            },
+            {
+              "min": -24,
+              "max": 0,
+              "mean": -9.44140625,
+              "rms_ac": 5.612876203201077,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0003558397445780098,
+                0.0012045512786929573
+              ]
+            }
+          ],
+          "pcm_sha256": "f7a4f9c6eb5b336c922eeebcc51dac431f99c64a067d105cecda5feb01f7d66c",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 22,
+          "name": "IMMEDIATE CAPTURE",
+          "summary": [
+            1,
+            22,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            63898,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": 8,
+              "max": 22,
+              "mean": 13.05078125,
+              "rms_ac": 2.6058376800269887,
+              "clipped": 0,
+              "tone_fractions": [
+                0.006721159045267302,
+                0.006406594043071435
+              ]
+            },
+            {
+              "min": -9,
+              "max": 5,
+              "mean": -4.26953125,
+              "rms_ac": 2.807914556262964,
+              "clipped": 0,
+              "tone_fractions": [
+                0.007980813852777451,
+                0.002035508341256563
+              ]
+            }
+          ],
+          "pcm_sha256": "e3ce02ac9a46ad17acbc2ba38b61c1dfddd939c261eb5e18b27e86ca3165c232",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 23,
+          "name": "RESET REPEAT A",
+          "summary": [
+            1,
+            23,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            26864,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -342,
+              "max": 324,
+              "mean": -9.0625,
+              "rms_ac": 228.6042653938242,
+              "clipped": 0,
+              "tone_fractions": [
+                0.996085538652031,
+                5.9497426615893446e-05
+              ]
+            },
+            {
+              "min": -354,
+              "max": 343,
+              "mean": -9.1640625,
+              "rms_ac": 230.67207437398247,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0001852538556973724,
+                0.9864853299118097
+              ]
+            }
+          ],
+          "pcm_sha256": "7e0728901e0f709810d6a99c15fdc6cc8eda69940dd9353fbbedce0c81930d5c",
+          "transport_and_preservation_ok": true
+        },
+        {
+          "index": 24,
+          "name": "RESET REPEAT B",
+          "summary": [
+            1,
+            24,
+            0,
+            256,
+            1,
+            0,
+            0,
+            0,
+            24796,
+            0,
+            0,
+            0,
+            0
+          ],
+          "channels": [
+            {
+              "min": -326,
+              "max": 329,
+              "mean": -0.4140625,
+              "rms_ac": 227.78704512602576,
+              "clipped": 0,
+              "tone_fractions": [
+                0.9964070542169464,
+                4.456848480393247e-05
+              ]
+            },
+            {
+              "min": -334,
+              "max": 330,
+              "mean": -0.265625,
+              "rms_ac": 230.83826468625034,
+              "clipped": 0,
+              "tone_fractions": [
+                0.0002195137356994311,
+                0.9870066257910166
+              ]
+            }
+          ],
+          "pcm_sha256": "3aa75f8a25abf6a8da93d58ca476e149d92b9ab13a57fba4487ccc2a6a04c528",
+          "transport_and_preservation_ok": true
+        }
+      ],
+      "uncompleted": []
+    }
+  ],
+  "scope": "characterization only; inspect analog levels and relative responses; no authored DSP qualification",
+  "task": "25.3.5.6.3.3",
+  "status": "physical characterization complete; authored profile and task25 remain open",
+  "negative_controls_rejected": 7,
+  "independent_decoder_agreement": true,
+  "changed_sector_range": [
+    2053,
+    2304
+  ]
+}

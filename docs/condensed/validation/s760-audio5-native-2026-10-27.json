@@ -1,0 +1,103 @@
+{
+  "task": "25.3.5.5",
+  "scope": "Diagnostic evidence collection only. No capture completion or mixer qualification.",
+  "image_sha256": "dfb81d6f7013c8bba847661015fbd18c9e53587b173bcf5dd10775c5f5ee04e5",
+  "build_id": "04555e616de075082aaa3ad81551536f",
+  "checks": [
+    {
+      "file": "audio.xml",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "regressions.xml",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "progress.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "runs": [
+    {
+      "folder": "test_exact_audio_image_cancel_0",
+      "scenario": "cancel",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_gb6_0",
+      "scenario": "normal",
+      "mutation": null,
+      "passed": true
+    },
+    {
+      "folder": "test_exact_audio_image_normal_0",
+      "scenario": "normal",
+      "mutation": null,
+      "passed": true
+    },
+    {
+      "folder": "test_exact_audio_image_protect0",
+      "scenario": "protected",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_silence0",
+      "scenario": "silence",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_swap_0",
+      "scenario": "swap",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_timeout0",
+      "scenario": "timeout",
+      "mutation": "deadline",
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_wrong_f0",
+      "scenario": "wrong-frequency",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_real_audio_faults_cannot_0",
+      "scenario": "normal",
+      "mutation": "restore",
+      "passed": false
+    }
+  ],
+  "physical_status": "pending",
+  "mixer_program_qualified": false,
+  "recording_boundary_qualified": false,
+  "completion_qualified": false,
+  "telemetry_bus_scenarios": 6,
+  "scripted_backward_control": "generated target; not hardware evidence",
+  "disassembly": {
+    "sections": 184,
+    "instructions": 23614
+  },
+  "package_files_verified": 2576,
+  "delivery": {
+    "path": "K:/S760AUD5.IMG",
+    "sha256": "dfb81d6f7013c8bba847661015fbd18c9e53587b173bcf5dd10775c5f5ee04e5",
+    "bytes": 1474560,
+    "exclusive_create": true,
+    "prior_images_present_at_copy": 0
+  }
+}

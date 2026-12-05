@@ -263,6 +263,7 @@ macro post_indexed $cycles1 $cycles2
 
 01    clr   direct_1w
 	reg_w16(OP1, 0x0000);
+	set_nz16(0);
 	next(m_kb_mode ? 3 : 4);
 
 02    not   direct_1w
@@ -301,111 +302,63 @@ macro post_indexed $cycles1 $cycles2
 
 08    shr   immed_or_reg_2w
 	TMP = reg_r16(OP2);
-	PSW &= ~(F_Z|F_N|F_C|F_V|F_ST);
-	if(OP1 >= 2 && (TMP & (0xffff >> (OP1 <= 16 ? 17-OP1 : 0))))
-		PSW |= F_ST;
-	if(OP1 >= 1 && OP1 <= 16 && (TMP & (0x0001 << (OP1-1))))
-		PSW |= F_C;
-	TMP = uint16_t(TMP) >> OP1;
-	if(!TMP)
-		PSW |= F_Z;
-	else if(int16_t(TMP) < 0)
-		PSW |= F_N;
+	TMP = do_shift(TMP, 16, OP1, false, false);
 	reg_w16(OP2, TMP);
+
 	next(m_kb_mode ? (OP1 ? 6+OP1 : 7) : (OP1 ? 7+OP1 : 8));
 
 09    shl   immed_or_reg_2w
 	TMP = reg_r16(OP2);
-	PSW &= ~(F_Z|F_N|F_C|F_V|F_ST);
-	if(OP1 >= 2 && (TMP & (0xffff << (OP1 <= 16 ? 17-OP1 : 0))))
-		PSW |= F_ST;
-	if(OP1 >= 1 && OP1 <= 16 && (TMP & (0x8000 >> (OP1-1))))
-		PSW |= F_C;
-	TMP = uint16_t(TMP << OP1);
-	if(!TMP)
-		PSW |= F_Z;
-	else if(int16_t(TMP) < 0)
-		PSW |= F_N;
+	TMP = do_shift(TMP, 16, OP1, true, false);
 	reg_w16(OP2, TMP);
+
 	next(m_kb_mode ? (OP1 ? 6+OP1 : 7) : (OP1 ? 7+OP1 : 8));
 
 0a    shra  immed_or_reg_2w
 	TMP = reg_r16(OP2);
-	PSW &= ~(F_Z|F_N|F_C|F_V|F_ST);
-	if(OP1 >= 2 && (TMP & (0xffff >> (OP1 <= 16 ? 17-OP1 : 0))))
-		PSW |= F_ST;
-	if(OP1 >= 1 && OP1 <= 16 && (TMP & (0x0001 << (OP1-1))))
-		PSW |= F_C;
-	TMP = int16_t(TMP) >> OP1;
-	if(!TMP)
-		PSW |= F_Z;
-	else if(int16_t(TMP) < 0)
-		PSW |= F_N;
+	TMP = do_shift(TMP, 16, OP1, false, true);
 	reg_w16(OP2, TMP);
+
 	next(m_kb_mode ? (OP1 ? 6+OP1 : 7) : (OP1 ? 7+OP1 : 8));
 
 0c    shrl  immed_or_reg_2w
 	OP2 &= 0xfc;
-	TMP = reg_r16(OP2);
-	TMP |= reg_r16(OP2+2) << 16;
-	PSW &= ~(F_Z|F_N|F_C|F_V|F_ST);
-	if(OP1 >= 2 && (TMP & (0xffffffff >> (33-OP1))))
-		PSW |= F_ST;
-	if(OP1 >= 1 && (TMP & (0x00000001 << (OP1-1))))
-		PSW |= F_C;
-	TMP = TMP >> OP1;
-	if(!TMP)
-		PSW |= F_Z;
-	else if(int32_t(TMP) < 0)
-		PSW |= F_N;
+	TMP = uint32_t(reg_r16(OP2)) | (uint32_t(reg_r16(OP2+2)) << 16);
+	TMP = do_shift(TMP, 32, OP1, false, false);
 	reg_w16(OP2, TMP);
 	reg_w16(OP2+2, TMP >> 16);
+
 	next(OP1 ? 7+OP1 : 8);
 
 0d    shll  immed_or_reg_2w
 	OP2 &= 0xfc;
-	TMP = reg_r16(OP2);
-	TMP |= reg_r16(OP2+2) << 16;
-	PSW &= ~(F_Z|F_N|F_C|F_V|F_ST);
-	if(OP1 >= 2 && (TMP & (0xffffffff << (33-OP1))))
-		PSW |= F_ST;
-	if(OP1 >= 1 && (TMP & (0x80000000 >> (OP1-1))))
-		PSW |= F_C;
-	TMP = TMP << OP1;
-	if(!TMP)
-		PSW |= F_Z;
-	else if(int32_t(TMP) < 0)
-		PSW |= F_N;
+	TMP = uint32_t(reg_r16(OP2)) | (uint32_t(reg_r16(OP2+2)) << 16);
+	TMP = do_shift(TMP, 32, OP1, true, false);
 	reg_w16(OP2, TMP);
 	reg_w16(OP2+2, TMP >> 16);
+
 	next(OP1 ? 7+OP1 : 8);
 
 0e    shral immed_or_reg_2w
 	OP2 &= 0xfc;
-	TMP = reg_r16(OP2);
-	TMP |= reg_r16(OP2+2) << 16;
-	PSW &= ~(F_Z|F_N|F_C|F_V|F_ST);
-	if(OP1 >= 2 && (TMP & (0xffffffff >> (33-OP1))))
-		PSW |= F_ST;
-	if(OP1 >= 1 && (TMP & (0x00000001 << (OP1-1))))
-		PSW |= F_C;
-	TMP = int32_t(TMP) >> OP1;
-	if(!TMP)
-		PSW |= F_Z;
-	else if(int32_t(TMP) < 0)
-		PSW |= F_N;
+	TMP = uint32_t(reg_r16(OP2)) | (uint32_t(reg_r16(OP2+2)) << 16);
+	TMP = do_shift(TMP, 32, OP1, false, true);
 	reg_w16(OP2, TMP);
 	reg_w16(OP2+2, TMP >> 16);
+
 	next(OP1 ? 7+OP1 : 8);
 
 0f    norml direct_2e
 	OP2 &= 0xfc;
 	TMP = reg_r16(OP2);
 	TMP |= reg_r16(OP2+2) << 16;
-	for(OP3 = 0; OP3 < 31 && int32_t(TMP) >= 0; OP3++);
+	for(OP3 = 0; OP3 < 31 && int32_t(TMP) >= 0; OP3++)
+		TMP <<= 1;
 	PSW &= ~(F_Z|F_N|F_C);
 	if(!TMP)
 		PSW |= F_Z;
+	if(TMP & 0x80000000U)
+		PSW |= F_N;
 	reg_w8(OP1, OP3);
 	reg_w16(OP2, TMP);
 	reg_w16(OP2+2, TMP >> 16);
@@ -413,6 +366,7 @@ macro post_indexed $cycles1 $cycles2
 
 11    clrb  direct_1b
 	reg_w8(OP1, 0x00);
+	set_nz8(0);
 	next(m_kb_mode ? 3 : 4);
 
 12    notb  direct_1b
@@ -451,47 +405,23 @@ macro post_indexed $cycles1 $cycles2
 
 18    shrb  immed_or_reg_2b
 	TMP = reg_r8(OP2);
-	PSW &= ~(F_Z|F_N|F_C|F_V|F_ST);
-	if(OP1 >= 2 && (TMP & (0xff >> (OP1 <= 8 ? 9-OP1 : 0))))
-		PSW |= F_ST;
-	if(OP1 >= 1 && OP1 <= 8 && (TMP & (0x01 << (OP1-1))))
-		PSW |= F_C;
-	TMP = uint8_t(TMP) >> OP1;
-	if(!TMP)
-		PSW |= F_Z;
-	else if(int8_t(TMP) < 0)
-		PSW |= F_N;
+	TMP = do_shift(TMP, 8, OP1, false, false);
 	reg_w8(OP2, TMP);
+
 	next(m_kb_mode ? (OP1 ? 6+OP1 : 7) : (OP1 ? 7+OP1 : 8));
 
 19    shlb  immed_or_reg_2b
 	TMP = reg_r8(OP2);
-	PSW &= ~(F_Z|F_N|F_C|F_V|F_ST);
-	if(OP1 >= 2 && (TMP & (0xff << (OP1 <= 8 ? 9-OP1 : 0))))
-		PSW |= F_ST;
-	if(OP1 >= 1 && OP1 <= 8 && (TMP & (0x80 >> (OP1-1))))
-		PSW |= F_C;
-	TMP = uint8_t(TMP << OP1);
-	if(!TMP)
-		PSW |= F_Z;
-	else if(int8_t(TMP) < 0)
-		PSW |= F_N;
+	TMP = do_shift(TMP, 8, OP1, true, false);
 	reg_w8(OP2, TMP);
+
 	next(m_kb_mode ? (OP1 ? 6+OP1 : 7) : (OP1 ? 7+OP1 : 8));
 
 1a    shrab immed_or_reg_2b
 	TMP = reg_r8(OP2);
-	PSW &= ~(F_Z|F_N|F_C|F_V|F_ST);
-	if(OP1 >= 2 && (TMP & (0xff >> (OP1 <= 8 ? 9-OP1 : 0))))
-		PSW |= F_ST;
-	if(OP1 >= 1 && OP1 <= 8 && (TMP & (0x01 << (OP1-1))))
-		PSW |= F_C;
-	TMP = uint8_t(int8_t(TMP) >> OP1);
-	if(!TMP)
-		PSW |= F_Z;
-	else if(int8_t(TMP) < 0)
-		PSW |= F_N;
+	TMP = do_shift(TMP, 8, OP1, false, true);
 	reg_w8(OP2, TMP);
+
 	next(m_kb_mode ? (OP1 ? 6+OP1 : 7) : (OP1 ? 7+OP1 : 8));
 
 20-27 sjmp  rel11
@@ -589,7 +519,7 @@ macro post_indexed $cycles1 $cycles2
 	TMP = any_r16(OP1);
 	TMP = do_sub(reg_r16(OP2), TMP);
 	reg_w16(OP3, TMP);
-	post_indexed 7 8 // +5 when external
+	post_indirect 2 7 8 // +5 when external
 
 4b    sub   indexed_3w
 	TMP = any_r16(OP1);
@@ -1188,7 +1118,7 @@ fe8c  div   direct_2w
 		TMP = reg_r16(OP2);
 		TMP |= uint32_t(reg_r16(OP2+2)) << 16;
 		int64_t TMP2 = int64_t(int32_t(TMP)) / int16_t(OP1);
-		if(TMP2 > 32767 || TMP2 < -32768)
+		if(TMP2 > 32767 || TMP2 < -32767)
 			PSW |= F_V|F_VT;
 		TMP = int64_t(int32_t(TMP)) % int16_t(OP1);
 		TMP = (TMP2 & 0xffff) | ((TMP & 0xffff) << 16);
@@ -1204,7 +1134,7 @@ fe8d  div   immed_2w
 		TMP = reg_r16(OP2);
 		TMP |= uint32_t(reg_r16(OP2+2)) << 16;
 		int64_t TMP2 = int64_t(int32_t(TMP)) / int16_t(OP1);
-		if(TMP2 > 32767 || TMP2 < -32768)
+		if(TMP2 > 32767 || TMP2 < -32767)
 			PSW |= F_V|F_VT;
 		TMP = int64_t(int32_t(TMP)) % int16_t(OP1);
 		TMP = (TMP2 & 0xffff) | ((TMP & 0xffff) << 16);
@@ -1221,7 +1151,7 @@ fe8e  div   indirect_2w
 		TMP = reg_r16(OP2);
 		TMP |= uint32_t(reg_r16(OP2+2)) << 16;
 		int64_t TMP2 = int64_t(int32_t(TMP)) / d;
-		if(TMP2 > 32767 || TMP2 < -32768)
+		if(TMP2 > 32767 || TMP2 < -32767)
 			PSW |= F_V|F_VT;
 		TMP = int64_t(int32_t(TMP)) % d;
 		TMP = (TMP2 & 0xffff) | ((TMP & 0xffff) << 16);
@@ -1238,7 +1168,7 @@ fe8f  div   indexed_2w
 		TMP = reg_r16(OP2);
 		TMP |= uint32_t(reg_r16(OP2+2)) << 16;
 		int64_t TMP2 = int64_t(int32_t(TMP)) / d;
-		if(TMP2 > 32767 || TMP2 < -32768)
+		if(TMP2 > 32767 || TMP2 < -32767)
 			PSW |= F_V|F_VT;
 		TMP = int64_t(int32_t(TMP)) % d;
 		TMP = (TMP2 & 0xffff) | ((TMP & 0xffff) << 16);
@@ -1381,7 +1311,7 @@ fe9c  divb  direct_2e
 	if(OP1) {
 		TMP = reg_r16(OP2);
 		uint32_t TMP2 = int16_t(TMP) / int8_t(OP1);
-		if(int16_t(TMP2) > 127 || int16_t(TMP2) < -128)
+		if(int16_t(TMP2) > 127 || int16_t(TMP2) < -127)
 			PSW |= F_V|F_VT;
 		TMP = int16_t(TMP) % int8_t(OP1);
 		TMP = (TMP2 & 0xff) | ((TMP & 0xff) << 8);
@@ -1394,7 +1324,7 @@ fe9d  divb  immed_2e
 	if(OP1) {
 		TMP = reg_r16(OP2);
 		uint32_t TMP2 = int16_t(TMP) / int8_t(OP1);
-		if(int16_t(TMP2) > 127 || int16_t(TMP2) < -128)
+		if(int16_t(TMP2) > 127 || int16_t(TMP2) < -127)
 			PSW |= F_V|F_VT;
 		TMP = int16_t(TMP) % int8_t(OP1);
 		TMP = (TMP2 & 0xff) | ((TMP & 0xff) << 8);
@@ -1408,7 +1338,7 @@ fe9e  divb  indirect_2w
 	if(d) {
 		TMP = reg_r16(OP2);
 		uint32_t TMP2 = int16_t(TMP) / d;
-		if(int16_t(TMP2) > 127 || int16_t(TMP2) < -128)
+		if(int16_t(TMP2) > 127 || int16_t(TMP2) < -127)
 			PSW |= F_V|F_VT;
 		TMP = int16_t(TMP) % d;
 		TMP = (TMP2 & 0xff) | ((TMP & 0xff) << 8);
@@ -1422,7 +1352,7 @@ fe9f  divb  indexed_2w
 	if(d) {
 		TMP = reg_r16(OP2);
 		uint32_t TMP2 = int16_t(TMP) / d;
-		if(int16_t(TMP2) > 127 || int16_t(TMP2) < -128)
+		if(int16_t(TMP2) > 127 || int16_t(TMP2) < -127)
 			PSW |= F_V|F_VT;
 		TMP = int16_t(TMP) % d;
 		TMP = (TMP2 & 0xff) | ((TMP & 0xff) << 8);
@@ -1593,7 +1523,8 @@ c0    st    direct_2w
 c1    bmov  direct_2w 196
 	{
 		// direct_2w has already fetched both operands. BMOV is three bytes.
-		uint16_t cnt = reg_r16(OP1);
+		uint32_t cnt = reg_r16(OP1);
+		if (!cnt) cnt = 0x10000;
 		uint16_t src = reg_r16(OP2 & 0xfe);
 		uint16_t dst = reg_r16((OP2 & 0xfe) + 2);
 		int cycles = 6;
@@ -1606,7 +1537,7 @@ c1    bmov  direct_2w 196
 		}
 		reg_w16(OP2 & 0xfe, src);
 		reg_w16((OP2 & 0xfe) + 2, dst);
-		reg_w16(OP1, 0);
+		// CNTREG is an input, not a working counter (Intel handbook 3-7).
 		next(cycles);
 	}
 
@@ -1631,7 +1562,7 @@ c5    cmpl  direct_2w 196
 		PSW &= ~(F_N|F_V|F_Z|F_C);
 		if(!diff)
 			PSW |= F_Z;
-		else if(int32_t(diff) < 0)
+		if(bool(diff & 0x80000000U) != bool((a^b) & (a^diff) & 0x80000000U))
 			PSW |= F_N;
 		if((a^b) & (a^diff) & 0x80000000)
 			PSW |= F_V|F_VT;
@@ -1667,8 +1598,7 @@ ca    push  indirect_1w
 	TMP = reg_r16(0x18);
 	TMP -= 2;
 	reg_w16(0x18, TMP);
-	OP1 = any_r16(OP1);
-	any_w16(TMP, OP1);
+	any_w16(TMP, any_r16(OP1));
 	post_indirect 2 11 12 // +4 when external
 
 cb    push  indexed_1w
@@ -1742,7 +1672,6 @@ d0    jnst  rel8
 		PC += OP1;
 		next(8);
 	} else {
-		PSW &= ~F_VT;
 		next(4);
 	}
 
@@ -1808,7 +1737,6 @@ d8    jst   rel8
 		PC += OP1;
 		next(8);
 	} else {
-		PSW &= ~F_VT;
 		next(4);
 	}
 
@@ -1935,8 +1863,9 @@ f5    popa none 196
  if (m_kb_mode) kb_pop_flags(true);
  next_noirq(OP3);
 
-f6    idlpd none 196
-	next_noirq(8);
+f6    idlpd immed_1b 196
+	next(8);
+	idlpd(OP1);
 
 f7    trap  none
 	TMP = reg_r16(0x18);
@@ -1973,5 +1902,5 @@ fd    nop   none
 	next(m_kb_mode ? 2 : 4);
 
 ff    rst   none
-	PC = 0x2080;
 	next(4);
+	idlpd(0);

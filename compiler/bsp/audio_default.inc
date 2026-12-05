@@ -1,0 +1,695 @@
+/* Generated project-authored 44.1 kHz default; no firmware resources.
+ * Shared profile/consumer binding qualified by physical S760AUT3.
+ * Regenerate with s760_authored_audio_profile.emit_default_bsp. */
+#define S760_AUTHORED_MIXER 1
+/* Project-authored scalar startup, expressed as configuration loops.
+ * Register/ordering facts: OS001F:5150/523C/52B6 and the identified cold-boot
+ * bus trace. This contains no mixer program, coefficient resource or ROM reads.
+ * Thirty-two reset slots are a hardware programming bound, not polyphony.
+ */
+void __s760_bsp_write16(unsigned,unsigned);
+static void __s760_default_filter_reset(void){
+ __s760_bsp_write16(0xd014,23);
+ __s760_bsp_write16(0xd010,0);__s760_bsp_write16(0xd012,0);
+ __s760_bsp_write16(0xd016,0);__s760_bsp_write16(0xd018,25);
+ for(unsigned slot=0;slot<32;++slot){
+  __s760_bsp_write16(0xd040,slot);
+  __s760_bsp_write16(0xd00a,0x200);__s760_bsp_write16(0xd008,0);
+  __s760_bsp_write16(0xd022,0);__s760_bsp_write16(0xd020,0);
+  __s760_bsp_write16(0xd02a,0);__s760_bsp_write16(0xd028,0);
+  __s760_bsp_write16(0xd02e,0);__s760_bsp_write16(0xd02c,0);
+  __s760_bsp_write16(0xd026,0);__s760_bsp_write16(0xd024,0);
+  __s760_bsp_write16(0xd032,0);__s760_bsp_write16(0xd030,0);
+  __s760_bsp_write16(0xd036,0);__s760_bsp_write16(0xd034,0x7fff);
+  __s760_bsp_write16(0xd002,0);__s760_bsp_write16(0xd000,0);
+  __s760_bsp_write16(0xd00e,0);__s760_bsp_write16(0xd00c,0);
+  __s760_bsp_write16(0xd006,0);__s760_bsp_write16(0xd004,0);
+ }
+ __s760_bsp_write16(0xd010,0);__s760_bsp_write16(0xd012,0);
+}
+static void __s760_default_output_reset(void){
+ __s760_bsp_write16(0xd800,4);__s760_bsp_write16(0xd804,0x206);
+ for(unsigned channel=0;channel<24;++channel){
+  __s760_bsp_write16(0xd840+channel*2,0xfff0);
+  __s760_bsp_write16(0xd806,0xfff0);
+ }
+ __s760_bsp_write16(0xd800,0x104);
+}
+static void __s760_default_filter_release(void){
+ __s760_bsp_write16(0xd012,0);__s760_bsp_write16(0xd010,0);
+}
+
+#include <s760/runtime.h>
+void __s760_bsp_write16(unsigned,unsigned);
+__attribute__((noinline)) static void put(unsigned s,unsigned lo,unsigned hi){
+ uint32_t irq=__s760_irq_save();
+ __s760_bsp_write16(0xdc00,lo);__s760_bsp_write16(0xdc02,hi);
+ __s760_bsp_write16(0xdc06,s);__s760_irq_restore(irq);}
+void __s760_default_filter_reset(void);void __s760_default_output_reset(void);
+void __s760_default_filter_release(void);
+__attribute__((noinline)) static void upload_0(void){
+put(1024,0,0);
+put(1025,0,0);
+put(1026,0,0);
+put(1027,0,0);
+put(1028,0,0);
+put(1029,0,0);
+put(1030,0,0);
+put(1031,0,0);
+put(1032,0,0);
+put(1033,0,0);
+put(1034,0,0);
+put(1035,0,0);
+put(1036,0,0);
+put(1037,0,0);
+put(1038,0,0);
+put(1039,0,0);
+put(1040,0,0);
+put(1041,0,0);
+put(1042,0,0);
+put(1043,0,0);
+put(1044,0,0);
+put(1045,0,0);
+put(1046,0,0);
+put(1047,0,0);
+}
+__attribute__((noinline)) static void upload_24(void){
+put(1048,0,0);
+put(1049,0,0);
+put(1050,0,0);
+put(1051,0,0);
+put(1052,0,0);
+put(1053,0,0);
+put(1054,0,0);
+put(1055,0,0);
+put(1056,0,0);
+put(1057,0,0);
+put(1058,0,0);
+put(1059,0,0);
+put(1060,0,0);
+put(1061,0,0);
+put(1062,0,0);
+put(1063,0,0);
+put(1064,0,0);
+put(1065,0,0);
+put(1066,0,0);
+put(1067,0,0);
+put(1068,0,0);
+put(1069,0,0);
+put(1070,0,0);
+put(1071,0,0);
+}
+__attribute__((noinline)) static void upload_48(void){
+put(1072,0,0);
+put(1073,0,0);
+put(1074,0,0);
+put(1075,0,0);
+put(1076,0,0);
+put(1077,0,0);
+put(1078,0,0);
+put(1079,0,0);
+put(1080,0,0);
+put(1081,0,0);
+put(1082,0,0);
+put(1083,0,0);
+put(1084,0,0);
+put(1085,0,0);
+put(1086,0,0);
+put(1087,0,0);
+put(1088,0,0);
+put(1089,0,0);
+put(1090,0,0);
+put(1091,0,0);
+put(1092,0,0);
+put(1093,0,0);
+put(1094,0,0);
+put(1095,0,0);
+}
+__attribute__((noinline)) static void upload_72(void){
+put(1096,0,0);
+put(1097,0,0);
+put(1098,0,0);
+put(1099,0,0);
+put(1100,0,0);
+put(1101,0,0);
+put(1102,0,0);
+put(1103,0,0);
+put(1104,0,0);
+put(1105,0,0);
+put(1106,0,0);
+put(1107,0,0);
+put(1108,0,0);
+put(1109,0,0);
+put(1110,0,0);
+put(1111,0,0);
+put(1112,0,0);
+put(1113,0,0);
+put(1114,0,0);
+put(1115,0,0);
+put(1116,0,0);
+put(1117,0,0);
+put(1118,0,0);
+put(1119,0,0);
+}
+__attribute__((noinline)) static void upload_96(void){
+put(1120,0,0);
+put(1121,0,0);
+put(1122,0,0);
+put(1123,0,0);
+put(1124,0,0);
+put(1125,0,0);
+put(1126,0,0);
+put(1127,0,0);
+put(1128,0,0);
+put(1129,0,0);
+put(1130,0,0);
+put(1131,0,0);
+put(1132,0,0);
+put(1133,0,0);
+put(1134,0,0);
+put(1135,0,0);
+put(1136,0,0);
+put(1137,0,0);
+put(1138,0,0);
+put(1139,0,0);
+put(1140,0,0);
+put(1141,0,0);
+put(1142,0,0);
+put(1143,0,0);
+}
+__attribute__((noinline)) static void upload_120(void){
+put(1144,0,0);
+put(1145,0,0);
+put(1146,0,0);
+put(1147,0,0);
+put(1148,0,0);
+put(1149,0,0);
+put(1150,0,0);
+put(1151,0,0);
+put(0,228,99);
+put(1,229,384);
+put(2,484,32866);
+put(3,16804,32868);
+put(4,16806,32776);
+put(5,16805,32896);
+put(6,16620,32896);
+put(7,16544,25472);
+put(8,16513,25088);
+put(9,16517,25601);
+put(10,16612,102);
+put(11,16615,384);
+put(12,16868,32869);
+put(13,16804,32871);
+put(14,16804,32777);
+put(15,16805,32896);
+}
+__attribute__((noinline)) static void upload_144(void){
+put(16,16620,32896);
+put(17,16544,26240);
+put(18,16513,25856);
+put(19,135,26369);
+put(20,228,128);
+put(21,32996,256);
+put(22,32996,32896);
+put(23,32996,32770);
+put(24,32996,2176);
+put(25,32992,128);
+put(26,32897,2560);
+put(27,32903,513);
+put(28,32996,112);
+put(29,32996,374);
+put(30,32996,32892);
+put(31,33524,32896);
+put(32,34016,32896);
+put(33,34433,32768);
+put(34,32903,23041);
+put(35,32992,128);
+put(36,32897,256);
+put(37,32901,32769);
+put(38,32996,105);
+put(39,32997,384);
+}
+__attribute__((noinline)) static void upload_168(void){
+put(40,33252,32872);
+put(41,33188,32874);
+put(42,33190,32778);
+put(43,33189,32896);
+put(44,33004,32896);
+put(45,32928,27008);
+put(46,32897,26624);
+put(47,32901,27137);
+put(48,32996,108);
+put(49,32997,384);
+put(50,33254,32875);
+put(51,33188,32877);
+put(52,33188,32779);
+put(53,33189,32896);
+put(54,33004,32896);
+put(55,160,27776);
+put(56,129,27392);
+put(57,133,27905);
+put(58,228,111);
+put(59,231,384);
+put(60,484,32878);
+put(61,420,32880);
+put(62,420,32780);
+put(63,421,32896);
+}
+__attribute__((noinline)) static void upload_192(void){
+put(64,236,32896);
+put(65,160,28544);
+put(66,129,28160);
+put(67,133,28673);
+put(68,228,114);
+put(69,231,384);
+put(70,484,32881);
+put(71,420,32883);
+put(72,420,32781);
+put(73,421,32896);
+put(74,236,32896);
+put(75,160,29312);
+put(76,129,28928);
+put(77,135,29441);
+put(78,224,128);
+put(79,129,256);
+put(80,133,32769);
+put(81,228,117);
+put(82,229,384);
+put(83,484,32884);
+put(84,422,32886);
+put(85,420,32782);
+put(86,421,32896);
+put(87,236,32896);
+}
+__attribute__((noinline)) static void upload_216(void){
+put(88,160,30080);
+put(89,129,29696);
+put(90,133,30209);
+put(91,228,128);
+put(92,230,359);
+put(93,228,32877);
+put(94,228,32895);
+put(95,736,32896);
+put(96,1153,32768);
+put(97,1669,32769);
+put(98,228,120);
+put(99,16613,384);
+put(100,16870,32887);
+put(101,16804,32889);
+put(102,16804,32783);
+put(103,16805,32896);
+put(104,16620,32896);
+put(105,16544,30848);
+put(106,16513,30464);
+put(107,16519,30977);
+put(108,16608,128);
+put(109,16513,256);
+put(110,16517,32769);
+put(111,16612,123);
+}
+__attribute__((noinline)) static void upload_240(void){
+put(112,16613,384);
+put(113,16868,32890);
+put(114,16804,32892);
+put(115,422,32863);
+put(116,421,32896);
+put(117,33004,32896);
+put(118,32932,31489);
+put(119,32996,31360);
+put(120,32996,31872);
+put(121,32992,2432);
+put(122,32897,256);
+put(123,32903,32769);
+put(124,32996,128);
+put(125,32996,371);
+put(126,32996,32889);
+put(127,33012,32896);
+put(128,33504,32896);
+put(129,33921,32768);
+put(130,32903,23297);
+put(131,32992,128);
+put(132,32897,256);
+put(133,32901,32769);
+put(134,32996,126);
+put(135,32997,384);
+}
+__attribute__((noinline)) static void upload_264(void){
+put(136,33252,32893);
+put(137,33188,32895);
+put(138,33190,32865);
+put(139,33189,32896);
+put(140,33004,32896);
+put(141,32932,32259);
+put(142,32996,32128);
+put(143,32992,32640);
+put(144,32897,2816);
+put(145,32901,769);
+put(146,32998,4);
+put(147,32996,384);
+put(148,32996,32773);
+put(149,32996,3200);
+put(150,32996,1030);
+put(151,228,3456);
+put(152,224,1408);
+put(153,129,3584);
+put(154,133,1537);
+put(155,230,7);
+put(156,228,384);
+put(157,228,32862);
+put(158,228,3930);
+put(159,197,1920);
+}
+__attribute__((noinline)) static void upload_288(void){
+put(160,484,32863);
+put(161,160,32896);
+put(162,129,24064);
+put(163,133,24321);
+put(164,228,96);
+put(165,230,347);
+put(166,197,32896);
+put(167,484,32865);
+put(168,160,32896);
+put(169,129,24576);
+put(170,133,24833);
+put(171,228,128);
+put(172,228,384);
+put(173,226,32896);
+put(174,129,32768);
+put(175,133,32769);
+put(176,228,128);
+put(177,228,384);
+put(178,228,32896);
+put(179,228,32896);
+put(180,226,32896);
+put(181,129,32768);
+put(182,133,32769);
+put(183,228,128);
+}
+__attribute__((noinline)) static void upload_312(void){
+put(184,228,384);
+put(185,228,32896);
+put(186,228,32896);
+put(187,228,32868);
+put(188,230,32874);
+put(189,224,32896);
+put(190,641,32768);
+put(191,1157,32769);
+put(192,228,32896);
+put(193,228,32896);
+put(194,228,32896);
+put(195,228,32896);
+put(196,228,32896);
+put(197,228,32896);
+put(198,228,32896);
+put(199,228,32896);
+put(512,0,0);
+put(513,0,0);
+put(514,0,0);
+put(515,0,0);
+put(516,0,0);
+put(517,5120,0);
+put(518,5120,0);
+put(519,5120,0);
+}
+__attribute__((noinline)) static void upload_336(void){
+put(520,0,0);
+put(521,0,0);
+put(522,0,0);
+put(523,0,0);
+put(524,0,0);
+put(525,0,0);
+put(526,0,0);
+put(527,5120,0);
+put(528,5120,0);
+put(529,5120,0);
+put(530,0,0);
+put(531,0,0);
+put(532,0,0);
+put(533,0,0);
+put(534,5120,0);
+put(535,0,0);
+put(536,5120,0);
+put(537,0,0);
+put(538,0,0);
+put(539,0,0);
+put(540,0,0);
+put(541,5120,0);
+put(542,5120,0);
+put(543,5120,0);
+}
+__attribute__((noinline)) static void upload_360(void){
+put(544,5120,0);
+put(545,0,0);
+put(546,0,0);
+put(547,0,0);
+put(548,0,0);
+put(549,0,0);
+put(550,0,0);
+put(551,0,0);
+put(552,0,0);
+put(553,0,0);
+put(554,0,0);
+put(555,5120,0);
+put(556,5120,0);
+put(557,5120,0);
+put(558,0,0);
+put(559,0,0);
+put(560,0,0);
+put(561,0,0);
+put(562,0,0);
+put(563,0,0);
+put(564,0,0);
+put(565,5120,0);
+put(566,5120,0);
+put(567,5120,0);
+}
+__attribute__((noinline)) static void upload_384(void){
+put(568,0,0);
+put(569,0,0);
+put(570,0,0);
+put(571,0,0);
+put(572,0,0);
+put(573,0,0);
+put(574,0,0);
+put(575,5120,0);
+put(576,5120,0);
+put(577,5120,0);
+put(578,0,0);
+put(579,0,0);
+put(580,0,0);
+put(581,0,0);
+put(582,0,0);
+put(583,0,0);
+put(584,0,0);
+put(585,5120,0);
+put(586,5120,0);
+put(587,5120,0);
+put(588,0,0);
+put(589,0,0);
+put(590,0,0);
+put(591,0,0);
+}
+__attribute__((noinline)) static void upload_408(void){
+put(592,0,0);
+put(593,0,0);
+put(594,0,0);
+put(595,0,0);
+put(596,0,0);
+put(597,0,0);
+put(598,5120,0);
+put(599,5120,0);
+put(600,5120,0);
+put(601,0,0);
+put(602,0,0);
+put(603,0,0);
+put(604,0,0);
+put(605,5120,0);
+put(606,5120,0);
+put(607,5120,0);
+put(608,0,0);
+put(609,0,0);
+put(610,0,0);
+put(611,0,0);
+put(612,0,0);
+put(613,0,0);
+put(614,0,0);
+put(615,5120,0);
+}
+__attribute__((noinline)) static void upload_432(void){
+put(616,5120,0);
+put(617,5120,0);
+put(618,0,0);
+put(619,0,0);
+put(620,0,0);
+put(621,0,0);
+put(622,0,0);
+put(623,0,0);
+put(624,0,0);
+put(625,0,0);
+put(626,0,0);
+put(627,0,0);
+put(628,5120,0);
+put(629,5120,0);
+put(630,5120,0);
+put(631,5120,0);
+put(632,0,0);
+put(633,0,0);
+put(634,0,0);
+put(635,0,0);
+put(636,0,0);
+put(637,0,0);
+put(638,5120,0);
+put(639,5120,0);
+}
+__attribute__((noinline)) static void upload_456(void){
+put(640,5120,0);
+put(641,0,0);
+put(642,0,0);
+put(643,0,0);
+put(644,0,0);
+put(645,0,0);
+put(646,0,0);
+put(647,0,0);
+put(648,0,0);
+put(649,0,0);
+put(650,0,0);
+put(651,5120,0);
+put(652,5120,0);
+put(653,5120,0);
+put(654,5120,0);
+put(655,0,0);
+put(656,0,0);
+put(657,0,0);
+put(658,0,0);
+put(659,5120,0);
+put(660,0,0);
+put(661,5120,0);
+put(662,0,0);
+put(663,5120,0);
+}
+__attribute__((noinline)) static void upload_480(void){
+put(664,0,0);
+put(665,0,0);
+put(666,0,0);
+put(667,0,0);
+put(668,5120,0);
+put(669,0,0);
+put(670,2049,0);
+put(671,2047,0);
+put(672,5120,0);
+put(673,2046,0);
+put(674,0,0);
+put(675,0,0);
+put(676,0,0);
+put(677,2049,0);
+put(678,2047,0);
+put(679,5120,0);
+put(680,2046,0);
+put(681,0,0);
+put(682,0,0);
+put(683,0,0);
+put(684,0,0);
+put(685,0,0);
+put(686,0,0);
+put(687,0,0);
+}
+__attribute__((noinline)) static void upload_504(void){
+put(688,0,0);
+put(689,0,0);
+put(690,0,0);
+put(691,0,0);
+put(692,0,0);
+put(693,0,0);
+put(694,0,0);
+put(695,0,0);
+put(696,0,0);
+put(697,0,0);
+put(698,0,0);
+put(699,0,0);
+put(700,5120,0);
+put(701,5120,0);
+put(702,0,0);
+put(703,0,0);
+put(704,0,0);
+put(705,0,0);
+put(706,0,0);
+put(707,0,0);
+put(708,0,0);
+put(709,0,0);
+put(710,0,0);
+put(711,0,0);
+}
+void __s760_board_audio_initial(void){
+__s760_default_filter_reset();__s760_default_output_reset();__s760_default_filter_release();
+__s760_bsp_write16(0xdc08,0);__s760_bsp_write16(0xdc0a,0);
+upload_0();
+upload_24();
+upload_48();
+upload_72();
+upload_96();
+upload_120();
+upload_144();
+upload_168();
+upload_192();
+upload_216();
+upload_240();
+upload_264();
+upload_288();
+upload_312();
+upload_336();
+upload_360();
+upload_384();
+upload_408();
+upload_432();
+upload_456();
+upload_480();
+upload_504();
+__s760_bsp_write16(0xdc08,22717);__s760_bsp_write16(0xdc0a,159);
+}
+static const unsigned left[]={36,46,56,66,76,79,89,96,106,109,122,129,132,144,153,162,169,174,181,190,8,18,26,33};
+static const unsigned right[]={37,47,57,67,77,80,90,97,107,110,123,130,133,145,154,163,170,175,182,191,9,19,27,34};
+void __s760_board_audio_gains(unsigned ch,unsigned l,unsigned r){
+if(ch>=24)return;put(0x200|left[ch],l,0);put(0x200|right[ch],r,0);}
+void __s760_board_audio_note(unsigned ch){
+if(ch>=24)return;
+__s760_bsp_write16(53272,10);
+__s760_bsp_write16(53312,ch);
+__s760_bsp_write16(53298,0);
+__s760_bsp_write16(53296,32768);
+__s760_bsp_write16(53258,0);
+__s760_bsp_write16(53256,4095);
+__s760_bsp_write16(53286,0);
+__s760_bsp_write16(53284,0);
+__s760_bsp_write16(53272,19968);
+__s760_bsp_write16(53312,ch);
+__s760_bsp_write16(53298,0);
+__s760_bsp_write16(53296,16377);
+__s760_bsp_write16(53272,27);
+__s760_bsp_write16(53272,19968);
+__s760_bsp_write16(53312,ch);
+__s760_bsp_write16(53302,0);
+__s760_bsp_write16(53300,0);
+__s760_bsp_write16(53272,27);
+__s760_bsp_write16(53272,28);
+__s760_bsp_write16(53312,ch);
+__s760_bsp_write16(53312,ch);
+__s760_bsp_write16(53302,0);
+__s760_bsp_write16(53300,64634);
+__s760_bsp_write16(53286,0);
+__s760_bsp_write16(53284,31866);
+__s760_bsp_write16(53272,14);
+__s760_bsp_write16(53312,ch);
+__s760_bsp_write16(53302,0);
+__s760_bsp_write16(53300,31866);
+__s760_bsp_write16(53272,27);
+__s760_bsp_write16(53262,0);
+__s760_bsp_write16(53260,0);
+__s760_bsp_write16(53250,0);
+__s760_bsp_write16(53248,0);
+__s760_bsp_write16(53250,0);
+__s760_bsp_write16(53248,0);
+__s760_bsp_write16(53258,0);
+__s760_bsp_write16(53256,4095);
+__s760_bsp_write16(53298,0);
+__s760_bsp_write16(53296,49151);
+}

@@ -112,7 +112,7 @@ void i8x9x_device::device_reset()
 	hso_active = 0;
 	hso_command = 0;
 	hso_time = 0;
-	timer2_reset(total_cycles());
+	timer2_reset(peripheral_cycles());
 	port1 = 0xff;
 	port2 = 0xc1 & i8x9x_p2_mask(); // P2.5 is cleared
 	ios0 = ios1 = 0x00;
@@ -141,8 +141,8 @@ void i8x9x_device::commit_hso_cam()
 			hso_info[i].command = hso_command;
 			hso_info[i].time = hso_time;
 			hso_info[i].fire_at = timer_time_until(BIT(hso_command, 6) ? 2 : 1,
-					total_cycles(), hso_time);
-			internal_update(total_cycles());
+					peripheral_cycles(), hso_time);
+			internal_update(peripheral_cycles());
 			return;
 		}
 	ios0 |= 0xc0;
@@ -166,7 +166,7 @@ void i8x9x_device::ad_start(u64 current_time)
 void i8x9x_device::serial_send(u8 data)
 {
 	serial_send_buf = data;
-	serial_send_timer = total_cycles() + 9600;
+	serial_send_timer = peripheral_cycles() + 9600;
 }
 
 void i8x9x_device::serial_send_done()
@@ -281,11 +281,11 @@ void i8x9x_device::kb_sfr_w(offs_t a, u8 data)
   case 6: hsi_status = (hsi_status & 0xaa) | (data & 0x55); break;
   case 7: sbuf = data; break;
   case 10: case 11:
-   m_kb_t1_offset = merge(timer1_r()) - u16(total_cycles() / (8 * cycles_scaling));
+   m_kb_t1_offset = merge(timer1_r()) - u16(peripheral_cycles() / (8 * cycles_scaling));
    for (int i=0; i<8; ++i)
     if (BIT(hso_active,i) && !BIT(hso_info[i].command,6))
-     hso_info[i].fire_at = timer_time_until(1,total_cycles(),hso_info[i].time);
-   internal_update(total_cycles());
+     hso_info[i].fire_at = timer_time_until(1,peripheral_cycles(),hso_info[i].time);
+   internal_update(peripheral_cycles());
    break;
   case 17: sp_stat = data; break; // Status writes do not generate IRQs.
   case 21: ios0_w(data); break;
@@ -306,14 +306,14 @@ void i8x9x_device::kb_sfr_w(offs_t a, u8 data)
  case 11:
   m_kb_ioc2 = data & 0x7f;
   if (BIT(data,7)) { hso_active = 0; ios0 &= 0x3f; }
-  internal_update(total_cycles());
+  internal_update(peripheral_cycles());
   break;
  case 12: case 13:
-  base_timer2 = total_cycles() - u64(merge(timer2_r())) * (8 * cycles_scaling);
+  base_timer2 = peripheral_cycles() - u64(merge(timer2_r())) * (8 * cycles_scaling);
   for (int i=0; i<8; ++i)
    if (BIT(hso_active,i) && BIT(hso_info[i].command,6))
-    hso_info[i].fire_at = timer_time_until(2,total_cycles(),hso_info[i].time);
-  internal_update(total_cycles());
+    hso_info[i].fire_at = timer_time_until(2,peripheral_cycles(),hso_info[i].time);
+  internal_update(peripheral_cycles());
   break;
  case 14: baud_rate_w(data); break;
  case 15: port1_w(data); break;
@@ -329,7 +329,7 @@ void i8x9x_device::ad_command_w(u8 data)
 {
 	ad_command = data & 0xf;
 	if (ad_command & 8)
-		ad_start(total_cycles());
+		ad_start(peripheral_cycles());
 }
 
 u8 i8x9x_device::ad_result_r(offs_t offset)
@@ -386,7 +386,7 @@ void i8x9x_device::watchdog_w(u8 data)
 
 u16 i8x9x_device::timer1_r()
 {
-	u16 data = timer_value(1, total_cycles());
+	u16 data = timer_value(1, peripheral_cycles());
 	if (0 && !machine().side_effects_disabled())
 		logerror("read timer1 %04x (%04x)\n", data, PPC);
 	return data;
@@ -394,7 +394,7 @@ u16 i8x9x_device::timer1_r()
 
 u16 i8x9x_device::timer2_r()
 {
-	u16 data = timer_value(2, total_cycles());
+	u16 data = timer_value(2, peripheral_cycles());
 	if (!machine().side_effects_disabled())
 		logerror("read timer2 %04x (%04x)\n", data, PPC);
 	return data;
@@ -474,7 +474,7 @@ void i8x9x_device::ioc0_w(u8 data)
 {
 	ioc0 = data & 0xfd;
 	if (BIT(data, 1))
-		timer2_reset(total_cycles());
+		timer2_reset(peripheral_cycles());
 }
 
 u8 i8x9x_device::ios0_r()
@@ -561,7 +561,7 @@ void i8x9x_device::set_hsi_state(int pin, bool state)
 			check_irq();
 		}
 		if((ioc0 & 0x28) == 0x28)
-			timer2_reset(total_cycles());
+			timer2_reset(peripheral_cycles());
 	}
 
 	if(state)
@@ -678,6 +678,8 @@ void i8x9x_device::execute_set_input(int linenum, int state)
 {
 	switch(linenum) {
 	case EXTINT_LINE:
+		// Powerdown wake is level-sensitive and independent of the mask.
+		if (state) wake_powerdown();
 		if (m_kb_mode && !extint && state) { m_pending1 |= 0x20; check_irq(); }
 		if(!extint && state && !BIT(ioc1, 1)) {
 			pending_irq |= IRQ_EXTINT;
@@ -702,6 +704,15 @@ void i8x9x_device::execute_set_input(int linenum, int state)
 		set_hsi_state(3, state);
 		break;
 	}
+}
+
+void i8x9x_device::powerdown_enter()
+{
+	// Section 14.2: an in-flight A/D conversion is aborted. Timer and serial
+	// deadlines use peripheral_cycles(), which freezes while the clocks stop.
+	ad_done = 0;
+	ad_result &= ~8;
+	if (extint) wake_powerdown();
 }
 
 c8095_90_device::c8095_90_device(const machine_config &mconfig, const char *tag, device_t *owner, u32 clock) :

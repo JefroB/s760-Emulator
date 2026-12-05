@@ -68,3 +68,6 @@ The two selection handlers explicitly replace91CB with1 once both receipt flags 
 ## SCSI controller-state save/restore pair
 
 001F:4F28 and4F5E are now caller-qualified from166:8BA6/8D90 through exact LD/ST0102/LCALL triples. The first savesR9D at1BA7 and data010C, selects0299, and tests8F9C. Zero invokes known4F7F throughCE14 withR9D=0; nonzero storesFF at1BA7. It restores010C on declared return paths.4F5E skips reset when saved1BA7 isFF, otherwise calls4F7F with the savedR9D; finally it invalidates1BA7 toFF. These are static conditional controller-reset contracts; caller-suppliedR9D meaning and arbitrary interrupt effects remain qualified. [Original bytes and links](../../condensed/validation/os-controller-session-pair-2026-10-16.json).
+
+
+2026-10-29 mixer follow-up: [IC30 contract](ic30-mixer-contract.md) now traces the normal UI/MIDI bounds, all128 assigned-CC values and exact downstream coefficient selections. Earlier unbounded-table statements above describe the original audit; normal producer extents are now established conditionally, while alternate writers and silicon execution remain open.

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "payload_offset": "0x4800",
+  "regions": [
+    {
+      "name": "amplitude_command_window",
+      "page": "0x2d",
+      "start": "0x85ba",
+      "end": "0x85ea",
+      "entries": ["0x85ba"],
+      "evidence": "Private baseline note trace reports post-store PCs 85BF and 85E9. Immutable instruction starts are 85BA and 85E4. Bounded interior window, not a function entry; incoming RW5E and data mapping are not inferred.",
+      "summary": [
+        "Store incoming command RW5E at D018, update per-voice state, call 46D1 amplitude writer and 46C2 delay, then load 001B and restore D018 before return.",
+        "Captured baseline incoming command is 000E. Cross-window callees require fetch selector 0102=001F; this window alone does not establish it.",
+        "D018 is the audio-aperture command port here (physical 101018), not the resident VDP data port at the same CPU address under a different mapping.",
+        "AUT1 native bus records only reset command0019 and omits note command transactions. Native audio does not implement their silicon semantics. This discrepancy is not yet a proven cause of physical silence."
+      ]
+    }
+  ],
+  "bank_links": []
+}

@@ -1,0 +1,812 @@
+{
+  "date": "2026-10-24",
+  "scope": "Software protocol and native execution; physical read qualification pending",
+  "image_sha256": "d5f20a94aeb42ab5eb187aa7b8f36c065f6b8a3720aa024065a1346977a6606e",
+  "native": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+  "roms": [
+    "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb"
+  ],
+  "sources": {
+    "basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "io.asm": "12f9e6110897416a1878a81964381c4f6f0ba4890b0e99aef55f14f4899100f9",
+    "media.c": "ecc9c82629a1061db8f051c50b6ff208b9db0c7405d5f6f68e89fe034556ea49",
+    "read_only.c": "87435d5d3a25428f30975b8eef018c2700d4f94ab38d9a998b28e80da9846d6e",
+    "read_vectors.h": "84538e15e40e552b8edae3f7fbfd9ee037caf433223ba9faa1ff8d3a16d6e7e8"
+  },
+  "expected": [
+    {
+      "lba": 0,
+      "crc32": "7E214DD0"
+    },
+    {
+      "lba": 2052,
+      "crc32": "F543417E"
+    },
+    {
+      "lba": 2069,
+      "crc32": "F709AF69"
+    },
+    {
+      "lba": 2070,
+      "crc32": "2F1DB1D2"
+    },
+    {
+      "lba": 2087,
+      "crc32": "3C3747C2"
+    },
+    {
+      "lba": 2088,
+      "crc32": "73193267"
+    }
+  ],
+  "checks": {
+    "host_protocol_tests": 13,
+    "native_protocol_cases": [
+      {
+        "name": "normal",
+        "qualification": {
+          "image_sha256": "d5f20a94aeb42ab5eb187aa7b8f36c065f6b8a3720aa024065a1346977a6606e",
+          "protocol": {
+            "transfers": [
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  0,
+                  0,
+                  0,
+                  57,
+                  0,
+                  1,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  0,
+                  0,
+                  0,
+                  57,
+                  0,
+                  18,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  4,
+                  0,
+                  0,
+                  57,
+                  1,
+                  1,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  4,
+                  0,
+                  0,
+                  57,
+                  1,
+                  18,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  0,
+                  0,
+                  0,
+                  58,
+                  0,
+                  1,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              }
+            ],
+            "functional_read_passed": true
+          },
+          "rows": [
+            [
+              0,
+              19920,
+              32289,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              16766,
+              62787,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              44905,
+              63241,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              45522,
+              12061,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              18370,
+              15415,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              12903,
+              29465,
+              8,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "selector": 1024,
+          "mutation": null,
+          "trace_sha256": "c7f1b79ec8562fff3b6e3fab5b28816f45e754dba72f50ea03d30b3d1b101175",
+          "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+          "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+        }
+      },
+      {
+        "name": "remapped",
+        "qualification": {
+          "image_sha256": "3a6aaea9f0a595a3137c9d3eab46aae9db3dc524712b8b6aeeb71bd1fa5e77f8",
+          "protocol": {
+            "transfers": [
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  0,
+                  0,
+                  0,
+                  57,
+                  0,
+                  1,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  0,
+                  0,
+                  0,
+                  57,
+                  0,
+                  18,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  4,
+                  0,
+                  0,
+                  57,
+                  1,
+                  1,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  4,
+                  0,
+                  0,
+                  57,
+                  1,
+                  18,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              },
+              {
+                "qualified": "observed software protocol only",
+                "result": [
+                  0,
+                  0,
+                  0,
+                  58,
+                  0,
+                  1,
+                  2
+                ],
+                "latch_initial": 217,
+                "latch_final": 217
+              }
+            ],
+            "functional_read_passed": true
+          },
+          "rows": [
+            [
+              0,
+              19920,
+              32289,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              16766,
+              62787,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              44905,
+              63241,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              45522,
+              12061,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              18370,
+              15415,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              12903,
+              29465,
+              8,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "selector": 32,
+          "mutation": null,
+          "trace_sha256": "c7f1b79ec8562fff3b6e3fab5b28816f45e754dba72f50ea03d30b3d1b101175",
+          "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+          "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+        }
+      },
+      {
+        "name": "missing-pulse",
+        "qualification": {
+          "image_sha256": "394e7cffb8d0b0b996f9f8d14ba43dafd7bbaa6e74eca07d03eb1a68106c0c66",
+          "protocol": {
+            "rejected": "FDC completion: need exactly two completion latch writes",
+            "functional_read_passed": true,
+            "bounded_timeouts": false
+          },
+          "rows": [
+            [
+              0,
+              19920,
+              32289,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              16766,
+              62787,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              44905,
+              63241,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              45522,
+              12061,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              18370,
+              15415,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              12903,
+              29465,
+              8,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "selector": 1024,
+          "mutation": "missing-pulse",
+          "trace_sha256": "dc25f330d2b3e2f69acac0af536e3b8de4556f40ff89db68a47e886c138bf0b8",
+          "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+          "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+        }
+      },
+      {
+        "name": "wrong-mask",
+        "qualification": {
+          "image_sha256": "ec67c0b8a76658a31d2df266bda944c1ebe52abb3bf8fa2ec398dfdc1a878a2d",
+          "protocol": {
+            "rejected": "FDC completion: wrong latch masks or unrelated bits changed",
+            "functional_read_passed": true,
+            "bounded_timeouts": false
+          },
+          "rows": [
+            [
+              0,
+              19920,
+              32289,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              16766,
+              62787,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              44905,
+              63241,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              45522,
+              12061,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              18370,
+              15415,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              12903,
+              29465,
+              8,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "selector": 1024,
+          "mutation": "wrong-mask",
+          "trace_sha256": "2fb5de7c5bef6c6c5fb25cb95f352b608cb35a36de7e19d93e2bf07a2adb01e6",
+          "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+          "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+        }
+      },
+      {
+        "name": "missing-ack",
+        "qualification": {
+          "image_sha256": "d114111f901e0649de8da623eab2a4711684316c2e10134b1bb09ece670af49a",
+          "protocol": {
+            "rejected": "FDC completion: missing count, latch read, acknowledgment or results",
+            "functional_read_passed": true,
+            "bounded_timeouts": false
+          },
+          "rows": [
+            [
+              0,
+              19920,
+              32289,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              16766,
+              62787,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              44905,
+              63241,
+              8,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              45522,
+              12061,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              18370,
+              15415,
+              8,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              12903,
+              29465,
+              8,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "selector": 1024,
+          "mutation": "missing-ack",
+          "trace_sha256": "e59ce88435bda4818f80821593658d8b701ec9efd81f81793119e8d60ddddcfe",
+          "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+          "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+        }
+      },
+      {
+        "name": "early-result",
+        "qualification": {
+          "image_sha256": "192372b161fe6362da7d883195553b45f30de85776b48deea8c108d853f1b4ef",
+          "protocol": {
+            "rejected": "FDC completion: missing count, latch read, acknowledgment or results",
+            "functional_read_passed": true,
+            "bounded_timeouts": false
+          },
+          "rows": [
+            [
+              0,
+              19920,
+              32289,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              16766,
+              62787,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              44905,
+              63241,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              45522,
+              12061,
+              8,
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              18370,
+              15415,
+              8,
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              12903,
+              29465,
+              8,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "selector": 1024,
+          "mutation": "early-result",
+          "trace_sha256": "447aa100c00a0b4ae56764ef4f2b3c93ff21e0e177a7012075bfd7f64bc3f4d0",
+          "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+          "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+        }
+      },
+      {
+        "name": "dma-stall",
+        "qualification": {
+          "image_sha256": "6d5cb4c68d43d94117d0455199e2f91a35f19443508927cbb607ad171b5bb95b",
+          "protocol": {
+            "rejected": "FDC completion: not a bounded read",
+            "functional_read_passed": false,
+            "bounded_timeouts": true
+          },
+          "rows": [
+            [
+              7,
+              54033,
+              51462,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              54033,
+              51462,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              54033,
+              51462,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              54033,
+              51462,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              54033,
+              51462,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              54033,
+              51462,
+              6,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "selector": 1024,
+          "mutation": "dma-stall",
+          "trace_sha256": "a47fa9bf954aaef1c422b065be19482202eb59c2cc2696ba19d12fd51d2c0a76",
+          "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+          "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+        }
+      }
+    ],
+    "media_regressions": [
+      "9-O0",
+      "9-O1",
+      "9-O2",
+      "9-Os",
+      "18-O0",
+      "18-O1",
+      "18-O2",
+      "18-Os",
+      "floppy",
+      "scsi",
+      "playback",
+      "capture",
+      "dma",
+      "scsi-dma-latch",
+      "errors-O0",
+      "errors-O2"
+    ],
+    "journal_regressions": [
+      "normal",
+      "read-only",
+      "corrupt",
+      "full"
+    ],
+    "independent_final_decode": {
+      "sections": 149,
+      "instructions": 17313
+    },
+    "disk_export_byte_identical": true
+  },
+  "latency": {
+    "scope": "Static decoded instruction bound, not electrical timing or silicon cycles",
+    "poll_gap_instructions_excluding_sample": 14,
+    "zero_sample_to_high_write_instructions": 5,
+    "high_to_low_write_instructions": 2,
+    "low_write_to_ack_instructions": 1,
+    "poll_paths": 2,
+    "interrupt_policy": "PUSHA masks the blocking completion wait and POPA restores caller state; not a realtime-safe API",
+    "timer_policy": "ticks<=32767, windows<=64, each window has65535-poll independent cap; timer wrap handled by unsigned elapsed subtraction",
+    "source_sha256": "12f9e6110897416a1878a81964381c4f6f0ba4890b0e99aef55f14f4899100f9",
+    "start": 39232,
+    "restore": 39358
+  },
+  "limits": [
+    "Not silicon electrical timing or physical vector routing proof.",
+    "The blocking completion wait masks interrupts and restores caller state; not realtime-safe.",
+    "Native LCD pixel captures remain partial/mixed despite all eight VRAM rows populated; no pixel-parity claim.",
+    "No write or journal request in this dedicated test; all hardware writes and persistence remain pending."
+  ]
+}

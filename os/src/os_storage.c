@@ -1,0 +1,617 @@
+#include "os_storage.h"
+#include <string.h>
+
+#define OS_IO_TICKS 30000U
+
+static void copy_str(char *dst, unsigned cap, const char *src) {
+    unsigned i = 0;
+    if (!dst || !cap) return;
+    if (src) {
+        for (; i + 1U < cap && src[i]; ++i) dst[i] = src[i];
+    }
+    dst[i] = '\0';
+}
+
+static uint32_t be32(const uint8_t *p) {
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+}
+
+static uint8_t dev_to_scsi_target(uint8_t dev) {
+    if (dev <= OS_DEV_CD4) return dev; /* HD0=0, HD1=1, CD2=2, CD3=3, CD4=4 */
+    return 0U;
+}
+
+/* Unified 512-byte sector reader callback for Roland / Akai / FAT16 parsers. */
+static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out512) {
+    os_storage_ctx *st = (os_storage_ctx *)context;
+    if (!st || !st->media_open || !out512) return S760_INVALID;
+
+    if (st->active_dev == OS_DEV_FDD) {
+        return s760_floppy_block(st->media, 0U, (unsigned)sector, out512, OS_IO_TICKS);
+    }
+    if (st->bluescsi_active) {
+        return s760_scsi_browser_sector512(&st->scsi_browser, sector, out512,
+                                           st->cd_scratch_words, OS_IO_TICKS);
+    }
+    uint8_t target = dev_to_scsi_target(st->active_dev);
+    if (st->scsi_block_is_cd) {
+        uint32_t cd_lba = sector >> 2;
+        unsigned quarter = (unsigned)(sector & 3U);
+        int err = s760_scsi_block(st->media, 0U, target, cd_lba,
+                                  st->cd_scratch_words, 2048U, OS_IO_TICKS);
+        if (err != S760_OK) return err;
+        memcpy(out512, ((const uint8_t *)st->cd_scratch_words) + quarter * 512U, 512U);
+        return S760_OK;
+    }
+    return s760_scsi_block(st->media, 0U, target, sector, out512, 512U, OS_IO_TICKS);
+}
+
+static int storage_write_sector512(void *context, uint32_t sector, const uint8_t *in512) {
+    os_storage_ctx *st = (os_storage_ctx *)context;
+    if (!st || !st->media_open || !in512) return S760_INVALID;
+    if (st->scsi_block_is_cd) return S760_READ_ONLY;
+
+    if (in512 != (const uint8_t *)st->sector512_words) {
+        memcpy(st->sector512_words, in512, 512U);
+    }
+    if (st->active_dev == OS_DEV_FDD) {
+        return s760_floppy_block(st->media, 1U, (unsigned)sector, st->sector512_words, OS_IO_TICKS);
+    }
+    if (st->bluescsi_active) {
+        return s760_scsi_browser_block(&st->scsi_browser, 1U, sector,
+                                       st->sector512_words, 512U, OS_IO_TICKS);
+    }
+    uint8_t target = dev_to_scsi_target(st->active_dev);
+    return s760_scsi_block(st->media, 1U, target, sector, st->sector512_words, 512U, OS_IO_TICKS);
+}
+
+typedef struct {
+    s760_media media;
+    uint32_t wave_cursor;
+    uint32_t words_left;
+    uint32_t words_written;
+} wave_stream_ctx;
+
+static int pcm_to_wave_sink(void *context, const int16_t *samples, uint16_t count) {
+    wave_stream_ctx *w = (wave_stream_ctx *)context;
+    if (!count || !w->words_left) return S760_OK;
+    uint32_t take = count;
+    if (take > w->words_left) take = w->words_left;
+    int err = s760_wave_transfer(w->media, 1U, w->wave_cursor,
+                                 (void *)samples, (unsigned)(take * 2U), OS_IO_TICKS);
+    if (err != S760_OK) return err;
+    w->wave_cursor += take;
+    w->words_left -= take;
+    w->words_written += take;
+    return S760_OK;
+}
+
+static int read_item_at(os_storage_ctx *st, uint16_t idx, os_browse_item *out) {
+    if (!st || !out || idx >= st->item_count) return S760_INVALID;
+    memset(out, 0, sizeof(*out));
+
+    if (st->browse_level == OS_BROWSE_IMAGES && st->bluescsi_active) {
+        s760_scsi_image_entry e;
+        int err = s760_scsi_browser_entry(&st->scsi_browser, idx, &e);
+        if (err != S760_OK) return err;
+        copy_str(out->name, sizeof(out->name), e.name);
+        copy_str(out->tag, sizeof(out->tag), "IMG");
+        out->index = idx;
+        out->size_info = e.size_low;
+        return S760_OK;
+    }
+
+    if (st->browse_level == OS_BROWSE_VOLUMES && st->mounted_fs == OS_FS_AKAI) {
+        s760_akai_volume vol;
+        int err = s760_akai_read_volume(&st->akai_fs, idx, &vol);
+        if (err != S760_OK) return err;
+        copy_str(out->name, sizeof(out->name), vol.name);
+        copy_str(out->tag, sizeof(out->tag), "VOL");
+        out->index = idx;
+        out->size_info = vol.type;
+        return S760_OK;
+    }
+
+    if (st->mounted_fs == OS_FS_ROLAND) {
+        s760_roland_sample_info info;
+        int err = s760_roland_read_sample(&st->roland_fs, idx, &info);
+        if (err != S760_OK) return err;
+        copy_str(out->name, sizeof(out->name), info.name);
+        copy_str(out->tag, sizeof(out->tag), "ROL");
+        out->index = idx;
+        out->size_info = (uint32_t)info.cluster_count * S760_ROLAND_CLUSTER_BYTES;
+        return S760_OK;
+    }
+
+    if (st->mounted_fs == OS_FS_AKAI) {
+        s760_akai_entry ent;
+        int err = s760_akai_read_entry(&st->akai_fs, &st->akai_vol, idx, &ent);
+        if (err != S760_OK) return err;
+        copy_str(out->name, sizeof(out->name), ent.name);
+        copy_str(out->tag, sizeof(out->tag), (ent.type == 's' || ent.type == 'S') ? "AKA" : "PRG");
+        out->index = idx;
+        out->size_info = ent.size_bytes;
+        return S760_OK;
+    }
+
+    if (st->mounted_fs == OS_FS_FAT16) {
+        os_fat16_file f;
+        int err = os_fat16_read_wav_entry(&st->fat_fs, idx, &f);
+        if (err != S760_OK) return err;
+        copy_str(out->name, sizeof(out->name), f.name);
+        copy_str(out->tag, sizeof(out->tag), "WAV");
+        out->index = idx;
+        out->size_info = f.file_size;
+        return S760_OK;
+    }
+
+    return S760_NOT_READY;
+}
+
+void os_storage_load_window(os_storage_ctx *st, uint16_t start_idx) {
+    if (!st) return;
+    st->window_start = start_idx;
+    st->window_count = 0;
+    for (uint8_t row = 0; row < 6U && (start_idx + row) < st->item_count; ++row) {
+        if (read_item_at(st, (uint16_t)(start_idx + row), &st->window_items[row]) == S760_OK) {
+            st->window_count++;
+        } else {
+            break;
+        }
+    }
+}
+
+static uint16_t count_akai_vol_entries(os_storage_ctx *st) {
+    uint16_t count = 0;
+    for (uint16_t i = 0; i < 128U; ++i) {
+        s760_akai_entry ent;
+        if (s760_akai_read_entry(&st->akai_fs, &st->akai_vol, i, &ent) != S760_OK) break;
+        count++;
+    }
+    return count;
+}
+
+static int mount_current_volume(os_storage_ctx *st) {
+    st->mounted_fs = OS_FS_NONE;
+    st->item_count = 0;
+    st->window_count = 0;
+    uint8_t *scratch = (uint8_t *)st->sector512_words;
+
+    /* 1. Try canonical Roland S-760 / S-770 filesystem (100% OS 2.24 compatible) */
+    if (s760_roland_open(&st->roland_fs, storage_read_sector512, st,
+                         st->total_sectors, scratch) == S760_OK) {
+        st->mounted_fs = OS_FS_ROLAND;
+        st->browse_level = OS_BROWSE_ENTRIES;
+        st->item_count = st->roland_fs.sample_count;
+        os_storage_load_window(st, 0U);
+        copy_str(st->summary, sizeof(st->summary), "Roland S-760 Volume (OS 2.24)");
+        return S760_OK;
+    }
+
+    /* 2. Try Akai S1000 / S3000 partition (supports multi-volume ISOs!) */
+    if (s760_akai_open(&st->akai_fs, storage_read_sector512, st,
+                       st->total_sectors, 0U, scratch) == S760_OK &&
+        st->akai_fs.volume_count > 0U) {
+        st->mounted_fs = OS_FS_AKAI;
+        if (st->akai_fs.volume_count > 1U) {
+            st->browse_level = OS_BROWSE_VOLUMES;
+            st->item_count = st->akai_fs.volume_count;
+            os_storage_load_window(st, 0U);
+            copy_str(st->summary, sizeof(st->summary), "Akai ISO: Select Volume");
+            return S760_OK;
+        }
+        if (s760_akai_read_volume(&st->akai_fs, 0U, &st->akai_vol) == S760_OK) {
+            st->browse_level = OS_BROWSE_ENTRIES;
+            st->akai_entry_count = count_akai_vol_entries(st);
+            st->item_count = st->akai_entry_count;
+            os_storage_load_window(st, 0U);
+            copy_str(st->summary, sizeof(st->summary), "Akai S1000/S3000 Volume");
+            return S760_OK;
+        }
+    }
+
+    /* 3. Try FAT16 .WAV volume */
+    if (os_fat16_open(&st->fat_fs, storage_read_sector512, st,
+                      st->total_sectors, scratch) == S760_OK) {
+        st->mounted_fs = OS_FS_FAT16;
+        st->browse_level = OS_BROWSE_ENTRIES;
+        st->item_count = st->fat_fs.wav_count;
+        os_storage_load_window(st, 0U);
+        copy_str(st->summary, sizeof(st->summary), "FAT16 WAV Collection");
+        return S760_OK;
+    }
+
+    copy_str(st->summary, sizeof(st->summary), "No Roland/Akai/WAV FS detected");
+    return S760_NOT_READY;
+}
+
+os_storage_ctx g_storage;
+
+int os_storage_init(os_storage_ctx *st, uint32_t wave_words) {
+    if (!st) return S760_INVALID;
+    memset(st, 0, sizeof(*st));
+    st->next_wave_word = OS_WAVE_USER_BASE;
+    int err = s760_media_open(18U, wave_words ? wave_words : 0x200000UL, &st->media);
+    if (err != S760_OK) {
+        copy_str(st->summary, sizeof(st->summary), "Media open failed");
+        return err;
+    }
+    st->media_open = 1;
+    copy_str(st->summary, sizeof(st->summary), "Storage ready");
+    return S760_OK;
+}
+
+void os_storage_close(os_storage_ctx *st) {
+    if (!st || !st->media_open) return;
+    os_storage_stop_audition(st);
+    (void)s760_media_close(st->media);
+    st->media_open = 0;
+}
+
+int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot) {
+    if (!st || !st->media_open || dev_slot >= OS_DEV_COUNT) return S760_INVALID;
+    os_storage_stop_audition(st);
+    st->active_dev = dev_slot;
+    st->bluescsi_active = 0;
+    st->scsi_block_is_cd = (dev_slot >= OS_DEV_CD2 && dev_slot <= OS_DEV_CD4) ? 1U : 0U;
+    st->browse_level = OS_BROWSE_ENTRIES;
+    st->mounted_fs = OS_FS_NONE;
+    st->item_count = 0;
+    st->window_count = 0;
+
+    if (dev_slot == OS_DEV_FDD) {
+        st->total_sectors = 2880U;
+        return mount_current_volume(st);
+    }
+
+    /* Probe BlueSCSI Toolbox folder (up to 100 .iso / .img files per target!) */
+    uint8_t target = dev_to_scsi_target(dev_slot);
+    _Alignas(2) s760_scsi_collection col;
+    memset(&col, 0, sizeof(col));
+    col.target = target;
+    col.kind = st->scsi_block_is_cd ? 5U : 0U;
+    col.directory[0] = st->scsi_block_is_cd ? 'C' : 'H';
+    col.directory[1] = 'D';
+    col.directory[2] = (char)('0' + target);
+    col.directory[3] = '0';
+    col.directory[4] = '\0';
+
+    if (s760_scsi_browser_refresh(&st->scsi_browser, st->media, &col,
+                                  st->scsi_rows_words, OS_MAX_BROWSE_IMAGES, OS_IO_TICKS) == S760_OK &&
+        st->scsi_browser.count > 0U) {
+        st->bluescsi_active = 1;
+        st->browse_level = OS_BROWSE_IMAGES;
+        st->item_count = (uint16_t)st->scsi_browser.count;
+        os_storage_load_window(st, 0U);
+        copy_str(st->summary, sizeof(st->summary), "BlueSCSI Folder: Select Image");
+        return S760_OK;
+    }
+
+    /* Fallback: standard SCSI INQUIRY + READ CAPACITY(10) direct mount */
+    uint16_t inq_words[18];
+    uint16_t cap_words[4];
+    int err = s760_scsi_info(st->media, target, inq_words, cap_words, OS_IO_TICKS);
+    if (err != S760_OK) {
+        copy_str(st->summary, sizeof(st->summary), "SCSI target not ready");
+        return err;
+    }
+    const uint8_t *cap = (const uint8_t *)cap_words;
+    uint32_t last_lba = be32(cap);
+    uint32_t blk_len = be32(cap + 4);
+    st->scsi_block_is_cd = (blk_len == 2048U) ? 1U : 0U;
+    st->total_sectors = st->scsi_block_is_cd ? ((last_lba + 1U) * 4U) : (last_lba + 1U);
+    return mount_current_volume(st);
+}
+
+static int load_entry_to_wave(os_storage_ctx *st, uint16_t item_idx, uint32_t dest_wave,
+                              uint32_t max_words, os_loaded_sample *meta_out) {
+    if (!st || item_idx >= st->item_count) return S760_INVALID;
+    os_browse_item it;
+    int err = read_item_at(st, item_idx, &it);
+    if (err != S760_OK) return err;
+
+    os_loaded_sample meta;
+    memset(&meta, 0, sizeof(meta));
+    copy_str(meta.name, sizeof(meta.name), it.name);
+    meta.wave_word_addr = dest_wave;
+    meta.source_fs = st->mounted_fs;
+    meta.in_use = 1;
+
+    if (st->mounted_fs == OS_FS_ROLAND) {
+        s760_roland_sample_info r;
+        err = s760_roland_read_sample(&st->roland_fs, item_idx, &r);
+        if (err != S760_OK) return err;
+        uint32_t loaded = 0;
+        err = s760_roland_load_sample_to_wave(&st->roland_fs, &r, st->media,
+                                              dest_wave, max_words, OS_IO_TICKS, &loaded);
+        if (err != S760_OK) return err;
+        meta.frame_count = loaded;
+        meta.loop_start = r.loop_start_frame;
+        meta.loop_end = r.loop_end_frame;
+        meta.loop_mode = r.loop_mode;
+        meta.root_key = r.root_key;
+        meta.sample_rate_hz = r.sample_rate_hz;
+    } else if (st->mounted_fs == OS_FS_AKAI) {
+        s760_akai_entry ent;
+        s760_akai_sample as;
+        err = s760_akai_read_entry(&st->akai_fs, &st->akai_vol, item_idx, &ent);
+        if (err != S760_OK) return err;
+        if (ent.type != 's' && ent.type != 'S') return S760_UNSUPPORTED;
+        err = s760_akai_read_sample(&st->akai_fs, &ent, &as);
+        if (err != S760_OK) return err;
+        wave_stream_ctx w = { st->media, dest_wave, max_words, 0 };
+        uint32_t streamed = 0;
+        err = s760_akai_stream_sample_pcm(&st->akai_fs, &as, pcm_to_wave_sink, &w, &streamed);
+        if (err != S760_OK) return err;
+        meta.frame_count = w.words_written;
+        meta.loop_end = as.loop_end;
+        meta.loop_start = (as.loop_end > as.loop_length) ? (as.loop_end - as.loop_length) : 0U;
+        meta.loop_mode = (as.playback_type <= 1U) ? 0U : 2U;
+        meta.root_key = as.root_key;
+        meta.sample_rate_hz = as.sample_rate_hz;
+    } else if (st->mounted_fs == OS_FS_FAT16) {
+        os_fat16_file f;
+        os_wav_info wi;
+        err = os_fat16_read_wav_entry(&st->fat_fs, item_idx, &f);
+        if (err != S760_OK) return err;
+        err = os_wav_inspect(&st->fat_fs, &f, &wi);
+        if (err != S760_OK) return err;
+        wave_stream_ctx w = { st->media, dest_wave, max_words, 0 };
+        uint32_t streamed = 0;
+        err = os_wav_stream_pcm(&st->fat_fs, &f, &wi, pcm_to_wave_sink, &w, &streamed);
+        if (err != S760_OK) return err;
+        meta.frame_count = w.words_written;
+        meta.loop_start = wi.loop_start;
+        meta.loop_end = wi.loop_end;
+        meta.loop_mode = wi.loop_mode;
+        meta.root_key = wi.root_key;
+        meta.sample_rate_hz = wi.sample_rate_hz;
+    } else {
+        return S760_NOT_READY;
+    }
+
+    if (meta_out) *meta_out = meta;
+    return S760_OK;
+}
+
+int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
+    if (!st || item_idx >= st->item_count) return S760_INVALID;
+
+    /* 1. Mounting a BlueSCSI .iso or .img from a folder of up to 100 images */
+    if (st->browse_level == OS_BROWSE_IMAGES && st->bluescsi_active) {
+        int err = s760_scsi_browser_select(&st->scsi_browser, item_idx, OS_IO_TICKS);
+        if (err != S760_OK) {
+            copy_str(st->summary, sizeof(st->summary), "BlueSCSI image mount failed");
+            return err;
+        }
+        st->total_sectors = 1048576U; /* 512 MiB logical bound; validated per-FS */
+        return mount_current_volume(st);
+    }
+
+    /* 2. Entering an Akai S1000/S3000 volume inside an ISO */
+    if (st->browse_level == OS_BROWSE_VOLUMES && st->mounted_fs == OS_FS_AKAI) {
+        int err = s760_akai_read_volume(&st->akai_fs, item_idx, &st->akai_vol);
+        if (err != S760_OK) return err;
+        st->browse_level = OS_BROWSE_ENTRIES;
+        st->akai_entry_count = count_akai_vol_entries(st);
+        st->item_count = st->akai_entry_count;
+        os_storage_load_window(st, 0U);
+        copy_str(st->summary, sizeof(st->summary), st->akai_vol.name);
+        return S760_OK;
+    }
+
+    /* 3. Non-destructive Append/Merge sample load into Wave RAM */
+    if (st->loaded_count >= OS_MAX_LOADED_SAMPLES) {
+        copy_str(st->summary, sizeof(st->summary), "Workspace sample slots full");
+        return S760_CAPACITY;
+    }
+    os_loaded_sample loaded;
+    uint32_t avail = (OS_WAVE_AUDITION_BASE > st->next_wave_word)
+                   ? (OS_WAVE_AUDITION_BASE - st->next_wave_word) : 0U;
+    int err = load_entry_to_wave(st, item_idx, st->next_wave_word, avail, &loaded);
+    if (err != S760_OK) {
+        copy_str(st->summary, sizeof(st->summary), "Sample append failed");
+        return err;
+    }
+    st->loaded[st->loaded_count++] = loaded;
+    st->next_wave_word += (loaded.frame_count + 255U) & ~255UL;
+    copy_str(st->summary, sizeof(st->summary), "Appended sample to Wave RAM");
+    return S760_OK;
+}
+
+int os_storage_back(os_storage_ctx *st) {
+    if (!st) return S760_INVALID;
+    os_storage_stop_audition(st);
+    if (st->browse_level == OS_BROWSE_ENTRIES &&
+        st->mounted_fs == OS_FS_AKAI && st->akai_fs.volume_count > 1U) {
+        st->browse_level = OS_BROWSE_VOLUMES;
+        st->item_count = st->akai_fs.volume_count;
+        os_storage_load_window(st, 0U);
+        copy_str(st->summary, sizeof(st->summary), "Akai ISO: Select Volume");
+        return S760_OK;
+    }
+    if (st->browse_level != OS_BROWSE_IMAGES && st->bluescsi_active) {
+        return os_storage_select_device(st, st->active_dev);
+    }
+    return S760_OK;
+}
+
+int os_storage_audition_item(os_storage_ctx *st, uint16_t item_idx) {
+    if (!st || st->browse_level != OS_BROWSE_ENTRIES || item_idx >= st->item_count) {
+        return S760_INVALID;
+    }
+    os_storage_stop_audition(st);
+    os_loaded_sample meta;
+    int err = load_entry_to_wave(st, item_idx, OS_WAVE_AUDITION_BASE, OS_WAVE_AUDITION_MAX, &meta);
+    if (err != S760_OK || meta.frame_count == 0U) {
+        copy_str(st->summary, sizeof(st->summary), "Audition load failed");
+        return err ? err : S760_INVALID;
+    }
+    unsigned play_frames = (meta.frame_count > 2048U) ? 2048U : (unsigned)meta.frame_count;
+    err = s760_audio_play(st->media, OS_WAVE_AUDITION_BASE,
+                          OS_WAVE_AUDITION_BASE + 2048UL, play_frames);
+    if (err != S760_OK) {
+        copy_str(st->summary, sizeof(st->summary), "Audio play failed");
+        return err;
+    }
+    st->audition_active = 1;
+    copy_str(st->summary, sizeof(st->summary), "Auditioning from scratch slot");
+    return S760_OK;
+}
+
+void os_storage_stop_audition(os_storage_ctx *st) {
+    if (!st || !st->audition_active) return;
+    (void)s760_audio_stop(st->media);
+    st->audition_active = 0;
+}
+
+typedef struct {
+    s760_media media;
+    uint32_t base_word;
+    uint32_t total_words;
+} wave_read_src_ctx;
+
+static int wave_pcm_source(void *context, uint32_t sector_index, uint8_t *out512) {
+    wave_read_src_ctx *w = (wave_read_src_ctx *)context;
+    uint32_t word_off = sector_index * 256U;
+    if (word_off >= w->total_words) {
+        memset(out512, 0, 512U);
+        return S760_OK;
+    }
+    uint32_t take = w->total_words - word_off;
+    if (take > 256U) take = 256U;
+    if (take < 256U) memset(out512, 0, 512U);
+    return s760_wave_transfer(w->media, 0U, w->base_word + word_off,
+                              out512, (unsigned)(take * 2U), OS_IO_TICKS);
+}
+
+int os_storage_save_roland_sample(os_storage_ctx *st, uint8_t loaded_idx, uint16_t target_sample_idx) {
+    if (!st || st->mounted_fs != OS_FS_ROLAND || loaded_idx >= st->loaded_count) {
+        return S760_INVALID;
+    }
+    if (st->write_protect) {
+        st->last_io_err = S760_READ_ONLY;
+        copy_str(st->summary, sizeof(st->summary), "Disk write-protected");
+        return S760_READ_ONLY;
+    }
+    int err = s760_roland_enable_write(&st->roland_fs, storage_write_sector512, st,
+                                       st->scsi_block_is_cd);
+    if (err != S760_OK) return err;
+
+    const os_loaded_sample *s = &st->loaded[loaded_idx];
+    s760_roland_sample_info meta;
+    memset(&meta, 0, sizeof(meta));
+    copy_str(meta.name, sizeof(meta.name), s->name);
+    meta.start_frame = 0;
+    meta.loop_start_frame = s->loop_start;
+    meta.loop_end_frame = s->loop_end ? s->loop_end : s->frame_count;
+    meta.release_end_frame = s->frame_count;
+    meta.loop_mode = s->loop_mode;
+    meta.rate_code = 0U;
+    meta.root_key = s->root_key ? s->root_key : 60U;
+    meta.sample_rate_hz = s->sample_rate_hz ? s->sample_rate_hz : 44100U;
+    uint32_t bytes = s->frame_count * 2U;
+    meta.cluster_count = (uint16_t)((bytes + S760_ROLAND_CLUSTER_BYTES - 1U) / S760_ROLAND_CLUSTER_BYTES);
+    if (meta.cluster_count == 0U) meta.cluster_count = 1U;
+
+    uint16_t cluster_scratch[64];
+    wave_read_src_ctx src = { st->media, s->wave_word_addr, s->frame_count };
+    s760_roland_sample_info written;
+    err = s760_roland_write_sample(&st->roland_fs, target_sample_idx, &meta,
+                                   wave_pcm_source, &src, cluster_scratch, 64U, &written);
+    st->last_io_err = (int16_t)err;
+    if (err == S760_OK) {
+        st->save_count++;
+        if (st->browse_level == OS_BROWSE_ENTRIES && st->mounted_fs == OS_FS_ROLAND) {
+            st->item_count = st->roland_fs.sample_count;
+        }
+        copy_str(st->summary, sizeof(st->summary), "Saved to Roland OS 2.24 disk");
+    }
+    return err;
+}
+
+int os_storage_record_sample(os_storage_ctx *st, const char *name, uint16_t frames) {
+    if (!st || !st->media_open || frames == 0U || frames > 2048U) return S760_INVALID;
+    if (st->loaded_count >= OS_MAX_LOADED_SAMPLES) return S760_CAPACITY;
+    os_storage_stop_audition(st);
+
+    uint32_t dest = st->next_wave_word;
+    if (dest == 0U) dest = OS_WAVE_USER_BASE;
+    uint32_t right = dest + (uint32_t)frames;
+    if (dest + (uint32_t)frames * 2UL >= OS_WAVE_AUDITION_BASE) return S760_CAPACITY;
+
+    int err = s760_audio_capture(st->media, dest, right, frames);
+    if (err != S760_OK) {
+        st->last_io_err = (int16_t)err;
+        copy_str(st->summary, sizeof(st->summary), "Audio capture start failed");
+        return err;
+    }
+    unsigned completed = 0;
+    err = s760_audio_wait(st->media, OS_IO_TICKS, &completed);
+    (void)s760_audio_stop(st->media);
+    st->last_io_err = (int16_t)err;
+    if (err != S760_OK) {
+        copy_str(st->summary, sizeof(st->summary), "Audio capture wait failed");
+        return err;
+    }
+
+    os_loaded_sample *s = &st->loaded[st->loaded_count++];
+    memset(s, 0, sizeof(*s));
+    copy_str(s->name, sizeof(s->name), name ? name : "REC_SAMPLE");
+    s->wave_word_addr = dest;
+    s->frame_count    = completed ? completed : frames;
+    s->loop_start     = 0U;
+    s->loop_end       = s->frame_count;
+    s->loop_mode      = 2U; /* one-shot */
+    s->root_key       = 60U;
+    s->sample_rate_hz = 44100U;
+    s->source_fs      = OS_FS_ROLAND;
+    s->in_use         = 1;
+
+    st->next_wave_word = dest + (((uint32_t)frames * 2UL + 255UL) & ~255UL);
+    st->rec_count++;
+    copy_str(st->summary, sizeof(st->summary), "Captured audio OK");
+    return S760_OK;
+}
+
+int os_storage_delete_loaded(os_storage_ctx *st, uint8_t loaded_idx) {
+    if (!st || loaded_idx >= st->loaded_count) return S760_INVALID;
+    for (uint8_t i = loaded_idx; (uint8_t)(i + 1U) < st->loaded_count; ++i) {
+        st->loaded[i] = st->loaded[i + 1U];
+    }
+    st->loaded_count--;
+    memset(&st->loaded[st->loaded_count], 0, sizeof(st->loaded[0]));
+    copy_str(st->summary, sizeof(st->summary), "Sample deleted");
+    return S760_OK;
+}
+
+int os_storage_format_roland(os_storage_ctx *st, const char *vol_label) {
+    if (!st || !st->media_open) return S760_INVALID;
+    if (st->write_protect || st->scsi_block_is_cd) {
+        st->last_io_err = S760_READ_ONLY;
+        copy_str(st->summary, sizeof(st->summary), "Write protected");
+        return S760_READ_ONLY;
+    }
+    uint8_t *sec = (uint8_t *)st->sector512_words;
+    memset(sec, 0, 512U);
+    memcpy(sec + 4, "S770 MR25A", 10U);
+    const char *lbl = (vol_label && vol_label[0]) ? vol_label : "S760 NEXT VOL   ";
+    for (unsigned i = 0; i < 16U; ++i) {
+        sec[0x100U + i] = lbl[i] ? (uint8_t)lbl[i] : (uint8_t)' ';
+    }
+    uint32_t secs = st->total_sectors ? st->total_sectors : 6000UL;
+    sec[0x110] = (uint8_t)(secs & 0xFFU);
+    sec[0x111] = (uint8_t)((secs >> 8) & 0xFFU);
+    sec[0x112] = (uint8_t)((secs >> 16) & 0xFFU);
+    sec[0x113] = (uint8_t)((secs >> 24) & 0xFFU);
+    sec[0x114] = 1U; /* 1 volume */
+    sec[0x116] = 1U; /* 1 perf */
+    sec[0x118] = 1U; /* 1 patch */
+    sec[0x11A] = 1U; /* 1 partial */
+    sec[0x11C] = 0U; /* 0 samples */
+    int err = storage_write_sector512(st, 0U, sec);
+    st->last_io_err = (int16_t)err;
+    if (err != S760_OK) return err;
+    copy_str(st->summary, sizeof(st->summary), "Formatted Roland OK");
+    return mount_current_volume(st);
+}

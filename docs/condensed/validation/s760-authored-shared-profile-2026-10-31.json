@@ -1,0 +1,87 @@
+{
+  "task": "25.3.5.6",
+  "image": "S760AUT3.IMG",
+  "build_id": "81d007750609dafb389133042feee157",
+  "image_sha256": "199577c247a36614523cc87c554eb0f3934d7d13935be522333a285daea0698c",
+  "shared_emitter_defaults": {
+    "input_binding": "20..23,0..19 consumer windows",
+    "note_policy": "scalar-lifecycle"
+  },
+  "physical_predecessor": "s760-mixer-isolation2-return-2026-10-31.json",
+  "shared_bus_matches_iso2": true,
+  "focused_tests": 27,
+  "native": {
+    "playback_frames_checked": [
+      132638,
+      132638
+    ],
+    "max_sample_error": [
+      4.348521542851813e-10,
+      2.1009327610954642e-10
+    ],
+    "capture_words_checked": 512,
+    "guards_checked": true,
+    "caller_state_restored": true,
+    "scratch_restored": true,
+    "original_os_protocol": {
+      "transactions": 39809,
+      "protected_word_mmio": 2600,
+      "position_polls": 24,
+      "recording_setup": true,
+      "recording_bounds": true,
+      "cleanup": true,
+      "board_restored": true,
+      "calibration_intervals": [
+        0.13896262499999956,
+        0.13896262499999956
+      ],
+      "source": "original OS0074 recording plus OS0166 startup/OS003B RAS contract"
+    },
+    "playback_prerequisites": {
+      "commits": 532,
+      "program_slots": 200,
+      "coefficient_slots": 200,
+      "physical_qualified": false
+    },
+    "mixer_scope": "experimental playback pipeline; ADC bypasses mixer; no silicon qualification"
+  },
+  "native_cases": [
+    "GB6",
+    "stock",
+    "silence",
+    "swap",
+    "wrong-frequency",
+    "cancel",
+    "protected"
+  ],
+  "native_executable_sha256": "fe589f69dad5a4aedb5b1dc341fcaec96de2c1dd2b1cbb32d45e815a70f288b4",
+  "native_header_sha256": "ba324a2a50b2f13cf1dc8759b109127c0874f7b36725242b178386f44465a662",
+  "core_and_plugin_tests": "pass",
+  "runtime": "original OS boot/audio/pull-render/scheduled MIDI pass",
+  "full_pytest": "reconciled:5094 pass, one stale expectation corrected/rerun pass, zero skips",
+  "physical_integrated_return": "PASS; s760-authored-shared-return-2026-10-31.json",
+  "sdk_global_defaults_changed": true,
+  "independent_disassembly": {
+    "sections": 219,
+    "instructions": 29884
+  },
+  "frozen_files": 329,
+  "return_negative_controls": {
+    "two_parsers_agree": true,
+    "rejected": [
+      "crc",
+      "identity",
+      "guard",
+      "raw",
+      "outside"
+    ]
+  },
+  "delivery": {
+    "path": "K:/S760AUT3.IMG",
+    "sha256_verified": true,
+    "prior_images_preserved": true
+  },
+  "installed_default_evidence": "s760-installed-audio-default-2026-10-31.json",
+  "closure_matrix": "s760-task25-closure-matrix-2026-10-31.json",
+  "final_task25_evidence": "s760-task25-final-2026-10-31.json"
+}

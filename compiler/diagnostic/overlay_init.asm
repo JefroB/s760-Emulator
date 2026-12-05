@@ -1,0 +1,150 @@
+; Authored translation of original OS001F:5150..523B, with ABI state protection.
+.section .text.overlay_wave_init,align=2
+.global overlay_wave_init
+.type overlay_wave_init,function
+overlay_wave_init:
+ PUSHA
+ LDB #0,0x14
+ PUSH 0x10e[0]
+ LD #0x400,0x40
+ ST 0x40,0x10e[0]
+ LD #1,0x40
+ ST 0x40,overlay_init_done[0]
+ ST 0,0xc000[0]
+ ST 0,0xc002[0]
+ LD #0x60,0x40
+ ST 0x40,0xc006[0]
+ ST 0,0xc004[0]
+ ST 0,0xc016[0]
+ LD #0xdc09,0x40
+ ST 0x40,0xc01c[0]
+ LD #0x70,0x40
+ ST 0x40,0xc01e[0]
+ CLR 0x42
+wave_init_slot:
+ LD 0x42,0x44
+ SHL 0x44,#4
+ ST 0,0xc406[0x44]
+ NOP
+ NOP
+ ST 0,0xc014[0]
+ NOP
+ NOP
+ ST 0,0xc408[0x44]
+ NOP
+ NOP
+ ST 0,0xc014[0]
+ LD #5,0x40
+ ST 0,0xc40a[0x44]
+ NOP
+ NOP
+ ST 0x40,0xc014[0]
+ NOP
+ NOP
+ ST 0,0xc40c[0x44]
+ NOP
+ NOP
+ ST 0,0xc014[0]
+ LD #0x4000,0x40
+ ST 0,0xc404[0x44]
+ NOP
+ NOP
+ ST 0x40,0xc014[0]
+ ST 0,0xc400[0x44]
+ NOP
+ NOP
+ ST 0,0xc014[0]
+ NOP
+ NOP
+ ST 0,0xc402[0x44]
+ NOP
+ NOP
+ LD #0x2000,0x40
+ ST 0x40,0xc014[0]
+ ST 0,0xc200[0x44]
+ NOP
+ NOP
+ ST 0,0xc010[0]
+ NOP
+ NOP
+ LD #0xc800,0x40
+ ST 0x40,0xc012[0]
+ ST 0,0xc602[0x44]
+ NOP
+ NOP
+ ST 0,0xc01a[0]
+ ST 0,0xc604[0x44]
+ NOP
+ NOP
+ ST 0,0xc01a[0]
+ INC 0x42
+ CMP #32,0x42
+ JE wave_init_slots_done
+ LJMP wave_init_slot
+wave_init_slots_done:
+ LD 0xc016[0],0x40
+ CLRB 0x46
+wave_init_delay:
+ DJNZ 0x46,wave_init_delay
+ LD #0x64,0x40
+ ST 0x40,0xc006[0]
+ LD #4,0x40
+ ST 0x40,overlay_init_done[0]
+ CLR 0x20
+ POP 0x40
+ ST 0x40,0x10e[0]
+ POPA
+ RET
+
+; Original003B:6F90 clears PA3/RAS_CNT before the memory-test caller.
+; Own only bit3; preserve geometry bits4/5 and every unrelated latch bit.
+.equ OVERLAY_SKIP_RAS,0
+.section .text.overlay_gate_begin,align=2
+.global overlay_gate_begin
+.type overlay_gate_begin,function
+overlay_gate_begin:
+ PUSHA
+ LDB #0,0x14
+ PUSH 0x10e[0]
+ LD #0x400,0x40
+ ST 0x40,0x10e[0]
+ CLR 0x42
+ LDB 0xf000[0],0x42
+ ST 0x42,overlay_gate_before[0]
+.if OVERLAY_SKIP_RAS
+.else
+ ANDB #0xf7,0x42
+ STB 0x42,0xf000[0]
+.endif
+ LDB 0xf000[0],0x42
+ ST 0x42,overlay_gate_during[0]
+ POP 0x40
+ ST 0x40,0x10e[0]
+ POPA
+ RET
+
+.section .text.overlay_gate_end,align=2
+.global overlay_gate_end
+.type overlay_gate_end,function
+overlay_gate_end:
+ PUSHA
+ LDB #0,0x14
+ PUSH 0x10e[0]
+ LD #0x400,0x40
+ ST 0x40,0x10e[0]
+ CLR 0x42
+ LDB 0xf000[0],0x42
+ ANDB #0xf7,0x42
+ LD overlay_gate_before[0],0x44
+ ANDB #8,0x44
+ ORB 0x44,0x42
+.if OVERLAY_SKIP_RAS
+.else
+ STB 0x42,0xf000[0]
+.endif
+ LDB 0xf000[0],0x42
+ ST 0x42,overlay_gate_after[0]
+ POP 0x40
+ ST 0x40,0x10e[0]
+ POPA
+ RET

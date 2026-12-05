@@ -1,0 +1,8 @@
+{
+  "clang/lib/Basic/Targets.cpp": "1427ad96e16e5d5e51e782153e33038c6bf9c69755d79893858ce153807e9ae3",
+  "clang/lib/Basic/Targets/MSP430.h": "602d01238add9741433c77c999a27aeb77af459917f320018538276d1acb87ee",
+  "clang/lib/CodeGen/CGException.cpp": "ca3a5d32b7e7e15bfc9931e405dd972abf7b85c3726bb5cb632a427c3889254d",
+  "clang/lib/Lex/LiteralSupport.cpp": "82caae9c933a0b67682c6d153a819d02691c3a62a87da2d6c81a2dc0453327e7",
+  "llvm/lib/CodeGen/AtomicExpandPass.cpp": "1689e342824ad5f5c3732c23914232f8f3412c25fecc138d6fbdc155a7aa96b3",
+  "clang/lib/CodeGen/CGAtomic.cpp": "c045e3f3355ec3d819b1344a803d3671c777b8108415f0de3a0d1e84a2285446"
+}

@@ -1,0 +1,181 @@
+{
+  "os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "scope": "hypothesis search, not hardware semantics",
+  "assignment_modes": 3,
+  "period_assumed": 192,
+  "bits_searched": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "candidate_controls": [
+    {
+      "bit": 0,
+      "value": 0,
+      "delays": [
+        0,
+        1
+      ]
+    },
+    {
+      "bit": 5,
+      "value": 32,
+      "delays": [
+        0,
+        1
+      ]
+    },
+    {
+      "bit": 6,
+      "value": 64,
+      "delays": [
+        0,
+        1
+      ]
+    }
+  ],
+  "discriminating_voices": [
+    {
+      "voice": 1,
+      "left_slot": 46,
+      "candidate_slots_at_delay_zero": [
+        45,
+        45,
+        44
+      ]
+    },
+    {
+      "voice": 2,
+      "left_slot": 55,
+      "candidate_slots_at_delay_zero": [
+        54,
+        54,
+        53
+      ]
+    },
+    {
+      "voice": 3,
+      "left_slot": 64,
+      "candidate_slots_at_delay_zero": [
+        63,
+        63,
+        62
+      ]
+    },
+    {
+      "voice": 4,
+      "left_slot": 73,
+      "candidate_slots_at_delay_zero": [
+        72,
+        72,
+        71
+      ]
+    },
+    {
+      "voice": 5,
+      "left_slot": 82,
+      "candidate_slots_at_delay_zero": [
+        81,
+        81,
+        80
+      ]
+    },
+    {
+      "voice": 6,
+      "left_slot": 91,
+      "candidate_slots_at_delay_zero": [
+        90,
+        90,
+        89
+      ]
+    },
+    {
+      "voice": 8,
+      "left_slot": 105,
+      "candidate_slots_at_delay_zero": [
+        104,
+        104,
+        103
+      ]
+    },
+    {
+      "voice": 9,
+      "left_slot": 114,
+      "candidate_slots_at_delay_zero": [
+        113,
+        113,
+        112
+      ]
+    },
+    {
+      "voice": 14,
+      "left_slot": 154,
+      "candidate_slots_at_delay_zero": [
+        152,
+        153,
+        153
+      ]
+    },
+    {
+      "voice": 15,
+      "left_slot": 158,
+      "candidate_slots_at_delay_zero": [
+        156,
+        157,
+        157
+      ]
+    },
+    {
+      "voice": 16,
+      "left_slot": 167,
+      "candidate_slots_at_delay_zero": [
+        165,
+        166,
+        166
+      ]
+    },
+    {
+      "voice": 17,
+      "left_slot": 176,
+      "candidate_slots_at_delay_zero": [
+        174,
+        175,
+        175
+      ]
+    },
+    {
+      "voice": 20,
+      "left_slot": 8,
+      "candidate_slots_at_delay_zero": [
+        7,
+        7,
+        6
+      ]
+    },
+    {
+      "voice": 21,
+      "left_slot": 17,
+      "candidate_slots_at_delay_zero": [
+        16,
+        16,
+        15
+      ]
+    },
+    {
+      "voice": 22,
+      "left_slot": 26,
+      "candidate_slots_at_delay_zero": [
+        25,
+        25,
+        24
+      ]
+    }
+  ],
+  "limitation": "none of the predicted capture slots has been electrically observed"
+}
