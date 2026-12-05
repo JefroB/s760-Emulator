@@ -1,5 +1,23 @@
 # Audio DSP & Hardware Parity
 
+## Standalone BSP qualification — 2026-10-27
+
+The unchanged-OS amplitude/pan/filter trace and exact AUD3 comparison identify
+missing downstream playback prerequisites (BUG-289): filter/bypass state,
+amplitude start/companion writes, activity bitmap and mixer program/routing.
+The native audition path accepts these omissions. Eight bounded original cases
+and five omitted-control rejection checks are retained in the
+[playback contract](../firmware/os/original-playback-contract.md) and
+[compact audit](validation/s760-original-audio-controls-2026-10-27.json).
+These are software-sequence observations, not new silicon equations.
+
+Both [AUD3 physical attempts](../hardware/audio3-physical-return-2026-10-27.md)
+time out with every saved stereo sample equal to -16. The marker is replaced,
+but valid capture, analog playback and patchbay routing remain unproved.
+Public SDK playback initialization and physical audio acceptance remain open;
+historical original-OS/native filter comparisons below do not qualify a
+standalone application that omits the original startup dependencies.
+
 ## Current status — static filter correction2026-10-14
 
 Static C64/R64 BP/HP capture comparison now passes the1% waveform target:0.07924% BP and0.10408% HP on the withheld interval, with unchanged428/85 equations. Corrected capture analysis retains DAC image harmonics present in the48kHz recording and uses training-only timing/gain. The former HP1.59% failure was analysis aliasing. Moving/resonant response remains BUG-005; no native filter constants changed. [Correction, controls and identities](validation/static-filter-capture-correction-2026-10-14.json).

@@ -1,0 +1,199 @@
+{
+  "scope": "identifiability experiment only; not a recovered numeric contract",
+  "assumed_input_amplitude": 0.03125,
+  "quantization_location": "each first-order filter output/state",
+  "max_error_db_by_policy": {
+    "q15_floor": 0.026936611962710355,
+    "q15_nearest": 0.021010236777845304,
+    "q23_floor": 0.024840276171389952,
+    "q23_nearest": 0.024810902869931706
+  },
+  "policies_within_existing_point_one_db_gate": [
+    "q15_floor",
+    "q15_nearest",
+    "q23_floor",
+    "q23_nearest"
+  ],
+  "all_physical_cases_unclipped": true,
+  "comparisons": [
+    {
+      "case": 13,
+      "channel": 1,
+      "measured_db": -0.02655858008779002,
+      "predictions_db": {
+        "q15_floor": -0.01347939972189187,
+        "q15_nearest": -0.01347939972190346,
+        "q23_floor": -0.011198860296574456,
+        "q23_nearest": -0.0111896385453839
+      }
+    },
+    {
+      "case": 13,
+      "channel": 2,
+      "measured_db": 0.004481191051360214,
+      "predictions_db": {
+        "q15_floor": -0.006884285891979048,
+        "q15_nearest": -0.006884285891973258,
+        "q23_floor": -0.002756356876375751,
+        "q23_nearest": -0.0027563568763699624
+      }
+    },
+    {
+      "case": 14,
+      "channel": 1,
+      "measured_db": 0.013365526279101866,
+      "predictions_db": {
+        "q15_floor": 0.015816811447419175,
+        "q15_nearest": 0.015816811447407625,
+        "q23_floor": 0.01109867355774447,
+        "q23_nearest": 0.011098673557748321
+      }
+    },
+    {
+      "case": 14,
+      "channel": 2,
+      "measured_db": -0.0019720738626915328,
+      "predictions_db": {
+        "q15_floor": 0.0008072955852632592,
+        "q15_nearest": 0.0008072955852516882,
+        "q23_floor": 0.002738981762412408,
+        "q23_nearest": 0.0027389817624046955
+      }
+    },
+    {
+      "case": 15,
+      "channel": 1,
+      "measured_db": -3.2134505566554123,
+      "predictions_db": {
+        "q15_floor": -3.186513944692702,
+        "q15_nearest": -3.192440319877567,
+        "q23_floor": -3.1886102804840224,
+        "q23_nearest": -3.1886396537854806
+      }
+    },
+    {
+      "case": 15,
+      "channel": 2,
+      "measured_db": -1.0673958191340196,
+      "predictions_db": {
+        "q15_floor": -1.0778057221781738,
+        "q15_nearest": -1.0726041346304374,
+        "q23_floor": -1.0762483279779684,
+        "q23_nearest": -1.076243039787013
+      }
+    },
+    {
+      "case": 16,
+      "channel": 1,
+      "measured_db": 3.1759448745060164,
+      "predictions_db": {
+        "q15_floor": 3.1860284191398676,
+        "q15_nearest": 3.182306745951041,
+        "q23_floor": 3.183416690799805,
+        "q23_nearest": 3.1834166907997927
+      }
+    },
+    {
+      "case": 16,
+      "channel": 2,
+      "measured_db": 1.0776926742747102,
+      "predictions_db": {
+        "q15_floor": 1.0735609053396076,
+        "q15_nearest": 1.0735609053395925,
+        "q23_floor": 1.073889949637277,
+        "q23_nearest": 1.073889949637277
+      }
+    },
+    {
+      "case": 17,
+      "channel": 1,
+      "measured_db": -10.16090132664442,
+      "predictions_db": {
+        "q15_floor": -10.173298377865208,
+        "q15_nearest": -10.173298377865203,
+        "q23_floor": -10.158378863441852,
+        "q23_nearest": -10.158369066725774
+      }
+    },
+    {
+      "case": 17,
+      "channel": 2,
+      "measured_db": -11.449781637410002,
+      "predictions_db": {
+        "q15_floor": -11.43848647090966,
+        "q15_nearest": -11.439913467938304,
+        "q23_floor": -11.456369609222982,
+        "q23_nearest": -11.456369609222977
+      }
+    },
+    {
+      "case": 18,
+      "channel": 1,
+      "measured_db": 10.144746204415052,
+      "predictions_db": {
+        "q15_floor": 10.155753593254326,
+        "q15_nearest": 10.155753593254332,
+        "q23_floor": 10.155407841084852,
+        "q23_nearest": 10.155405848312235
+      }
+    },
+    {
+      "case": 18,
+      "channel": 2,
+      "measured_db": 11.45767545483237,
+      "predictions_db": {
+        "q15_floor": 11.453367116174594,
+        "q15_nearest": 11.454016732314297,
+        "q23_floor": 11.454873816260719,
+        "q23_nearest": 11.454873816260713
+      }
+    },
+    {
+      "case": 19,
+      "channel": 1,
+      "measured_db": -0.02375531127449246,
+      "predictions_db": {
+        "q15_floor": -0.030304225805771294,
+        "q15_nearest": -0.029942424028716056,
+        "q23_floor": -0.0301816923964568,
+        "q23_nearest": -0.030191123943179368
+      }
+    },
+    {
+      "case": 19,
+      "channel": 2,
+      "measured_db": -0.11825372936356161,
+      "predictions_db": {
+        "q15_floor": -0.12197821412923089,
+        "q15_nearest": -0.12155671051258142,
+        "q23_floor": -0.12165641390263865,
+        "q23_nearest": -0.1216588288131845
+      }
+    },
+    {
+      "case": 20,
+      "channel": 1,
+      "measured_db": 0.016078603813710138,
+      "predictions_db": {
+        "q15_floor": 0.032147542970855515,
+        "q15_nearest": 0.033253261529583585,
+        "q23_floor": 0.032763292098943936,
+        "q23_nearest": 0.032762449150236135
+      }
+    },
+    {
+      "case": 20,
+      "channel": 2,
+      "measured_db": 0.13065212626581554,
+      "predictions_db": {
+        "q15_floor": 0.12481434067625355,
+        "q15_nearest": 0.12401693441612957,
+        "q23_floor": 0.12420056666481905,
+        "q23_nearest": 0.12419989635894504
+      }
+    }
+  ],
+  "conclusion": "Agreement cannot select IC30 width, rounding location, rounding rule or overflow. The absolute internal amplitude is uncalibrated.",
+  "os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "observer_sha256": "4930594f09c420644eca60359dfddcbece0aa6a4478113ce8a269a0f41fa461c"
+}

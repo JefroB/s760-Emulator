@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-01",
+  "task": "26.1.1",
+  "bug": "BUG-313",
+  "raw_copy": "temp\\work\\collections-col4-return-20261101\\S760COL4.IMG",
+  "journal": {
+    "format_version": 1,
+    "image_sha256": "e15010c7be028b1b5d8aab7204fb2bf7863823b79b5b9f1e167ce47a38ab58c2",
+    "build_id": "dde6ef7970a0442ceb85a57134157456",
+    "program_sha256": "ea995bf61fd8e194a12f9145aa48f2fbbd41b8fcc4331cb407b678edd950c24d",
+    "valid": true,
+    "records": [
+      {
+        "sector": 2053,
+        "sequence": 1,
+        "run": 1,
+        "test": 260,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2054,
+        "sequence": 2,
+        "run": 1,
+        "test": 260,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 2,
+        "operator": 0,
+        "payload_hex": "533736434f4c340007000100030000000000000000000000040000000000000000000000000000000000000000000000030005000900850010000800ff00ff00"
+      }
+    ],
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 260,
+        "attempt": 1,
+        "status": "fail"
+      }
+    ],
+    "free_sectors": 793,
+    "appendable": true
+  },
+  "decoded": {
+    "valid": true,
+    "cases": [
+      {
+        "snapshot": {
+          "entry_position": 3,
+          "transport_stage": 5,
+          "psns": 9,
+          "ssts": 133,
+          "ints": 16,
+          "transferred_bytes": 8,
+          "status": 255,
+          "message": 255
+        },
+        "populated": true,
+        "counts": [
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "run": 1,
+        "passed": false,
+        "error": 7,
+        "stage": 1,
+        "reads": 3,
+        "recoveries": 0,
+        "write_error": 0,
+        "restore_error": 0,
+        "restored": 0,
+        "lifecycle": 0
+      }
+    ],
+    "complete": false
+  },
+  "interpretation": "Transport stage5: eight data bytes consumed, waiting for status REQ. Status/message remain unread FF. PSNS09, SSTS85, INTS10. No scratch writes reached. Exact command unrecorded; matching target log requested."
+}

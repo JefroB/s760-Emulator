@@ -1,0 +1,85 @@
+{
+  "task": "25.3.5.6",
+  "scope": "bounded TVF/amplitude/activity diagnostic; IC30 routing unresolved",
+  "image_sha256": "c6beee744168b93260468d3e14d8f908840f8d38bbb4ca2b6a176e074070b4f9",
+  "build_id": "b18c3f93bcaf38c436a3331207bd85b2",
+  "checks": [
+    {
+      "file": "final-tests.xml",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "final-regressions.xml",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "runs": [
+    {
+      "folder": "test_exact_audio_image_cancel_0",
+      "scenario": "cancel",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_gb6_0",
+      "scenario": "normal",
+      "mutation": null,
+      "passed": true
+    },
+    {
+      "folder": "test_exact_audio_image_normal_0",
+      "scenario": "normal",
+      "mutation": null,
+      "passed": true
+    },
+    {
+      "folder": "test_exact_audio_image_protect0",
+      "scenario": "protected",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_silence0",
+      "scenario": "silence",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_swap_0",
+      "scenario": "swap",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_timeout0",
+      "scenario": "timeout",
+      "mutation": "deadline",
+      "passed": false
+    },
+    {
+      "folder": "test_exact_audio_image_wrong_f0",
+      "scenario": "wrong-frequency",
+      "mutation": null,
+      "passed": false
+    },
+    {
+      "folder": "test_real_audio_faults_cannot_0",
+      "scenario": "normal",
+      "mutation": "restore",
+      "passed": false
+    }
+  ],
+  "physical_status": "pending",
+  "mixer_program_qualified": false,
+  "superseded_checks": "Initial run could not create the missing parent directory. First audio/regression runs used the old 7FFF gain expectation. The unchanged provisional native gain model now uses the traced 7C7A setting; independently calculated expected PCM was corrected and both suites rerun. Failed reports retained.",
+  "disassembly": {
+    "sections": 184,
+    "instructions": 23309
+  }
+}

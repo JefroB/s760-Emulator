@@ -1,0 +1,494 @@
+{
+  "physical_pass": true,
+  "runs": [
+    {
+      "run": 1,
+      "attempt": 1,
+      "round": "quiet",
+      "summary": [
+        3,
+        0,
+        256,
+        1,
+        44100,
+        256,
+        12398,
+        0,
+        28,
+        39,
+        64,
+        0,
+        65535,
+        6,
+        169,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        8,
+        193,
+        217,
+        24,
+        224,
+        213,
+        8,
+        193,
+        217,
+        228,
+        1,
+        166,
+        1,
+        166,
+        1,
+        394,
+        1,
+        1,
+        0,
+        510,
+        1,
+        448,
+        1,
+        448,
+        1,
+        676,
+        1,
+        1,
+        0,
+        8
+      ],
+      "channels": [
+        {
+          "min": 28,
+          "max": 39,
+          "rms_ac": 2.290005538467306,
+          "markers": 0,
+          "clipped": 0
+        },
+        {
+          "min": -1,
+          "max": 6,
+          "rms_ac": 1.256665577639269,
+          "markers": 0,
+          "clipped": 0
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "attempt": 1,
+      "round": "left",
+      "summary": [
+        3,
+        0,
+        256,
+        1,
+        44100,
+        256,
+        56597,
+        0,
+        48534,
+        17398,
+        8,
+        0,
+        65532,
+        8,
+        113,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        8,
+        193,
+        217,
+        24,
+        192,
+        213,
+        8,
+        225,
+        217,
+        228,
+        1,
+        166,
+        1,
+        166,
+        1,
+        394,
+        1,
+        1,
+        0,
+        510,
+        1,
+        448,
+        1,
+        448,
+        1,
+        676,
+        1,
+        1,
+        0,
+        8
+      ],
+      "channels": [
+        {
+          "min": -17002,
+          "max": 17398,
+          "rms_ac": 11086.22082405789,
+          "markers": 0,
+          "clipped": 0
+        },
+        {
+          "min": -4,
+          "max": 8,
+          "rms_ac": 1.9129899737448801,
+          "markers": 0,
+          "clipped": 0
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "attempt": 1,
+      "round": "right",
+      "summary": [
+        3,
+        0,
+        256,
+        1,
+        44100,
+        256,
+        4217,
+        0,
+        47,
+        65,
+        48,
+        0,
+        47872,
+        18114,
+        8,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        8,
+        225,
+        217,
+        24,
+        224,
+        213,
+        8,
+        193,
+        217,
+        228,
+        1,
+        166,
+        1,
+        166,
+        1,
+        394,
+        1,
+        1,
+        0,
+        510,
+        1,
+        448,
+        1,
+        448,
+        1,
+        676,
+        1,
+        1,
+        0,
+        8
+      ],
+      "channels": [
+        {
+          "min": 47,
+          "max": 65,
+          "rms_ac": 4.303879234463224,
+          "markers": 0,
+          "clipped": 0
+        },
+        {
+          "min": -17664,
+          "max": 18114,
+          "rms_ac": 11528.45638754931,
+          "markers": 0,
+          "clipped": 0
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "sequence": 1,
+      "run": 1,
+      "test": 160,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 2,
+      "run": 1,
+      "test": 160,
+      "phase": 2,
+      "automatic": 1
+    },
+    {
+      "sequence": 3,
+      "run": 1,
+      "test": 161,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 4,
+      "run": 1,
+      "test": 161,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 5,
+      "run": 1,
+      "test": 162,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 6,
+      "run": 1,
+      "test": 162,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 7,
+      "run": 1,
+      "test": 163,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 8,
+      "run": 1,
+      "test": 163,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 9,
+      "run": 1,
+      "test": 164,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 10,
+      "run": 1,
+      "test": 164,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 11,
+      "run": 2,
+      "test": 160,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 12,
+      "run": 2,
+      "test": 160,
+      "phase": 2,
+      "automatic": 1
+    },
+    {
+      "sequence": 13,
+      "run": 2,
+      "test": 161,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 14,
+      "run": 2,
+      "test": 161,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 15,
+      "run": 2,
+      "test": 162,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 16,
+      "run": 2,
+      "test": 162,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 17,
+      "run": 2,
+      "test": 163,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 18,
+      "run": 2,
+      "test": 163,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 19,
+      "run": 2,
+      "test": 164,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 20,
+      "run": 2,
+      "test": 164,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 21,
+      "run": 3,
+      "test": 160,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 22,
+      "run": 3,
+      "test": 160,
+      "phase": 2,
+      "automatic": 1
+    },
+    {
+      "sequence": 23,
+      "run": 3,
+      "test": 161,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 24,
+      "run": 3,
+      "test": 161,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 25,
+      "run": 3,
+      "test": 162,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 26,
+      "run": 3,
+      "test": 162,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 27,
+      "run": 3,
+      "test": 163,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 28,
+      "run": 3,
+      "test": 163,
+      "phase": 2,
+      "automatic": 0
+    },
+    {
+      "sequence": 29,
+      "run": 3,
+      "test": 164,
+      "phase": 1,
+      "automatic": 0
+    },
+    {
+      "sequence": 30,
+      "run": 3,
+      "test": 164,
+      "phase": 2,
+      "automatic": 0
+    }
+  ],
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064,
+    2065,
+    2066,
+    2067,
+    2068,
+    2069,
+    2070,
+    2071,
+    2072,
+    2073,
+    2074,
+    2075,
+    2076,
+    2077,
+    2078,
+    2079,
+    2080,
+    2081,
+    2082
+  ],
+  "nonjournal_unchanged": true,
+  "fresh_sha256": "015c069422d2286185d59ef92656c662706aba8a594abdfba02acbab05ba496b",
+  "returned_sha256": "c41401b2b437e9b5498ea8413209a67e6fa048128451028a499daaa0405bbb5f",
+  "frozen_hashes_verified": 307,
+  "corruption_controls_rejected": [
+    "descriptor",
+    "program",
+    "crc",
+    "sequence",
+    "identity",
+    "summary",
+    "pcm",
+    "last-attempt",
+    "verdict"
+  ],
+  "connection_clarification": "Quiet and independent left/right measurements meet the declared procedure thresholds",
+  "source": "Physical S760IN4 after per-capture initialization invalidation"
+}

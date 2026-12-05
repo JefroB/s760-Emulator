@@ -1,0 +1,96 @@
+{
+  "scenarios": [
+    {
+      "scenario": "pass",
+      "records": 14,
+      "reference_bus_transactions": 6412,
+      "speaker_checks": 6,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "silent",
+      "records": 14,
+      "reference_bus_transactions": 6412,
+      "speaker_checks": 6,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "not-tested",
+      "records": 14,
+      "reference_bus_transactions": 6412,
+      "speaker_checks": 6,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "retry",
+      "records": 16,
+      "reference_bus_transactions": null,
+      "speaker_checks": 7,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "cancel",
+      "records": 0,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "protected",
+      "records": 0,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "timeout",
+      "records": 1,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": 20.200000000000003
+    },
+    {
+      "scenario": "corrupt",
+      "records": 5,
+      "reference_bus_transactions": null,
+      "speaker_checks": 0,
+      "tone_cutoff_seconds": null
+    },
+    {
+      "scenario": "gb6",
+      "records": 14,
+      "reference_bus_transactions": 6412,
+      "speaker_checks": 6,
+      "tone_cutoff_seconds": null
+    }
+  ],
+  "negative_controls_rejected": [
+    "global-startup",
+    "mixer-program",
+    "mixer-read",
+    "mixer-preserved-byte",
+    "crc",
+    "operator-answer",
+    "build",
+    "reference-resource",
+    "program"
+  ],
+  "physical_status": "pending",
+  "private_original_reference": true,
+  "shared_sdk_playback_qualified": false,
+  "image_sha256": "31f0499a19c0f4ac3993ced674396e1d2e32aaa4c8850881bd72173988397fa5",
+  "build_id": "dc0693b8618557b021787293c4563166",
+  "disassembly": {
+    "sections": 188,
+    "instructions": 23733
+  },
+  "scripted_byte_preservation_checks": 6,
+  "package_files_verified": 1095,
+  "delivery": {
+    "path": "K:/S760PLAY.IMG",
+    "bytes": 1474560,
+    "sha256": "31f0499a19c0f4ac3993ced674396e1d2e32aaa4c8850881bd72173988397fa5",
+    "exclusive_create": true,
+    "previous_return_sha256_before_and_after": "904dfa3eff5ff5c34dd5c8ba48bd0147b6fbaaa27ebd2484578d35ac25f608b4"
+  }
+}

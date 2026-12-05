@@ -15,7 +15,7 @@ The [S-760 service notes](../../Manuals/ROLAND_S-760_SERVICE_NOTES.pdf) identify
 | ADC | IC58 | CS5339-K |
 | DACs | IC91, IC92 | AK4328VS-E |
 
-The instrument has 24-voice polyphony and four individual outputs in addition to the stereo output. A software array containing 32 slots is not evidence of 32 physical voices. The ADC is not an AK5339.
+The instrument has 24-voice polyphony and four analog output jacks total. The same jacks are labeled STEREO OUT 1 L(MONO)/R (individual outputs 1/2) and STEREO OUT 2 L/R (individual outputs 3/4), as shown in the service notes, printed page 2. They are not four additional outputs beside a separate stereo pair. A software array containing 32 slots is not evidence of 32 physical voices. The ADC is not an AK5339.
 
 Firmware accesses the wave, TVF and MEQ interfaces through banked windows. See [memory and boot](memory-and-boot.md) for the address context. The native driver's register handling is an implementation supported by particular traces; it is not a complete register specification for these custom chips.
 

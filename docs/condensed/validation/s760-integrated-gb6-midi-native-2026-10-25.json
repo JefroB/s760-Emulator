@@ -1,0 +1,2027 @@
+{
+  "date": "2026-10-25",
+  "scope": "Bounded integrated GB-6/LCD/MIDI native refresh; physical integrated acceptance pending",
+  "image_sha256": "a118462380977de5c136de2c51069193b80c96873552435f56f0db266f0a5f23",
+  "build_id": "f71499993bbed8a3d6ae2a68359d8d7d",
+  "inputs": {
+    "compiler\\diagnostic\\application.c": "ca516afc8bb75151b0d10fe65428bf3a87fcfab9dfd21e3aaf1baf86479b0b1e",
+    "compiler\\diagnostic\\journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "compiler\\diagnostic\\journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "compiler\\diagnostic\\dialog.c": "1cf90bae58166e71431fe139ee31f7872c52ac25c9ba7465912f8f3f3df2cf9d",
+    "compiler\\diagnostic\\dialog.h": "dbb53eb5ee8fc1b48460392d3d13ea3edff15585c727f4c631a076b8f33fc718",
+    "compiler\\diagnostic\\display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "compiler\\diagnostic\\display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "compiler\\bsp\\basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "compiler\\bsp\\media.c": "ecc9c82629a1061db8f051c50b6ff208b9db0c7405d5f6f68e89fe034556ea49",
+    "compiler\\bsp\\io.asm": "12f9e6110897416a1878a81964381c4f6f0ba4890b0e99aef55f14f4899100f9",
+    "runtime.json": "d9d300d055512e14e735362ca4bc9c8909dfc1d5b45a9a61a5f0d12cd3b01fd3"
+  },
+  "workflow_tests": {
+    "passed": 6,
+    "skipped": 0,
+    "results": [
+      {
+        "name": "test_native_interactive_gb6_confirmation_and_midi[gb6-loopback-pass]",
+        "extraction": {
+          "format_version": 1,
+          "image_sha256": "c976a39a289c645f1d97222b487af57b004837c616cf5508c4ad0ba2b4ccd936",
+          "build_id": "f71499993bbed8a3d6ae2a68359d8d7d",
+          "program_sha256": "334aa579aedc53f6b337339a744f71cbf356a29fd661ca097528d1d9a1badf9f",
+          "valid": true,
+          "records": [
+            {
+              "sector": 2053,
+              "sequence": 1,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2054,
+              "sequence": 2,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "151515150102"
+            },
+            {
+              "sector": 2055,
+              "sequence": 3,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2056,
+              "sequence": 4,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 0,
+              "operator": 1,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2057,
+              "sequence": 5,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2058,
+              "sequence": 6,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "00050000903c40803c00"
+            }
+          ],
+          "problems": [],
+          "attempts": [
+            {
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "status": "pass"
+            }
+          ],
+          "free_sectors": 789,
+          "appendable": true
+        },
+        "input_observation": {
+          "exported": true,
+          "serial": [
+            144,
+            60,
+            64,
+            128,
+            60,
+            0
+          ],
+          "trace": [
+            [
+              1,
+              9864,
+              8194,
+              60488,
+              9966
+            ],
+            [
+              464,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              466,
+              30560,
+              30560,
+              30560,
+              30560
+            ],
+            [
+              467,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1356,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1396,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1403,
+              1,
+              2,
+              0,
+              0
+            ],
+            [
+              1409,
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              1416,
+              1,
+              4,
+              0,
+              0
+            ],
+            [
+              1423,
+              1,
+              5,
+              0,
+              0
+            ],
+            [
+              1447,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1488,
+              1,
+              6,
+              0,
+              3
+            ],
+            [
+              1521,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1551,
+              1,
+              6,
+              1,
+              0
+            ],
+            [
+              1575,
+              1,
+              6,
+              1,
+              1
+            ],
+            [
+              1597,
+              1,
+              6,
+              2,
+              1
+            ],
+            [
+              1612,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1665,
+              2,
+              6,
+              0,
+              3
+            ],
+            [
+              1677,
+              2,
+              6,
+              0,
+              0
+            ],
+            [
+              1704,
+              2,
+              6,
+              1,
+              0
+            ],
+            [
+              1728,
+              2,
+              6,
+              1,
+              1
+            ],
+            [
+              1750,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1765,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1818,
+              3,
+              6,
+              0,
+              3
+            ],
+            [
+              1830,
+              3,
+              6,
+              0,
+              0
+            ],
+            [
+              1857,
+              3,
+              6,
+              1,
+              0
+            ],
+            [
+              1881,
+              3,
+              6,
+              1,
+              1
+            ],
+            [
+              1903,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1965,
+              3,
+              6,
+              3,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "test_native_interactive_gb6_confirmation_and_midi[panel-missing-pass]",
+        "extraction": {
+          "format_version": 1,
+          "image_sha256": "ec9190b75e1c89e8af762667c259156727c6c30f8770e4af98cf0da431f2d4dd",
+          "build_id": "f71499993bbed8a3d6ae2a68359d8d7d",
+          "program_sha256": "334aa579aedc53f6b337339a744f71cbf356a29fd661ca097528d1d9a1badf9f",
+          "valid": true,
+          "records": [
+            {
+              "sector": 2053,
+              "sequence": 1,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2054,
+              "sequence": 2,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "151515150102"
+            },
+            {
+              "sector": 2055,
+              "sequence": 3,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2056,
+              "sequence": 4,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 0,
+              "operator": 1,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2057,
+              "sequence": 5,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2058,
+              "sequence": 6,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 2,
+              "operator": 1,
+              "payload_hex": "03000700000000000000"
+            }
+          ],
+          "problems": [],
+          "attempts": [
+            {
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "status": "fail"
+            }
+          ],
+          "free_sectors": 789,
+          "appendable": true
+        },
+        "input_observation": {
+          "exported": true,
+          "serial": [
+            144
+          ],
+          "trace": [
+            [
+              1,
+              9864,
+              8194,
+              60488,
+              9966
+            ],
+            [
+              464,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              466,
+              30560,
+              30560,
+              30560,
+              30560
+            ],
+            [
+              467,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1356,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1396,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1403,
+              1,
+              2,
+              0,
+              0
+            ],
+            [
+              1409,
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              1416,
+              1,
+              4,
+              0,
+              0
+            ],
+            [
+              1423,
+              1,
+              5,
+              0,
+              0
+            ],
+            [
+              1447,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1488,
+              1,
+              6,
+              0,
+              3
+            ],
+            [
+              1521,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1551,
+              1,
+              6,
+              1,
+              0
+            ],
+            [
+              1575,
+              1,
+              6,
+              1,
+              1
+            ],
+            [
+              1597,
+              1,
+              6,
+              2,
+              1
+            ],
+            [
+              1612,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1665,
+              2,
+              6,
+              0,
+              3
+            ],
+            [
+              1677,
+              2,
+              6,
+              0,
+              0
+            ],
+            [
+              1704,
+              2,
+              6,
+              1,
+              0
+            ],
+            [
+              1728,
+              2,
+              6,
+              1,
+              1
+            ],
+            [
+              1750,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1765,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1818,
+              3,
+              6,
+              0,
+              3
+            ],
+            [
+              1830,
+              3,
+              6,
+              0,
+              0
+            ],
+            [
+              1857,
+              3,
+              6,
+              1,
+              0
+            ],
+            [
+              1881,
+              3,
+              6,
+              1,
+              1
+            ],
+            [
+              1903,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1964,
+              3,
+              6,
+              3,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "test_native_interactive_gb6_confirmation_and_midi[gb6-wrong-pass]",
+        "extraction": {
+          "format_version": 1,
+          "image_sha256": "4afd31bc29825ccac6101df7e038f439e1dd181cd0dd42f69e4e9741f6f410e4",
+          "build_id": "f71499993bbed8a3d6ae2a68359d8d7d",
+          "program_sha256": "334aa579aedc53f6b337339a744f71cbf356a29fd661ca097528d1d9a1badf9f",
+          "valid": true,
+          "records": [
+            {
+              "sector": 2053,
+              "sequence": 1,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2054,
+              "sequence": 2,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "151515150102"
+            },
+            {
+              "sector": 2055,
+              "sequence": 3,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2056,
+              "sequence": 4,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 0,
+              "operator": 1,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2057,
+              "sequence": 5,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2058,
+              "sequence": 6,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 2,
+              "operator": 1,
+              "payload_hex": "04000000910000000000"
+            }
+          ],
+          "problems": [],
+          "attempts": [
+            {
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "status": "fail"
+            }
+          ],
+          "free_sectors": 789,
+          "appendable": true
+        },
+        "input_observation": {
+          "exported": true,
+          "serial": [
+            144
+          ],
+          "trace": [
+            [
+              1,
+              9864,
+              8194,
+              60488,
+              9966
+            ],
+            [
+              464,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              466,
+              30560,
+              30560,
+              30560,
+              30560
+            ],
+            [
+              467,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1356,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1396,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1403,
+              1,
+              2,
+              0,
+              0
+            ],
+            [
+              1409,
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              1416,
+              1,
+              4,
+              0,
+              0
+            ],
+            [
+              1423,
+              1,
+              5,
+              0,
+              0
+            ],
+            [
+              1447,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1488,
+              1,
+              6,
+              0,
+              3
+            ],
+            [
+              1521,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1551,
+              1,
+              6,
+              1,
+              0
+            ],
+            [
+              1575,
+              1,
+              6,
+              1,
+              1
+            ],
+            [
+              1597,
+              1,
+              6,
+              2,
+              1
+            ],
+            [
+              1612,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1665,
+              2,
+              6,
+              0,
+              3
+            ],
+            [
+              1677,
+              2,
+              6,
+              0,
+              0
+            ],
+            [
+              1704,
+              2,
+              6,
+              1,
+              0
+            ],
+            [
+              1728,
+              2,
+              6,
+              1,
+              1
+            ],
+            [
+              1750,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1765,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1818,
+              3,
+              6,
+              0,
+              3
+            ],
+            [
+              1830,
+              3,
+              6,
+              0,
+              0
+            ],
+            [
+              1857,
+              3,
+              6,
+              1,
+              0
+            ],
+            [
+              1881,
+              3,
+              6,
+              1,
+              1
+            ],
+            [
+              1903,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1963,
+              3,
+              6,
+              3,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "test_native_interactive_gb6_confirmation_and_midi[gb6-loopback-retry]",
+        "extraction": {
+          "format_version": 1,
+          "image_sha256": "0defb5efd8855b3a15b5c4e93b6f919e962304fe8c4fdb9ed953070741b516bf",
+          "build_id": "f71499993bbed8a3d6ae2a68359d8d7d",
+          "program_sha256": "334aa579aedc53f6b337339a744f71cbf356a29fd661ca097528d1d9a1badf9f",
+          "valid": true,
+          "records": [
+            {
+              "sector": 2053,
+              "sequence": 1,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2054,
+              "sequence": 2,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "151515150102"
+            },
+            {
+              "sector": 2055,
+              "sequence": 3,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2056,
+              "sequence": 4,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 0,
+              "operator": 4,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2057,
+              "sequence": 5,
+              "run": 1,
+              "test": 2,
+              "attempt": 2,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2058,
+              "sequence": 6,
+              "run": 1,
+              "test": 2,
+              "attempt": 2,
+              "phase": 2,
+              "automatic": 0,
+              "operator": 1,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2059,
+              "sequence": 7,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2060,
+              "sequence": 8,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "00050000903c40803c00"
+            }
+          ],
+          "problems": [],
+          "attempts": [
+            {
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "status": "retry"
+            },
+            {
+              "run": 1,
+              "test": 2,
+              "attempt": 2,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "status": "pass"
+            }
+          ],
+          "free_sectors": 787,
+          "appendable": true
+        },
+        "input_observation": {
+          "exported": true,
+          "serial": [
+            144,
+            60,
+            64,
+            128,
+            60,
+            0
+          ],
+          "trace": [
+            [
+              1,
+              9864,
+              8194,
+              60488,
+              9966
+            ],
+            [
+              464,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              466,
+              30560,
+              30560,
+              30560,
+              30560
+            ],
+            [
+              467,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1356,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1396,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1403,
+              1,
+              2,
+              0,
+              0
+            ],
+            [
+              1409,
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              1416,
+              1,
+              4,
+              0,
+              0
+            ],
+            [
+              1423,
+              1,
+              5,
+              0,
+              0
+            ],
+            [
+              1447,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1488,
+              1,
+              6,
+              0,
+              3
+            ],
+            [
+              1521,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1551,
+              1,
+              6,
+              1,
+              0
+            ],
+            [
+              1575,
+              1,
+              6,
+              1,
+              1
+            ],
+            [
+              1597,
+              1,
+              6,
+              2,
+              1
+            ],
+            [
+              1612,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1665,
+              2,
+              6,
+              0,
+              3
+            ],
+            [
+              1677,
+              2,
+              6,
+              0,
+              0
+            ],
+            [
+              1689,
+              2,
+              6,
+              0,
+              1
+            ],
+            [
+              1719,
+              2,
+              6,
+              0,
+              2
+            ],
+            [
+              1749,
+              2,
+              6,
+              1,
+              0
+            ],
+            [
+              1773,
+              2,
+              6,
+              1,
+              1
+            ],
+            [
+              1795,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1863,
+              2,
+              6,
+              0,
+              3
+            ],
+            [
+              1887,
+              2,
+              6,
+              0,
+              0
+            ],
+            [
+              1917,
+              2,
+              6,
+              1,
+              0
+            ],
+            [
+              1941,
+              2,
+              6,
+              1,
+              1
+            ],
+            [
+              1963,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1978,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              2031,
+              3,
+              6,
+              0,
+              3
+            ],
+            [
+              2043,
+              3,
+              6,
+              0,
+              0
+            ],
+            [
+              2070,
+              3,
+              6,
+              1,
+              0
+            ],
+            [
+              2094,
+              3,
+              6,
+              1,
+              1
+            ],
+            [
+              2116,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              2178,
+              3,
+              6,
+              3,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "test_native_interactive_gb6_confirmation_and_midi[panel-loopback-not-tested]",
+        "extraction": {
+          "format_version": 1,
+          "image_sha256": "a790676abbb324c1b5bb1060586180005946bb6f6a61dd0f6e71a8e66aa1cc8b",
+          "build_id": "f71499993bbed8a3d6ae2a68359d8d7d",
+          "program_sha256": "334aa579aedc53f6b337339a744f71cbf356a29fd661ca097528d1d9a1badf9f",
+          "valid": true,
+          "records": [
+            {
+              "sector": 2053,
+              "sequence": 1,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2054,
+              "sequence": 2,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "151515150102"
+            },
+            {
+              "sector": 2055,
+              "sequence": 3,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2056,
+              "sequence": 4,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 0,
+              "operator": 3,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2057,
+              "sequence": 5,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2058,
+              "sequence": 6,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "00050000903c40803c00"
+            }
+          ],
+          "problems": [],
+          "attempts": [
+            {
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "status": "not-tested"
+            },
+            {
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "status": "pass"
+            }
+          ],
+          "free_sectors": 789,
+          "appendable": true
+        },
+        "input_observation": {
+          "exported": true,
+          "serial": [
+            144,
+            60,
+            64,
+            128,
+            60,
+            0
+          ],
+          "trace": [
+            [
+              1,
+              9864,
+              8194,
+              60488,
+              9966
+            ],
+            [
+              464,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              466,
+              30560,
+              30560,
+              30560,
+              30560
+            ],
+            [
+              467,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1356,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1396,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1403,
+              1,
+              2,
+              0,
+              0
+            ],
+            [
+              1409,
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              1416,
+              1,
+              4,
+              0,
+              0
+            ],
+            [
+              1423,
+              1,
+              5,
+              0,
+              0
+            ],
+            [
+              1447,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1488,
+              1,
+              6,
+              0,
+              3
+            ],
+            [
+              1521,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1551,
+              1,
+              6,
+              1,
+              0
+            ],
+            [
+              1575,
+              1,
+              6,
+              1,
+              1
+            ],
+            [
+              1597,
+              1,
+              6,
+              2,
+              1
+            ],
+            [
+              1612,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1665,
+              2,
+              6,
+              0,
+              3
+            ],
+            [
+              1689,
+              2,
+              6,
+              1,
+              0
+            ],
+            [
+              1713,
+              2,
+              6,
+              1,
+              1
+            ],
+            [
+              1735,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1750,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1803,
+              3,
+              6,
+              0,
+              3
+            ],
+            [
+              1815,
+              3,
+              6,
+              0,
+              0
+            ],
+            [
+              1842,
+              3,
+              6,
+              1,
+              0
+            ],
+            [
+              1866,
+              3,
+              6,
+              1,
+              1
+            ],
+            [
+              1888,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1950,
+              3,
+              6,
+              3,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "name": "test_native_interactive_gb6_confirmation_and_midi[gb6-loopback-fail]",
+        "extraction": {
+          "format_version": 1,
+          "image_sha256": "f04773fa0ddd2b56ba244fa9b4c4d7410a96c7951fca65f43d286a1f3263d7df",
+          "build_id": "f71499993bbed8a3d6ae2a68359d8d7d",
+          "program_sha256": "334aa579aedc53f6b337339a744f71cbf356a29fd661ca097528d1d9a1badf9f",
+          "valid": true,
+          "records": [
+            {
+              "sector": 2053,
+              "sequence": 1,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2054,
+              "sequence": 2,
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "151515150102"
+            },
+            {
+              "sector": 2055,
+              "sequence": 3,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2056,
+              "sequence": 4,
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 0,
+              "operator": 2,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2057,
+              "sequence": 5,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 1,
+              "automatic": 0,
+              "operator": 0,
+              "payload_hex": ""
+            },
+            {
+              "sector": 2058,
+              "sequence": 6,
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "phase": 2,
+              "automatic": 1,
+              "operator": 1,
+              "payload_hex": "00050000903c40803c00"
+            }
+          ],
+          "problems": [],
+          "attempts": [
+            {
+              "run": 1,
+              "test": 1,
+              "attempt": 1,
+              "status": "pass"
+            },
+            {
+              "run": 1,
+              "test": 2,
+              "attempt": 1,
+              "status": "fail"
+            },
+            {
+              "run": 1,
+              "test": 3,
+              "attempt": 1,
+              "status": "pass"
+            }
+          ],
+          "free_sectors": 789,
+          "appendable": true
+        },
+        "input_observation": {
+          "exported": true,
+          "serial": [
+            144,
+            60,
+            64,
+            128,
+            60,
+            0
+          ],
+          "trace": [
+            [
+              1,
+              9864,
+              8194,
+              60488,
+              9966
+            ],
+            [
+              464,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              466,
+              30560,
+              30560,
+              30560,
+              30560
+            ],
+            [
+              467,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1356,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1396,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1403,
+              1,
+              2,
+              0,
+              0
+            ],
+            [
+              1409,
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              1416,
+              1,
+              4,
+              0,
+              0
+            ],
+            [
+              1423,
+              1,
+              5,
+              0,
+              0
+            ],
+            [
+              1447,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1488,
+              1,
+              6,
+              0,
+              3
+            ],
+            [
+              1521,
+              1,
+              6,
+              0,
+              0
+            ],
+            [
+              1551,
+              1,
+              6,
+              1,
+              0
+            ],
+            [
+              1575,
+              1,
+              6,
+              1,
+              1
+            ],
+            [
+              1597,
+              1,
+              6,
+              2,
+              1
+            ],
+            [
+              1612,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1665,
+              2,
+              6,
+              0,
+              3
+            ],
+            [
+              1677,
+              2,
+              6,
+              0,
+              0
+            ],
+            [
+              1689,
+              2,
+              6,
+              0,
+              1
+            ],
+            [
+              1719,
+              2,
+              6,
+              1,
+              0
+            ],
+            [
+              1743,
+              2,
+              6,
+              1,
+              1
+            ],
+            [
+              1765,
+              2,
+              6,
+              2,
+              1
+            ],
+            [
+              1780,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1833,
+              3,
+              6,
+              0,
+              3
+            ],
+            [
+              1845,
+              3,
+              6,
+              0,
+              0
+            ],
+            [
+              1872,
+              3,
+              6,
+              1,
+              0
+            ],
+            [
+              1896,
+              3,
+              6,
+              1,
+              1
+            ],
+            [
+              1918,
+              3,
+              6,
+              2,
+              1
+            ],
+            [
+              1980,
+              3,
+              6,
+              3,
+              1
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "independent_completion_protocol": [
+    {
+      "case": "positive",
+      "image_sha256": "a118462380977de5c136de2c51069193b80c96873552435f56f0db266f0a5f23",
+      "export_sha256": "c976a39a289c645f1d97222b487af57b004837c616cf5508c4ad0ba2b4ccd936",
+      "reads": 808,
+      "writes": 6,
+      "refused": 0,
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    },
+    {
+      "case": "protected",
+      "image_sha256": "a118462380977de5c136de2c51069193b80c96873552435f56f0db266f0a5f23",
+      "export_sha256": "a118462380977de5c136de2c51069193b80c96873552435f56f0db266f0a5f23",
+      "reads": 797,
+      "writes": 0,
+      "refused": 0,
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    }
+  ],
+  "independent_final_decode": {
+    "instructions": 19184,
+    "sections": 159
+  },
+  "prior_physical_transport": "docs/condensed/validation/s760-journal-persistence-physical-2026-10-25.json",
+  "limits": [
+    "Complete subsystem matrix remains pending25.1.4/25.1.5.",
+    "Native external inputs and serial loopback are not physical GB-6/MIDI proof.",
+    "Cursor register activity is not CRT drawing qualification.",
+    "Physical integrated final disk has not yet been run; BUG-265 remains IN-PROGRESS."
+  ]
+}

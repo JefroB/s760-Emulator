@@ -1,0 +1,46 @@
+{
+  "channels": [
+    1,
+    13
+  ],
+  "writes_per_note": 40,
+  "minimum_adjacent_seconds": 8.999999999836916e-05,
+  "activity_masks": "owned by media.c",
+  "physical_qualified": false,
+  "mixer_bus_identical_to_AUT1": true,
+  "negative_controls": {
+    "aut1": "missing note command lifecycle",
+    "missing-command": "scalar transaction order/value differs",
+    "wrong-command": "scalar transaction order/value differs",
+    "partial-write": "partial scalar write",
+    "short-settle": "scalar settling interval below audit bound",
+    "reordered": "scalar transaction order/value differs"
+  },
+  "task": "25.3.5.6",
+  "bug": "BUG-305",
+  "image": "S760AUT2.IMG",
+  "build_id": "7a92e90fde97783afac4bd5d4c71661e",
+  "image_sha256": "2cd3ad0d9b8230cc8fd92f78a002eb5d71227f637a6320dc238836ca4eb221da",
+  "delivery": "K:/S760AUT2.IMG hash verified; no prior file replaced",
+  "native_scenarios": [
+    "normal GB6",
+    "normal stock",
+    "silence rejected",
+    "swap rejected",
+    "wrong-frequency rejected",
+    "cancel",
+    "protected"
+  ],
+  "focused_tests_passed": 36,
+  "independent_disassembly": {
+    "code_sections": 219,
+    "instructions": 29884
+  },
+  "frozen_files": 626,
+  "hardware_status": "pending",
+  "limitations": [
+    "native candidate does not interpret D018 silicon semantics",
+    "native ADC bypasses IC30",
+    "no SDK default promotion"
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "scope": "static candidate; no measured bus timing or full ISA claim",
+  "deferred_operations": [
+    {
+      "voice_zero_based": 12,
+      "primary": 163,
+      "read_slot": 162,
+      "cell": 28,
+      "store": 139,
+      "input_issue": 136
+    },
+    {
+      "voice_zero_based": 12,
+      "primary": 164,
+      "read_slot": 162,
+      "cell": 28,
+      "store": 139,
+      "input_issue": 136
+    },
+    {
+      "voice_zero_based": 13,
+      "primary": 172,
+      "read_slot": 171,
+      "cell": 29,
+      "store": 148,
+      "input_issue": 145
+    },
+    {
+      "voice_zero_based": 13,
+      "primary": 173,
+      "read_slot": 171,
+      "cell": 29,
+      "store": 148,
+      "input_issue": 145
+    }
+  ],
+  "input_issue_pairs": [
+    [
+      36,
+      37
+    ],
+    [
+      45,
+      46
+    ],
+    [
+      54,
+      55
+    ],
+    [
+      63,
+      64
+    ],
+    [
+      72,
+      73
+    ],
+    [
+      81,
+      82
+    ],
+    [
+      90,
+      91
+    ],
+    [
+      95,
+      96
+    ],
+    [
+      104,
+      105
+    ],
+    [
+      113,
+      114
+    ],
+    [
+      119,
+      120
+    ],
+    [
+      123,
+      124
+    ],
+    [
+      136,
+      136
+    ],
+    [
+      145,
+      145
+    ],
+    [
+      153,
+      154
+    ],
+    [
+      157,
+      158
+    ],
+    [
+      166,
+      167
+    ],
+    [
+      175,
+      176
+    ],
+    [
+      185,
+      186
+    ],
+    [
+      189,
+      190
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      16,
+      17
+    ],
+    [
+      25,
+      26
+    ],
+    [
+      32,
+      33
+    ]
+  ],
+  "constraints": {
+    "candidate_delays": [
+      0,
+      96
+    ],
+    "stereo_consistent_delays": [
+      0,
+      34,
+      96,
+      130
+    ],
+    "maximum_distinct_samples_when_stereo_consistent": 24
+  },
+  "duplicate_scratch_negative_control_rejected": true,
+  "interpretation": "Two deferred stereo voices resolve the earlier 22-of-24 single-latch failure. Absolute half-frame phase remains ambiguous.",
+  "os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "observer_sha256": "44cc348eb6199b6aa5b3fcecbd5ff6c98a54b9f21134a5f97529cf244ed01bd0"
+}

@@ -18,6 +18,8 @@ public:
 	// Optional board fetch mapping; operand accesses retain AS_PROGRAM.
 	void set_board_fetch(std::function<u8 (u16)> fetch, u16 reset_pc) { m_board_fetch = std::move(fetch); m_reset_pc = reset_pc; }
 	void set_kb_mode(bool enabled) { m_kb_mode = enabled; }
+	// Board wiring, not a software-visible register or an arbitrary wake delay.
+	void set_powerdown_vpp_tied_high(bool tied_high) { m_powerdown_vpp_tied_high = tied_high; }
 	enum {
 		MCS96_PC = 1,
 		MCS96_PSW,
@@ -27,7 +29,9 @@ public:
 		MCS96_DX, MCS96_DL, MCS96_DH,
 		MCS96_BX, MCS96_BL, MCS96_BH,
 		MCS96_CX, MCS96_CL, MCS96_CH,
-		MCS96_LAST_REG = MCS96_CH
+		MCS96_POWER_MODE,
+		MCS96_CCR,
+		MCS96_LAST_REG = MCS96_CCR
 	};
 
 protected:
@@ -87,6 +91,16 @@ protected:
 	bool irq_requested;
 	bool m_kb_mode = false;
 	u8 m_pending1 = 0, m_mask1 = 0, m_wsr = 0;
+	// 0: running, 1: idle (peripherals clocked), 2: powerdown.
+	u8 m_power_mode = 0;
+	u8 m_ccr = 0xff;
+	bool m_ccr_fetch_pending = false;
+	bool m_powerdown_vpp_tied_high = false;
+	u64 m_powerdown_start = 0, m_stopped_cycles = 0;
+	u64 peripheral_cycles() const;
+	void idlpd(u8 key);
+	void wake_powerdown(bool reset = false);
+	virtual void powerdown_enter() { }
 	void take_interrupt();
 	void kb_push_flags(bool all);
 	void kb_pop_flags(bool all);
@@ -136,6 +150,7 @@ protected:
 
 	void set_nz8(uint8_t v);
 	void set_nz16(uint16_t v);
+	uint32_t do_shift(uint32_t value, unsigned width, unsigned count, bool left, bool arithmetic);
 
 #define O(o) void o ## _full(); void o ## _partial()
 
@@ -164,7 +179,7 @@ protected:
 	O(ei_none);
 	O(ext_direct_1w);
 	O(extb_direct_1b);
-	O(idlpd_none);
+	O(idlpd_immed_1b);
 	O(inc_direct_1w);
 	O(incb_direct_1b);
 	O(jbc_brrel8);
@@ -251,7 +266,7 @@ protected:
 	O(bmovi_direct_2w);
 	O(cmpl_direct_2w);
 	O(djnzw_wrrel8);
-	O(idlpd_none);
+	O(idlpd_immed_1b);
 	O(pop_indexed_1w);
 	O(pop_indirect_1w);
 	O(popa_none);

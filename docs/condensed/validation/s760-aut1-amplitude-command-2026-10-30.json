@@ -1,0 +1,34 @@
+{
+  "task": "25.3.5.6",
+  "bug": "BUG-305",
+  "finding": "AUT1 omits observed amplitude command bracketing; causal hardware test pending",
+  "original_command_pair": [
+    "000E",
+    "001B"
+  ],
+  "authored_commands": [
+    "0019"
+  ],
+  "instruction_starts": [
+    "002D:85BA",
+    "002D:85E4"
+  ],
+  "trace_post_store_pcs": [
+    "002D:85BF",
+    "002D:85E9"
+  ],
+  "warnings": 0,
+  "undecoded_ranges": 0,
+  "hashes": {
+    "scripts\\firmware_manifests\\os_amplitude_command_window.json": "6fb4c1b5e227d67421c0a456d3d2fea358bccff27cef1a5892df74050314371c",
+    "roms\\System\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+    "compiler\\dist\\s760-input4-20261028\\build\\board-events.json": "78a308e9bdd0c19457f7379243a4a522e01b3a3ed9373110f83192717759dace",
+    "compiler\\dist\\s760-authored-audio-20261030\\native-normal-True\\audio-bus.json": "036bdebc4e9ee5834c01291fadad75157efa8cb4ba7a50c41b2351e29db7b004"
+  },
+  "limits": [
+    "No silicon command interpretation",
+    "No physical fix qualification",
+    "No SDK default or disk change",
+    "Cross-window calls remain context-dependent"
+  ]
+}

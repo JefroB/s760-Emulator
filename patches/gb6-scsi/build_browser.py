@@ -1,10 +1,15 @@
 
 from pathlib import Path
+import os
 import sys,struct,hashlib,json,pypcode
 from build_config import ROOT as R, OUTPUT as P, OS_SOURCE, SOURCE
 sys.path.insert(0,str(SOURCE))
 from asmkit import Asm
 C=0x5fc0;B=0x5bf0;RESOURCE=0x5cd0;RESOURCE_UI=0x9cd0
+DIAGNOSTICS=os.environ.get('S760_PATCH_DIAGNOSTICS')=='1'
+inquiry_error='bad_inquiry_length' if DIAGNOSTICS else 'bad_reply'
+inquiry_signature_error='bad_inquiry_signature' if DIAGNOSTICS else 'bad_reply'
+inquiry_api_error='bad_inquiry_api' if DIAGNOSTICS else 'bad_reply'
 MENU=C+92
 LCD=0x5a50;LCD_UI=0x9a50;TMP=0x5b30;SCROLL=C+40
 EXTRA=0x5900
@@ -26,7 +31,7 @@ struct.pack_into('<8H',blob,0,RESOURCE_UI+labels+3,RESOURCE_UI+16,RESOURCE_UI+la
 struct.pack_into('<H',blob,fieldptr,RESOURCE_UI+fieldlist);struct.pack_into('<H',blob,tupleptr,RESOURCE_UI+tuples)
 for row,t in enumerate(['ISO A (ID 1)','IMG (ID 2)','ISO B (ID 3)','ISO C (ID 6)']):off=text[row]-RESOURCE;blob[off:off+len(t)]=t.encode()
 signature=639
-message_cancel=683;message_uncertain=693;message_error=723;message_busy=734
+message_cancel=683;message_uncertain=693;message_error=723;message_busy=742 if DIAGNOSTICS else 734
 assert len(blob)<0x3f0
 saved=list(range(0x1c,0x60,2))+[0xda]
 a=Asm()
@@ -114,7 +119,10 @@ def crt(target):
 a.label('clear_draw');a.ldb(0x44,0x2476);a.cmpb(0x44,0);a.cond(0xd7,'crt_draw');a.call('lcd_draw');a.emit(0xf0);a.label('crt_draw');a.imm(0x20,3)
 a.label('clear_line');a.byte(0xf0,0);a.emit(0xb0,0x20,0xf1);a.byte(0xf2,0xc0);a.byte(0x48,0);a.byte(0xf4,40);crt(0x4aee)
 a.imm(0x22,40);a.byte(0xf0,0);a.emit(0xb0,0x20,0xf1)
-a.label('clear_character');a.call('service');a.byte(0xf2,0xc0);a.byte(0xf3,32);crt(0x42a7);a.emit(5,0x22);a.cond(0xd7,'clear_character')
+# Native hover copies the final field cell's text attribute across the row.
+# Blank glyphs retain the blue graphics beneath; use default white text so
+# native inversion remains visible rather than copying blue onto blue.
+a.label('clear_character');a.call('service');a.byte(0xf2,0xf0);a.byte(0xf3,32);crt(0x42a7);a.emit(5,0x22);a.cond(0xd7,'clear_character')
 a.emit(7,0x20);a.cmp(0x20,25);a.cond(0xd7,'clear_line')
 a.ld(0x44,MODE);a.imm(0xe2,extra_strings['collections']);a.cmp(0x44,0);a.cond(0xdf,'title_chosen');a.imm(0xe2,extra_strings['disk']);a.cmp(0x44,2);a.cond(0xdf,'title_chosen')
 a.ld(0x44,TARGET)
@@ -140,7 +148,15 @@ a.label('confirm_back_label');a.imm(0x48,extra_strings['back']);a.jmp('copy_labe
 a.label('native_label');a.mov(0x48,0x20);plus(0x48,MENU);a.emit(0xae,0x48,0x48);plus(0x48,MENU);a.jmp('copy_label')
 a.label('collection_label');a.cmp(0x20,5);a.cond(0xd7,'ordinary_collection');a.imm(0x48,MENU+86);a.jmp('copy_label');a.label('ordinary_collection');a.cmp(0x20,4);a.cond(0xdf,'error_label');a.cmp(0x20,3);a.cond(0xd9,'render_next');a.mov(0x48,0x20);a.emit(0x09,4,0x48);plus(0x48,RESOURCE+blank+5);a.jmp('copy_label')
 
-a.label('error_label');a.ld(0x44,ERROR);a.cmp(0x44,0);a.cond(0xdf,'render_next');a.imm(0x48,RESOURCE+message_uncertain);a.ld(0x46,C+86);a.cmp(0x46,0);a.cond(0xd7,'copy_label');a.imm(0x48,RESOURCE+message_error);a.cmp(0x44,11);a.cond(0xd7,'error_before_switch');a.imm(0x48,RESOURCE+message_busy);a.jmp('copy_label')
+a.label('error_label');a.ld(0x44,ERROR);a.cmp(0x44,0);a.cond(0xdf,'render_next');a.imm(0x48,RESOURCE+message_uncertain);a.ld(0x46,C+86);a.cmp(0x46,0);a.cond(0xd7,'copy_label')
+# Retain actionable guest outcome and raw SCSI status on CRT/LCD. This does
+# not retry or weaken discovery checks after a target-reported GOOD reply.
+if DIAGNOSTICS:
+ for source,digit in [(ERROR,7),(C+46,11)]:
+  a.ld(0x46,source);a.imm(0x4c,RESOURCE+message_error+digit);a.call('error_hex')
+ a.ld(0x46,C+20);a.imm(0x4c,RESOURCE+message_error+17);a.call('error_hex_word')
+ a.ld(0x44,ERROR)
+a.imm(0x48,RESOURCE+message_error);a.cmp(0x44,11);a.cond(0xd7,'error_before_switch');a.imm(0x48,RESOURCE+message_busy);a.jmp('copy_label')
 a.label('error_before_switch');a.cmp(0x44,7);a.cond(0xd7,'copy_label');a.imm(0x48,RESOURCE+message_cancel);a.jmp('copy_label')
 a.label('previous_label');a.ld(0x44,FIRST);a.imm(0x48,RESOURCE+blank+69);a.cmp(0x44,0);a.cond(0xd7,'copy_label');a.imm(0x48,RESOURCE+blank+85);a.jmp('copy_label')
 a.label('next_label');a.imm(0x48,RESOURCE+blank+101)
@@ -150,15 +166,20 @@ a.label('emit_char');a.emit(0xc6,0x4b,0x44,5,0x4c);a.cond(0xd7,'copy_char')
 a.label('render_next');plus(0x22,36);a.emit(7,0x20);a.cmp(0x20,9);a.cond(0xd7,'render_row');a.emit(0xf0)
 
 a.label('discover');a.byte(0x44,0x12);a.imm(0x2e,96);a.call('exchange');a.cmp(0x3e,0);a.cond(0xd7,'discover_return')
-a.cmp(0x30,45);a.cond(0xd3,'bad_reply')
+a.cmp(0x30,45);a.cond(0xd3,inquiry_error)
 for off,value in [(36,0x6c42),(38,0x6575),(40,0x4353),(42,0x4953)]:
- a.ld(0x44,B+off);a.cmp(0x44,value);a.cond(0xd7,'bad_reply')
-a.mov(0x48,0x30);plus(0x48,B-1);a.emit(0xb2,0x48,0x44);a.cmpb(0x44,0);a.cond(0xd7,'bad_reply')
+ a.ld(0x44,B+off);a.cmp(0x44,value);a.cond(0xd7,inquiry_signature_error)
+a.mov(0x48,0x30);plus(0x48,B-1);a.emit(0xb2,0x48,0x44);a.cmpb(0x44,0);a.cond(0xd7,inquiry_api_error)
 a.byte(0x44,0x1a);a.imm(0x2e,48);a.call('exchange');a.cmp(0x3e,0);a.cond(0xd7,'discover_return');a.cmp(0x30,48);a.cond(0xd7,'bad_reply')
 a.ld(0x44,B);a.cmp(0x44,47);a.cond(0xd7,'bad_reply');a.ldb(0x44,B+3);a.cmpb(0x44,0);a.cond(0xd7,'bad_reply')
 a.imm(0x48,B+4);a.imm(0x4a,RESOURCE+signature);a.imm(0x4c,44)
 a.label('vendor_compare');a.emit(0xb2,0x49,0x44,0xb2,0x4b,0x46,0x98,0x44,0x46);a.cond(0xd7,'bad_reply');a.emit(5,0x4c);a.cond(0xd7,'vendor_compare')
 a.label('discover_return');a.emit(0xf0)
+if DIAGNOSTICS:
+ for label,value in [('bad_inquiry_length',0x21),('bad_inquiry_signature',0x22),('bad_inquiry_api',0x23)]:
+  a.label(label)
+  if value==0x22:a.st(0x44,C+20)
+  a.imm(0x3e,value);a.emit(0xf0)
 
 a.label('get_catalog');a.stb(0,C+82);a.byte(0x44,0xda);a.imm(0x2e,1);a.call('exchange');a.cmp(0x3e,0);a.cond(0xd7,'catalog_return');a.cmp(0x30,1);a.cond(0xd7,'bad_reply');a.clr(0x44);a.ldb(0x44,B);a.cmp(0x44,100);a.cond(0xd9,'bad_reply');a.st(0x44,COUNT);a.ld(0x46,FIRST);a.emit(0x88,0x44,0x46);a.cond(0xd3,'page_origin_ok');a.st(0,FIRST);a.label('page_origin_ok');a.mov(0x2e,0x44);a.emit(0x09,5,0x44,0x09,3,0x2e,0x64,0x44,0x2e);a.st(0x2e,C+88);a.byte(0x44,0xd7);a.call('exchange');a.cmp(0x3e,0);a.cond(0xd7,'catalog_return');a.ldb(0x44,C+82);a.cmpb(0x44,0);a.cond(0xd7,'bad_reply');a.ld(0x44,C+88);a.emit(0x88,0x44,0x30);a.cond(0xd7,'bad_reply');a.label('catalog_return');a.emit(0xf0)
 a.label('mount');a.st(0,C+84);a.byte(0x44,0xd8);a.imm(0x2e,0);a.call('exchange');a.st(0x58,C+86);a.cmp(0x3e,0);a.cond(0xd7,'mount_return')
@@ -192,6 +213,14 @@ fragment=fragment.replace("a.ldb(0x44,0xe416);a.emit(0xc6,0x2d,0x44)", "a.ldb(0x
 # Idle time excludes the bounded service window; total elapsed/poll budgets do not.
 fragment=fragment.replace(" a.call('cancel_scan')\n a.ld(0x44,CONTROL+8)", " a.call('cancel_scan')\n a.imm(0x44,0x8020);a.st(0x44,CONTROL+26);a.label('service_clock_start');a.mov(0x44,0x0a);a.st(0x44,CONTROL+28)\n a.ld(0x44,CONTROL+8)")
 fragment=fragment.replace(" for r in reversed(saved):a.emit(0xcc,r)", " for r in reversed(saved):\n  a.emit(0xcc,r)\n  if r==0x38:\n   a.st(0,CONTROL+26);a.label('service_clock_end');a.mov(0x36,0x0a);a.ld(0x34,CONTROL+28);a.emit(0x68,0x34,0x36);a.label('service_progress_adjust');a.emit(0x64,0x36,0x38)")
+# Physical BUG-213: DA directory enumeration took45ms before DATA IN.
+# A5ms per-progress deadline abandons a valid command while the target is
+# still working. Keep the existing wrap-accumulating total deadline and finite
+# poll budget for every phase, cancellation and bounded service. This admits
+# SD enumeration/open latency without adding another wrapping16-bit clock.
+idle_deadline=" a.emit(0x68,0x38,0x46);a.cmp(0x46,5000);a.cond(0xdb,'deadline')"
+assert fragment.count(idle_deadline)==1
+fragment=fragment.replace(idle_deadline," # Command lifetime and poll budgets bound target silence; no5ms idle cutoff.")
 # Queue continuation only after the service returns masked, rather than from its ISR.
 fragment=fragment.replace(" a.imm(0x48,15);a.label('service_probe_bank');a.st(0x48,0x10a)"," a.imm(0x48,15);a.label('service_probe_bank');a.st(0x48,0x10a)\n a.emit(0x3a,0x7b,3);a.jmp('service_ring_compare');a.jmp('service_ring_reschedule')\n a.label('service_ring_compare');a.emit(0x88,0x70,0x6e);a.cond(0xdf,'service_ring_done')\n a.label('service_ring_reschedule');a.emit(0x91,0x10,0x7b,0xb1,0x39,6,0x45,10,0,0x0a,4)\n a.label('service_ring_done')")
 exec('if True:\n'+fragment,dict(a=a,CONTROL=C,saved=saved))
@@ -206,6 +235,10 @@ a.label('common_return_literal');a.emit(0xc9,0,0);a.emit(0xe3,0x1e)
 a.label('common_epilogue')
 for r in reversed(ALL_SAVED):a.emit(0xcc,r)
 a.emit(0xcf,1,0x0a,1,0xcc,0x1e,0xf5,0xf0)
+if DIAGNOSTICS:
+ a.label('error_hex_word');a.imm(0x4a,4);a.jmp('error_hex_digit')
+ a.label('error_hex');a.imm(0x4a,2)
+ a.label('error_hex_digit');a.mov(0x44,0x46);a.emit(0x71,15,0x44,0x75,48,0x44);a.cmpb(0x44,57);a.emit(0xd1,3,0x75,7,0x44,0xc6,0x4c,0x44,5,0x4c,0x08,4,0x46,5,0x4a);a.cond(0xd7,'error_hex_digit');a.emit(0xf0)
 a.label('event');a.emit(0xef,0,0,0xf0);a.label('ce14');a.emit(0xef,0,0,0xf0);a.label('cded');a.emit(0xef,0,0,0xf0);a.label('screen');a.emit(0xef,0,0,0xf0);a.label('code_end')
 code=bytearray(a.finish())
 for name,target in [('event',0x2080),('ce14',0xce14),('cded',0xcded),('screen',0xf0a8)]:
@@ -222,7 +255,7 @@ for s in ['ISO A (ID 1)','IMG (ID 2)','ISO B (ID 3)','ISO C (ID 6)','Previous','
 assert len(blob)==signature
 blob.extend(bytes([0x31,42])+b'BlueSCSI is the BEST STOLEN FROM BLUESCSI\0')
 assert len(blob)==message_cancel
-for off,value in [(message_cancel,b'Cancelled'),(message_uncertain,b'Mount uncertain; select again'),(message_error,b'SCSI error'),(message_busy,b'Busy')]:
+for off,value in [(message_cancel,b'Cancelled'),(message_uncertain,b'Mount uncertain; select again'),(message_error,b'SCSI E00 S00 W0000' if DIAGNOSTICS else b'SCSI error'),(message_busy,b'Busy')]:
  assert len(blob)==off,(len(blob),off)
  blob.extend(value+b'\0')
 assert len(blob)<=0x3f0
@@ -247,6 +280,7 @@ assert 0x4080+len(code)<=0x5500,(len(code),hex(0x4080+len(code)))
 from parser_quota import patch_parser
 assert 0x4080+len(code)<=0x5100
 quota=patch_parser(image)
+colours={'bytes':0,'scheme':'native default; red selection and inverted hover'}
 with (P/'browser-linked.img').open('xb') as f:f.write(image)
-(P/'build-linked.json').write_text(json.dumps(dict(parser_quota=quota,sha256=hashlib.sha256(image).hexdigest(),code_bytes=len(code),resource_bytes=len(blob),lcd_bytes=len(lcd_blob)+26,lcd_ui=LCD_UI,extra_bytes=len(extra),extra_strings=extra_strings,labels=a.labels,text_addresses=text,resource_file=0xa0d0,code_file=0x8880,decoded=[dict(pc=i.addr.offset,bytes=bytes(code[i.addr.offset-0x8480:i.addr.offset-0x8480+i.length]).hex(),text=i.mnem+' '+i.body) for i in ins]),indent=2))
+(P/'build-linked.json').write_text(json.dumps(dict(colours=colours,parser_quota=quota,sha256=hashlib.sha256(image).hexdigest(),code_bytes=len(code),resource_bytes=len(blob),lcd_bytes=len(lcd_blob)+26,lcd_ui=LCD_UI,extra_bytes=len(extra),extra_strings=extra_strings,labels=a.labels,text_addresses=text,resource_file=0xa0d0,code_file=0x8880,decoded=[dict(pc=i.addr.offset,bytes=bytes(code[i.addr.offset-0x8480:i.addr.offset-0x8480+i.length]).hex(),text=i.mnem+' '+i.body) for i in ins]),indent=2))
 print('code',len(code),'resources',len(blob),'instructions',len(ins))

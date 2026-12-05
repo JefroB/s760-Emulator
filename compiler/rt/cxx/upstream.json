@@ -1,0 +1,37 @@
+{
+  "revision": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+  "license": "Apache-2.0 WITH LLVM-exception",
+  "license_sha256": "da1b3a1b8e0a947d934acfbe4e356b864199f65923cc2f89d8330b8b678e3cdd",
+  "files": {
+    "private_typeinfo.cpp": {
+      "source": "libcxxabi/src/private_typeinfo.cpp",
+      "upstream_sha256": "396502e43c1d5b08dea178bacfcd79b5bbad5523352b8fdc29199c768607e620",
+      "adapted_sha256": "fa52767d953202b9a0bd0b3a9c6a5972126bd6c64ff0a3fbcc61607054b8caed",
+      "patch": "--- a/src/private_typeinfo.cpp\n+++ b/src/private_typeinfo.cpp\n@@ -41,12 +41,12 @@\n // Defining _LIBCXXABI_FORGIVING_DYNAMIC_CAST does not help since can_catch() calls\n // is_equal() with use_strcmp=false so the string names are not compared.\n \n-#include <cassert>\n+#include \"s760_assert.h\"\n #include <cstddef>\n #include <cstdint>\n #include <string.h>\n \n-#include \"abort_message.h\"\n+#include \"s760_assert.h\"\n \n #ifdef _LIBCXXABI_FORGIVING_DYNAMIC_CAST\n #include <sys/syslog.h>\n"
+    },
+    "private_typeinfo.h": {
+      "source": "libcxxabi/src/private_typeinfo.h",
+      "upstream_sha256": "9abdb46847c9c0b138e293f5772a8d382b8d94ec9558baea534d6fb1e05646c4",
+      "adapted_sha256": "9abdb46847c9c0b138e293f5772a8d382b8d94ec9558baea534d6fb1e05646c4",
+      "patch": ""
+    },
+    "stdlib_typeinfo.cpp": {
+      "source": "libcxxabi/src/stdlib_typeinfo.cpp",
+      "upstream_sha256": "16d6c1af4d0ac0708d286a88d3fc99ab6fcb0d951ed2483325306df4e589b0ad",
+      "adapted_sha256": "16d6c1af4d0ac0708d286a88d3fc99ab6fcb0d951ed2483325306df4e589b0ad",
+      "patch": ""
+    },
+    "stdlib_exception.cpp": {
+      "source": "libcxxabi/src/stdlib_exception.cpp",
+      "upstream_sha256": "687ca9307abad6563cda4ad14d1e5381d90f84a5968c76103602db33358925f0",
+      "adapted_sha256": "687ca9307abad6563cda4ad14d1e5381d90f84a5968c76103602db33358925f0",
+      "patch": ""
+    },
+    "__cxxabi_config.h": {
+      "source": "libcxxabi/include/__cxxabi_config.h",
+      "upstream_sha256": "43e8cf7f50accb0f045295fe79aaaa616b6f6afaa3cb08485755ea084b60c1be",
+      "adapted_sha256": "43e8cf7f50accb0f045295fe79aaaa616b6f6afaa3cb08485755ea084b60c1be",
+      "patch": ""
+    }
+  }
+}

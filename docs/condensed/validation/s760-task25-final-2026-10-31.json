@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-31",
+  "task": "25",
+  "status": "complete for declared supported profile",
+  "physical_subsystems": 15,
+  "physical_matrix": "s760-task25-closure-matrix-2026-10-31.json",
+  "authored_physical": "s760-authored-shared-return-2026-10-31.json",
+  "installed_default": "s760-installed-audio-default-2026-10-31.json",
+  "regression": {
+    "full_run": {
+      "tests": 5095,
+      "passed": 5094,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 6367.597,
+      "xml_sha256": "e62f55cacf6ea27d25f78db7341eab4062f23806cd366e4474384350105c4c94",
+      "log": "temp/work/shared-binding-full-pytest2-20261031.log"
+    },
+    "reconciled_failure": {
+      "test": "tests/toolchain/test_native_mixer_candidate.py::test_cpp_uploaded_program_and_persistent_pipeline",
+      "cause": "old synthetic gain binding contradicts measured physical selectors after native input mapping fix",
+      "correction": "explicit canonical input binding and physical selectors558/657; old selector530 must not restore muted channel",
+      "rerun_passed": 1,
+      "rerun_skipped": 0,
+      "log": "temp/work/native-binding-cpp-final-20261031.log",
+      "test_sha256": "97c7a7cd949b267f77a7024293c6219edd84e108371435772f8f32e1c12af0bf"
+    },
+    "supplemental_installed_sdk_tests": 4,
+    "supplemental_default_generation_tests": 4,
+    "current_required_failures": 0
+  },
+  "native_executable_sha256": "fe589f69dad5a4aedb5b1dc341fcaec96de2c1dd2b1cbb32d45e815a70f288b4",
+  "native_scenarios": 7,
+  "installed_default_native_scenarios": 7,
+  "core_and_plugin_tests": "pass",
+  "original_os_runtime_pull_render_scheduled_midi": "pass",
+  "new_hardware_test_required": false,
+  "limits": [
+    "declared44.1kHz neutral stereo media profile and named hardware configuration",
+    "qualification bundle reuses unaffected proven subsystem records; not one all-system simultaneous image",
+    "complete IC30 ISA/precision/absolute phase/unused modes/rates remain separate research",
+    "task26 author documentation and final project checkpoint remain open"
+  ],
+  "qualified_sdk_archive": "compiler/dist/s760-sdk-qualified-20261031.zip",
+  "qualified_sdk_archive_sha256": "fcfb863cd1df39564bfb4a66ad5d583325c4d2c749e32b53a1c14df6a5541b02",
+  "qualified_sdk_files": 583,
+  "canonical_native_binary_promoted": "mame-source/mames760.exe"
+}

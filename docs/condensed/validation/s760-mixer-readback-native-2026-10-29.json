@@ -1,0 +1,128 @@
+{
+  "date": "2026-10-29",
+  "image": "S760MEQ1.IMG",
+  "image_sha256": "b2344bb99863e3f20d5ffacfd462857ed7a7bfb2a1600bed2315f56f3dc1312c",
+  "build_id": "0604b6a1bb6c960fe35ebee7ad39e33c",
+  "scope": "native transport/bus/journal qualification; physical readback pending",
+  "readback_words": 1000,
+  "bus_events": 2000,
+  "journal_records": 44,
+  "focused_checks_passed": 13,
+  "qualification_note": "12 cases passed in final suite; corrected test-only READ_ONLY expected code then passed the remaining case; prior observer write-protect bit corrected before final image",
+  "includes": [
+    "GB-6 boot",
+    "stock boot",
+    "cancel no writes",
+    "protected no mixer access",
+    "seven journal/identity faults",
+    "input monitor baseline guard",
+    "compiled wrong-selector rejection"
+  ],
+  "native_model_readback": "allFFFF; not a silicon oracle",
+  "independent_decode": {
+    "sections": 213,
+    "instructions": 36613
+  },
+  "frozen_files": 577,
+  "frozen_manifest_sha256": "b6d573f2225d0e3169dc6754fa156aa19db726a62b8abb9de5ac0f04925483dc",
+  "source_sha256": "a1e54943dd5002f206cf229a5357a50272701b88a540310b58e3acc0a94398ca",
+  "native_sha256": "47d5bea8afe73772d827bc6e5b172d529163af892bc83c19df00dd2c3f0abc77",
+  "independent_audit": {
+    "image_sha256": "c114ffca16dcba8ef11e8ee59c6e578813125a96bae6fdccbfc40b0c68ffa364",
+    "records": 44,
+    "runs": [
+      {
+        "run": 1,
+        "read_words": 1000,
+        "map_mismatches": 0,
+        "repeat_differences": 0,
+        "initial_and_routed_highword_matches_out_of_200": [
+          0,
+          0,
+          0
+        ],
+        "snapshot_sha256": [
+          "c323c96b39b5155a4788a606c6fc05571befd551e693af4ec6b7f369cc42a834",
+          "c323c96b39b5155a4788a606c6fc05571befd551e693af4ec6b7f369cc42a834",
+          "c323c96b39b5155a4788a606c6fc05571befd551e693af4ec6b7f369cc42a834",
+          "c323c96b39b5155a4788a606c6fc05571befd551e693af4ec6b7f369cc42a834",
+          "c323c96b39b5155a4788a606c6fc05571befd551e693af4ec6b7f369cc42a834"
+        ],
+        "snapshot_distinct_counts": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "interpretation": "valid observations; match counts do not establish the IC30 ISA/arithmetic"
+      }
+    ],
+    "changed_sectors": [
+      2053,
+      2054,
+      2055,
+      2056,
+      2057,
+      2058,
+      2059,
+      2060,
+      2061,
+      2062,
+      2063,
+      2064,
+      2065,
+      2066,
+      2067,
+      2068,
+      2069,
+      2070,
+      2071,
+      2072,
+      2073,
+      2074,
+      2075,
+      2076,
+      2077,
+      2078,
+      2079,
+      2080,
+      2081,
+      2082,
+      2083,
+      2084,
+      2085,
+      2086,
+      2087,
+      2088,
+      2089,
+      2090,
+      2091,
+      2092,
+      2093,
+      2094,
+      2095,
+      2096
+    ],
+    "source_kind": "native",
+    "frozen_files_verified": 577,
+    "auditor_sha256": "b2581a8b1e0bd8db03dfccde2c514cd2c49393473640151310f2ae84e77a0dba"
+  },
+  "negative_controls_rejected": [
+    "crc",
+    "program",
+    "tail",
+    "group",
+    "identity",
+    "unfinished",
+    "summary",
+    "unrun"
+  ],
+  "synthetic_two_run_parser_control": true,
+  "delivery": {
+    "destination": "K:\\S760MEQ1.IMG",
+    "sha256": "b2344bb99863e3f20d5ffacfd462857ed7a7bfb2a1600bed2315f56f3dc1312c",
+    "existing_images_preserved": 19,
+    "exclusive_creation": true
+  }
+}

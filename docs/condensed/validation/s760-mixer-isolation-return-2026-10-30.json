@@ -1,0 +1,119 @@
+{
+  "records": 28,
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064,
+    2065,
+    2066,
+    2067,
+    2068,
+    2069,
+    2070,
+    2071,
+    2072,
+    2073,
+    2074,
+    2075,
+    2076,
+    2077,
+    2078,
+    2079,
+    2080
+  ],
+  "cases": [
+    {
+      "case": 0,
+      "audio_passed": true,
+      "channels": [
+        {
+          "min": -1307,
+          "max": 1298,
+          "raw_crossings": 24,
+          "hysteretic_crossings": 16,
+          "tone_fraction": 0.996603629231983,
+          "other_fraction": 5.3389867898391264e-05,
+          "clipped": 0,
+          "tone_pass": true
+        },
+        {
+          "min": -1328,
+          "max": 1343,
+          "raw_crossings": 40,
+          "hysteretic_crossings": 32,
+          "tone_fraction": 0.9871972079655623,
+          "other_fraction": 0.0001985149565705595,
+          "clipped": 0,
+          "tone_pass": true
+        }
+      ],
+      "readback_mismatches": [
+        0,
+        0
+      ],
+      "capture_error": 0,
+      "guards": 0,
+      "restored": true
+    },
+    {
+      "case": 1,
+      "audio_passed": false,
+      "channels": [
+        {
+          "min": -9,
+          "max": 16,
+          "raw_crossings": 14,
+          "hysteretic_crossings": 1,
+          "tone_fraction": 0.002539402058690008,
+          "other_fraction": 2.7695852887203595e-05,
+          "clipped": 0,
+          "tone_pass": false
+        },
+        {
+          "min": -9,
+          "max": 15,
+          "raw_crossings": 16,
+          "hysteretic_crossings": 1,
+          "tone_fraction": 0.0007941058522253511,
+          "other_fraction": 0.001040272948930926,
+          "clipped": 0,
+          "tone_pass": false
+        }
+      ],
+      "readback_mismatches": [
+        0,
+        0
+      ],
+      "capture_error": 0,
+      "guards": 0,
+      "restored": true
+    }
+  ],
+  "return_sha256": "525f804c9401bc58ad6999cbdc4f99d14fa9360058025b512bb50b0490f73a6e",
+  "build_id": "664301436be8b8f4d948a90b425fa680",
+  "independent_controls_rejected": [
+    "crc",
+    "identity",
+    "case",
+    "raw",
+    "outside"
+  ],
+  "readback_mismatch_retained": true,
+  "native_control_both_cases_pass": true,
+  "frozen_files_verified": 635,
+  "provenance": "Physical S760ISO1 returned by user on K:",
+  "limits": [
+    "High-word loading verified; low words and coefficients not directly read back",
+    "Generated mixer execution/serial/output semantics remain unqualified",
+    "No SDK default promotion; task25 remains open"
+  ]
+}

@@ -1,0 +1,469 @@
+/* S-760FX v4: Standalone Realtime Filter, Modulation & Lo-Fi Processor OS.
+ * Boots directly from IC15 Boot ROM on floppy/Gotek (S760FX.IMG).
+ * 4-page studio CRT UI (OP-760 320x200 RGB + 40x25 text) + simultaneous 160x64 LCD,
+ * Sony GB-6 / Mouse / Front-Panel control, MIDI RX + Clock PLL, IC20 duplex ring,
+ * hardware Stereo Chorus/Flanger, Granular Freeze, Wave-RAM Lo-Fi Crusher,
+ * and 16 CRC32-protected User Preset Slots (U01..U16) on Floppy or SCSI ID 1.
+ */
+#include <s760/bsp.h>
+#include <s760/console.h>
+#include <s760/media.h>
+#include <s760/midi.h>
+#include "fx_engine.h"
+#include "fx_ui.h"
+
+int __s760_console_batch(unsigned, unsigned, const uint16_t *, unsigned);
+unsigned __s760_bsp_read(unsigned);
+void __s760_bsp_write(unsigned, unsigned);
+void __s760_bsp_write16(unsigned, unsigned);
+void __s760_audio_parameter(unsigned, unsigned);
+void __s760_audio_position_set(unsigned, uint32_t);
+uint32_t __s760_audio_position_get(unsigned);
+void __s760_audio_clock(unsigned);
+
+/* Observable telemetry for native MAME verification */
+volatile unsigned fx_ready, fx_error, fx_ticks, fx_crt, fx_page;
+volatile unsigned fx_cutoff_15, fx_reso_7, fx_mode, fx_preset, fx_midi_rx_count;
+
+static s760_fx_engine g_fx;
+static s760_fx_ui g_ui;
+static s760_midi_parser g_midi_parser;
+static uint8_t g_sysex_buf[32];
+static s760_media g_media;
+static s760_device g_midi_dev;
+
+/* Wave RAM ring buffer layout (2048 frames/channel, 256-frame lag = ~5.8 ms headroom
+ * for 100% continuous bit-depth/drive crushing between ADC record and playback heads) */
+#define FX_RING_L_BASE   0x00001000UL
+#define FX_RING_R_BASE   0x00002000UL
+#define FX_RING_FRAMES   2048U
+#define FX_RING_LAG      256U
+
+static int crt_row_writer(void *ctx, unsigned row, const uint16_t cells[FX_CRT_COLS]) {
+ (void)ctx;
+ return __s760_console_batch(8U, 0x0800U + row * FX_CRT_COLS, cells, FX_CRT_COLS);
+}
+
+static int gfx_span_writer(void *ctx, unsigned vram_addr, const uint16_t *words, unsigned count) {
+ (void)ctx;
+ return __s760_console_batch(8U, vram_addr, words, count);
+}
+
+/* Direct SED1335 156x64 graphical LCD scanline writer (works in both CRT+LCD and Panel-Only mode). */
+static int lcd_put_byte(unsigned port, unsigned val) {
+ unsigned budget = 4096U;
+ do {
+  if (!(__s760_bsp_read(0xF800U) & 0x40U)) { __s760_bsp_write(port, val); return S760_OK; }
+ } while (--budget);
+ return S760_TIMEOUT;
+}
+
+static int lcd_scanline_writer(void *ctx, unsigned y, const uint8_t row26[26]) {
+ (void)ctx;
+ if (y >= 64U || !row26) return S760_INVALID;
+ unsigned addr = y * 32U;
+ if (lcd_put_byte(0xF802U, 0x46U)) return S760_TIMEOUT;
+ if (lcd_put_byte(0xF800U, addr & 0xFFU)) return S760_TIMEOUT;
+ if (lcd_put_byte(0xF800U, (addr >> 8) & 0xFFU)) return S760_TIMEOUT;
+ if (lcd_put_byte(0xF802U, 0x42U)) return S760_TIMEOUT;
+ for (unsigned c = 0; c < 26U; ++c) {
+  if (lcd_put_byte(0xF800U, row26[c])) return S760_TIMEOUT;
+ }
+ return S760_OK;
+}
+
+static int16_t g_wave_buf[32];
+static uint16_t g_active_freeze_frames;
+static uint8_t g_active_hw_clk;
+static uint16_t g_active_ic20_pitch;
+static uint16_t g_lofi_cursor;
+static uint8_t g_lofi_synced;
+static uint8_t g_persist_sec[512];
+
+#define FX_PERSIST_LBA0  2053U
+#define FX_PERSIST_MAGIC 0x58463637UL /* "76FX" LE */
+
+static uint32_t fx_crc32(const uint8_t *p, unsigned n) {
+ uint32_t crc = 0xFFFFFFFFUL;
+ for (unsigned i = 0; i < n; ++i) {
+  crc ^= (uint32_t)p[i];
+  for (unsigned b = 0; b < 8U; ++b) crc = (crc & 1UL) ? ((crc >> 1) ^ 0xEDB88320UL) : (crc >> 1);
+ }
+ return ~crc;
+}
+
+static void hw_set_cursor(int16_t x, int16_t y) {
+ if (!fx_crt) return;
+ __s760_bsp_write(0xE80CU, (unsigned)(x & 0xFF));
+ __s760_bsp_write(0xE810U, (unsigned)((x >> 8) & 1));
+ __s760_bsp_write(0xE80EU, (unsigned)(y & 0xFF));
+}
+
+static int fx_storage_block(uint8_t dest, unsigned write, uint32_t lba, void *buf) {
+ if (!g_media) return S760_INVALID;
+ if (dest == S760_FX_STORE_SCSI1) {
+  return s760_scsi_block(g_media, write, 1U, lba, buf, 512U, 4000U);
+ }
+ return s760_floppy_block(g_media, write, lba, buf, 4000U);
+}
+
+static int fx_load_user_slot(uint8_t dest, uint8_t slot) {
+ s760_fx_preset loaded;
+ uint32_t magic, crc;
+ if (slot >= S760_FX_USER_SLOTS) return S760_INVALID;
+ if (fx_storage_block(dest, 0U, FX_PERSIST_LBA0 + (uint32_t)slot, g_persist_sec) != S760_OK) {
+  return S760_IO;
+ }
+ magic = (uint32_t)g_persist_sec[0] | ((uint32_t)g_persist_sec[1] << 8)
+  | ((uint32_t)g_persist_sec[2] << 16) | ((uint32_t)g_persist_sec[3] << 24);
+ crc = (uint32_t)g_persist_sec[508] | ((uint32_t)g_persist_sec[509] << 8)
+  | ((uint32_t)g_persist_sec[510] << 16) | ((uint32_t)g_persist_sec[511] << 24);
+ if (magic != FX_PERSIST_MAGIC || fx_crc32(g_persist_sec, 508U) != crc) return S760_INVALID;
+ for (unsigned k = 0; k < sizeof(s760_fx_preset); ++k) {
+  ((uint8_t *)&loaded)[k] = g_persist_sec[16U + k];
+ }
+ s760_fx_apply_loaded_preset(&g_fx, &loaded);
+ g_fx.load_blink = 40U;
+ return S760_OK;
+}
+
+static int fx_save_user_slot(uint8_t dest, uint8_t slot) {
+ uint32_t crc;
+ if (slot >= S760_FX_USER_SLOTS) return S760_INVALID;
+ for (unsigned i = 0; i < 512U; ++i) g_persist_sec[i] = 0U;
+ g_persist_sec[0] = (uint8_t)(FX_PERSIST_MAGIC & 0xFFU);
+ g_persist_sec[1] = (uint8_t)((FX_PERSIST_MAGIC >> 8) & 0xFFU);
+ g_persist_sec[2] = (uint8_t)((FX_PERSIST_MAGIC >> 16) & 0xFFU);
+ g_persist_sec[3] = (uint8_t)((FX_PERSIST_MAGIC >> 24) & 0xFFU);
+ g_persist_sec[4] = slot;
+ g_persist_sec[5] = dest;
+ for (unsigned k = 0; k < sizeof(s760_fx_preset); ++k) {
+  g_persist_sec[16U + k] = ((const uint8_t *)&g_fx.params)[k];
+ }
+ crc = fx_crc32(g_persist_sec, 508U);
+ g_persist_sec[508] = (uint8_t)(crc & 0xFFU);
+ g_persist_sec[509] = (uint8_t)((crc >> 8) & 0xFFU);
+ g_persist_sec[510] = (uint8_t)((crc >> 16) & 0xFFU);
+ g_persist_sec[511] = (uint8_t)((crc >> 24) & 0xFFU);
+ if (fx_storage_block(dest, 1U, FX_PERSIST_LBA0 + (uint32_t)slot, g_persist_sec) == S760_OK) {
+  g_fx.save_blink = 40U;
+  return S760_OK;
+ }
+ return S760_IO;
+}
+
+static void hw_apply_tvf_channel(unsigned ch, uint8_t mode, uint16_t cut15, uint16_t res15, uint16_t atten15) {
+ uint16_t cut_word = (mode == S760_TVF_BYPASS) ? 0xBFFFU : (cut15 & 0x7FFFU);
+ uint16_t res_word = (uint16_t)(res15 & 0x7FFFU);
+ uint16_t mode_hi = (mode == S760_TVF_BYPASS) ? 0U : (uint16_t)((mode + 1U) << 8);
+ __s760_bsp_write16(0xD040U, ch);
+ __s760_bsp_write16(0xD00AU, mode_hi);
+ __s760_bsp_write16(0xD008U, 0x0FFFU);
+ __s760_bsp_write16(0xD02EU, 0U);
+ __s760_bsp_write16(0xD02CU, res_word);
+ __s760_bsp_write16(0xD032U, 0U);
+ __s760_bsp_write16(0xD030U, cut_word);
+ __s760_bsp_write16(0xD036U, 0U);
+ __s760_bsp_write16(0xD034U, atten15 & 0x7FFFU);
+}
+
+/* Real hardware master clock switching (PORT1[7:6] + PORT2.6 latch -> IC51 74HC151
+ * selects the physical 16.9344 / 18.432 / 12.288 MHz crystal for CS5339-K ADC & AK4328 DACs). */
+static void hw_update_converter_clock(uint8_t clk_bits) {
+ if (clk_bits == g_active_hw_clk) return;
+ g_active_hw_clk = clk_bits;
+ __s760_audio_clock(clk_bits);
+}
+
+/* Real hardware IC20 rate decimation: scales record slots 4/20 & playback slots 5/21 together
+ * so IC20 silicon decimates the live CS5339-K stream and reconstructs at 1:1 pitch via DI! */
+static void hw_update_ic20_decimation(uint16_t base_pitch) {
+ if (base_pitch == g_active_ic20_pitch) return;
+ g_active_ic20_pitch = base_pitch;
+ __s760_audio_parameter(0xC400U + 4U * 16U + 4U, base_pitch);
+ __s760_audio_parameter(0xC400U + 20U * 16U + 4U, base_pitch);
+ __s760_audio_parameter(0xC400U + 5U * 16U + 4U, base_pitch);
+ __s760_audio_parameter(0xC400U + 21U * 16U + 4U, base_pitch);
+}
+
+/* Clickless tape-echo pitch slew + Hardware Stereo Chorus/Flanger LFO pitch mod! */
+static void hw_slew_delay_pitch(uint16_t target_lag, int16_t chorus_delta, uint16_t base_pitch) {
+ uint32_t rec = __s760_audio_position_get(4U);
+ uint32_t dly = __s760_audio_position_get(6U);
+ int32_t pitch = (int32_t)base_pitch + (int32_t)chorus_delta;
+ if (rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES
+  && dly >= FX_RING_L_BASE && dly < FX_RING_L_BASE + FX_RING_FRAMES) {
+  uint32_t cur_lag = (rec - dly) & (FX_RING_FRAMES - 1U);
+  int32_t err = (int32_t)target_lag - (int32_t)cur_lag;
+  if (err > 4L) {
+   int32_t delta = err * 4L;
+   if (delta > 1024L) delta = 1024L;
+   pitch -= delta;
+  } else if (err < -4L) {
+   int32_t delta = (-err) * 4L;
+   if (delta > 1024L) delta = 1024L;
+   pitch += delta;
+  }
+ }
+ if (pitch < 0x0200L) pitch = 0x0200L;
+ if (pitch > 0x6000L) pitch = 0x6000L;
+ __s760_audio_parameter(0xC400U + 6U * 16U + 4U, (unsigned)pitch);
+ __s760_audio_parameter(0xC400U + 22U * 16U + 4U, (unsigned)pitch);
+}
+
+static void hw_program_subloop_slot(unsigned slot, uint32_t start_addr, uint16_t frames, uint16_t init_offset) {
+ uint32_t end = start_addr + frames;
+ uint32_t last = end - 1U;
+ uint32_t init_pos = ((start_addr + (init_offset % frames)) << 3) | (4UL << 28);
+ unsigned reg_base = 0xC400U + slot * 16U;
+ unsigned vals[8] = {
+  (unsigned)last, (unsigned)(last >> 16), 0x4000U,
+  (unsigned)(start_addr << 8), (unsigned)(start_addr >> 8),
+  (unsigned)(end << 8), (unsigned)(end >> 8), 0U
+ };
+ for (unsigned i = 0; i < 8U; ++i) __s760_audio_parameter(reg_base + i * 2U, vals[i]);
+ __s760_audio_position_set(slot, init_pos);
+}
+
+static void hw_align_duplex_ring(uint16_t delay_lag) {
+ hw_program_subloop_slot(5U, FX_RING_L_BASE, FX_RING_FRAMES, FX_RING_FRAMES - FX_RING_LAG);
+ hw_program_subloop_slot(21U, FX_RING_R_BASE, FX_RING_FRAMES, FX_RING_FRAMES - FX_RING_LAG);
+ hw_program_subloop_slot(6U, FX_RING_L_BASE, FX_RING_FRAMES, FX_RING_FRAMES - delay_lag);
+ hw_program_subloop_slot(22U, FX_RING_R_BASE, FX_RING_FRAMES, FX_RING_FRAMES - delay_lag);
+ g_active_freeze_frames = 0U;
+ g_active_ic20_pitch = 0x4000U;
+ g_active_hw_clk = 0x00U;
+}
+
+/* Granular Freeze / Stutter: lock slots 5 & 21 to a tight sub-loop behind the record head. */
+static void hw_update_freeze(uint16_t freeze_frames) {
+ if (freeze_frames == g_active_freeze_frames) return;
+ g_active_freeze_frames = freeze_frames;
+ if (freeze_frames == 0U) {
+  hw_program_subloop_slot(5U, FX_RING_L_BASE, FX_RING_FRAMES, FX_RING_FRAMES - FX_RING_LAG);
+  hw_program_subloop_slot(21U, FX_RING_R_BASE, FX_RING_FRAMES, FX_RING_FRAMES - FX_RING_LAG);
+ } else {
+  uint32_t rec = __s760_audio_position_get(4U);
+  uint32_t rel = (rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES)
+   ? (rec - FX_RING_L_BASE) : 512UL;
+  if (rel + freeze_frames >= FX_RING_FRAMES) rel = FX_RING_FRAMES - freeze_frames - 1U;
+  hw_program_subloop_slot(5U, FX_RING_L_BASE + rel, freeze_frames, 0U);
+  hw_program_subloop_slot(21U, FX_RING_R_BASE + rel, freeze_frames, 0U);
+ }
+}
+
+/* 100% Continuous Wave-RAM Bit-Depth (16..4 bit) & Drive Crusher:
+ * Processes every newly-recorded stereo sample between the CS5339-K ADC record head
+ * and the IC20 playback head (256-frame cushion), with hardware IC20 handling SR decimation. */
+static void hw_process_lofi_ring(void) {
+ uint32_t rec;
+ uint16_t rec_rel, avail;
+ s760_fx_engine crush;
+ if (!g_media || g_fx.master_bypass) { g_lofi_synced = 0U; return; }
+ if (g_fx.params.bit_depth >= 16U && g_fx.params.drive == 0U) { g_lofi_synced = 0U; return; }
+ rec = __s760_audio_position_get(4U);
+ if (rec < FX_RING_L_BASE || rec >= FX_RING_L_BASE + FX_RING_FRAMES) return;
+ rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
+ if (!g_lofi_synced) {
+  g_lofi_cursor = (uint16_t)((rec_rel - 32U) & (FX_RING_FRAMES - 1U));
+  g_lofi_synced = 1U;
+ }
+ avail = (uint16_t)((rec_rel - g_lofi_cursor) & (FX_RING_FRAMES - 1U));
+ if (avail > 224U) {
+  g_lofi_cursor = (uint16_t)((rec_rel - 192U) & (FX_RING_FRAMES - 1U));
+  avail = 192U;
+ }
+ crush.master_bypass = 0U;
+ crush.params.sr_decimate = 1U; /* Hardware IC20 handles sample-rate decimation */
+ crush.params.bit_depth = g_fx.params.bit_depth;
+ crush.params.drive = g_fx.params.drive;
+ crush.lofi_hold_sample = 0;
+ crush.lofi_hold_count = 0U;
+ while (avail > 0U) {
+  uint16_t chunk = (avail > 32U) ? 32U : avail;
+  uint16_t to_end = (uint16_t)(FX_RING_FRAMES - g_lofi_cursor);
+  if (chunk > to_end) chunk = to_end;
+  if (s760_wave_transfer(g_media, 0U, FX_RING_L_BASE + g_lofi_cursor, g_wave_buf, (unsigned)chunk * 2U, 200U) == S760_OK) {
+   s760_fx_process_lofi_block(&crush, g_wave_buf, chunk);
+   s760_wave_transfer(g_media, 1U, FX_RING_L_BASE + g_lofi_cursor, g_wave_buf, (unsigned)chunk * 2U, 200U);
+  }
+  if (s760_wave_transfer(g_media, 0U, FX_RING_R_BASE + g_lofi_cursor, g_wave_buf, (unsigned)chunk * 2U, 200U) == S760_OK) {
+   s760_fx_process_lofi_block(&crush, g_wave_buf, chunk);
+   s760_wave_transfer(g_media, 1U, FX_RING_R_BASE + g_lofi_cursor, g_wave_buf, (unsigned)chunk * 2U, 200U);
+  }
+  g_lofi_cursor = (uint16_t)((g_lofi_cursor + chunk) & (FX_RING_FRAMES - 1U));
+  avail = (uint16_t)(avail - chunk);
+ }
+}
+
+static uint16_t hw_peek_input_peak(void) {
+ uint32_t pos = __s760_audio_position_get(4U);
+ uint32_t peek_addr;
+ uint16_t peak = 0;
+ if (pos < FX_RING_L_BASE || pos >= FX_RING_L_BASE + FX_RING_FRAMES) return 0;
+ peek_addr = (pos >= FX_RING_L_BASE + 8UL) ? (pos - 8UL) : FX_RING_L_BASE;
+ if (s760_wave_transfer(g_media, 0U, peek_addr, g_wave_buf, 16U, 200U) != S760_OK) return 0;
+ for (unsigned i = 0; i < 8U; ++i) {
+  int16_t s = g_wave_buf[i];
+  uint16_t a = (s < 0) ? (uint16_t)(-s) : (uint16_t)s;
+  if (a > peak) peak = a;
+ }
+ return peak;
+}
+
+static uint16_t map_panel_buttons(const s760_panel_state *p) {
+ uint16_t m = 0;
+ if (p->rows[0] & 0x01U) m |= FX_BTN_UP;
+ if (p->rows[0] & 0x02U) m |= FX_BTN_DOWN;
+ if (p->rows[0] & 0x04U) m |= FX_BTN_LEFT;
+ if (p->rows[0] & 0x08U) m |= FX_BTN_RIGHT;
+ if (p->rows[2] & 0x01U) m |= FX_BTN_F1;
+ if (p->rows[3] & 0x01U) m |= FX_BTN_F2;
+ if (p->rows[2] & 0x02U) m |= FX_BTN_F3;
+ if (p->rows[3] & 0x02U) m |= FX_BTN_F4;
+ if (p->rows[2] & 0x04U) m |= FX_BTN_F5;
+ return m;
+}
+
+static void redraw_page_graphics(void) {
+ if (!fx_crt) return;
+ s760_fx_ui_draw_chrome(&g_ui, gfx_span_writer, 0);
+ s760_fx_ui_draw_scope(&g_ui, &g_fx, 1U, gfx_span_writer, 0);
+ s760_fx_ui_draw_meters(&g_ui, &g_fx, gfx_span_writer, 0);
+}
+
+void app_run(void) {
+ int e;
+ s760_panel_state panel;
+ s760_pointer_state ptr;
+ uint16_t last_timer;
+
+ e = s760_console_open();
+ if (e) {
+  e = s760_console_open_ex(S760_PANEL_ONLY, S760_CONSOLE_BATCH);
+  if (e) { fx_error = (unsigned)e; for (;;) {} }
+ }
+ fx_crt = s760_console_has_crt();
+
+ s760_midi_parser_init(&g_midi_parser, g_sysex_buf, sizeof(g_sysex_buf));
+ s760_bsp_open(S760_MIDI, &g_midi_dev);
+
+ s760_fx_init(&g_fx, 0U);
+ s760_console_input(&panel, &ptr);
+ s760_fx_ui_init(&g_ui, map_panel_buttons(&panel));
+ {
+  unsigned ctrl = s760_bsp_controller();
+  g_ui.controller_kind = (ctrl == S760_GB6) ? 2U : (ctrl == S760_MOUSE ? 1U : 0U);
+ }
+
+ if (s760_media_open(18U, 0x1000000UL, &g_media) == S760_OK) {
+  /* Auto-load User Slot U01 from floppy if a valid CRC32 preset exists */
+  fx_load_user_slot(S760_FX_STORE_FLOPPY, 0U);
+  g_fx.load_blink = 0U;
+  if (s760_audio_duplex(g_media, 0x3000UL, 0x4000UL, FX_RING_FRAMES,
+   FX_RING_L_BASE, FX_RING_R_BASE, FX_RING_FRAMES) == S760_OK) {
+   hw_align_duplex_ring(g_fx.last_hw.delay_lag_frames);
+  }
+ }
+
+ g_ui.page_changed = 0U;
+ redraw_page_graphics();
+ if (fx_crt) hw_set_cursor(g_ui.cursor_x, g_ui.cursor_y);
+ s760_fx_ui_render(&g_ui, &g_fx);
+ s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
+ s760_fx_ui_draw_lcd_gfx(&g_ui, &g_fx, 1U, lcd_scanline_writer, 0);
+ fx_page = g_ui.active_page;
+ fx_ready = 1U;
+ last_timer = s760_timer_now();
+
+ for (;;) {
+  /* 1. Drain incoming MIDI bytes (non-blocking) */
+  if (g_midi_dev) {
+   uint8_t b = 0;
+   unsigned burst = 0;
+   while (burst < 16U && s760_midi_read(g_midi_dev, &b, 0U) == S760_OK) {
+    s760_midi_message msg;
+    fx_midi_rx_count++;
+    burst++;
+    if (s760_midi_parser_feed(&g_midi_parser, b, &msg) > 0) {
+     s760_fx_process_midi(&g_fx, &msg);
+    }
+   }
+  }
+
+  /* 2. Paced ~250 Hz modulation + hardware TVF/Chorus/Freeze/Lo-Fi tick */
+  if ((uint16_t)(s760_timer_now() - last_timer) >= 1200U) {
+   s760_fx_hw_frame hw;
+   last_timer = s760_timer_now();
+
+   /* Poll Front Panel + Mouse/GB-6 at paced ~60 Hz */
+   if ((fx_ticks & 3U) == 0U && s760_console_input(&panel, &ptr) == S760_OK) {
+    s760_fx_ui_handle_input(&g_ui, &g_fx, map_panel_buttons(&panel), panel.value, 0);
+    if (fx_crt && (ptr.x || ptr.y || ptr.buttons || g_ui.ptr_prev_btn)) {
+     int16_t dx = ptr.x, dy = ptr.y;
+     if (g_ui.controller_kind == 2U && !(ptr.buttons & 1U)) {
+      dx = (int16_t)(dx * 3);
+      dy = (int16_t)(dy * 3);
+     }
+     s760_fx_ui_handle_pointer(&g_ui, &g_fx, dx, dy, ptr.buttons);
+     hw_set_cursor(g_ui.cursor_x, g_ui.cursor_y);
+    }
+    if (g_ui.load_requested) {
+     g_ui.load_requested = 0U;
+     fx_load_user_slot(g_fx.storage_dest, g_fx.user_slot);
+    }
+    if (g_ui.save_requested) {
+     g_ui.save_requested = 0U;
+     fx_save_user_slot(g_fx.storage_dest, g_fx.user_slot);
+    }
+   }
+
+   if (g_media && g_fx.params.autowah_depth != 0) {
+    s760_fx_feed_audio_peak(&g_fx, hw_peek_input_peak());
+   }
+   hw_process_lofi_ring();
+   s760_fx_tick(&g_fx, &hw);
+
+   /* Real Hardware Converter Clock (44.1 / 48.0 / 32.0 kHz) + IC20 Hardware Rate Decimation */
+   hw_update_converter_clock(hw.hw_clock_bits);
+   hw_update_ic20_decimation(hw.ic20_base_pitch);
+
+   /* Granular Freeze + Main TVF stereo pair (ch 1 & 13) */
+   hw_update_freeze(hw.freeze_frames);
+   hw_apply_tvf_channel(1U, hw.tvf_mode, hw.tvf_cutoff_15, hw.tvf_resonance_15, hw.tva_atten_15);
+   hw_apply_tvf_channel(13U, hw.tvf_mode, hw.tvf_cutoff_15, hw.tvf_resonance_15, hw.tva_atten_15);
+
+   /* Delay + Hardware Chorus/Flanger stereo pair (ch 2 & 14) */
+   hw_slew_delay_pitch(hw.delay_lag_frames, hw.chorus_pitch_delta, hw.ic20_base_pitch);
+   hw_apply_tvf_channel(2U, hw.tvf_mode, hw.tvf_cutoff_15, hw.tvf_resonance_15, hw.delay_atten_15);
+   hw_apply_tvf_channel(14U, hw.tvf_mode, hw.tvf_cutoff_15, hw.tvf_resonance_15, hw.delay_atten_15);
+
+   fx_cutoff_15 = hw.tvf_cutoff_15;
+   fx_reso_7 = hw.tvf_resonance_7;
+   fx_mode = hw.tvf_mode;
+   fx_preset = g_fx.preset_index;
+   fx_ticks++;
+
+   /* Page-switch chrome redraw + paced ~30 Hz CRT / ~15 Hz LCD updates
+    * (meters & scopes are dirty-checked so idle frames do zero VDP I/O!) */
+   if (g_ui.page_changed) {
+    g_ui.page_changed = 0U;
+    redraw_page_graphics();
+    s760_fx_ui_render(&g_ui, &g_fx);
+    s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
+    s760_fx_ui_draw_lcd_gfx(&g_ui, &g_fx, 1U, lcd_scanline_writer, 0);
+    fx_page = g_ui.active_page;
+   } else if ((fx_ticks & 7U) == 0U) {
+    s760_fx_ui_render(&g_ui, &g_fx);
+    s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
+    if ((fx_ticks & 15U) == 0U) {
+     s760_fx_ui_draw_lcd_gfx(&g_ui, &g_fx, 0U, lcd_scanline_writer, 0);
+    }
+    if (fx_crt) {
+     s760_fx_ui_draw_meters(&g_ui, &g_fx, gfx_span_writer, 0);
+     s760_fx_ui_draw_scope(&g_ui, &g_fx, 0U, gfx_span_writer, 0);
+    }
+   }
+  }
+ }
+}

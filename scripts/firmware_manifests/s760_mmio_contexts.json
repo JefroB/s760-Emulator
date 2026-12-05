@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "contexts": {
+    "audio-aperture": {
+      "condition": "Data window3 selector010E=0400; this is a caller-supplied context, not inferred from fetch page",
+      "evidence": "docs/firmware/os/original-playback-contract.md; captured physical101018/101034/101036 transactions and native memory mapping",
+      "symbols": {
+        "0xC010": ["IC20_POSITION_LO", "volatile uint16_t*", "IC20 host position low word after channel selection"],
+        "0xC012": ["IC20_POSITION_HI", "volatile uint16_t*", "IC20 host position high word after channel selection"],
+        "0xC014": ["IC20_PARAMETER_DATA", "volatile uint16_t*", "IC20 host parameter data word after parameter selection"],
+        "0xC200": ["IC20_POSITION_SELECT_BASE", "volatile uint16_t*", "IC20 channel selector base,16-byte slot stride"],
+        "0xC400": ["IC20_PARAMETER_SELECT_BASE", "volatile uint16_t*", "IC20 channel parameter selector base"],
+        "0xD018": ["TVF_COMMAND", "volatile uint16_t*", "Audio aperture physical101018; command semantics remain incomplete"],
+        "0xD034": ["TVA_TARGET_LO", "volatile uint16_t*", "Audio aperture physical101034; amplitude target/start low word"],
+        "0xD036": ["TVA_TARGET_HI", "volatile uint16_t*", "Audio aperture physical101036; amplitude target high word"],
+        "0xD040": ["TVF_CHANNEL", "volatile uint16_t*", "Audio aperture physical101040; selected channel"],
+        "0xDC00": ["MIXER_STAGE_LO", "volatile uint16_t*", "Mixer low staging word"],
+        "0xDC02": ["MIXER_STAGE_HI", "volatile uint16_t*", "Mixer high staging/readback word"],
+        "0xDC04": ["MIXER_READ_SELECT", "volatile uint16_t*", "Mixer program read selection; settled high-word readback physically qualified"],
+        "0xDC06": ["MIXER_COMMIT", "volatile uint16_t*", "Mixer program/coefficient/state selector commit"],
+        "0xDC08": ["MIXER_CONFIG_0", "volatile uint16_t*", "Mixer configuration word; electrical meanings incomplete"],
+        "0xDC0A": ["MIXER_CONFIG_1", "volatile uint16_t*", "Mixer configuration word; electrical meanings incomplete"]
+      }
+    },
+    "resident-vdp": {
+      "condition": "Caller independently establishes resident VDP mapping; do not infer it from a numeric Dxxx address",
+      "evidence": "docs/firmware/tooling/firmware-toolchain.md; existing VDP annotations require this explicit context",
+      "symbols": {
+        "0xD018": ["VDP_VRAM_DATA", "volatile uint8_t*", "Resident VDP VRAM data port"],
+        "0xD034": ["VDP_ADDR_LO", "volatile uint8_t*", "Resident VDP pointer low byte"],
+        "0xD036": ["VDP_ADDR_HI", "volatile uint8_t*", "Resident VDP pointer high byte"]
+      }
+    }
+  }
+}

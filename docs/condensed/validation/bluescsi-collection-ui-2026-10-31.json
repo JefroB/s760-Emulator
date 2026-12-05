@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-31",
+  "task": "26.1.1",
+  "status": "native-example-qualified; task remains open",
+  "command": "python -m pytest tests/toolchain/test_collection_ui.py -q --basetemp=temp/work/collection-ui-dirty-rows --tb=short",
+  "result": {
+    "passed": 2,
+    "seconds": 34.17
+  },
+  "checks": [
+    "Initial held F1 ignored; release required between transitions",
+    "Held F1 does not repeat; F2 cancels confirmation; explicit confirmation mounts HDD",
+    "Actual native CRT text VRAM matches title, verified media class, collection, filename and mounted status",
+    "Backing image unchanged",
+    "Real input application compiles at O2",
+    "Only changed rows are rendered"
+  ],
+  "limits": [
+    "UI events scripted, not physical input or native input-port injection",
+    "CRT text VRAM checked, not rendered pixels or LCD raster",
+    "No Roland catalog integration",
+    "No physical qualification, firmware flashing or SD migration"
+  ],
+  "sha256": {
+    "compiler/examples/collection_browser/README.md": "415f0dd8420273750b55289bd51eb2f2d9b30728d4b53e76f3357f9db6c8d4c7",
+    "compiler/examples/collection_browser/application.c": "b9c7c9ff1fdc610147db7c6e290f3452a56d6c3d5a464194f67cd0d17dfbed22",
+    "compiler/examples/collection_browser/browser.c": "58d2e7eb742cb5d6971d1ca0f52014fa4106a8116125b5763d7b0b88ef637f62",
+    "compiler/examples/collection_browser/browser.h": "e8cc183144c9e5aaf403aecf76557be232574785fb30b77df54093a88429d2a1",
+    "tests/toolchain/test_collection_ui.py": "e3f7645eb926287346ab638212cbaffa7e8708f8a5bbe08c25494c9f10f67a80",
+    "mame-source/mames760.exe": "1c8ad3ace9a61ba76e1e53944ff97b5557f97552c41ef508a9e0ac5094452e9a"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "task": "26.1.1",
+  "date": "2026-10-31",
+  "changes": [
+    "Exclusive selection transaction with exact capability negotiation, bounded readiness and fresh type/capacity",
+    "Non-reused mount tokens; invalidate on switch/failure/reset/close/bus reset",
+    "Guarded block size/bounds and CD read-only enforcement; no implicit write or selection retries"
+  ],
+  "verification": {
+    "command": "python -m pytest tests/toolchain/test_collection_mount.py tests/toolchain/test_collection_probe.py tests/toolchain/test_scsi_handshake.py -q --basetemp=temp/work/collection-select-final-20261031 --tb=short",
+    "passed": 16,
+    "skipped": 0,
+    "seconds": 53.98,
+    "host": "Production C lifecycle against independent scripted SCSI responses for targets0..6; deliberate retain-failed-mount/allow-CD-write/ignore-bounds mutations fail as expected; delayed MMIO transport cases",
+    "target": "O0/O2 full media.c and public C++ callers compile",
+    "native": "Unknown extension rejects probe and selection; zero mount handle; stale access rejected; subsequent raw block read and unchanged exported bytes"
+  },
+  "limits": [
+    "Positive SDK/device end-to-end integration and hardware qualification remain open",
+    "No mounted filename query or protection against unannounced external directory changes; stable collection required, reset/reselect after external changes",
+    "Filesystem catalog integration and configurable browser policy remain pending",
+    "No flash or SD migration performed"
+  ],
+  "sha256": {
+    "compiler/bsp/media.c": "a234c06951f7201de68e7f18b67375c90a5944ac76f8c8360aeb5d545dd50a37",
+    "compiler/sysroot/include/s760/media.h": "845211891a9b5418fe1c58fb607b650d6a7ca57dc0804b044d208c97ff693354",
+    "compiler/sysroot/manifest.json": "c9cfaee330c084ed524167b074e8743eecc9d7190f52d400bf91760cf7d41270",
+    "tests/toolchain/test_collection_mount.py": "7721bd5fc55fed5b6b6b894fa13a5a99dbeed9b0028a0001bac2434b55b71c74",
+    "tests/toolchain/test_collection_probe.py": "72407818e824cd88f5fd6f66d201c73f41425615b838a17ca5f5f9e9ae46bc16",
+    "tests/toolchain/test_scsi_handshake.py": "3dfb663ff007413f4c5db4b21aae47f7d54effa9ef862f4b0340f3d42d07f1a6",
+    "tests/toolchain/scsi_delayed_mmio.c": "2ebcca2c9b1a7ee3f88ec3bc38869909d35e2b1cb21966cc377ecbd5bbd781d6"
+  }
+}

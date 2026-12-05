@@ -1,0 +1,495 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "task": "25.3.5.1",
+  "physical_task": "25.3.5.2",
+  "physical_status": "pending",
+  "artifact": "compiler/dist/s760-sdk-wave-20261025/S760OV8.IMG",
+  "image_bytes": 1474560,
+  "image_sha256": "1da91f8a2fb8e0f62ef4b6197ed2080fd1eb194ac8fad1c19805d004781d5294",
+  "build_id": "13d62f6ece82fe5c39be515980f92a40",
+  "payload_sha256": "c691333b3bd2e2ba46110ea54bb0b22818fd99c8849da00a6f7ac20a5c38477e",
+  "sdk_zip_sha256": "0cc09218bdc0ed8cd6636a0408fded97864229f19f1d95d292a6cdace95a8c69",
+  "sdk_manifest_sha256": "fd412c97cb7a9a33a9cb714758046672428c61d7c825b664c04992c3dcd0480e",
+  "sdk_files_verified": 562,
+  "runtime_sha256": "c3686142bc6bf420fc5d6db96c35d23d69f6e5b3b13021db12ae1b56500981fc",
+  "inputs": {
+    "compiler\\diagnostic\\overlay_application.c": "217fef15b172bde2d7ba29608b4048c59119d26b5e3cd5ae80cec25537ff74d4",
+    "compiler\\diagnostic\\crt.c": "d4a68b0f5a5efad7dc15fea1b017f9dfa8e10ede1cb5ab79a8cb534651b7741e",
+    "compiler\\diagnostic\\crt.h": "8a700b74d537238d5d77f16cef26290c0fe6a7fbb0d5590a8c2a34a66d0c468b",
+    "compiler\\diagnostic\\crt_timing.h": "5b0fae7f19f9501b2f67f1684d0f402cb123dc350fd92bebcd6b7b8166a6c698",
+    "compiler\\diagnostic\\crt_boot_mode.asm": "7405c9c6e68dbff6089a2727bf8e86e0f997ef788cb7f8b5becfdf0f66983200",
+    "compiler\\diagnostic\\crt_fast_io.asm": "1326db0c44bb43901a994e6a01a68ffcd49a5508e040a3bac3feb8fe049c2ea9",
+    "compiler\\diagnostic\\journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "compiler\\diagnostic\\journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "compiler\\diagnostic\\display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "compiler\\diagnostic\\display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "sdk_client/client.c": "bf8328eabed721d93e6d9d766fcacdaca064b10c7fb03a5bf15c9a681c4c617d",
+    "sdk_client/cpp_client.cpp": "9714de5eaecca7d018a1eef58e85a68a44dec87412c867a032b7e7364062bfe5",
+    "compiler\\diagnostic\\overlay_payload.c": "bb3a15b211df79a8ea30748aaa6497b50aff1128ab37ea7ac9a2c4df2cda4ead",
+    "compiler\\bsp\\basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "compiler\\bsp\\media.c": "7321a8f6108e663e065df3ff2e593097c7d031ae37b098c2a3ab74069e157fd2",
+    "compiler\\bsp\\io.asm": "1f7a522e14d0c42cdee78d5be29301b7e3505d177b18a4408bb323a131ea8f77",
+    "compiler\\bsp\\wave.asm": "fb3e911e4489740002c7c46c02d5ba9fa77b2689bc27ea1efa18121a35b96079",
+    "runtime.json": "c3686142bc6bf420fc5d6db96c35d23d69f6e5b3b13021db12ae1b56500981fc"
+  },
+  "gb6": {
+    "image_sha256": "1da91f8a2fb8e0f62ef4b6197ed2080fd1eb194ac8fad1c19805d004781d5294",
+    "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "gate": {
+      "before": 217,
+      "during": 209,
+      "after": 217
+    },
+    "word_context": {
+      "transactions": 320,
+      "selector_writes_inside": 0,
+      "ras_high": 0,
+      "gate_values": {
+        "D1": 320
+      },
+      "gate_writes": [
+        209,
+        217,
+        209,
+        217,
+        209,
+        217,
+        209,
+        217,
+        209,
+        217
+      ]
+    },
+    "init_writes": 680,
+    "init_sequence_match": true,
+    "error": 0,
+    "io_error": 0,
+    "failed_stage": 0,
+    "calls": 4,
+    "trace_entry_hits": 4,
+    "execution_address": 14780,
+    "restored": true,
+    "bus": {
+      "early_crt_writes": 0,
+      "wave_word_reads": 384,
+      "wave_word_writes": 128
+    },
+    "adjacent_bytes_preserved": true,
+    "returned_values": [
+      34869,
+      30313,
+      39986,
+      4660
+    ],
+    "sdk": {
+      "c_calls": 3,
+      "cpp_calls": 2,
+      "rejected": 20,
+      "state_error": 0
+    }
+  },
+  "stock": {
+    "image_sha256": "1da91f8a2fb8e0f62ef4b6197ed2080fd1eb194ac8fad1c19805d004781d5294",
+    "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "gate": {
+      "before": 217,
+      "during": 209,
+      "after": 217
+    },
+    "word_context": {
+      "transactions": 320,
+      "selector_writes_inside": 0,
+      "ras_high": 0,
+      "gate_values": {
+        "D1": 320
+      },
+      "gate_writes": [
+        209,
+        217,
+        209,
+        217,
+        209,
+        217,
+        209,
+        217,
+        209,
+        217
+      ]
+    },
+    "init_writes": 680,
+    "init_sequence_match": true,
+    "error": 0,
+    "io_error": 0,
+    "failed_stage": 0,
+    "calls": 4,
+    "trace_entry_hits": 4,
+    "execution_address": 14780,
+    "restored": true,
+    "bus": {
+      "early_crt_writes": 0,
+      "wave_word_reads": 384,
+      "wave_word_writes": 128
+    },
+    "adjacent_bytes_preserved": true,
+    "returned_values": [
+      34869,
+      30313,
+      39986,
+      4660
+    ],
+    "sdk": {
+      "c_calls": 3,
+      "cpp_calls": 2,
+      "rejected": 20,
+      "state_error": 0
+    }
+  },
+  "controls": [
+    {
+      "mutation": null,
+      "error": 0,
+      "io_error": 0,
+      "failed_stage": 0,
+      "calls": 4,
+      "restored": true,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0,
+        "ras_high": 0,
+        "gate_values": {
+          "D1": 320
+        },
+        "gate_writes": [
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217
+        ]
+      },
+      "sdk": {
+        "c_calls": 3,
+        "cpp_calls": 2,
+        "rejected": 20,
+        "state_error": 0
+      }
+    },
+    {
+      "mutation": "wave-write-timeout",
+      "error": 7,
+      "io_error": 0,
+      "failed_stage": 2,
+      "calls": 0,
+      "restored": false,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "word_context": {
+        "transactions": 66,
+        "selector_writes_inside": 0,
+        "ras_high": 0,
+        "gate_values": {
+          "D1": 66
+        },
+        "gate_writes": [
+          209,
+          217,
+          209,
+          217,
+          209,
+          217
+        ]
+      },
+      "sdk": {
+        "c_calls": 2,
+        "cpp_calls": 1,
+        "rejected": 20,
+        "state_error": 0
+      }
+    },
+    {
+      "mutation": "skip-dummy",
+      "error": 40,
+      "io_error": 0,
+      "failed_stage": 3,
+      "calls": 0,
+      "restored": true,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0,
+        "ras_high": 0,
+        "gate_values": {
+          "D1": 320
+        },
+        "gate_writes": [
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217
+        ]
+      },
+      "sdk": {
+        "c_calls": 3,
+        "cpp_calls": 2,
+        "rejected": 20,
+        "state_error": 0
+      }
+    },
+    {
+      "mutation": "skip-init",
+      "error": 0,
+      "io_error": 0,
+      "failed_stage": 0,
+      "calls": 4,
+      "restored": true,
+      "init_sequence_match": false,
+      "rejected_by_host": true,
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0,
+        "ras_high": 0,
+        "gate_values": {
+          "D1": 320
+        },
+        "gate_writes": [
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217
+        ]
+      },
+      "sdk": {
+        "c_calls": 3,
+        "cpp_calls": 2,
+        "rejected": 20,
+        "state_error": 0
+      }
+    },
+    {
+      "mutation": "selector-churn",
+      "error": 0,
+      "io_error": 0,
+      "failed_stage": 0,
+      "calls": 4,
+      "restored": true,
+      "init_sequence_match": true,
+      "rejected_by_host": true,
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 320,
+        "ras_high": 0,
+        "gate_values": {
+          "D1": 320
+        },
+        "gate_writes": [
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217
+        ]
+      },
+      "sdk": {
+        "c_calls": 3,
+        "cpp_calls": 2,
+        "rejected": 20,
+        "state_error": 0
+      }
+    },
+    {
+      "mutation": "skip-ras",
+      "error": 47,
+      "io_error": 0,
+      "failed_stage": 6,
+      "calls": 4,
+      "restored": true,
+      "init_sequence_match": true,
+      "rejected_by_host": true,
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0,
+        "ras_high": 320,
+        "gate_values": {
+          "D9": 320
+        },
+        "gate_writes": []
+      },
+      "sdk": {
+        "c_calls": 3,
+        "cpp_calls": 2,
+        "rejected": 20,
+        "state_error": 0
+      }
+    },
+    {
+      "mutation": "corrupt",
+      "error": 41,
+      "io_error": 0,
+      "failed_stage": 4,
+      "calls": 0,
+      "restored": true,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0,
+        "ras_high": 0,
+        "gate_values": {
+          "D1": 320
+        },
+        "gate_writes": [
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217
+        ]
+      },
+      "sdk": {
+        "c_calls": 3,
+        "cpp_calls": 2,
+        "rejected": 20,
+        "state_error": 0
+      }
+    },
+    {
+      "mutation": "result",
+      "error": 43,
+      "io_error": 0,
+      "failed_stage": 5,
+      "calls": 1,
+      "restored": true,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0,
+        "ras_high": 0,
+        "gate_values": {
+          "D1": 320
+        },
+        "gate_writes": [
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217
+        ]
+      },
+      "sdk": {
+        "c_calls": 3,
+        "cpp_calls": 2,
+        "rejected": 20,
+        "state_error": 0
+      }
+    },
+    {
+      "mutation": "log",
+      "error": 0,
+      "io_error": 10,
+      "failed_stage": 0,
+      "calls": 4,
+      "restored": true,
+      "init_sequence_match": true,
+      "rejected_by_host": false,
+      "word_context": {
+        "transactions": 320,
+        "selector_writes_inside": 0,
+        "ras_high": 0,
+        "gate_values": {
+          "D1": 320
+        },
+        "gate_writes": [
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217,
+          209,
+          217
+        ]
+      },
+      "sdk": {
+        "c_calls": 3,
+        "cpp_calls": 2,
+        "rejected": 20,
+        "state_error": 0
+      }
+    }
+  ],
+  "tests": {
+    "media_regressions": 16,
+    "wave_sdk_and_pio_handoff": 11,
+    "host_decoder": 4,
+    "sdk_package": 4,
+    "total": 35,
+    "skipped": 0,
+    "legacy_overlay": "fresh build and stock cold boot pass",
+    "installed_example": {
+      "example": "wave-sdk",
+      "result": "passed",
+      "initialized": 80867,
+      "zero_fill": 3861,
+      "initialized_budget": 1032192,
+      "zero_fill_budget": 8192,
+      "scope": "installed native example; physical pending"
+    }
+  },
+  "changes": "default public PIO, lazy initialization, per-transfer bit3 ownership; explicit experimental DMA",
+  "limits": [
+    "physical API promotion pending",
+    "larger address/capacity only native",
+    "no16MiB split claim",
+    "no direct wave instruction fetch",
+    "no physical playback/concurrency/IRQ latency qualification",
+    "native RAS model remains permissive"
+  ],
+  "immutable_inputs": {
+    "roms/BOOT/Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+    "mame-source/mames760.exe": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "compiler/dist/s760-wave-overlay-ras-20261025/S760OV7.IMG": "7c520f61f911d34db2430bfc7656f75e83d9ad59fceb66307770d841b6876f81",
+    "temp/work/overlay-v7-physical-return-20261025/S760OV7.IMG": "7e6984e58b12904056b868f47e8e21799ea8f161d93ce6d1a268004291726341"
+  }
+}

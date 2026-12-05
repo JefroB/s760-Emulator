@@ -1,0 +1,214 @@
+{
+  "task": "25.3.5.6",
+  "bug": "BUG-305",
+  "finding": "Authored synthetic identity order differs from both OS-compatible candidate phases",
+  "original_model_scope": "static candidate; no measured bus timing or full ISA claim",
+  "synthetic_identity_output": [
+    0.12493896484375,
+    0.062469482421875,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "alternatives": [
+    {
+      "delay": 0,
+      "channel_to_ordinal": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        0,
+        1,
+        2,
+        3
+      ],
+      "ordinal_to_channel": [
+        20,
+        21,
+        22,
+        23,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "physical_phase_qualified": false,
+      "authored_output": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "delay": 96,
+      "channel_to_ordinal": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "ordinal_to_channel": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "physical_phase_qualified": false,
+      "authored_output": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "decoded_regions": [
+    {
+      "name": "voice_mixer_routing",
+      "instructions": 69,
+      "warnings": 0,
+      "unresolved_edges": 0
+    },
+    {
+      "name": "amplitude_command_bracket",
+      "instructions": 12,
+      "warnings": 0,
+      "unresolved_edges": 2
+    },
+    {
+      "name": "amplitude_channel_writer",
+      "instructions": 8,
+      "warnings": 0,
+      "unresolved_edges": 1
+    },
+    {
+      "name": "voice_slot_position_callers",
+      "instructions": 32,
+      "warnings": 0,
+      "unresolved_edges": 1
+    },
+    {
+      "name": "board_mute_clock_selection",
+      "instructions": 42,
+      "warnings": 0,
+      "unresolved_edges": 1
+    },
+    {
+      "name": "output_clock_latch",
+      "instructions": 19,
+      "warnings": 0,
+      "unresolved_edges": 1
+    }
+  ],
+  "assumptions": [
+    "192-slot envelope",
+    "bit1 events are candidate input boundaries",
+    "prior-slot operand selection and deferred scratch paths",
+    "channel identities follow CPU routing/pan table indexing"
+  ],
+  "limits": [
+    "Not measured IC29 bus timing",
+    "Not proof of a sole physical failure cause",
+    "No hardware image or SDK default changed",
+    "Coefficient/low-word delivery and other control semantics still open"
+  ],
+  "hashes": {
+    "roms\\System\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+    "scripts\\firmware_manifests\\os_audio_interface_research.json": "475b69c23b3d9c6d5af0541b645c77461d389dca45c0d9e681204fbcc6088e88",
+    "docs\\firmware\\os\\observers\\audit-mixer-deferred-voices.py": "44cc348eb6199b6aa5b3fcecbd5ff6c98a54b9f21134a5f97529cf244ed01bd0",
+    "docs\\firmware\\os\\observers\\audit-audio-interface-order.py": "cfcba1de5eca02e3b5ab73a1c60fcb7ad519ba0384c10e7592b8b8098d33b92b",
+    "compiler\\s760_mixer_voice_order.py": "dad16b91993cd4ba8605babd2c60aa425e30a72f0d601c678b1e7fe35fe4bd74",
+    "compiler\\s760_mixer_bus_replay.py": "8c22fc36b91c6166b0e1153c66ff7f875e5c799327a4b65d3264d77a6e0e1485"
+  }
+}

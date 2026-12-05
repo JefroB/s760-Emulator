@@ -7,7 +7,7 @@ import build_gb6_combo as g
 import patch_sds_remote_owner as remote
 import patch_sds_local_owner as local
 import patch_sds_early_cancel as early
-build=json.loads((P/'build-linked.json').read_text());named=831+build['code_bytes']+224+build['resource_bytes']+192+build['extra_bytes']+build['lcd_bytes']+build['parser_quota']['bytes']
+build=json.loads((P/'build-linked.json').read_text());named=831+build['code_bytes']+224+build['resource_bytes']+192+build['extra_bytes']+build['lcd_bytes']+build['parser_quota']['bytes']+build.get('colours',{}).get('bytes',0)
 base=OS_SOURCE.read_bytes();assert hashlib.sha256(base).hexdigest()==g.OS_SOURCE_SHA256
 browser=(P/'browser-linked.img').read_bytes();gb6=bytes(g.patch_os_disk_bytes(base,'v9'));boot=bytes(g.patch_boot_rom_bytes(BOOT_SOURCE.read_bytes()))
 remote.BASE=0x013e;local.BASE=0x03be;early.BASE=0x045e

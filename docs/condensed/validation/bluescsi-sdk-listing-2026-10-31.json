@@ -1,0 +1,31 @@
+{
+  "task": "26.1.1",
+  "date": "2026-10-31",
+  "changes": [
+    "Complete bounded read-only collection snapshots, up to 100 raw 40-byte rows; exact capability negotiation; zero usable count on error",
+    "Zero-data SCSI STATUS path; BUG-310"
+  ],
+  "verification": {
+    "command": "python -m pytest tests/toolchain/test_scsi_handshake.py tests/toolchain/test_collection_probe.py -q --basetemp=temp/work/collection-list-20261031 --tb=short",
+    "passed": 12,
+    "skipped": 0,
+    "seconds": 44.98,
+    "layers": [
+      "Host production-C extraction with independent transport/peripheral fixtures and negative controls",
+      "Target O0/O2 C and C++ compilation",
+      "Native unknown-capability rejection, subsequent block read, unchanged exported disk"
+    ]
+  },
+  "limits": [
+    "No physical collection qualification",
+    "Selection, readiness, generation invalidation and failed-switch recovery remain pending",
+    "Listing is a transient directory snapshot, not mounted-image identity; device-side changes invalidate indices"
+  ],
+  "sha256": {
+    "compiler/bsp/media.c": "0510c728e8947bf2f19f1d9464893f32d41324dfae3e502f7d5b721ed5151be2",
+    "compiler/sysroot/include/s760/media.h": "d2855ebe037d5515a3fc97961f17a45b2322ed28f981d801faed77fbfa672502",
+    "tests/toolchain/test_collection_probe.py": "7187619e7f2964fcd8c703363cd0fc540354159f7c93725eb4116ebb02c10c0d",
+    "tests/toolchain/test_scsi_handshake.py": "3dfb663ff007413f4c5db4b21aae47f7d54effa9ef862f4b0340f3d42d07f1a6",
+    "tests/toolchain/scsi_delayed_mmio.c": "3c27eb658e978c30e2e4f62a2c7edf95f5c8830496a23f6e34937e8a1e3ba6db"
+  }
+}

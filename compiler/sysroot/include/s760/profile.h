@@ -1,0 +1,55 @@
+#ifndef S760_PROFILE_H
+#define S760_PROFILE_H
+#if !defined(__MCS96__) || !defined(__S760_ABI_VERSION__) || __S760_ABI_VERSION__ != 1
+#error S-760 sysroot requires the MCS96 ABI-v1 target
+#endif
+#if __STDC_HOSTED__
+#error S-760 sysroot requires freestanding compilation
+#endif
+/* Clang conservatively says "sometimes" for external atomic helpers.
+ * This target runtime has no lock-free helper at any address or width. */
+#undef __CLANG_ATOMIC_BOOL_LOCK_FREE
+#define __CLANG_ATOMIC_BOOL_LOCK_FREE 0
+#undef __CLANG_ATOMIC_CHAR_LOCK_FREE
+#define __CLANG_ATOMIC_CHAR_LOCK_FREE 0
+#undef __CLANG_ATOMIC_CHAR16_T_LOCK_FREE
+#define __CLANG_ATOMIC_CHAR16_T_LOCK_FREE 0
+#undef __CLANG_ATOMIC_CHAR32_T_LOCK_FREE
+#define __CLANG_ATOMIC_CHAR32_T_LOCK_FREE 0
+#undef __CLANG_ATOMIC_WCHAR_T_LOCK_FREE
+#define __CLANG_ATOMIC_WCHAR_T_LOCK_FREE 0
+#undef __CLANG_ATOMIC_SHORT_LOCK_FREE
+#define __CLANG_ATOMIC_SHORT_LOCK_FREE 0
+#undef __CLANG_ATOMIC_INT_LOCK_FREE
+#define __CLANG_ATOMIC_INT_LOCK_FREE 0
+#undef __CLANG_ATOMIC_LONG_LOCK_FREE
+#define __CLANG_ATOMIC_LONG_LOCK_FREE 0
+#undef __CLANG_ATOMIC_LLONG_LOCK_FREE
+#define __CLANG_ATOMIC_LLONG_LOCK_FREE 0
+#undef __CLANG_ATOMIC_POINTER_LOCK_FREE
+#define __CLANG_ATOMIC_POINTER_LOCK_FREE 0
+#undef __GCC_ATOMIC_BOOL_LOCK_FREE
+#define __GCC_ATOMIC_BOOL_LOCK_FREE 0
+#undef __GCC_ATOMIC_CHAR_LOCK_FREE
+#define __GCC_ATOMIC_CHAR_LOCK_FREE 0
+#undef __GCC_ATOMIC_CHAR16_T_LOCK_FREE
+#define __GCC_ATOMIC_CHAR16_T_LOCK_FREE 0
+#undef __GCC_ATOMIC_CHAR32_T_LOCK_FREE
+#define __GCC_ATOMIC_CHAR32_T_LOCK_FREE 0
+#undef __GCC_ATOMIC_WCHAR_T_LOCK_FREE
+#define __GCC_ATOMIC_WCHAR_T_LOCK_FREE 0
+#undef __GCC_ATOMIC_SHORT_LOCK_FREE
+#define __GCC_ATOMIC_SHORT_LOCK_FREE 0
+#undef __GCC_ATOMIC_INT_LOCK_FREE
+#define __GCC_ATOMIC_INT_LOCK_FREE 0
+#undef __GCC_ATOMIC_LONG_LOCK_FREE
+#define __GCC_ATOMIC_LONG_LOCK_FREE 0
+#undef __GCC_ATOMIC_LLONG_LOCK_FREE
+#define __GCC_ATOMIC_LLONG_LOCK_FREE 0
+#undef __GCC_ATOMIC_POINTER_LOCK_FREE
+#define __GCC_ATOMIC_POINTER_LOCK_FREE 0
+#define __STDC_NO_COMPLEX__ 1
+#define __STDC_NO_THREADS__ 1
+#define __STDC_NO_VLA__ 1
+/* VLA is a backend extension; optional C11 VLA support is not promised. */
+#endif

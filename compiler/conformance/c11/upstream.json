@@ -1,0 +1,61 @@
+{
+  "revision": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+  "license": "Apache-2.0 WITH LLVM-exception",
+  "license_sha256": "ebcd9bbf783a73d05c53ba4d586b8d5813dcdf3bbec50265860ccc885e606f47",
+  "tests": [
+    {
+      "name": "n1282.c",
+      "source": "clang/test/C/C11/n1282.c",
+      "sha256": "41133a2e3fd7f5bd2f2199ce584d4f5b26797e0c9b4c5e05dbe44f7776e9ade6",
+      "flags": [
+        "-Wunsequenced",
+        "-Wno-unused-value"
+      ],
+      "url": "https://github.com/llvm/llvm-project/blob/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/clang/test/C/C11/n1282.c"
+    },
+    {
+      "name": "n1310.c",
+      "source": "clang/test/C/C11/n1310.c",
+      "sha256": "061701ff8668bd748bcb64654dd00ed57e2de61ce0cace9b968f3707eb2b37bf",
+      "flags": [],
+      "url": "https://github.com/llvm/llvm-project/blob/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/clang/test/C/C11/n1310.c"
+    },
+    {
+      "name": "n1316.c",
+      "source": "clang/test/C/C11/n1316.c",
+      "sha256": "92eca401cd32ad30025e948e26b06306c94e5862e3d46793526f9b879274e92c",
+      "flags": [],
+      "url": "https://github.com/llvm/llvm-project/blob/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/clang/test/C/C11/n1316.c"
+    },
+    {
+      "name": "n1330.c",
+      "source": "clang/test/C/C11/n1330.c",
+      "sha256": "25d5904954b0dd047f07ca288b2058c68899828a5c7122e0fd7842ddb2067c13",
+      "flags": [
+        "-Wgnu-folding-constant"
+      ],
+      "url": "https://github.com/llvm/llvm-project/blob/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/clang/test/C/C11/n1330.c"
+    },
+    {
+      "name": "n1356.c",
+      "source": "clang/test/C/C11/n1356.c",
+      "sha256": "21dca6e43494824bd8eab99ee502fb115cac060ce3d3ec5f509c02cdfaa4ae46",
+      "flags": [],
+      "url": "https://github.com/llvm/llvm-project/blob/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/clang/test/C/C11/n1356.c"
+    },
+    {
+      "name": "n1482.c",
+      "source": "clang/test/C/C11/n1482.c",
+      "sha256": "b7f385b99a71b7b53bd1ef38a27a8b523da0ef004d46448e632805bebbfcf185",
+      "flags": [],
+      "url": "https://github.com/llvm/llvm-project/blob/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/clang/test/C/C11/n1482.c"
+    },
+    {
+      "name": "n1514.c",
+      "source": "clang/test/C/C11/n1514.c",
+      "sha256": "0ed4bc94ff871755e6b592fc76714d63f24143787a43e7ad9c8cb800813f3709",
+      "flags": [],
+      "url": "https://github.com/llvm/llvm-project/blob/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/clang/test/C/C11/n1514.c"
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "runs": [
+    {
+      "run": 1,
+      "passed": false,
+      "error": 7,
+      "reported_frames": 93,
+      "raw_frames": 256,
+      "raw_unique_signed_stereo": [
+        [
+          -16,
+          -16
+        ]
+      ],
+      "marker_words_remaining": 0,
+      "distinct_test_tones": false,
+      "guest_scratch_restored": true,
+      "board_before": [
+        8,
+        193,
+        217
+      ],
+      "board_during": [
+        24,
+        192,
+        213
+      ],
+      "board_after": [
+        8,
+        193,
+        217
+      ],
+      "owned_control_bits_restored": true,
+      "progress": [
+        {
+          "slot": 4,
+          "start": 65698,
+          "first_offset": 63,
+          "last_offset": 93,
+          "min_offset": 2,
+          "max_offset": 252,
+          "backward_transitions": 5
+        },
+        {
+          "slot": 20,
+          "start": 65970,
+          "first_offset": 74,
+          "last_offset": 104,
+          "min_offset": 6,
+          "max_offset": 256,
+          "backward_transitions": 5
+        }
+      ],
+      "paired_polls": 59,
+      "summary": [
+        3,
+        7,
+        93,
+        1,
+        44100,
+        256,
+        0,
+        1,
+        65520,
+        65520,
+        0,
+        0,
+        65520,
+        65520,
+        0,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        8,
+        193,
+        217,
+        24,
+        192,
+        213,
+        8,
+        193,
+        217,
+        225,
+        1,
+        255,
+        1,
+        164,
+        1,
+        414,
+        1,
+        5,
+        0,
+        508,
+        1,
+        538,
+        1,
+        440,
+        1,
+        690,
+        1,
+        5,
+        0,
+        59
+      ]
+    }
+  ],
+  "records": [
+    {
+      "lba": 2053,
+      "sequence": 1,
+      "run": 1,
+      "test": 160,
+      "phase": 1,
+      "automatic": 0,
+      "bytes": 0,
+      "crc32": "212E005F"
+    },
+    {
+      "lba": 2054,
+      "sequence": 2,
+      "run": 1,
+      "test": 160,
+      "phase": 2,
+      "automatic": 2,
+      "bytes": 106,
+      "crc32": "C4797576"
+    },
+    {
+      "lba": 2055,
+      "sequence": 3,
+      "run": 1,
+      "test": 161,
+      "phase": 1,
+      "automatic": 0,
+      "bytes": 0,
+      "crc32": "AE0E5C1A"
+    },
+    {
+      "lba": 2056,
+      "sequence": 4,
+      "run": 1,
+      "test": 161,
+      "phase": 2,
+      "automatic": 0,
+      "bytes": 264,
+      "crc32": "6F584D72"
+    },
+    {
+      "lba": 2057,
+      "sequence": 5,
+      "run": 1,
+      "test": 162,
+      "phase": 1,
+      "automatic": 0,
+      "bytes": 0,
+      "crc32": "E41FBE94"
+    },
+    {
+      "lba": 2058,
+      "sequence": 6,
+      "run": 1,
+      "test": 162,
+      "phase": 2,
+      "automatic": 0,
+      "bytes": 264,
+      "crc32": "99F2405D"
+    },
+    {
+      "lba": 2059,
+      "sequence": 7,
+      "run": 1,
+      "test": 163,
+      "phase": 1,
+      "automatic": 0,
+      "bytes": 0,
+      "crc32": "6B3FE2D1"
+    },
+    {
+      "lba": 2060,
+      "sequence": 8,
+      "run": 1,
+      "test": 163,
+      "phase": 2,
+      "automatic": 0,
+      "bytes": 264,
+      "crc32": "086F2ABA"
+    },
+    {
+      "lba": 2061,
+      "sequence": 9,
+      "run": 1,
+      "test": 164,
+      "phase": 1,
+      "automatic": 0,
+      "bytes": 0,
+      "crc32": "703C7B88"
+    },
+    {
+      "lba": 2062,
+      "sequence": 10,
+      "run": 1,
+      "test": 164,
+      "phase": 2,
+      "automatic": 0,
+      "bytes": 264,
+      "crc32": "E9CC54A6"
+    }
+  ],
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062
+  ],
+  "changed_bytes": 1430,
+  "nonjournal_unchanged": true,
+  "date": "2026-10-27",
+  "task": "25.4.3",
+  "physical_pass": false,
+  "fresh_sha256": "dfb81d6f7013c8bba847661015fbd18c9e53587b173bcf5dd10775c5f5ee04e5",
+  "returned_sha256": "904dfa3eff5ff5c34dd5c8ba48bd0147b6fbaaa27ebd2484578d35ac25f608b4",
+  "build_id": "04555e616de075082aaa3ad81551536f",
+  "independent_auditor_sha256": "1ef3db74114e45e04edc5572485bd2365fac04d861672be5ec1b67165263170e",
+  "mutation_controls_rejected": [
+    "crc",
+    "build",
+    "sequence",
+    "program",
+    "summary",
+    "raw-pcm",
+    "board-cleanup",
+    "position",
+    "polls"
+  ],
+  "frozen_package_files_verified": 2576,
+  "limits": [
+    "Constant -16 replaces the marker but does not establish valid analog capture.",
+    "Position report93 is not evidence of93 correctly recorded frames.",
+    "Snapshots establish selected control levels, not physical calibration timing.",
+    "Patchbay routing and actual analog output remain unobserved; no cable fault inferred."
+  ]
+}

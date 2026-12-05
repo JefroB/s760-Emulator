@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "original_os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "scope": "static CPU producers/consumers; IC30 execution unqualified",
+  "instruction_page": "002D",
+  "anchored_instructions": 16,
+  "midi_anchored_instructions": 18,
+  "midi": {
+    "control_channel_gate": "R78 equals0299:8F96",
+    "cc7_control_channel_destination": "0299:8FB5; not8FC7 in this fixed handler",
+    "cc7_part_volume": "preserve bit7 and replace low7 bits of assignment4040",
+    "assigned_eq_map": "0299:8FD4 + parameter offset0..31",
+    "eq_value_formula": "floor(24*CC_value/123)-12 for incoming0..127",
+    "eq_value_range": [
+      -12,
+      12
+    ],
+    "initial_eq_cc_ranges": {
+      "high_gain": [
+        24,
+        31
+      ],
+      "high_frequency": [
+        78,
+        85
+      ],
+      "low_gain": [
+        16,
+        23
+      ],
+      "low_frequency": [
+        70,
+        77
+      ]
+    },
+    "refresh": "000F:29EF ->002D:B299 under timer-service fetch context",
+    "limitation": "initial assignments can change; native invocation and silicon meaning separate"
+  },
+  "initial_eq_ui": {
+    "screen": "003A",
+    "fields": 69,
+    "parameter_offsets": 32,
+    "signed_limits": [
+      -12,
+      12
+    ],
+    "bounds_scope": "normal edit metadata; postprocess/alternate writers separate"
+  },
+  "eq_resource_bounds": [
+    {
+      "mode": 0,
+      "band": "high",
+      "page": "02AF",
+      "start": "8000",
+      "end_exclusive": "8EA6",
+      "records": 625,
+      "bytes": 3750,
+      "sha256": "263061fe31f1be431a3f42f969eb668502c7f26ae76ed0c7b455db14b215d9f1"
+    },
+    {
+      "mode": 0,
+      "band": "low",
+      "page": "02AF",
+      "start": "8EA6",
+      "end_exclusive": "9D4C",
+      "records": 625,
+      "bytes": 3750,
+      "sha256": "d177f6234683398bf0dbb6f7825c7409554a004bc10a7700d51d9c4643153580"
+    },
+    {
+      "mode": 1,
+      "band": "high",
+      "page": "02A6",
+      "start": "85FA",
+      "end_exclusive": "94A0",
+      "records": 625,
+      "bytes": 3750,
+      "sha256": "b641e542da3091a16dc62908e5dcafa5c4ea88f78002ddd99673b38029fb489b"
+    },
+    {
+      "mode": 1,
+      "band": "low",
+      "page": "02A6",
+      "start": "94A0",
+      "end_exclusive": "A346",
+      "records": 625,
+      "bytes": 3750,
+      "sha256": "326ddac38ddc2e85e10555a858f689449fd8f30428805bb505159d6d168ed74e"
+    },
+    {
+      "mode": 2,
+      "band": "high",
+      "page": "02AF",
+      "start": "9D4C",
+      "end_exclusive": "ABF2",
+      "records": 625,
+      "bytes": 3750,
+      "sha256": "d28bc9c95c3112854b896d741ed182984f860004edf02c1caa4fcf45b64bb8e5"
+    },
+    {
+      "mode": 2,
+      "band": "low",
+      "page": "02AF",
+      "start": "ABF2",
+      "end_exclusive": "BA98",
+      "records": 625,
+      "bytes": 3750,
+      "sha256": "30b402faf75b2c798bbfe3be693df3b56c854e4d11dde80f3a25b1e02bf0f8c3"
+    }
+  ],
+  "routing": {
+    "channels": 24,
+    "program_fields_per_channel": 4,
+    "distinct_program_tags": 96,
+    "tag_range": [
+      0,
+      191
+    ],
+    "all_tags_within_uploaded_200_words": true,
+    "coefficient_tags_share_primary_program_indices": true,
+    "primary_highword_low_byte": "replace with output index; preserve high byte",
+    "secondary_highword_high_byte": "write 80 during handoff, then output index; preserve low byte",
+    "paired_output_increment": "8 wraps to 0 after first side",
+    "early_out_comparison": "primary highword low byte masked with 7F",
+    "unproved": "IC30 field execution, meaning of bit7/80, full output-index producer bounds"
+  },
+  "pan": {
+    "signed_index_min": -32,
+    "signed_index_max": 32,
+    "words_per_side": 65,
+    "right_is_reverse_of_left": true,
+    "endpoint_code": 2047,
+    "center_code": 1430,
+    "endpoint_ratio_center": 0.6985832926233513,
+    "numeric_law": "code values only; physical gain/rounding not established"
+  },
+  "initial_ui_bindings": [
+    {
+      "parameter": "0299:8F98",
+      "label": "Master Frequency",
+      "metadata": "02DB:5A90",
+      "tuple_index": 0,
+      "edit": "01EC:8069",
+      "lower": 0,
+      "upper": 2,
+      "display": "01EC:AF55"
+    },
+    {
+      "parameter": "0299:8FB8",
+      "label": "Output Assign",
+      "metadata": "02DB:5B3E",
+      "tuple_index": 5,
+      "edit": "01EC:8069",
+      "lower": 0,
+      "upper": 1,
+      "display": "01EC:B011"
+    },
+    {
+      "parameter": "0299:8FB5",
+      "label": "Master Level",
+      "metadata": "02DB:5AA0",
+      "tuple_index": 2,
+      "edit": "01EC:8069",
+      "lower": 0,
+      "upper": 127,
+      "display": "01EC:AFA5"
+    },
+    {
+      "parameter": "0299:8FB9",
+      "label": "Digital Booster",
+      "metadata": "02DB:5B46",
+      "tuple_index": 6,
+      "edit": "01EC:8069",
+      "lower": 0,
+      "upper": 3,
+      "display": "01EC:B035"
+    },
+    {
+      "parameter": "0299:8FC7",
+      "label": "Analog Input Monitor",
+      "metadata": "02DB:5BC4",
+      "tuple_index": 10,
+      "edit": "01EC:8069",
+      "lower": 0,
+      "upper": 127,
+      "display": "01EC:B084"
+    }
+  ],
+  "digital_booster_display_db": [
+    -6,
+    0,
+    6,
+    12
+  ],
+  "ui_bounds_scope": "initial descriptor121 and normal numeric clamp; invocation, postprocess and other writers unresolved",
+  "equalizer_cpu_lookup": {
+    "branches": [
+      "B34B..B3E9",
+      "B3EA..B488"
+    ],
+    "byte_index_formula": "base + 150*((byte_a+12)&255) + 6*((byte_b+12)&255), modulo 65536",
+    "words_per_submission": 3,
+    "first_branch_tag_base": "02A6:85DC + 3*(id&15)",
+    "second_branch_tag_base": "02A6:85BE + 3*(id&15)",
+    "ids_visited": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "bounds": "25x25 records for bounded UI/MIDI inputs; alternate writers and physical transfer law unresolved"
+  },
+  "remaining": [
+    "instruction/control bit definitions",
+    "coefficient arithmetic and saturation",
+    "pipeline/delay/state memory",
+    "serial input/output and clock mapping",
+    "readback latency and commit atomicity",
+    "authored-program physical qualification"
+  ],
+  "auditor_sha256": "91de361481dc2a26515665e3f2aba891aff27d956aa6d6458612bc43679180c9",
+  "manuals": {
+    "Manuals/S-760_MI.pdf": "4a63cae6d48256f4c800169d43b9a9939d807f8316cfed20ad9b808166380bcc"
+  },
+  "validation": {
+    "deterministic_repeat": true,
+    "new_physical_claim": false,
+    "coverage_inventory_changed": false
+  }
+}

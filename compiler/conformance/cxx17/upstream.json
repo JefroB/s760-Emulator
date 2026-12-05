@@ -1,0 +1,49 @@
+{
+  "revision": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+  "license": "Apache-2.0 WITH LLVM-exception",
+  "license_sha256": "a9ed3eae930adbc631b83300b78ab5d228c9b1e4560d64ec4b4ea2bcf69f4569",
+  "tests": [
+    {
+      "name": "stmt.stmt__stmt.select__stmt.if__p2.cpp",
+      "source": "clang/test/CXX/stmt.stmt/stmt.select/stmt.if/p2.cpp",
+      "flags": [],
+      "sha256": "a4a2587e357e9cad646078b688c157ca4fb96ff0b46373b6d56b22cb4136f212",
+      "exit_code": 0
+    },
+    {
+      "name": "temp__temp.decls__temp.variadic__p1.cpp",
+      "source": "clang/test/CXX/temp/temp.decls/temp.variadic/p1.cpp",
+      "flags": [],
+      "sha256": "b4f9a7bc93a5e0980cc06983d06097e719638498bc49066e6fb9ead31f8c6162",
+      "exit_code": 0
+    },
+    {
+      "name": "temp__temp.decls__temp.variadic__p2.cpp",
+      "source": "clang/test/CXX/temp/temp.decls/temp.variadic/p2.cpp",
+      "flags": [],
+      "sha256": "6702ec04f11aac3add94a24a9a8bcc23e195a21aff2c7a5b5c5ecc7f51481da6",
+      "exit_code": 0
+    },
+    {
+      "name": "expr__expr.prim__expr.prim.lambda__p5-generic-lambda-1y.cpp",
+      "source": "clang/test/CXX/expr/expr.prim/expr.prim.lambda/p5-generic-lambda-1y.cpp",
+      "flags": [],
+      "sha256": "1bf55d1324c777497dca58ffc5375d97219fca13cd1b0e8c88654eaa11d24778",
+      "exit_code": 0
+    },
+    {
+      "name": "class.access__p4.cpp",
+      "source": "clang/test/CXX/class.access/p4.cpp",
+      "flags": [],
+      "sha256": "012ffe583727f5f92693263c1c14807d571aa236e14ea0f595b112076682dcbf",
+      "exit_code": 0
+    },
+    {
+      "name": "class.derived__p1.cpp",
+      "source": "clang/test/CXX/class.derived/p1.cpp",
+      "flags": [],
+      "sha256": "ef0ff1ff3b07cb13ef0e34306784da965fa9b899090d7233740326a071b9995b",
+      "exit_code": 0
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "date": "2026-10-25",
+  "scope": "Physical qualification of default public C/C++ wave-transfer API in the bounded overlay",
+  "completed_task": "25.3.5.2",
+  "requirements": [
+    "16.14",
+    "16.15"
+  ],
+  "parent_task_open": "25.3.5",
+  "hardware": {
+    "machine": "User physical Roland S-760",
+    "boot_rom": "Reported GB-6-selectable patched IC15; chip bytes not independently read",
+    "storage": "Same Gotek setup",
+    "video": "Reported S-video through HDMI converter",
+    "runs_observed": 1
+  },
+  "pristine_image": {
+    "filename": "S760OV8.IMG",
+    "sha256": "1da91f8a2fb8e0f62ef4b6197ed2080fd1eb194ac8fad1c19805d004781d5294",
+    "bytes": 1474560,
+    "build_id": "13d62f6ece82fe5c39be515980f92a40",
+    "program_sha256": "dab9029a9eeb5a01db66c9ec8a2efe0889293192fb6dd34bb56e740ee7444ab7"
+  },
+  "returned_image": {
+    "filename": "S760OV8.IMG",
+    "sha256": "f76195341d7b8eab9e198e9674e62a7301271bdf3a1dd75563f298e030f98d49",
+    "bytes": 1474560,
+    "source": "K:/S760OV8.IMG",
+    "preserved_copy_sha256": "f76195341d7b8eab9e198e9674e62a7301271bdf3a1dd75563f298e030f98d49"
+  },
+  "photos": {
+    "IMG_0743.jpeg": "ed770b4227002b0e42fc8ce9db767da05df0f5c340fa06b78a22755beaecfa02",
+    "IMG_0744.jpeg": "9898c9b70390f4c80ab2195fb2be9dd835e1f9f7239bdf2a496d36719ef4b23e"
+  },
+  "journal": {
+    "valid": true,
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 110,
+        "attempt": 1,
+        "status": "pass"
+      }
+    ],
+    "sectors": [
+      2053,
+      2054
+    ],
+    "payload_bytes": 444,
+    "build_identity_matches": true
+  },
+  "result": {
+    "error": 0,
+    "calls": 4,
+    "restored": true,
+    "routine_bytes": 46,
+    "execution_address": 14780,
+    "wave_word_address": 4096,
+    "saved_checksum": 0,
+    "restored_checksum": 0,
+    "returned_values": [
+      34869,
+      30313,
+      39986,
+      4660
+    ],
+    "failed_stage": 0,
+    "snapshot_valid": true,
+    "mismatch_count": 0,
+    "first_mismatch_index": 65535,
+    "expected_word": 0,
+    "actual_word": 0,
+    "gate": {
+      "before": 217,
+      "during": 209,
+      "after": 217,
+      "state_error": 0,
+      "contract_met": true
+    },
+    "sdk": {
+      "c_calls": 3,
+      "cpp_calls": 2,
+      "rejected": 20,
+      "state_error": 0
+    }
+  },
+  "input_values": [
+    0,
+    4660,
+    65535,
+    30209
+  ],
+  "scratch": {
+    "first_wave_word": "0x0FF0",
+    "last_wave_word": "0x102F",
+    "bytes": 128,
+    "code_slot_bytes": 64,
+    "adjacent_guard_bytes_each": 32
+  },
+  "independent_pc_checks": {
+    "compiled_payload_sha256": "c691333b3bd2e2ba46110ea54bb0b22818fd99c8849da00a6f7ac20a5c38477e",
+    "compiled_payload_matches_readback": true,
+    "expected_snapshot_reconstructed_from_packaged_payload": true,
+    "complete_128_byte_readback_matches": true,
+    "adjacent_guards_match_initial": true,
+    "four_results_match_independent_expression": true,
+    "initial_checksum_matches": true,
+    "changed_sectors": [
+      2053,
+      2054
+    ],
+    "all_other_disk_bytes_unchanged": true,
+    "snapshot_hashes": {
+      "initial_words": "9697008ee4dc11ce30330f727522d925b96817e03a4cb2dc30a837a171e80ce4",
+      "expected_words": "90ed14c71a2dead7eeb53174a6b816558d402f3281d16b1010a7a1c31d626015",
+      "readback_words": "90ed14c71a2dead7eeb53174a6b816558d402f3281d16b1010a7a1c31d626015"
+    }
+  },
+  "observations": [
+    "Both photos agree with the saved Pass: error0000, calls0004, restored0001, failed stage0000, IDXFFFF/N0000, EXP0000/GOT0000.",
+    "Public clients completed three C and two C++ transfers; twenty invalid requests returned their expected errors; checked caller state stayed unchanged.",
+    "The exact installed-SDK program owns lazy initialization and per-transfer RAS_CNT handling. Native qualification independently observes 680 init writes and five D1/D9 gate pairs; physical bus traffic was not directly traced.",
+    "Accumulated gate/state checks are clear; logged final transfer gate is D9/D1/D9.",
+    "Initial scratch bytes differ from V7; their computed rolling checksum is0000, matching both saved and target-restored checksums. Initial content is not a fixed acceptance pattern.",
+    "Restoration is confirmed by the target full comparison through the working PIO path, not a separate physical RAM probe."
+  ],
+  "limits": [
+    "One physical run on the reported configuration; stock-ROM, repeated reopen, timeout and zero-write invalid-call observations are native-only.",
+    "Execution is from CPU RAM0x39BC after retrieval, not direct wave-RAM instruction fetch; no physical instruction trace was captured.",
+    "Only the128-byte low-address envelope is qualified; capacity, high-address aliasing, a16MiB split, concurrent playback and IRQ latency remain unqualified.",
+    "Initialization register necessity and complete electrical behavior are not individually isolated.",
+    "Generic DMA and native RAS_CNT model fidelity remain open, as do controller/CRT/optimization promotion tasks."
+  ],
+  "related_evidence": [
+    "s760-sdk-wave-promotion-native-2026-10-25.json",
+    "s760-wave-overlay-v7-physical-pass-2026-10-25.json"
+  ],
+  "source_hashes": {
+    "compiler/diagnostic/overlay_application.c": "217fef15b172bde2d7ba29608b4048c59119d26b5e3cd5ae80cec25537ff74d4",
+    "compiler/diagnostic/crt.c": "d4a68b0f5a5efad7dc15fea1b017f9dfa8e10ede1cb5ab79a8cb534651b7741e",
+    "compiler/diagnostic/crt.h": "8a700b74d537238d5d77f16cef26290c0fe6a7fbb0d5590a8c2a34a66d0c468b",
+    "compiler/diagnostic/crt_timing.h": "5b0fae7f19f9501b2f67f1684d0f402cb123dc350fd92bebcd6b7b8166a6c698",
+    "compiler/diagnostic/crt_boot_mode.asm": "7405c9c6e68dbff6089a2727bf8e86e0f997ef788cb7f8b5becfdf0f66983200",
+    "compiler/diagnostic/crt_fast_io.asm": "1326db0c44bb43901a994e6a01a68ffcd49a5508e040a3bac3feb8fe049c2ea9",
+    "compiler/diagnostic/journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "compiler/diagnostic/journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "compiler/diagnostic/display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "compiler/diagnostic/display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "compiler/examples/wave_sdk/client.c": "bf8328eabed721d93e6d9d766fcacdaca064b10c7fb03a5bf15c9a681c4c617d",
+    "compiler/examples/wave_sdk/cpp_client.cpp": "9714de5eaecca7d018a1eef58e85a68a44dec87412c867a032b7e7364062bfe5",
+    "compiler/diagnostic/overlay_payload.c": "bb3a15b211df79a8ea30748aaa6497b50aff1128ab37ea7ac9a2c4df2cda4ead",
+    "compiler/bsp/basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "compiler/bsp/media.c": "7321a8f6108e663e065df3ff2e593097c7d031ae37b098c2a3ab74069e157fd2",
+    "compiler/bsp/io.asm": "1f7a522e14d0c42cdee78d5be29301b7e3505d177b18a4408bb323a131ea8f77",
+    "compiler/bsp/wave.asm": "fb3e911e4489740002c7c46c02d5ba9fa77b2689bc27ea1efa18121a35b96079"
+  },
+  "analysis_tools": {
+    "compiler/s760_diagnostic_disk.py": "fa463a1fdb45c19b0abe353175043fc544aac70a3811aa95bd78fe3e70a82e16",
+    "compiler/s760_overlay_probe.py": "60051035810fb66e5cbbf1151b9a60d37b01cd70dfa6c15f6af83d6ac976dd06",
+    "temp/work/record-sdk-wave-return-20261025.py": "9f9da7fdeba802064f51da6a51b88509265538b570fb4a8da26451c6c668ac1a"
+  },
+  "immutable_inputs": {
+    "roms/BOOT/Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+    "mame-source/mames760.exe": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "compiler/dist/s760-wave-overlay-ras-20261025/S760OV7.IMG": "7c520f61f911d34db2430bfc7656f75e83d9ad59fceb66307770d841b6876f81",
+    "temp/work/overlay-v7-physical-return-20261025/S760OV7.IMG": "7e6984e58b12904056b868f47e8e21799ea8f161d93ce6d1a268004291726341"
+  },
+  "reproduction": "python -m compiler.s760_overlay_probe --extract PATH/TO/RETURNED/S760OV8.IMG; compare all sectors against pristine SHA and reconstruct expected bytes from the packaged46-byte payload as described in the physical report"
+}

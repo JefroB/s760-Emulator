@@ -32,6 +32,7 @@
 #include <functional>
 #include "s760_toolbox_fixture.h"
 #include "s760_image_fixture.h"
+#include "s760_mixer_candidate.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -201,8 +202,10 @@ void s760_sound_device::populate_factory_waveforms()
 		m_scsi_device_info[2] = "HD-2: Hard Disk (BlueSCSI/Zulu)";
 	if (check_file_exists("roms/SCSI/CD30_2048.iso") || check_file_exists("roms/SCSI/CD3.iso"))
 		m_scsi_device_info[3] = "CD-3: CD-ROM Drive";
-	if (check_file_exists("roms/SCSI/MO40_512.img") || check_file_exists("roms/SCSI/RM40_512.img") || check_file_exists("roms/SCSI/HD40_512.img"))
+	if (check_file_exists("roms/SCSI/MO40_512.img") || check_file_exists("roms/SCSI/RM40_512.img"))
 		m_scsi_device_info[4] = "MO-4: Magneto-Optical (512B)";
+	else if (check_file_exists("roms/SCSI/HD40_512.img") || check_file_exists("roms/SCSI/HD4.img"))
+		m_scsi_device_info[4] = "HD-4: Hard Disk (BlueSCSI/Zulu)";
 	if (check_file_exists("roms/SCSI/HD50_512.img") || check_file_exists("roms/SCSI/HD5.img"))
 		m_scsi_device_info[5] = "HD-5: Hard Disk";
 	if (check_file_exists("roms/SCSI/CD60_2048.iso") || check_file_exists("roms/SCSI/CD6.iso"))
@@ -1127,6 +1130,8 @@ private:
 	void native_filter_activity_w(offs_t offset, u8 data);
 	std::array<u16, 4> m_native_pan_bus{};
 	std::array<u16, 24 * 2> m_native_pan_words{};
+	std::array<u16, 200> m_native_mixer_high_words{};
+	u8 native_pan_r(offs_t offset) const;
 	void native_pan_w(offs_t offset, u8 data);
 	std::array<u16, 32*8> m_native_wave_parameters{};
 	std::array<u16, 32*8> m_native_wave_aux{};
@@ -1155,6 +1160,8 @@ private:
 	bool m_native_wave_monitor = false;
 	bool m_native_envelope_monitor = false;
 	bool m_native_stereo_monitor = false;
+ bool m_native_program_mixer = false;
+ s760_mixer_candidate m_program_mixer;
 	bool m_native_lpf_monitor = false;
 	bool m_native_loop_monitor = false;
 	bool m_native_half_interpolation_monitor = false;
@@ -1470,7 +1477,7 @@ void s760_state::machine_start()
 {
 	m_toolbox_fixture.configure(std::getenv("S760_TOOLBOX_TEST_ROOT"), std::getenv("S760_TOOLBOX_TEST_TARGET"));
 	m_image_fixture.configure(std::getenv("S760_TOOLBOX_IMAGE_ROOT"), std::getenv("S760_TOOLBOX_IMAGE_STALL_AFTER"),
-        std::getenv("S760_IMAGE_WRITE_RESET_AFTER"));
+        std::getenv("S760_IMAGE_WRITE_RESET_AFTER"), std::getenv("S760_COLLECTIONS_TEST_PROFILE"));
 	save_item(NAME(m_panel_scan_row));
 	save_item(NAME(m_mouse_packet));
 	save_item(NAME(m_mouse_last_x));
@@ -1505,6 +1512,12 @@ void s760_state::machine_start()
 	save_item(NAME(m_native_filter_activity));
 	save_item(NAME(m_native_pan_bus));
 	save_item(NAME(m_native_pan_words));
+	save_item(NAME(m_native_mixer_high_words));
+ save_item(NAME(m_program_mixer.program));
+ save_item(NAME(m_program_mixer.coefficient));
+ save_item(NAME(m_program_mixer.ram));
+ save_item(NAME(m_program_mixer.state));
+ save_item(NAME(m_program_mixer.valid));
 	save_item(NAME(m_native_wave_parameters));
 	save_item(NAME(m_native_wave_aux));
 	save_item(NAME(m_native_wave_control));
@@ -1581,7 +1594,9 @@ void s760_state::machine_start()
 	}
 	m_native_half_interpolation_monitor |= m_native_interpolation_monitor;
 	m_native_loop_monitor |= m_native_half_interpolation_monitor;
-	m_native_envelope_monitor |= m_native_stereo_monitor || m_native_lpf_monitor || m_native_loop_monitor;
+	m_native_program_mixer = m_banked_os && getenv("S760_NATIVE_PROGRAM_MIXER") != nullptr;
+ m_native_stereo_monitor |= m_native_program_mixer;
+ m_native_envelope_monitor |= m_native_stereo_monitor || m_native_lpf_monitor || m_native_loop_monitor;
 	m_native_wave_monitor |= m_native_envelope_monitor;
 	if (m_native_wave_monitor)
 		m_sound->set_native_monitor([this](sound_stream &stream) { native_wave_monitor_update(stream); });
@@ -2439,6 +2454,7 @@ u8 s760_state::banked_physical_r(u32 address)
 	// External I/O aperture selected by page0400. Remaining external decoding
 	// is deliberately unimplemented in this bounded handoff experiment.
 	if (address >= 0x102800 && address <= 0x1028ff) return native_vdp_r(address - 0x102800);
+	if (address >= 0x101c00 && address <= 0x101c07) return native_pan_r(address - 0x101c00);
 	if (address >= 0x103800 && address <= 0x103803) {
         if (m_lcd_controller && (address & 2)) return m_lcd_controller->data_r();
         return lcd_r(address - 0x103800); // Preserve the existing native status handshake.
@@ -2807,6 +2823,18 @@ void s760_state::native_filter_activity_w(offs_t offset, u8 data)
 			0x10 + (offset & ~1), word, m_native_filter_activity);
 }
 
+u8 s760_state::native_pan_r(offs_t offset) const
+{
+	// Settled DC04 tag selection (0..199) followed by DC02 high-word readback,
+	// qualified by physical S760MEQ1 return (BUG-299).
+	if ((offset == 2 || offset == 3) && m_native_pan_bus[2] < m_native_mixer_high_words.size())
+	{
+		const u16 word = m_native_mixer_high_words[m_native_pan_bus[2]];
+		return (offset & 1) ? u8(word >> 8) : u8(word);
+	}
+	return 0xff;
+}
+
 void s760_state::native_pan_w(offs_t offset, u8 data)
 {
 	// Finding76: observed DC00 data followed by DC06 command. Preserve full
@@ -2814,6 +2842,14 @@ void s760_state::native_pan_w(offs_t offset, u8 data)
 	u16 &word = m_native_pan_bus[offset >> 1];
 	word = (offset & 1) ? (word & 0x00ff) | (u16(data) << 8) : (word & 0xff00) | data;
 	if (offset != 7) return;
+ if (m_native_program_mixer) {
+  m_sound->sync_native_monitor();
+  m_program_mixer.commit(word, u32(m_native_pan_bus[0]) | (u32(m_native_pan_bus[1])<<16));
+  if(word<m_native_mixer_high_words.size())m_native_mixer_high_words[word]=m_native_pan_bus[1];
+  return;
+ }
+	if (word < m_native_mixer_high_words.size())
+		m_native_mixer_high_words[word] = m_native_pan_bus[1];
 	static constexpr u8 left_tags[24] = {
 		0x25,0x2e,0x37,0x40,0x49,0x52,0x5b,0x60,0x69,0x72,0x78,0x7c,
 		0xa3,0xac,0x9a,0x9e,0xa7,0xb0,0xba,0xbe,0x08,0x11,0x1a,0x21 };
@@ -2868,14 +2904,26 @@ void s760_state::native_wave_monitor_update(sound_stream &stream)
 				const unsigned slot = channel ? 20 : 4;
 				if (!BIT(m_native_wave_enable,slot) || (m_native_wave_control[slot] >> 28) != 8) continue;
 				const u16 *p = &m_native_wave_parameters[slot*8];
-				const u32 end = p[0] | (u32(p[1] & 0x1fff) << 16);
+				// Bounded record profile, original OS0074 descriptors and physical
+				// BND1/BND2: the Q8 upper descriptor names the final written word;
+				// the integer compare is one word earlier. The preceding lower
+				// descriptor is not itself written. Only this integral, consistent
+				// profile is modeled; other fractions/relationships remain unknown.
+				const u32 lower = p[3] | (u32(p[4]) << 16);
+				const u32 upper = p[5] | (u32(p[6]) << 16);
+				const u32 first = (lower >> 8) + 1;
+				const u32 end = upper >> 8;
+				const u32 compare = p[0] | (u32(p[1] & 0x1fff) << 16);
+				if ((lower & 0xff) || (upper & 0xff) || first > end
+					|| compare + 1 != end || u64(end) * 2 + 1 >= m_native_wave.size()) continue;
 				double &position = m_native_wave_position[slot];
 				const u64 byte = u64(position)*2;
-				if (position > end || byte+1 >= m_native_wave.size()) continue;
+				if (position < first || position > end || std::floor(position) != position
+					|| byte+1 >= m_native_wave.size()) continue;
 				const u16 pcm = u16(m_native_pcm_last[channel]);
 				m_native_wave[byte] = u8(pcm);
 				m_native_wave[byte+1] = u8(pcm >> 8);
-				position += 1.0;
+				position = position >= end ? first : position + 1.0;
 			}
 		}
 	}
@@ -2883,6 +2931,8 @@ void s760_state::native_wave_monitor_update(sound_stream &stream)
 	// the DAC. Software linear amplitude control; physical pot taper and
 	// analog distortion are not calibrated. Unity preserves prior PCM.
 	const float output_level = m_output_level_port->read() / 100.0f;
+ std::vector<std::array<double,24>> mixer_inputs;
+ if(m_native_program_mixer)mixer_inputs.resize(stream.samples());
 	// Diagnostic raw PCM monitor, deliberately opt-in. Pitch/reference clock
 	// follow firmware tables and P1.6/P1.7 (finding67). Linear interpolation,
 	// legacy inclusive endpoint and fixed monitor gain are provisional.
@@ -3099,8 +3149,11 @@ void s760_state::native_wave_monitor_update(sound_stream &stream)
 				m_native_lpf_low[channel] = m_native_lpf_band[channel] = 0.0;
 			const float sample = (m_native_lpf_monitor || half_interpolation || pitch_interpolation) ? envelope * float(pcm) / 24.0f
 				: envelope * float(va + (vb-va)*(source_position-a)) / (32768.0f*24.0f);
-			stream.add(0, i, sample * left_gain * output_level);
-			stream.add(1, i, sample * right_gain * output_level);
+			if(m_native_program_mixer)mixer_inputs[i][channel]=sample;
+   else {
+    stream.add(0, i, sample * left_gain * output_level);
+    stream.add(1, i, sample * right_gain * output_level);
+   }
 			const double advance = measured_loops && m_native_wave_reverse[slot] ? -step : step;
 			// In the measured forward-release configurations, firmware arms
 			// this integer comparator one sample before the new loop endpoint.
@@ -3117,6 +3170,10 @@ void s760_state::native_wave_monitor_update(sound_stream &stream)
 			pos += advance;
 		}
 	}
+ if(m_native_program_mixer)for(int i=0;i<stream.samples();++i){
+  const auto out=m_program_mixer.frame(mixer_inputs[i]);
+  stream.add(0,i,out[0]*output_level);stream.add(1,i,out[1]*output_level);
+ }
 }
 
 u8 s760_state::native_wave_r(offs_t offset)
@@ -3302,6 +3359,8 @@ void s760_state::machine_reset()
 	m_native_filter_activity = 0;
 	m_native_pan_bus.fill(0);
 	m_native_pan_words.fill(0);
+	m_native_mixer_high_words.fill(0);
+ m_program_mixer = s760_mixer_candidate{};
 	m_native_wave_parameters.fill(0);
 	m_native_wave_aux.fill(0);
 	m_native_wave_control.fill(0);
@@ -3983,16 +4042,28 @@ void s760_state::scsi_init_devices()
 	scsi_load_device_image(3, "roms/SCSI/CD30_2048.iso", 5);
 	if (!m_scsi_device_present[3]) scsi_load_device_image(3, "roms/SCSI/CD3.iso", 5);
 
-	// ID 4: Magneto-Optical (MO) Drive
+	// ID 4: Magneto-Optical (MO) or Hard Disk
 	scsi_load_device_image(4, "roms/SCSI/MO40_512.img", 7);
+	if (!m_scsi_device_present[4]) scsi_load_device_image(4, "roms/SCSI/RM40_512.img", 7);
+	if (!m_scsi_device_present[4]) scsi_load_device_image(4, "roms/SCSI/HD40_512.img", 0);
+	if (!m_scsi_device_present[4]) scsi_load_device_image(4, "roms/SCSI/HD4.img", 0);
 
 	// ID 5: Hard Disk 5
 	scsi_load_device_image(5, "roms/SCSI/HD50_512.img", 0);
+	if (!m_scsi_device_present[5]) scsi_load_device_image(5, "roms/SCSI/HD5.img", 0);
 
 	// ID 6: CD-ROM 6
 	scsi_load_device_image(6, "roms/SCSI/CD60_2048.iso", 5);
+	if (!m_scsi_device_present[6]) scsi_load_device_image(6, "roms/SCSI/CD6.iso", 5);
 
 	// Synthetic blank targets belong only to the old flat/HLE fixture.
+ // Explicit configured-collection test profile; never changes normal layout.
+ if (m_image_fixture.collections()) for (int id=1;id<7;++id) {
+  if (!m_image_fixture.enabled(id)) continue;
+  m_scsi_device_present[id]=true;m_scsi_device_type[id]=id==1?0:5;
+  m_image_fixture.select(id,0,id==1?512:2048,m_scsi_disk_images[id]);
+  auto &media=m_image_fixture.media(id);media.ejected=false;media.attention=false;
+ }
 	// Native firmware must observe an absent target when no image is supplied.
 	if (!m_banked_os && !m_scsi_device_present[0])
 	{
@@ -4409,14 +4480,16 @@ void s760_state::scsi_execute_cdb()
    else data_in({uint8_t(entries.paths.size())});
   } else if (opcode==0xd7) data_in(m_image_fixture.rows(entries));
   else {
-   m_image_fixture.select(target,m_scsi_cdb[1],dev_type==5 ? 2048 : 512,m_scsi_disk_images[target]);
-   status(); // upstream onSetNextCD discards the switch result (BUG-137)
+   const bool selected=m_image_fixture.select(target,m_scsi_cdb[1],dev_type==5 ? 2048 : 512,m_scsi_disk_images[target]);
+   if (m_image_fixture.collections() && !selected) status(5,0x24);
+   else status(); // legacy profile preserves original BUG-137 behavior
   }
   return;
  }
  if (image_profile && opcode==0xd9) {
   if (m_scsi_cdb[1]>1 || m_scsi_cdb[8]>8) { status(5,0x24);return; }
   std::vector<uint8_t> data(8,m_scsi_cdb[1] ? 0 : 255);
+  if (m_scsi_cdb[1]==1 && m_image_fixture.collections()) data={0,8,'S','7','C','D',1,0};
   if (m_scsi_cdb[1]==0) for (int id=0;id<7;++id)
    if (m_image_fixture.enabled(id) && m_scsi_device_present[id]) data[id]=m_scsi_device_type[id]==5 ? 2 : (m_scsi_device_type[id]==7 ? 4 : 0);
   data.resize(m_scsi_cdb[8] ? m_scsi_cdb[8] : 8);data_in(std::move(data));return;
@@ -5922,6 +5995,9 @@ void s760_state::s760(machine_config &config)
 	if (getenv("S760_BANKED_OS") || getenv("S760_ROM_BOOT"))
 	{
 		m_maincpu->set_kb_mode(true);
+		// Roland service notes p18: IC1 pin56 VPP is on the VCC rail.
+		// The 16MHz crystal has no capacitor-based EXTINT wake circuit.
+		m_maincpu->set_powerdown_vpp_tied_high(true);
 		// Service schematic p18: AK93C45 CS/SK/DI=P1.0/1/2, DO=P2.7.
 		eeprom_serial_93cxx_device &serial_eeprom(EEPROM_93C46_16BIT(config, "serial_eeprom"));
 		// Firmware-generated defaults from IC15 v1.11 + OS2.24 with OP-760-1.

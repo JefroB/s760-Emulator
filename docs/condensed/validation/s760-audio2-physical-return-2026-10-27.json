@@ -1,0 +1,1073 @@
+{
+  "date": "2026-10-27",
+  "scope": "S760AUD2 physical return and existing original-OS gate context",
+  "returned": {
+    "path": "temp\\work\\audio2-physical-20261027\\S760AUD2-returned.IMG",
+    "bytes": 1474560,
+    "sha256": "7863ea62d59113b15f7ba5d4b67a396d1006634f035729e7c17f0386e7c548c7"
+  },
+  "pristine": {
+    "path": "D:\\S-760\\compiler\\dist\\s760-audio2-20261027\\S760AUD2.IMG",
+    "bytes": 1474560,
+    "sha256": "ea6e3ac7ea19407f5de7e3ffacf9b429740490bc90382fc412333a102913b78e"
+  },
+  "build_id": "87e4147bf7daf1923a978c2653fad870",
+  "frozen_package_files_verified": 1180,
+  "hardware": {
+    "changed_sectors": [
+      2053,
+      2054,
+      2055,
+      2056,
+      2057,
+      2058,
+      2059,
+      2060,
+      2061,
+      2062
+    ],
+    "changed_bytes": 1398,
+    "immutable_nonjournal": true,
+    "records": [
+      {
+        "lba": 2053,
+        "sequence": 1,
+        "test": 160,
+        "phase": 1,
+        "automatic": 0,
+        "payload_bytes": 0,
+        "crc32": "96CCFD0E"
+      },
+      {
+        "lba": 2054,
+        "sequence": 2,
+        "test": 160,
+        "phase": 2,
+        "automatic": 2,
+        "payload_bytes": 46,
+        "crc32": "2EC9717A"
+      },
+      {
+        "lba": 2055,
+        "sequence": 3,
+        "test": 161,
+        "phase": 1,
+        "automatic": 0,
+        "payload_bytes": 0,
+        "crc32": "19ECA14B"
+      },
+      {
+        "lba": 2056,
+        "sequence": 4,
+        "test": 161,
+        "phase": 2,
+        "automatic": 0,
+        "payload_bytes": 264,
+        "crc32": "F7DFEAE2"
+      },
+      {
+        "lba": 2057,
+        "sequence": 5,
+        "test": 162,
+        "phase": 1,
+        "automatic": 0,
+        "payload_bytes": 0,
+        "crc32": "53FD43C5"
+      },
+      {
+        "lba": 2058,
+        "sequence": 6,
+        "test": 162,
+        "phase": 2,
+        "automatic": 0,
+        "payload_bytes": 264,
+        "crc32": "0175E7CD"
+      },
+      {
+        "lba": 2059,
+        "sequence": 7,
+        "test": 163,
+        "phase": 1,
+        "automatic": 0,
+        "payload_bytes": 0,
+        "crc32": "DCDD1F80"
+      },
+      {
+        "lba": 2060,
+        "sequence": 8,
+        "test": 163,
+        "phase": 2,
+        "automatic": 0,
+        "payload_bytes": 264,
+        "crc32": "90E88D2A"
+      },
+      {
+        "lba": 2061,
+        "sequence": 9,
+        "test": 164,
+        "phase": 1,
+        "automatic": 0,
+        "payload_bytes": 0,
+        "crc32": "C7DE86D9"
+      },
+      {
+        "lba": 2062,
+        "sequence": 10,
+        "test": 164,
+        "phase": 2,
+        "automatic": 0,
+        "payload_bytes": 264,
+        "crc32": "714BF336"
+      }
+    ],
+    "summary_words": [
+      1,
+      7,
+      87,
+      1,
+      44100,
+      256,
+      0,
+      1,
+      23205,
+      23205,
+      0,
+      0,
+      23205,
+      23205,
+      0,
+      0,
+      3,
+      3,
+      3,
+      0,
+      0,
+      0,
+      0
+    ],
+    "captured_words": 512,
+    "marker_words": 512,
+    "marker": "5AA5",
+    "raw_interleaved_pcm_sha256": "46a7c6d812ccf85d9a09ed4b7acdeb1dfc94cd18cb48e5e5e5b8e6f2f408f0e7",
+    "driver_error": 7,
+    "driver_reported_frames": 87,
+    "requested_frames": 256,
+    "verdict": "FAIL: timeout and unchanged prefill; analog capture not established",
+    "scratch_restored_guest_report": true,
+    "physical_routing_unverified": true
+  },
+  "negative_controls": [
+    {
+      "mutation": "bad-crc",
+      "rejected": true
+    },
+    {
+      "mutation": "wrong-build",
+      "rejected": true
+    },
+    {
+      "mutation": "wrong-sequence",
+      "rejected": true
+    },
+    {
+      "mutation": "program-changed",
+      "rejected": true
+    },
+    {
+      "mutation": "summary-changed",
+      "rejected": true
+    },
+    {
+      "mutation": "raw-changed",
+      "rejected": true
+    }
+  ],
+  "traces": [
+    {
+      "adc_model": true,
+      "bus": {
+        "path": "temp\\work\\original-recording-20261027\\run3\\recording-bus.tsv",
+        "bytes": 20479942,
+        "sha256": "5f6524a61e73836c3173997aa12bb6ac79ecf9f6f7df10f08fc776875b48bc63"
+      },
+      "rows": 174075,
+      "dropped": 0,
+      "enable_time": 33.58212325,
+      "stop_time": 34.868746625,
+      "gate_at_enable": {
+        "time": "33.572624375",
+        "stage": "start",
+        "fetch": "003B",
+        "pc": "6FA6",
+        "physical": "103000",
+        "data": "00D5",
+        "mask": "00FF"
+      },
+      "gate_writes_while_enabled": 0,
+      "first_later_bit3_set": {
+        "time": "35.904645750",
+        "stage": "stop",
+        "fetch": "0000",
+        "pc": "C909",
+        "physical": "103000",
+        "data": "00DD",
+        "mask": "00FF"
+      },
+      "bit3_low_entire_recording": true,
+      "bit2_at_enable": 1
+    },
+    {
+      "adc_model": false,
+      "bus": {
+        "path": "temp\\work\\original-recording-20261027\\no-adc\\recording-bus.tsv",
+        "bytes": 20453005,
+        "sha256": "396b5a9eed4fa661ba5e2c17739d744a8afdaa94ebf1da8c012a2224514eec8b"
+      },
+      "rows": 173842,
+      "dropped": 0,
+      "enable_time": 33.597874875,
+      "stop_time": 33.630795,
+      "gate_at_enable": {
+        "time": "33.588381625",
+        "stage": "start",
+        "fetch": "003B",
+        "pc": "6FA6",
+        "physical": "103000",
+        "data": "00D5",
+        "mask": "00FF"
+      },
+      "gate_writes_while_enabled": 0,
+      "first_later_bit3_set": {
+        "time": "35.970514625",
+        "stage": "stop",
+        "fetch": "0000",
+        "pc": "C909",
+        "physical": "103000",
+        "data": "00DD",
+        "mask": "00FF"
+      },
+      "bit3_low_entire_recording": true,
+      "bit2_at_enable": 1
+    }
+  ],
+  "firmware": {
+    "input": {
+      "path": "D:\\S-760\\roms\\System\\S760224.IMG",
+      "bytes": 1474560,
+      "sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd"
+    },
+    "ranges": [
+      {
+        "name": "acquire-ras",
+        "fetch_page": "003B",
+        "start": "6F90",
+        "end_exclusive": "6FB0",
+        "file_offset": 91024,
+        "sha256": "140a1eb7e508c6c0358491f5c7fbfb9150a9cf666c92f0d094dd2c462daace0b",
+        "instructions": [
+          {
+            "pc": "6F90",
+            "bytes": "b101da",
+            "mnemonic": "LDB",
+            "operands": "RDA, #0x1"
+          },
+          {
+            "pc": "6F93",
+            "bytes": "c701aa1bda",
+            "mnemonic": "STB",
+            "operands": "RDA, 0x1baa, LOOKUP[ZR]"
+          },
+          {
+            "pc": "6F98",
+            "bytes": "f4",
+            "mnemonic": "PUSHA",
+            "operands": ""
+          },
+          {
+            "pc": "6F99",
+            "bytes": "b30100f0da",
+            "mnemonic": "LDB",
+            "operands": "RDA, 0xf000, LOOKUP[ZR]"
+          },
+          {
+            "pc": "6F9E",
+            "bytes": "71f7da",
+            "mnemonic": "ANDB",
+            "operands": "RDA, #-0x9"
+          },
+          {
+            "pc": "6FA1",
+            "bytes": "c70100f0da",
+            "mnemonic": "STB",
+            "operands": "RDA, 0xf000, LOOKUP[ZR]"
+          },
+          {
+            "pc": "6FA6",
+            "bytes": "f5",
+            "mnemonic": "POPA",
+            "operands": ""
+          },
+          {
+            "pc": "6FA7",
+            "bytes": "b101da",
+            "mnemonic": "LDB",
+            "operands": "RDA, #0x1"
+          },
+          {
+            "pc": "6FAA",
+            "bytes": "c701a81bda",
+            "mnemonic": "STB",
+            "operands": "RDA, 0x1ba8, LOOKUP[ZR]"
+          },
+          {
+            "pc": "6FAF",
+            "bytes": "f0",
+            "mnemonic": "RET",
+            "operands": ""
+          }
+        ]
+      },
+      {
+        "name": "release-ras",
+        "fetch_page": "0000",
+        "start": "C8FC",
+        "end_exclusive": "C909",
+        "file_offset": 20732,
+        "sha256": "6bb03298bb3c74969c64fa584b29207422da84b1ca67e4a7c18754f582c31769",
+        "instructions": [
+          {
+            "pc": "C8FC",
+            "bytes": "b30100f038",
+            "mnemonic": "LDB",
+            "operands": "R38, 0xf000, LOOKUP[ZR]"
+          },
+          {
+            "pc": "C901",
+            "bytes": "910838",
+            "mnemonic": "ORB",
+            "operands": "R38, #0x8"
+          },
+          {
+            "pc": "C904",
+            "bytes": "c70100f038",
+            "mnemonic": "STB",
+            "operands": "R38, 0xf000, LOOKUP[ZR]"
+          }
+        ]
+      },
+      {
+        "name": "paired-port-selection",
+        "fetch_page": "0166",
+        "start": "A3DD",
+        "end_exclusive": "A411",
+        "file_offset": 394205,
+        "sha256": "27f4945f9ac5a6a2518a488c404960a7707ed2aa8864e36aca32fa45daf7256e",
+        "instructions": [
+          {
+            "pc": "A3DD",
+            "bytes": "b00fda",
+            "mnemonic": "LDB",
+            "operands": "RDA, PORT1"
+          },
+          {
+            "pc": "A3E0",
+            "bytes": "98004a",
+            "mnemonic": "CMPB",
+            "operands": "R4A, ZRlo"
+          },
+          {
+            "pc": "A3E3",
+            "bytes": "d705",
+            "mnemonic": "JNE",
+            "operands": "0xa3ea"
+          },
+          {
+            "pc": "A3E5",
+            "bytes": "9110da",
+            "mnemonic": "ORB",
+            "operands": "RDA, #0x10"
+          },
+          {
+            "pc": "A3E8",
+            "bytes": "200a",
+            "mnemonic": "SJMP",
+            "operands": "0xa3f4"
+          },
+          {
+            "pc": "A3EA",
+            "bytes": "99014a",
+            "mnemonic": "CMPB",
+            "operands": "R4A, #0x1"
+          },
+          {
+            "pc": "A3ED",
+            "bytes": "d705",
+            "mnemonic": "JNE",
+            "operands": "0xa3f4"
+          },
+          {
+            "pc": "A3EF",
+            "bytes": "71efda",
+            "mnemonic": "ANDB",
+            "operands": "RDA, #-0x11"
+          },
+          {
+            "pc": "A3F2",
+            "bytes": "2000",
+            "mnemonic": "SJMP",
+            "operands": "0xa3f4"
+          },
+          {
+            "pc": "A3F4",
+            "bytes": "c40fda",
+            "mnemonic": "STB",
+            "operands": "RDA, PORT1"
+          },
+          {
+            "pc": "A3F7",
+            "bytes": "a166011c",
+            "mnemonic": "LD",
+            "operands": "RW1C, #0x166"
+          },
+          {
+            "pc": "A3FB",
+            "bytes": "a1b2a41e",
+            "mnemonic": "LD",
+            "operands": "RW1E, #0xa4b2"
+          },
+          {
+            "pc": "A3FF",
+            "bytes": "efeb29",
+            "mnemonic": "LCALL",
+            "operands": "0xcded"
+          },
+          {
+            "pc": "A402",
+            "bytes": "f0",
+            "mnemonic": "RET",
+            "operands": ""
+          },
+          {
+            "pc": "A403",
+            "bytes": "b00fda",
+            "mnemonic": "LDB",
+            "operands": "RDA, PORT1"
+          },
+          {
+            "pc": "A406",
+            "bytes": "34da04",
+            "mnemonic": "JBC",
+            "operands": "RDA, 0x4, 0xa40d"
+          },
+          {
+            "pc": "A409",
+            "bytes": "114a",
+            "mnemonic": "CLRB",
+            "operands": "R4A"
+          },
+          {
+            "pc": "A40B",
+            "bytes": "2003",
+            "mnemonic": "SJMP",
+            "operands": "0xa410"
+          },
+          {
+            "pc": "A40D",
+            "bytes": "b1014a",
+            "mnemonic": "LDB",
+            "operands": "R4A, #0x1"
+          },
+          {
+            "pc": "A410",
+            "bytes": "f0",
+            "mnemonic": "RET",
+            "operands": ""
+          }
+        ]
+      },
+      {
+        "name": "bit2-helper",
+        "fetch_page": "0166",
+        "start": "A4B2",
+        "end_exclusive": "A4D1",
+        "file_offset": 394418,
+        "sha256": "895e72fbb605e9950952d5d961c5e59b5840bba193d55274ac7ab376a663c750",
+        "instructions": [
+          {
+            "pc": "A4B2",
+            "bytes": "b30100f0da",
+            "mnemonic": "LDB",
+            "operands": "RDA, 0xf000, LOOKUP[ZR]"
+          },
+          {
+            "pc": "A4B7",
+            "bytes": "98004a",
+            "mnemonic": "CMPB",
+            "operands": "R4A, ZRlo"
+          },
+          {
+            "pc": "A4BA",
+            "bytes": "d705",
+            "mnemonic": "JNE",
+            "operands": "0xa4c1"
+          },
+          {
+            "pc": "A4BC",
+            "bytes": "9104da",
+            "mnemonic": "ORB",
+            "operands": "RDA, #0x4"
+          },
+          {
+            "pc": "A4BF",
+            "bytes": "200a",
+            "mnemonic": "SJMP",
+            "operands": "0xa4cb"
+          },
+          {
+            "pc": "A4C1",
+            "bytes": "99014a",
+            "mnemonic": "CMPB",
+            "operands": "R4A, #0x1"
+          },
+          {
+            "pc": "A4C4",
+            "bytes": "d705",
+            "mnemonic": "JNE",
+            "operands": "0xa4cb"
+          },
+          {
+            "pc": "A4C6",
+            "bytes": "71fbda",
+            "mnemonic": "ANDB",
+            "operands": "RDA, #-0x5"
+          },
+          {
+            "pc": "A4C9",
+            "bytes": "2000",
+            "mnemonic": "SJMP",
+            "operands": "0xa4cb"
+          },
+          {
+            "pc": "A4CB",
+            "bytes": "c70100f0da",
+            "mnemonic": "STB",
+            "operands": "RDA, 0xf000, LOOKUP[ZR]"
+          },
+          {
+            "pc": "A4D0",
+            "bytes": "f0",
+            "mnemonic": "RET",
+            "operands": ""
+          }
+        ]
+      },
+      {
+        "name": "internal-vco-selection",
+        "fetch_page": "0166",
+        "start": "A411",
+        "end_exclusive": "A42C",
+        "file_offset": 394257,
+        "sha256": "c71082d01b2ecfd7e8288eec264f8d53e010c063a7d53a2ebcc71cb985bd2bbc",
+        "instructions": [
+          {
+            "pc": "A411",
+            "bytes": "b00fda",
+            "mnemonic": "LDB",
+            "operands": "RDA, PORT1"
+          },
+          {
+            "pc": "A414",
+            "bytes": "98004a",
+            "mnemonic": "CMPB",
+            "operands": "R4A, ZRlo"
+          },
+          {
+            "pc": "A417",
+            "bytes": "d705",
+            "mnemonic": "JNE",
+            "operands": "0xa41e"
+          },
+          {
+            "pc": "A419",
+            "bytes": "71dfda",
+            "mnemonic": "ANDB",
+            "operands": "RDA, #-0x21"
+          },
+          {
+            "pc": "A41C",
+            "bytes": "200a",
+            "mnemonic": "SJMP",
+            "operands": "0xa428"
+          },
+          {
+            "pc": "A41E",
+            "bytes": "99014a",
+            "mnemonic": "CMPB",
+            "operands": "R4A, #0x1"
+          },
+          {
+            "pc": "A421",
+            "bytes": "d705",
+            "mnemonic": "JNE",
+            "operands": "0xa428"
+          },
+          {
+            "pc": "A423",
+            "bytes": "9120da",
+            "mnemonic": "ORB",
+            "operands": "RDA, #0x20"
+          },
+          {
+            "pc": "A426",
+            "bytes": "2000",
+            "mnemonic": "SJMP",
+            "operands": "0xa428"
+          },
+          {
+            "pc": "A428",
+            "bytes": "c40fda",
+            "mnemonic": "STB",
+            "operands": "RDA, PORT1"
+          },
+          {
+            "pc": "A42B",
+            "bytes": "f0",
+            "mnemonic": "RET",
+            "operands": ""
+          }
+        ]
+      },
+      {
+        "name": "adc-calibration",
+        "fetch_page": "0166",
+        "start": "A42C",
+        "end_exclusive": "A489",
+        "file_offset": 394284,
+        "sha256": "386329b60d29ffeaa33e216c89ec5a49585d845d758ad2cda4f67f00e66321cf",
+        "instructions": [
+          {
+            "pc": "A42C",
+            "bytes": "114a",
+            "mnemonic": "CLRB",
+            "operands": "R4A"
+          },
+          {
+            "pc": "A42E",
+            "bytes": "a166011c",
+            "mnemonic": "LD",
+            "operands": "RW1C, #0x166"
+          },
+          {
+            "pc": "A432",
+            "bytes": "a16ea41e",
+            "mnemonic": "LD",
+            "operands": "RW1E, #0xa46e"
+          },
+          {
+            "pc": "A436",
+            "bytes": "efb429",
+            "mnemonic": "LCALL",
+            "operands": "0xcded"
+          },
+          {
+            "pc": "A439",
+            "bytes": "281e",
+            "mnemonic": "SCALL",
+            "operands": "0xa459"
+          },
+          {
+            "pc": "A43B",
+            "bytes": "b1014a",
+            "mnemonic": "LDB",
+            "operands": "R4A, #0x1"
+          },
+          {
+            "pc": "A43E",
+            "bytes": "a166011c",
+            "mnemonic": "LD",
+            "operands": "RW1C, #0x166"
+          },
+          {
+            "pc": "A442",
+            "bytes": "a16ea41e",
+            "mnemonic": "LD",
+            "operands": "RW1E, #0xa46e"
+          },
+          {
+            "pc": "A446",
+            "bytes": "efa429",
+            "mnemonic": "LCALL",
+            "operands": "0xcded"
+          },
+          {
+            "pc": "A449",
+            "bytes": "280e",
+            "mnemonic": "SCALL",
+            "operands": "0xa459"
+          },
+          {
+            "pc": "A44B",
+            "bytes": "114a",
+            "mnemonic": "CLRB",
+            "operands": "R4A"
+          },
+          {
+            "pc": "A44D",
+            "bytes": "a166011c",
+            "mnemonic": "LD",
+            "operands": "RW1C, #0x166"
+          },
+          {
+            "pc": "A451",
+            "bytes": "a16ea41e",
+            "mnemonic": "LD",
+            "operands": "RW1E, #0xa46e"
+          },
+          {
+            "pc": "A455",
+            "bytes": "ef9529",
+            "mnemonic": "LCALL",
+            "operands": "0xcded"
+          },
+          {
+            "pc": "A458",
+            "bytes": "f0",
+            "mnemonic": "RET",
+            "operands": ""
+          },
+          {
+            "pc": "A459",
+            "bytes": "11da",
+            "mnemonic": "CLRB",
+            "operands": "RDA"
+          },
+          {
+            "pc": "A45B",
+            "bytes": "fd",
+            "mnemonic": "NOP",
+            "operands": ""
+          },
+          {
+            "pc": "A45C",
+            "bytes": "17da",
+            "mnemonic": "INCB",
+            "operands": "RDA"
+          },
+          {
+            "pc": "A45E",
+            "bytes": "11db",
+            "mnemonic": "CLRB",
+            "operands": "RDB"
+          },
+          {
+            "pc": "A460",
+            "bytes": "fd",
+            "mnemonic": "NOP",
+            "operands": ""
+          },
+          {
+            "pc": "A461",
+            "bytes": "17db",
+            "mnemonic": "INCB",
+            "operands": "RDB"
+          },
+          {
+            "pc": "A463",
+            "bytes": "99ffdb",
+            "mnemonic": "CMPB",
+            "operands": "RDB, #-0x1"
+          },
+          {
+            "pc": "A466",
+            "bytes": "d7f8",
+            "mnemonic": "JNE",
+            "operands": "0xa460"
+          },
+          {
+            "pc": "A468",
+            "bytes": "99ffda",
+            "mnemonic": "CMPB",
+            "operands": "RDA, #-0x1"
+          },
+          {
+            "pc": "A46B",
+            "bytes": "d7ee",
+            "mnemonic": "JNE",
+            "operands": "0xa45b"
+          },
+          {
+            "pc": "A46D",
+            "bytes": "f0",
+            "mnemonic": "RET",
+            "operands": ""
+          },
+          {
+            "pc": "A46E",
+            "bytes": "b010da",
+            "mnemonic": "LDB",
+            "operands": "RDA, PORT2"
+          },
+          {
+            "pc": "A471",
+            "bytes": "98004a",
+            "mnemonic": "CMPB",
+            "operands": "R4A, ZRlo"
+          },
+          {
+            "pc": "A474",
+            "bytes": "d705",
+            "mnemonic": "JNE",
+            "operands": "0xa47b"
+          },
+          {
+            "pc": "A476",
+            "bytes": "71feda",
+            "mnemonic": "ANDB",
+            "operands": "RDA, #-0x2"
+          },
+          {
+            "pc": "A479",
+            "bytes": "200a",
+            "mnemonic": "SJMP",
+            "operands": "0xa485"
+          },
+          {
+            "pc": "A47B",
+            "bytes": "99014a",
+            "mnemonic": "CMPB",
+            "operands": "R4A, #0x1"
+          },
+          {
+            "pc": "A47E",
+            "bytes": "d705",
+            "mnemonic": "JNE",
+            "operands": "0xa485"
+          },
+          {
+            "pc": "A480",
+            "bytes": "9101da",
+            "mnemonic": "ORB",
+            "operands": "RDA, #0x1"
+          },
+          {
+            "pc": "A483",
+            "bytes": "2000",
+            "mnemonic": "SJMP",
+            "operands": "0xa485"
+          },
+          {
+            "pc": "A485",
+            "bytes": "c410da",
+            "mnemonic": "STB",
+            "operands": "RDA, PORT2"
+          },
+          {
+            "pc": "A488",
+            "bytes": "f0",
+            "mnemonic": "RET",
+            "operands": ""
+          }
+        ]
+      }
+    ]
+  },
+  "startup_context": {
+    "trace": {
+      "path": "temp\\work\\audio2-physical-20261027\\original-ports2\\ports.tsv",
+      "bytes": 910594,
+      "sha256": "c370236fa38ba817cde6b5d297edbd7ef9850c163bab639025cfd15ad51597d2"
+    },
+    "observer": {
+      "path": "temp\\work\\audio2-physical-20261027\\original-ports2\\runtime-observer.lua",
+      "bytes": 37745,
+      "sha256": "ab6686987e748a1865d30ba3d41ef08278cc0fba901ab61aa79c99b1bb3c1ca4"
+    },
+    "result": {
+      "path": "temp\\work\\audio2-physical-20261027\\original-ports2\\trace-result.json",
+      "bytes": 64418,
+      "sha256": "b7d9dbb5fd4869ebbdaa764a1b946ac88e7ba9e37a68c03e3f337892b1943a37"
+    },
+    "inputs": {
+      "mame-source\\mames760.exe": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "roms\\BOOT\\Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "roms\\System\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+      "scripts\\s760_runtime.lua": "4c39a93723977c31bcf76cd1d029318b24a5c1311022e068ca9c8b3d79c22b96",
+      "scripts\\s760_runtime.py": "42fe53823a9d0af2af628597bda3e9f642ae3e2e45fafad3ab196db1929e1d5e",
+      "mame-source\\src\\mame\\roland\\s760.cpp": "d998ef145462f74d75a5548048e14a43a788cfe8d060d48de0d0e9e61be02035",
+      "docs\\firmware\\os\\observers\\trace-original-recording.py": "82e6270ceee5856879a157d9a30d5ec1b6a246386af09b15984031863f373e0c"
+    },
+    "rows": 18520,
+    "tap_semantics": "Port snapshots precede the write; data/mask identify the written value.",
+    "calibration": [
+      {
+        "time": "7.976148750",
+        "stage": "boot",
+        "fetch": "0166",
+        "pc": "A488",
+        "address": "0010",
+        "data": "00C2",
+        "mask": "00FF",
+        "port1": "08",
+        "port2": "C3"
+      },
+      {
+        "time": "8.114870250",
+        "stage": "boot",
+        "fetch": "0166",
+        "pc": "A488",
+        "address": "0010",
+        "data": "00C3",
+        "mask": "00FF",
+        "port1": "08",
+        "port2": "C2"
+      },
+      {
+        "time": "8.253590125",
+        "stage": "boot",
+        "fetch": "0166",
+        "pc": "A488",
+        "address": "0010",
+        "data": "00C2",
+        "mask": "00FF",
+        "port1": "08",
+        "port2": "C3"
+      },
+      {
+        "time": "24.466300750",
+        "stage": "sampling-menu",
+        "fetch": "0166",
+        "pc": "A488",
+        "address": "0010",
+        "data": "00C2",
+        "mask": "00FF",
+        "port1": "08",
+        "port2": "C2"
+      },
+      {
+        "time": "24.605072500",
+        "stage": "sampling-menu",
+        "fetch": "0166",
+        "pc": "A488",
+        "address": "0010",
+        "data": "00C3",
+        "mask": "00FF",
+        "port1": "08",
+        "port2": "C2"
+      },
+      {
+        "time": "24.743842625",
+        "stage": "sampling-menu",
+        "fetch": "0166",
+        "pc": "A488",
+        "address": "0010",
+        "data": "00C2",
+        "mask": "00FF",
+        "port1": "08",
+        "port2": "C3"
+      }
+    ],
+    "calibration_intervals_seconds": [
+      0.13872149999999905,
+      0.13871987500000138,
+      0.13877175000000008,
+      0.13877012500000063
+    ],
+    "paired_enable": [
+      {
+        "time": "8.253624375",
+        "stage": "boot",
+        "fetch": "0166",
+        "pc": "A3F7",
+        "address": "000E",
+        "data": "1800",
+        "mask": "FF00",
+        "port1": "08",
+        "port2": "C2"
+      },
+      {
+        "time": "8.253640000",
+        "stage": "boot",
+        "fetch": "0166",
+        "pc": "A4D0",
+        "address": "F000",
+        "data": "00DD",
+        "mask": "00FF",
+        "port1": "18",
+        "port2": "C2"
+      }
+    ],
+    "gate_at_recording_start": {
+      "time": "33.389224125",
+      "stage": "start",
+      "fetch": "003B",
+      "pc": "6FA6",
+      "address": "F000",
+      "data": "00D5",
+      "mask": "00FF",
+      "port1": "18",
+      "port2": "C2"
+    },
+    "recording_gate": {
+      "adc_model": true,
+      "bus": {
+        "path": "temp\\work\\audio2-physical-20261027\\original-ports2\\recording-bus.tsv",
+        "bytes": 20478586,
+        "sha256": "daca42ee1fdf8e2a5b0ac680587ef02c74c07342cc557c9e2844709c06435266"
+      },
+      "rows": 174061,
+      "dropped": 0,
+      "enable_time": 33.398739625,
+      "stop_time": 34.68399075,
+      "gate_at_enable": {
+        "time": "33.389224125",
+        "stage": "start",
+        "fetch": "003B",
+        "pc": "6FA6",
+        "physical": "103000",
+        "data": "00D5",
+        "mask": "00FF"
+      },
+      "gate_writes_while_enabled": 0,
+      "first_later_bit3_set": {
+        "time": "35.720744250",
+        "stage": "stop",
+        "fetch": "0000",
+        "pc": "C909",
+        "physical": "103000",
+        "data": "00DD",
+        "mask": "00FF"
+      },
+      "bit3_low_entire_recording": true,
+      "bit2_at_enable": 1
+    },
+    "schematic": {
+      "source": {
+        "path": "D:\\S-760\\Manuals\\ROLAND_S-760_SERVICE_NOTES.pdf",
+        "bytes": 8093156,
+        "sha256": "9657ce49efe297d04ffe0ab57ae47aab19cde3f72c7e38162c1208081b66a4a5"
+      },
+      "printed_page": 18,
+      "signals": {
+        "P1.4": "ANALOG MUTE through reset/logic to MUTE",
+        "P1.5": "VCO_SELECT",
+        "P1.6/7": "FOUT0/FOUT1",
+        "P2.0": "A/D_CAL through reset/logic to A/D_PWD",
+        "P2.6": "PLL_PLUS",
+        "IC20 PA2": "D/A_INT",
+        "IC20 PA3": "RAS_CNT"
+      }
+    }
+  },
+  "reducer": {
+    "path": "D:\\S-760\\docs\\firmware\\os\\observers\\audit-audio2-return.py",
+    "bytes": 10710,
+    "sha256": "8ab65fed0c2751c9249ba43c1ecfa0e536cb850e24e528f7dcf64bbd69c814f9"
+  },
+  "limits": [
+    "Gate timing is observed original firmware behavior in native runs, not proof of hardware causality.",
+    "Schematic signal names and observed firmware levels do not prove which omission caused physical failure.",
+    "87 is the driver position report, not 87 independently verified captured frames.",
+    "No physical playback or analog cable diagnosis follows from unchanged prefill.",
+    "K: returned image and frozen AUD2 package were not modified."
+  ]
+}

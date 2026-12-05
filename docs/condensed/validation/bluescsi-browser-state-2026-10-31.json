@@ -1,0 +1,35 @@
+{
+  "task": "26.1.1",
+  "date": "2026-10-31",
+  "feature": "Caller-owned collection browser state",
+  "hashes": {
+    "compiler/bsp/media.c": "f94e0fb8910c17aabed0e4f50012cf3ab107021a10be0b731c492e6584722e43",
+    "compiler/sysroot/include/s760/media.h": "27c6a970847b225fc7d023269539cdf0231ae0035504603b3c8479e59b0a774a",
+    "compiler/sysroot/manifest.json": "e8da8a47afdeb686d33508b47c40ebd2a49b24f6de3ab8df4ef8f423c2e44976",
+    "tests/toolchain/test_collection_native.py": "54942f4ddf0251c472e3078b8314a65b166741237dc704bd9ee93be62098861b",
+    "tests/toolchain/test_collection_entry.py": "48b73e0c330255f4d31d5e9f9f742ab11d0242a540b9fa24ae9f5daf1c71a08e"
+  },
+  "validation": {
+    "initial_suite": "12 passed, new lifecycle test failed to link because test global entry collided with startup symbol",
+    "correction": "Renamed test global browser_item; production unchanged",
+    "lifecycle_retry": "1 passed in 31.38s",
+    "commands": [
+      "python -m pytest tests/toolchain/test_collection_native.py tests/toolchain/test_collection_probe.py tests/toolchain/test_collection_entry.py tests/toolchain/test_collection_mount.py -q --basetemp=temp/work/collections-browser-state --tb=short",
+      "python -m pytest tests/toolchain/test_collection_native.py::test_native_browser_lifecycle -q --basetemp=temp/work/collections-browser-lifecycle-fixed --tb=short"
+    ]
+  },
+  "observed": [
+    "List two entries and decode A.img",
+    "Select and read expected 0x5a payload",
+    "Malformed image selection returns IO; cached entry and block access reject",
+    "Refresh and explicit reselection recover",
+    "Reset rejects cached entries, selection and block access; close remains invalid",
+    "All fixture files unchanged"
+  ],
+  "limits": [
+    "Browser data/state API only; no visible CRT/LCD browser UI",
+    "Not a Roland filesystem catalog",
+    "Physical collection acceptance pending",
+    "External directory changes require explicit refresh"
+  ]
+}

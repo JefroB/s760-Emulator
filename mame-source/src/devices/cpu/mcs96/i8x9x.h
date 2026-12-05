@@ -80,6 +80,7 @@ protected:
 	virtual void do_exec_full() override;
 	virtual void do_exec_partial() override;
 	virtual void internal_update(u64 current_time) override;
+	virtual void powerdown_enter() override;
 
 	void internal_regs(address_map &map) ATTR_COLD;
 	void ad_command_w(u8 data);

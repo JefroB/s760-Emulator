@@ -1,0 +1,98 @@
+{
+  "date": "2026-10-25",
+  "evidence_layer": "Physical S-760 LCD photographs plus returned Gotek disk bytes",
+  "configuration": {
+    "board": "User physical S-760",
+    "boot_rom": "User-reported GB-6-selectable patched IC15; installed chip bytes not independently extracted",
+    "media": "User Gotek/floppy setup"
+  },
+  "original_image_sha256": "18b2c9f7e5df99d3df90e5de407ef5df64ac2b8ade7455e1c9f5c071ae14af3c",
+  "returned_image_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+  "returned_image_source": "K:/S760SAVE-tested.IMG",
+  "capture_identities": [
+    {
+      "filename": "IMG_0722.jpeg",
+      "sha256": "085756a1d2f72e5991737cd1215829cb5c2db428eb08dc5247b1235eb57f8875",
+      "observation": "saved and read back / neighbors unchanged"
+    },
+    {
+      "filename": "IMG_0723.jpeg",
+      "sha256": "f983977d30784df6f9446daf870bcaa1ad6a44f895adc19aa16505aa8ea0da5c",
+      "observation": "post-power-cycle journal validated / prior runs0001"
+    }
+  ],
+  "screen_transcription": {
+    "save_heading": "SAVED AND READ BACK",
+    "saved_run": "0001",
+    "neighbor_result": "NEIGHBOR SECTORS UNCHANGED",
+    "reboot_heading": "JOURNAL VALIDATED",
+    "prior_runs": "0001"
+  },
+  "pc_verification": {
+    "scope": "PC extraction and exact preservation; physical power-cycle evidence supplied separately",
+    "changed_sectors": [
+      2053,
+      2054
+    ],
+    "all_other_sectors_byte_identical": true,
+    "journal": {
+      "format_version": 1,
+      "image_sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496",
+      "build_id": "e120b158ca9e6a12df355ea0732ae4b5",
+      "program_sha256": "cbcac743e587a05e8d6fb2c7637d5720244e77c5c963c8c5df9a9d0bf697005a",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 250,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2054,
+          "sequence": 2,
+          "run": 1,
+          "test": 250,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 0,
+          "payload_hex": "533736302050455253495354454e434520434845434b205631"
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 250,
+          "attempt": 1,
+          "status": "pass"
+        }
+      ],
+      "free_sectors": 793,
+      "appendable": true
+    }
+  },
+  "native_reference": {
+    "identical_complete_export": true,
+    "sha256": "9c551bc95609d8cc7131f752958a0b8afa11a167528ec9de6fd58f8cea1ce496"
+  },
+  "acceptance": {
+    "tasks": [
+      "25.2.2",
+      "25.2.3"
+    ],
+    "result": "PASS",
+    "scope": "One confirmed two-sector journal write/readback, power-cycle recovery, PC extraction and all other sectors preserved"
+  },
+  "limits": [
+    "One physical machine/ROM/Gotek configuration and one saved run.",
+    "No independent electrical timing capture or installed ROM dump.",
+    "Original integrated GB-6/MIDI diagnostic and remaining full subsystem hardware matrix are not qualified by this focused disk."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "scope": "reject bounded hypotheses; not an execution model",
+  "single_latch": {
+    "candidate_delays": [],
+    "stereo_consistent_delays": [
+      1,
+      97
+    ],
+    "maximum_distinct_samples_when_stereo_consistent": 22
+  },
+  "two_tap_candidates": [],
+  "two_tap_search_cases": 4608,
+  "tests": "32 passed; no skips",
+  "service_notes_sha256": "9657ce49efe297d04ffe0ab57ae47aab19cde3f72c7e38162c1208081b66a4a5",
+  "service_notes_page": 19,
+  "schematic_observation": "IC29 WO to IC30 WB is a parallel bus; not the separate SDI/SDO serial interfaces",
+  "unresolved": [
+    "input sampling/holding control",
+    "arithmetic source selection",
+    "pipeline alignment",
+    "rounding and saturation"
+  ]
+}

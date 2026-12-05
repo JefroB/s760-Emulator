@@ -40,7 +40,7 @@ def test_scsi_bundle_reproduces_hardware_candidate_from_another_directory(tmp_pa
     result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
     manifest = json.loads((output / "manifest.json").read_text())
-    assert manifest["os_sha256"] == "606e277e5f11a4ca1b59dadaf4e9a8395e6c8eed1e3674b4efa78bf3bf1767e4"
+    assert manifest["os_sha256"] == "f21ddc2c0e2de16d445b699eb3cc946953ae45e7c56c687b3ce67415f9c41b36"
     assert manifest["boot_sha256"] == "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb"
     for role in ("os", "boot"):
         data = (output / manifest[f"{role}_file"]).read_bytes()

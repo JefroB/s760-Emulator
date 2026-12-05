@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-25",
+  "scope": "Original-ROM/OS static initialization and bounded native write capture; effect on silicon unqualified",
+  "input_sha256": {
+    "ROM": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "OS": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd"
+  },
+  "anchors": [
+    {
+      "input": "ROM",
+      "file_offset": 15510,
+      "bytes": 35,
+      "logical_start": 15510,
+      "fetch_selector": 1936,
+      "sha256": "93fb04ca50b2a6e642ea2e02d54721f2b144f0d41a913718a3de78baad52fac0"
+    },
+    {
+      "input": "OS",
+      "file_offset": 54608,
+      "bytes": 236,
+      "logical_start": 20816,
+      "fetch_selector": 31,
+      "sha256": "78a1ffb6d0c8e9e36e5c9cc077726f935b9870ea436adda7006ec7f65055eeab"
+    }
+  ],
+  "native": {
+    "exit_code": 0,
+    "raw_capture_sha256": "08b649693e2ee45a829d1b0f27a7fca7cc7833dcaa03b0b9106badf745aa84c1",
+    "captured_rows": 20000,
+    "capture_cap": 20000,
+    "wave_init_start_time": 7.88507025,
+    "init_write_count": 680,
+    "ordered_writes_match_derived_contract": true,
+    "ROM_first_mode": 100,
+    "OS_mode_sequence": [
+      96,
+      100
+    ],
+    "slot_iterations": 32,
+    "slot_count_is_not_voice_polyphony": true,
+    "executable_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "boot_rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+    "original_rom_init_span_unchanged_in_patched_rom": true,
+    "capture_script_sha256": "a604e26f8bdfdfded78cc3ae993c9180edaa3b184523af828920d28e00b6bc63"
+  },
+  "limits": [
+    "No original-OS native boot/display success is inferred from process exit or capture.",
+    "No physical meaning of individual mode bits is inferred solely from writes.",
+    "Adjacent routines are not assumed; reviewed001F:52B6 and523C target TVF/MEQ apertures separately.",
+    "Raw firmware listings and capture kept private."
+  ]
+}

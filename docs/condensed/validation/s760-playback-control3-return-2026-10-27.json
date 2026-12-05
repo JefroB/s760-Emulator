@@ -1,0 +1,182 @@
+{
+  "records": [
+    {
+      "lba": 2053,
+      "sequence": 1,
+      "run": 1,
+      "test": 190,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2054,
+      "sequence": 2,
+      "run": 1,
+      "test": 190,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 2,
+      "payload": [
+        1,
+        0,
+        0,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2055,
+      "sequence": 3,
+      "run": 1,
+      "test": 191,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2056,
+      "sequence": 4,
+      "run": 1,
+      "test": 191,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 2,
+      "payload": [
+        1,
+        0,
+        1,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2057,
+      "sequence": 5,
+      "run": 1,
+      "test": 192,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2058,
+      "sequence": 6,
+      "run": 1,
+      "test": 192,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2059,
+      "sequence": 7,
+      "run": 1,
+      "test": 193,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2060,
+      "sequence": 8,
+      "run": 1,
+      "test": 193,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2061,
+      "sequence": 9,
+      "run": 1,
+      "test": 194,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2062,
+      "sequence": 10,
+      "run": 1,
+      "test": 194,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062
+  ],
+  "nonjournal_unchanged": true,
+  "build_id": "d1b192989314f0690fb40c1d70555034",
+  "fresh_sha256": "b0feaade63ba9a34032776a067f24411cb8bc7ac273206e4ea10326c6ed3bc1f",
+  "returned_sha256": "f34c896e5146776f45d0674a7e1f92c30cece95ab304359cd813f2b3cfd3b554",
+  "date": "2026-10-27",
+  "scope": "Clean SDK left/right silent; reference left/right heard",
+  "sdk_before_reference": true,
+  "sdk_physical_pass": false,
+  "reference_operator_pass": true,
+  "guest_scratch_restored": true,
+  "restoration_independently_measured_on_hardware": false,
+  "frozen_files_verified": 16387,
+  "negative_controls_rejected": [
+    "crc",
+    "operator",
+    "build",
+    "sequence",
+    "reference",
+    "program",
+    "restore"
+  ],
+  "physical_capture_qualified": false,
+  "remaining_global_or_mixer_dependency": true,
+  "individual_remaining_cause_isolated": false
+}

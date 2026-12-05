@@ -1,0 +1,83 @@
+{
+  "date": "2026-10-28",
+  "image": "S760FIN1.IMG",
+  "image_sha256": "2865d2ca1ff14f7e13569a0f6f5b76a4fa06479fb9fe02274db7b3f43df0f6c4",
+  "build_id": "7a7eb6104f66e4b4a5c56ae9612eaa94",
+  "package": "compiler/dist/s760-final-20261028",
+  "frozen_files_verified": 2215,
+  "native_executable_sha256": "47d5bea8afe73772d827bc6e5b172d529163af892bc83c19df00dd2c3f0abc77",
+  "roms": [
+    {
+      "profile": "stock",
+      "sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+    },
+    {
+      "profile": "GB6 patched",
+      "sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb"
+    }
+  ],
+  "checks": {
+    "final_pytest_passed": 18,
+    "extra_pytest_passed": 2,
+    "retained_pytest_passed": 29,
+    "recording_journal_pytest_passed": 14,
+    "failures": 0,
+    "skips": 0
+  },
+  "normal": {
+    "records": 102,
+    "logical_runs": 5,
+    "suite_failures": [
+      0
+    ],
+    "suite_skips": [
+      0
+    ],
+    "floppy": {
+      "reads": 385,
+      "writes": 198
+    },
+    "extra": {
+      "patterns": 4,
+      "words_per_pattern": 16000,
+      "overlay_execution_entries": 4,
+      "playback_sample_errors": [
+        4.348521542851813e-10,
+        4.348521542851813e-10
+      ]
+    }
+  },
+  "independent_disassembly": {
+    "sections": 442,
+    "instructions": 65483
+  },
+  "delivery": {
+    "source": "D:\\S-760\\compiler\\dist\\s760-final-20261028\\build\\S760FIN1.IMG",
+    "target": "K:\\S760FIN1.IMG",
+    "sha256": "2865d2ca1ff14f7e13569a0f6f5b76a4fa06479fb9fe02274db7b3f43df0f6c4",
+    "prior_images_preserved": {
+      "K:\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+      "K:\\blank_01.IMG": "50c75d9376b6936a49e80e2bdf3307c7e28dcaf8fd89865c5ef398d385bda825",
+      "K:\\S760224.GB6-SELECTABLE-v9.IMG": "0a15c81ad6747803160815393f2c2c207f15861bd5671d349ebde4aa3929af15",
+      "K:\\S760AUD5.IMG": "904dfa3eff5ff5c34dd5c8ba48bd0147b6fbaaa27ebd2484578d35ac25f608b4",
+      "K:\\S760PLAY.IMG": "82f9886af8536e31dbc3d38b6ef26ae19f22663484a9dda20696cdcb5eb2b5aa",
+      "K:\\S760PLY2.IMG": "79584729c49ccdeef6546f7ce129bec4e014e74ab6785b59ea72f31e0065cf40",
+      "K:\\S760PLY3.IMG": "f34c896e5146776f45d0674a7e1f92c30cece95ab304359cd813f2b3cfd3b554",
+      "K:\\S760FULL.IMG": "b947152deae4ec3f7dae48017329824637d8887644678660c54ac61113da521b",
+      "K:\\S760SDK1.IMG": "2f910fac849bf80669fced329ea792abd16a6a75c557a82587ef44a43c856da9",
+      "K:\\S760AUD6.IMG": "77890b1a42d0a30d291cb4bb4e2a99221065d3bdc3d07ec34c469f26d1a22897",
+      "K:\\S760IN1.IMG": "d5a47f3d248f874c1a7d4ea8e270feccc8f22f8cff114d4679f6f1f28ae15e41",
+      "K:\\S760IN2.IMG": "afb5214aa70dc2b9aa6430052145ab6f7abf00a206d1064648c3fbff206b957f",
+      "K:\\S760BND1.IMG": "793456a88827e11538010070b1a21abc0e8b2d1daffb2d482451bb118c67296c",
+      "K:\\S760BND2.IMG": "c6c8caf807449e517163728111bf8cfd8e030e36db356d90b7326904fba6cb91",
+      "K:\\S760IN3.IMG": "f143bc5d029db5415f3b08c060405984704ad4852581ea9576018814205e5ef7",
+      "K:\\S760IN4.IMG": "c41401b2b437e9b5498ea8413209a67e6fa048128451028a499daaa0405bbb5f"
+    }
+  },
+  "physical_status": "pending returned final combined image",
+  "limits": [
+    "authored distributable audio profile",
+    "all configurations beyond declared hardware",
+    "DMA/duplex remain unqualified until this return is reviewed"
+  ]
+}

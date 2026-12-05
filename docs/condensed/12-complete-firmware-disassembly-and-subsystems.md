@@ -11,7 +11,7 @@ The Roland S-760 operating system firmware binary (`S760224.IMG`, Ver. 2.24) has
 * **Independent Adversarial Review (ChatGPT):**
   * **Positive Confirmations:** Original image bytes match `S760224.IMG` 100% (163,961 locations compared); all **33,184 direct targets** (`LCALL`, `SCALL`, `LJMP`, `SJMP`, `Jcc`) agree with independent MAME disassemblers; 0 code/data collisions.
   * **Identified Defects:**
-    * **BUG-086 (Decoder Lengths):** Ghidra SLEIGH decodes `SKIP` (`0x00`) as 1 byte (Intel KB specifies 2) and `IDLPD` (`0xF6`) as 2 bytes (Intel KB specifies 1), accounting for 25,837 comparison disagreements. Resolved in `analyze_firmware_routines.py`.
+    * **BUG-086 / BUG-179 (Decoder Lengths):** `SKIP` and keyed `IDLPD` are both two bytes. The historical IDLPD1 interpretation of the KB summary table was incorrect; Intel 1991 Handbook p.3-20 provides the explicit F6/key diagram. SLEIGH and the analyzer are corrected. Frozen batch-L disagreement counts need regeneration before boundary acceptance.
     * **BUG-087 (Boundary Conflicts):** Raw `0xF0` byte scanning proposed 1,360 overlapping boundary conflicts (e.g. candidate starting on the 3rd byte of an `LCALL`).
   * **Candidate Triage:** **5,653 regions** (272,419 candidate bytes) are completely clear of boundary/decoder conflicts; **1,504 regions** are quarantined for boundary pruning.
 

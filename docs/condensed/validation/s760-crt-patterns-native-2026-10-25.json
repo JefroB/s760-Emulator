@@ -1,0 +1,1223 @@
+{
+  "date": "2026-10-25",
+  "scope": "Native CRT baseline plus experimental640x200 transactions; all physical CRT acceptance pending",
+  "image_sha256": "d9aed65342324b64c19a898875a00662cce07e4866bf14266da7dda3bbdb7aec",
+  "image_filename": "S760CRT.IMG",
+  "inputs": {
+    "compiler\\diagnostic\\crt_application.c": "49975faa94c0995820f74f1ed626c09236c4ace28af3ccb85c34672fbb5a3b1f",
+    "compiler\\diagnostic\\crt.c": "e35f70b613e7eb69c62a1490d17b3d7a193386c5785037228b41214300f724e8",
+    "compiler\\diagnostic\\crt.h": "1344ba8287595bbddaa665ece4d2517d5ada68b9ecb543dd89f2eeef75141f1b",
+    "compiler\\diagnostic\\crt_boot_mode.asm": "7405c9c6e68dbff6089a2727bf8e86e0f997ef788cb7f8b5becfdf0f66983200",
+    "compiler\\diagnostic\\journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "compiler\\diagnostic\\journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "compiler\\diagnostic\\dialog.c": "1cf90bae58166e71431fe139ee31f7872c52ac25c9ba7465912f8f3f3df2cf9d",
+    "compiler\\diagnostic\\dialog.h": "dbb53eb5ee8fc1b48460392d3d13ea3edff15585c727f4c631a076b8f33fc718",
+    "compiler\\diagnostic\\display.c": "bc955d6eb00053eb9e3a6e89235757e026d675937c0e8d6bba9460889e5d3acf",
+    "compiler\\diagnostic\\display.h": "e8bb33ae1e8a373187ef69e14c76e361d2b305ca5de6bc11c41f7652f68f51c2",
+    "compiler\\bsp\\basic.c": "de5c58d1ae8aa0ceea18db10d58f3d8cb9af7be36476a5e6cd0f5888bce081a2",
+    "compiler\\bsp\\media.c": "ecc9c82629a1061db8f051c50b6ff208b9db0c7405d5f6f68e89fe034556ea49",
+    "compiler\\bsp\\io.asm": "12f9e6110897416a1878a81964381c4f6f0ba4890b0e99aef55f14f4899100f9",
+    "runtime.json": "1b6f4fdd62b5739f639845fb854e800c40f89d0382f99e5d8e333a18221de0f9"
+  },
+  "software_tools": {
+    "compiler\\s760_crt_probe.py": "dbbce546415a3818b7c7e054d7b4c136c76a36b3e2c3500c7a1f9368aeb5f311",
+    "compiler\\s760_diagnostic_build.py": "ec21b3b418accd7837aaf7cf3df8c248522c131d37e62d2de761acb9f073feda",
+    "compiler\\diagnostic\\crt_observer.lua": "281a9f497569641cefbaf70b2e77b2da066d9f545b7def2e237b5000594d30b9"
+  },
+  "host_format_tests_passed": 16,
+  "native_positive": {
+    "image_sha256": "d9aed65342324b64c19a898875a00662cce07e4866bf14266da7dda3bbdb7aec",
+    "mutation": null,
+    "try_hires": true,
+    "protocol": {
+      "violations": 0,
+      "status_reads": 230484,
+      "word_writes": 149868,
+      "word_reads": 80000,
+      "inherited_mode": 252,
+      "mode_writes": [
+        126,
+        252
+      ]
+    },
+    "patterns": [
+      {
+        "case": 1,
+        "expected_graphics_match": true
+      },
+      {
+        "case": 2,
+        "expected_graphics_match": true
+      },
+      {
+        "case": 3,
+        "expected_graphics_match": true
+      },
+      {
+        "case": 4,
+        "expected_graphics_match": true
+      }
+    ],
+    "extraction": {
+      "format_version": 1,
+      "image_sha256": "0e935669cb4a80a78e04477f2443961e7b1927ac740ad46b7595799c6850c02d",
+      "build_id": "fd495e8109a79fa1b4aafd92cc7fe824",
+      "program_sha256": "791c27c0192af9f942d87c67c324c9fe5d2c3df19e6d0294660f31ddea76a485",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 90,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2054,
+          "sequence": 2,
+          "run": 1,
+          "test": 90,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "010000000400000000000000"
+        },
+        {
+          "sector": 2055,
+          "sequence": 3,
+          "run": 1,
+          "test": 91,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2056,
+          "sequence": 4,
+          "run": 1,
+          "test": 91,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "020000000400000000000000"
+        },
+        {
+          "sector": 2057,
+          "sequence": 5,
+          "run": 1,
+          "test": 92,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2058,
+          "sequence": 6,
+          "run": 1,
+          "test": 92,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "030000000400000000000000"
+        },
+        {
+          "sector": 2059,
+          "sequence": 7,
+          "run": 1,
+          "test": 93,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2060,
+          "sequence": 8,
+          "run": 1,
+          "test": 93,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "040000000400000000000000"
+        },
+        {
+          "sector": 2061,
+          "sequence": 9,
+          "run": 1,
+          "test": 94,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2062,
+          "sequence": 10,
+          "run": 1,
+          "test": 94,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 0,
+          "operator": 1,
+          "payload_hex": "01000000fc007e00"
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 90,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 91,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 92,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 93,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 94,
+          "attempt": 1,
+          "status": "pass"
+        }
+      ],
+      "free_sectors": 785,
+      "appendable": true
+    },
+    "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+  },
+  "native_stock": {
+    "image_sha256": "d9aed65342324b64c19a898875a00662cce07e4866bf14266da7dda3bbdb7aec",
+    "mutation": null,
+    "try_hires": true,
+    "protocol": {
+      "violations": 0,
+      "status_reads": 230484,
+      "word_writes": 149868,
+      "word_reads": 80000,
+      "inherited_mode": 252,
+      "mode_writes": [
+        126,
+        252
+      ]
+    },
+    "patterns": [
+      {
+        "case": 1,
+        "expected_graphics_match": true
+      },
+      {
+        "case": 2,
+        "expected_graphics_match": true
+      },
+      {
+        "case": 3,
+        "expected_graphics_match": true
+      },
+      {
+        "case": 4,
+        "expected_graphics_match": true
+      }
+    ],
+    "extraction": {
+      "format_version": 1,
+      "image_sha256": "0e935669cb4a80a78e04477f2443961e7b1927ac740ad46b7595799c6850c02d",
+      "build_id": "fd495e8109a79fa1b4aafd92cc7fe824",
+      "program_sha256": "791c27c0192af9f942d87c67c324c9fe5d2c3df19e6d0294660f31ddea76a485",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 90,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2054,
+          "sequence": 2,
+          "run": 1,
+          "test": 90,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "010000000400000000000000"
+        },
+        {
+          "sector": 2055,
+          "sequence": 3,
+          "run": 1,
+          "test": 91,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2056,
+          "sequence": 4,
+          "run": 1,
+          "test": 91,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "020000000400000000000000"
+        },
+        {
+          "sector": 2057,
+          "sequence": 5,
+          "run": 1,
+          "test": 92,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2058,
+          "sequence": 6,
+          "run": 1,
+          "test": 92,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "030000000400000000000000"
+        },
+        {
+          "sector": 2059,
+          "sequence": 7,
+          "run": 1,
+          "test": 93,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2060,
+          "sequence": 8,
+          "run": 1,
+          "test": 93,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "040000000400000000000000"
+        },
+        {
+          "sector": 2061,
+          "sequence": 9,
+          "run": 1,
+          "test": 94,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2062,
+          "sequence": 10,
+          "run": 1,
+          "test": 94,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 0,
+          "operator": 1,
+          "payload_hex": "01000000fc007e00"
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 90,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 91,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 92,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 93,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 94,
+          "attempt": 1,
+          "status": "pass"
+        }
+      ],
+      "free_sectors": 785,
+      "appendable": true
+    },
+    "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+  },
+  "native_skip": {
+    "image_sha256": "d9aed65342324b64c19a898875a00662cce07e4866bf14266da7dda3bbdb7aec",
+    "mutation": null,
+    "try_hires": false,
+    "protocol": {
+      "violations": 0,
+      "status_reads": 158819,
+      "word_writes": 94327,
+      "word_reads": 64000,
+      "inherited_mode": 252,
+      "mode_writes": []
+    },
+    "patterns": [
+      {
+        "case": 1,
+        "expected_graphics_match": true
+      },
+      {
+        "case": 2,
+        "expected_graphics_match": true
+      },
+      {
+        "case": 3,
+        "expected_graphics_match": true
+      },
+      {
+        "case": 4,
+        "expected_graphics_match": true
+      }
+    ],
+    "extraction": {
+      "format_version": 1,
+      "image_sha256": "16f703c5f0417a2df0b26ff43d761a306b383c58b58f667f13e3535a63006864",
+      "build_id": "fd495e8109a79fa1b4aafd92cc7fe824",
+      "program_sha256": "791c27c0192af9f942d87c67c324c9fe5d2c3df19e6d0294660f31ddea76a485",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 90,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2054,
+          "sequence": 2,
+          "run": 1,
+          "test": 90,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "010000000400000000000000"
+        },
+        {
+          "sector": 2055,
+          "sequence": 3,
+          "run": 1,
+          "test": 91,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2056,
+          "sequence": 4,
+          "run": 1,
+          "test": 91,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "020000000400000000000000"
+        },
+        {
+          "sector": 2057,
+          "sequence": 5,
+          "run": 1,
+          "test": 92,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2058,
+          "sequence": 6,
+          "run": 1,
+          "test": 92,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "030000000400000000000000"
+        },
+        {
+          "sector": 2059,
+          "sequence": 7,
+          "run": 1,
+          "test": 93,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2060,
+          "sequence": 8,
+          "run": 1,
+          "test": 93,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "040000000400000000000000"
+        },
+        {
+          "sector": 2061,
+          "sequence": 9,
+          "run": 1,
+          "test": 94,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2062,
+          "sequence": 10,
+          "run": 1,
+          "test": 94,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 0,
+          "operator": 3,
+          "payload_hex": "0000000000000000"
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 90,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 91,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 92,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 93,
+          "attempt": 1,
+          "status": "pass"
+        },
+        {
+          "run": 1,
+          "test": 94,
+          "attempt": 1,
+          "status": "not-tested"
+        }
+      ],
+      "free_sectors": 785,
+      "appendable": true
+    },
+    "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+  },
+  "native_negative_controls": [
+    {
+      "image_sha256": "049ecafecbb7b162e76aeeefa33010a2b8ab1bdd382c51bbaca946739b77b05e",
+      "mutation": "unpaced",
+      "try_hires": true,
+      "protocol": {
+        "violations": 230483,
+        "status_reads": 0,
+        "word_writes": 149868,
+        "word_reads": 80000,
+        "inherited_mode": 252,
+        "mode_writes": [
+          126,
+          252
+        ]
+      },
+      "patterns": [
+        {
+          "case": 1,
+          "expected_graphics_match": true
+        },
+        {
+          "case": 2,
+          "expected_graphics_match": true
+        },
+        {
+          "case": 3,
+          "expected_graphics_match": true
+        },
+        {
+          "case": 4,
+          "expected_graphics_match": true
+        }
+      ],
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "7bae5e5e2f0d08f873d4a7a58e62cd9a13fc40dd10f08346db0e93601b6c3237",
+        "build_id": "cf3ee15e789e18a2ee2a2f7a10cce380",
+        "program_sha256": "616d617cf2253b493031f3b9d9a970b216d39d5180255073c7f915db99fa7c88",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 90,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 90,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "010000000400000000000000"
+          },
+          {
+            "sector": 2055,
+            "sequence": 3,
+            "run": 1,
+            "test": 91,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2056,
+            "sequence": 4,
+            "run": 1,
+            "test": 91,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "020000000400000000000000"
+          },
+          {
+            "sector": 2057,
+            "sequence": 5,
+            "run": 1,
+            "test": 92,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2058,
+            "sequence": 6,
+            "run": 1,
+            "test": 92,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "030000000400000000000000"
+          },
+          {
+            "sector": 2059,
+            "sequence": 7,
+            "run": 1,
+            "test": 93,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2060,
+            "sequence": 8,
+            "run": 1,
+            "test": 93,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "040000000400000000000000"
+          },
+          {
+            "sector": 2061,
+            "sequence": 9,
+            "run": 1,
+            "test": 94,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2062,
+            "sequence": 10,
+            "run": 1,
+            "test": 94,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 0,
+            "operator": 1,
+            "payload_hex": "01000000fc007e00"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 90,
+            "attempt": 1,
+            "status": "pass"
+          },
+          {
+            "run": 1,
+            "test": 91,
+            "attempt": 1,
+            "status": "pass"
+          },
+          {
+            "run": 1,
+            "test": 92,
+            "attempt": 1,
+            "status": "pass"
+          },
+          {
+            "run": 1,
+            "test": 93,
+            "attempt": 1,
+            "status": "pass"
+          },
+          {
+            "run": 1,
+            "test": 94,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 785,
+        "appendable": true
+      },
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    },
+    {
+      "image_sha256": "cc3c3bad5f88636f986af0220126e972f5b9e7b5b443588375b86b8743cd70e1",
+      "mutation": "color",
+      "try_hires": true,
+      "protocol": {
+        "violations": 0,
+        "status_reads": 211026,
+        "word_writes": 143328,
+        "word_reads": 67201,
+        "inherited_mode": 252,
+        "mode_writes": [
+          126,
+          252
+        ]
+      },
+      "patterns": [
+        {
+          "case": 1,
+          "expected_graphics_match": true
+        },
+        {
+          "case": 2,
+          "expected_graphics_match": false
+        },
+        {
+          "case": 3,
+          "expected_graphics_match": true
+        },
+        {
+          "case": 4,
+          "expected_graphics_match": true
+        }
+      ],
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "490b374adcab9c5d2447e2772f3ec6c8864b80d258e861ed5ce4b32626d2d5c3",
+        "build_id": "77c12c8bc2fda4e0aabaca6c226786b4",
+        "program_sha256": "06b92a188fdd0ff5b76a2de5c0a3103208a46945feb17faccfe27bb89bfc8d34",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 90,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 90,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "010000000400000000000000"
+          },
+          {
+            "sector": 2055,
+            "sequence": 3,
+            "run": 1,
+            "test": 91,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2056,
+            "sequence": 4,
+            "run": 1,
+            "test": 91,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 1,
+            "payload_hex": "02000a0003008018ffff00ff"
+          },
+          {
+            "sector": 2057,
+            "sequence": 5,
+            "run": 1,
+            "test": 92,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2058,
+            "sequence": 6,
+            "run": 1,
+            "test": 92,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "030000000400000000000000"
+          },
+          {
+            "sector": 2059,
+            "sequence": 7,
+            "run": 1,
+            "test": 93,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2060,
+            "sequence": 8,
+            "run": 1,
+            "test": 93,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "040000000400000000000000"
+          },
+          {
+            "sector": 2061,
+            "sequence": 9,
+            "run": 1,
+            "test": 94,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2062,
+            "sequence": 10,
+            "run": 1,
+            "test": 94,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 0,
+            "operator": 1,
+            "payload_hex": "01000000fc007e00"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 90,
+            "attempt": 1,
+            "status": "pass"
+          },
+          {
+            "run": 1,
+            "test": 91,
+            "attempt": 1,
+            "status": "fail"
+          },
+          {
+            "run": 1,
+            "test": 92,
+            "attempt": 1,
+            "status": "pass"
+          },
+          {
+            "run": 1,
+            "test": 93,
+            "attempt": 1,
+            "status": "pass"
+          },
+          {
+            "run": 1,
+            "test": 94,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 785,
+        "appendable": true
+      },
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    },
+    {
+      "image_sha256": "a64e32f612360f237684dd86b6bca4cfd66f15431413715746b2bc4e92caa410",
+      "mutation": "busy",
+      "try_hires": true,
+      "protocol": {
+        "violations": 0,
+        "status_reads": 1020,
+        "word_writes": 0,
+        "word_reads": 0,
+        "inherited_mode": 252,
+        "mode_writes": [
+          252
+        ]
+      },
+      "patterns": [
+        {
+          "case": 1,
+          "expected_graphics_match": false
+        },
+        {
+          "case": 2,
+          "expected_graphics_match": false
+        },
+        {
+          "case": 3,
+          "expected_graphics_match": false
+        },
+        {
+          "case": 4,
+          "expected_graphics_match": false
+        }
+      ],
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "8c931288a42be6e525682fedfd5192a9a1c34c5e605beb1f6d9d08ed7fd8cf2b",
+        "build_id": "4fd0e9dc94471b83f88dd7e927c67be8",
+        "program_sha256": "3643bad1b3b0291c2a12d3e3f7d60e9a07e153ed17a0c2b78c3a7e830a0a6d56",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 90,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 90,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 1,
+            "payload_hex": "010007000100000000000000"
+          },
+          {
+            "sector": 2055,
+            "sequence": 3,
+            "run": 1,
+            "test": 91,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2056,
+            "sequence": 4,
+            "run": 1,
+            "test": 91,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 1,
+            "payload_hex": "020007000100000000000000"
+          },
+          {
+            "sector": 2057,
+            "sequence": 5,
+            "run": 1,
+            "test": 92,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2058,
+            "sequence": 6,
+            "run": 1,
+            "test": 92,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 1,
+            "payload_hex": "030007000100000000000000"
+          },
+          {
+            "sector": 2059,
+            "sequence": 7,
+            "run": 1,
+            "test": 93,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2060,
+            "sequence": 8,
+            "run": 1,
+            "test": 93,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 1,
+            "payload_hex": "040007000100000000000000"
+          },
+          {
+            "sector": 2061,
+            "sequence": 9,
+            "run": 1,
+            "test": 94,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2062,
+            "sequence": 10,
+            "run": 1,
+            "test": 94,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 2,
+            "operator": 1,
+            "payload_hex": "01000700fc007e00"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 90,
+            "attempt": 1,
+            "status": "fail"
+          },
+          {
+            "run": 1,
+            "test": 91,
+            "attempt": 1,
+            "status": "fail"
+          },
+          {
+            "run": 1,
+            "test": 92,
+            "attempt": 1,
+            "status": "fail"
+          },
+          {
+            "run": 1,
+            "test": 93,
+            "attempt": 1,
+            "status": "fail"
+          },
+          {
+            "run": 1,
+            "test": 94,
+            "attempt": 1,
+            "status": "fail"
+          }
+        ],
+        "free_sectors": 785,
+        "appendable": true
+      },
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    }
+  ],
+  "independent_final_decode": {
+    "instructions": 21393,
+    "sections": 167,
+    "authored_CRT_direct_targets_checked": 896,
+    "scope": "Linear instruction-encoding coverage plus authored CRT direct targets; not a reachable-instruction count. Runtime alignment/function-entry aliases require separate decoding roots."
+  },
+  "rom_protocol": {
+    "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "anchors": [
+      {
+        "start": "36F5",
+        "end_exclusive": "371C",
+        "purpose": "ROM text0800/font0000/graphics0c00 and readiness before write command",
+        "span_sha256": "d9399f5d569c67178750d8f9597d09b513e0d40536065d40b074e3c3f4ac2497"
+      },
+      {
+        "start": "372E",
+        "end_exclusive": "3755",
+        "purpose": "Ready bit1 and advancing pointer during font upload",
+        "span_sha256": "ae816f4cc0989e7fb64d36b72e32cd3ce991362236dee391341a1122c06d624c"
+      },
+      {
+        "start": "3784",
+        "end_exclusive": "37D3",
+        "purpose": "Paired graphics words with second high byteff; end4a80",
+        "span_sha256": "4066fe11db8092ed9a624475a5a2f0fc5b719db5941873709d1a44d14eebd0b4"
+      },
+      {
+        "start": "3824",
+        "end_exclusive": "384B",
+        "purpose": "Ready, command08, address high/low, data high/low",
+        "span_sha256": "272590d57cc4a92dc1e20d63ae411201c783f811661616dc20437d9f6f72b9c9"
+      },
+      {
+        "start": "37EA",
+        "end_exclusive": "380B",
+        "purpose": "ROM final F8/FC display control selection from work RAM4d2b/4cb5",
+        "span_sha256": "0cf24d557f31f857f15d6363e5f31ec257734cb9f2cd1d8d9a235c25a3766b11"
+      }
+    ]
+  },
+  "primary_datasheet": {
+    "title": "Ricoh1988 Electronic Devices Data Book",
+    "url": "https://archive.decromancer.ca/bitsavers.org/components/ricoh/1988_Ricoh_Electronic_Devices_Data_Book.pdf",
+    "sha256": "072c6b42eb47843989cef75b6e3211d5c485c6545574447293e520c9374f54d6",
+    "pages": "6-43..6-47; PDF290..294"
+  },
+  "reported_video_path": "S-video through converter to HDMI",
+  "limits": [
+    "No physical CRT result for this candidate yet; BUG-264 remains open.",
+    "MODE01/AH10 encodings inferred from vendor mode/width ordering and normal MODE11/AH00; exact S-760 output needs physical evidence.",
+    "Native renderer does not model this640-dot mode or light/dark plane; BUG-269 remains open.",
+    "Experimental mode has no automatic visual/resolution Pass. Host-simulated operator Pass is native UI evidence only.",
+    "Native inherited-mode check exercisedFC, experiment7E, restoreFC; F8 branch is statically matched to original ROM but not exercised by these fresh configurations.",
+    "S-video-to-HDMI path may affect perceived detail; photographs and converter identity constrain the result.",
+    "All other compiler/peripheral hardware gates remain pending."
+  ]
+}

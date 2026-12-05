@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-25",
+  "evidence_layer": "Returned physical S-760 diagnostic disk; user reported LCD dialog interaction",
+  "source": "K:/S760DIAG.IMG",
+  "original_sha256": "a118462380977de5c136de2c51069193b80c96873552435f56f0db266f0a5f23",
+  "returned_sha256": "1eef916eff6968ac66e0aa3f2dc50e670cfb9f6b4c2006040f5344dd6c40b769",
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058
+  ],
+  "all_other_sectors_byte_identical": true,
+  "extraction": {
+    "format_version": 1,
+    "image_sha256": "1eef916eff6968ac66e0aa3f2dc50e670cfb9f6b4c2006040f5344dd6c40b769",
+    "build_id": "f71499993bbed8a3d6ae2a68359d8d7d",
+    "program_sha256": "334aa579aedc53f6b337339a744f71cbf356a29fd661ca097528d1d9a1badf9f",
+    "valid": true,
+    "records": [
+      {
+        "sector": 2053,
+        "sequence": 1,
+        "run": 1,
+        "test": 1,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2054,
+        "sequence": 2,
+        "run": 1,
+        "test": 1,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 1,
+        "operator": 3,
+        "payload_hex": "101010100102"
+      },
+      {
+        "sector": 2055,
+        "sequence": 3,
+        "run": 1,
+        "test": 2,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2056,
+        "sequence": 4,
+        "run": 1,
+        "test": 2,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 0,
+        "operator": 3,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2057,
+        "sequence": 5,
+        "run": 1,
+        "test": 3,
+        "attempt": 1,
+        "phase": 1,
+        "automatic": 0,
+        "operator": 0,
+        "payload_hex": ""
+      },
+      {
+        "sector": 2058,
+        "sequence": 6,
+        "run": 1,
+        "test": 3,
+        "attempt": 1,
+        "phase": 2,
+        "automatic": 3,
+        "operator": 3,
+        "payload_hex": ""
+      }
+    ],
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 1,
+        "attempt": 1,
+        "status": "not-tested"
+      },
+      {
+        "run": 1,
+        "test": 2,
+        "attempt": 1,
+        "status": "not-tested"
+      },
+      {
+        "run": 1,
+        "test": 3,
+        "attempt": 1,
+        "status": "not-tested"
+      }
+    ],
+    "free_sectors": 789,
+    "appendable": true
+  },
+  "interpretation": {
+    "GB6": "Automatic pass: four direction accumulations16 and button masks1/2; operator answer Not tested, so combined result remains Not tested.",
+    "LCD": "Operator Not tested; no automatic pixel claim.",
+    "MIDI": "Operator Not tested; automatic loopback skipped; no MIDI pass or failure measured.",
+    "transport": "Integrated journal scan/start/completion/readback/extraction now succeeds; original BUG-265 resolved."
+  },
+  "limits": [
+    "Physical acceptance task25.2.4 remains incomplete: positive operator observations and MIDI loopback still required.",
+    "Operator Not tested must not be reinterpreted as Pass.",
+    "No CRT or broader hardware qualification."
+  ]
+}

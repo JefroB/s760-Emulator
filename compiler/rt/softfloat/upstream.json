@@ -1,0 +1,245 @@
+{
+  "revision": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+  "files": {
+    "int_types.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/int_types.h",
+      "sha256": "b4b768e1b2251df4c0161b4c1f120417500ff4883b7008120104d042eeb2151f",
+      "adapted_sha256": "abe0cf581e52f184a3bdcde0cffd9442bdea499c30d2abc8481026f4f9bf053d"
+    },
+    "fp_lib.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_lib.h",
+      "sha256": "8edc3d7debe27cb64355bbcd1d3d18390da20f7bf1358586ece770714bcfdc5e",
+      "adapted_sha256": "4895863c31121cb6e4d199a1073a7e19bb3194cbfcdabd3a69dda29ce88d44f7"
+    },
+    "fp_mode.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_mode.h",
+      "sha256": "874aa9eee8990ae2a6f48127ddb48c3198a8fa741f634f93053ebac3f89e1e83",
+      "adapted_sha256": "07a3c931cf9776793e437660d654ffed91d6735a319582acb5451325fbf0702c"
+    },
+    "int_lib.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/int_lib.h",
+      "sha256": "b31130f10484636895daa13b91b63d47ea82b45547f29e4dd136b48a67854d30",
+      "adapted_sha256": "00a592498488cbba053167dd5d2a6d680c0aee891ef953585602aa6a9168d1fe"
+    },
+    "int_util.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/int_util.h",
+      "sha256": "63d06198ab720a75c20bfd84be895c2746581b129168bae6201e7384bbb0473b",
+      "adapted_sha256": "7e864b70c9401a24889de5575fe593651394c77f516bd94426dcc4c1c2c072cd"
+    },
+    "assembly.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/assembly.h",
+      "sha256": "6df282fd90712301929b34969287b9e8a73120fcc04a24e88f3dead0974515e5",
+      "adapted_sha256": "ac353164ffd3b58f68a0affe377602f2deb241ada28a89e6c3f48c0eb27f1d10"
+    },
+    "int_endianness.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/int_endianness.h",
+      "sha256": "ec5175561075845b7b16a92ad5ecdfd42a284de2736dd07e4ca7011b75c37709",
+      "adapted_sha256": "fdf3542c8a3d10a2fe59a94f7962778e721ce20987212229a119a45a5d1b4283"
+    },
+    "int_math.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/int_math.h",
+      "sha256": "42d83ee41543909de016379a8251e211a6890cbc7945c433bb30f4ba29d7b10c",
+      "adapted_sha256": "d981cbecc23777e52d25b78e015d4cdbeb1c169dcc801dc807f37e142a0f60c5"
+    },
+    "addsf3.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/addsf3.c",
+      "sha256": "c462bb5e45cf6181b2803633328e2e33c1bd5e4bff7a766f057361ef88ba2c45",
+      "adapted_sha256": "4fc4ef6f75dab53ce88cc822429209f2a63f2f4d60e4adfd7b87321644eec59c"
+    },
+    "adddf3.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/adddf3.c",
+      "sha256": "c948665a4272f7155fd0cd51c3f2bb218bfd0d1dc0ab556565ee1a4eb315eb26",
+      "adapted_sha256": "c93672223b8ee9312050e20cda095d36a7ed74c4a1b2dbd76b9e2ce962eb088d"
+    },
+    "subsf3.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/subsf3.c",
+      "sha256": "5a908db14744b02835c6ccc254772d88ac229951830007cfed0a18d1e1d94db5",
+      "adapted_sha256": "500612ad02ac940c7b62caa9e783ddd855e9d31ad68f99799f831e41f6bd4abd"
+    },
+    "subdf3.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/subdf3.c",
+      "sha256": "201404b61436f1f617221ac20aeee67e41349baaf13ef838f0f5969e3b8b86ab",
+      "adapted_sha256": "c6d90f1e93802ad15d2e9bcdde6adfe712b90e0d9cd09f040e38f91d19b35b08"
+    },
+    "mulsf3.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/mulsf3.c",
+      "sha256": "9d93ec3313c62db3244c09827a4b27949caf94d2bcaf9ea616d8f5521eee799d",
+      "adapted_sha256": "0f80199d1a8c14e0f33fd6ed5eef201711badaf4eafa00faa7738b1cfa2fe877"
+    },
+    "muldf3.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/muldf3.c",
+      "sha256": "e35d748cefd466cb17e4d0fd4ef9d92e0911fea97bb7a59ad138479ba9c0d553",
+      "adapted_sha256": "0a69ca211278de4136b4cc3f2bcebfafee79e711b526a92723434b416544463a"
+    },
+    "divsf3.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/divsf3.c",
+      "sha256": "07fa9c2ac2fa467c8bcd8678ea5dae4ddafade06e6c2429eea9513b775fac2f1",
+      "adapted_sha256": "140ba85a8d0fd11748ba793a28c9a281a5c1bf639c63db9dd4cd32725b01f1eb"
+    },
+    "divdf3.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/divdf3.c",
+      "sha256": "2c8850a107c4ab79d518d1c3246ff936dd28446c82e17c1f347717a36b7a88a8",
+      "adapted_sha256": "2f4372269a64412aa024ffcd63a03e7f4ad31af278510cecb5961dd1e157447c"
+    },
+    "comparesf2.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/comparesf2.c",
+      "sha256": "c24e84f8b8800e994b457dce12089ce14b693c839be5bbe74d53080aaa9597f0",
+      "adapted_sha256": "88b677cb22d56741f090010894d286284d999488fe92d0497ee306d1b3092a15"
+    },
+    "comparedf2.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/comparedf2.c",
+      "sha256": "c2af3f6a5ae89c08e5ee25b3ec03170b7e98d5dc699646c14820e359cd54fde5",
+      "adapted_sha256": "349a4b072e0a68de428c80a449e377e88e1606b7d56777e3e327cdef81019f00"
+    },
+    "extendsfdf2.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/extendsfdf2.c",
+      "sha256": "0da160f7dcf46bf7d54a688a21477db5dfcb7147ad62e74895e00ea9778d78bf",
+      "adapted_sha256": "89a3c998e951709cfbc43937c3f16ba360aa965fc6175c94f78359fa0a2d8735"
+    },
+    "truncdfsf2.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/truncdfsf2.c",
+      "sha256": "2842933c7721ae3e6c9d4f8d131f77f9c8228c1d5f77b1b05102c7e8b1f9b515",
+      "adapted_sha256": "a4a87b42240d9d034fed333dd3539029f1d1eb3b3c3514983ffbe0e562310b2a"
+    },
+    "fixsfsi.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fixsfsi.c",
+      "sha256": "34206d84741996a14a3d710de2318ea15646d497daf867b0144826ae09f0ce3b",
+      "adapted_sha256": "fbcceda5bdf603e8884fecab80bfd13e1bef42124b64136fc26919b56cd7a8b6"
+    },
+    "fixsfdi.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fixsfdi.c",
+      "sha256": "78cc6b65fb3b77fb167c6eacca3d0fa150822af1f5fd1545c8d45acf98465a87",
+      "adapted_sha256": "0ad599142223ac09b16bad6f5e4ff082ef5b72b7ee9eb0c15bdcb22fbe4ba8a4"
+    },
+    "fixdfsi.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fixdfsi.c",
+      "sha256": "7a17622bf348e1854ff5c47a3290acf7f7d85ddfd97f35e2af7d51d05964ebb2",
+      "adapted_sha256": "97e3b3db8f5d90eb79c12ca357c4859ef340ee936d7d90468b00dee8567e9dc5"
+    },
+    "fixdfdi.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fixdfdi.c",
+      "sha256": "5542e35a576e96c17e5c9731ffa24f72cedc7369d18079d8c29c5df6702feb94",
+      "adapted_sha256": "77dc5485985cafe1020f2fec2850ce723c1a29b2d5c2e99a2069c31a4a900355"
+    },
+    "fixunssfsi.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fixunssfsi.c",
+      "sha256": "8940cb20e403a9cabd868bfefe83ba80110d7d415d7abc6b64ea6141752f9405",
+      "adapted_sha256": "0d7f1137fb4f0eb6e0c1e29a38d1046bb8c675d94e70f6f455c60561fd34da0e"
+    },
+    "fixunssfdi.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fixunssfdi.c",
+      "sha256": "19ca6247d9d5238809d07d74fe6645e585479b4c0229655afc0782e35da3a1cd",
+      "adapted_sha256": "f5b876928639d2049ee97590e39b9719cc681557ca4a2b63e148425af1e71b97"
+    },
+    "fixunsdfsi.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fixunsdfsi.c",
+      "sha256": "57b6312618aedf3f0f1c13bd1de12b5ea4b7c3070d2bb549d4fc93aca33abb28",
+      "adapted_sha256": "a9702c0922c86c508411f468ab076d74775ec87d00ce2b4b7560b19c17fd85bc"
+    },
+    "fixunsdfdi.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fixunsdfdi.c",
+      "sha256": "edfc5d1bc551a6acb8d3cb4e6e5073125e8a3ef93ff539002db381fce4c6236a",
+      "adapted_sha256": "1b70254e2b8208e914c36f6a7a242d25c014172bfba115e53266db8fa7835a9f"
+    },
+    "floatsisf.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/floatsisf.c",
+      "sha256": "9026c891c3df01ce7cc9d751cb6011e1324ba5ce0545d7aca73c6a50cb432676",
+      "adapted_sha256": "3bdc2cced77989d257d29057fc08c0962be7ad09d6b6d26bb2945d6efca63496"
+    },
+    "floatsidf.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/floatsidf.c",
+      "sha256": "d5141b5b7e860113c75f2d03d0cf39ca41aeea3e75390c40f73979c4ac172b51",
+      "adapted_sha256": "c38d28e1e100e4bb8224ae4758983251b7066e592d5a06f00711dda23c9e6a23"
+    },
+    "floatdisf.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/floatdisf.c",
+      "sha256": "df7893f22d36a4585d521c2af023921253d61a41c3edbabf2429fe50e1251daf",
+      "adapted_sha256": "39f01469fef1f2724c4ee6d8e970d0707661c317d10cee0cf0fc9118855acb2e"
+    },
+    "floatdidf.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/floatdidf.c",
+      "sha256": "aa8abfb4f802a359b220b4a5edcd494aa484e7ece129c9e8036143f5913e8783",
+      "adapted_sha256": "a8f111a4893c7c2d7742eecbae5a4813e20c052c030fe2541619e7f5f35e56c3"
+    },
+    "floatunsisf.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/floatunsisf.c",
+      "sha256": "a002e5243cabecefc49858dc505b1a3f89fdd75362adb00e4bbe3eb707fff9a4",
+      "adapted_sha256": "3b1ad53bc5aeb83ce461d262ab810d5e58fd0aa3f49a635617c85a35036f7f37"
+    },
+    "floatunsidf.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/floatunsidf.c",
+      "sha256": "9f3593197c2584c14c86a4760051be18c788d0835cf8ffdb9f11834c2ce9bf5b",
+      "adapted_sha256": "18d0ab66a6268be443481fe4fe5fff14dc9b3b2417ab68e679cfbd1074eeebfb"
+    },
+    "floatundisf.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/floatundisf.c",
+      "sha256": "3e737977c6c5fb7e84f44495997ff242a708b1e0a13aff27d4e9e30d418cc58d",
+      "adapted_sha256": "b5f2c3d5edab97ba69679073e05f43977c72dd43979a3508ce5d341c29796cbd"
+    },
+    "floatundidf.c": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/floatundidf.c",
+      "sha256": "052bbd24835e69cfa03dc9c820f5022893dd69c2f8b9d9e6fe4187bb8773d28b",
+      "adapted_sha256": "c6cef8505576611b091fe007d8710df64aaadce4e8ba2fcd5ede23a01e97a9ac"
+    },
+    "fp_add_impl.inc": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_add_impl.inc",
+      "sha256": "327276adbb45d7e2cb2da1cf98b508da00b43b0cb84d4883d07878a0a9a1cd07",
+      "adapted_sha256": "7017f54686b92a23fd99081e49ae365d5bbfbda2fbc4311e7d445f7feb6df3ad"
+    },
+    "fp_mul_impl.inc": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_mul_impl.inc",
+      "sha256": "5fd5ec9eaf57c983ed521f3501346660221d6f2d49d48d186b2046702b54d8c3",
+      "adapted_sha256": "a23e0a482306df469e34699df9690b3ab1c25fb33e64e49260bd894d0b6aecf7"
+    },
+    "fp_div_impl.inc": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_div_impl.inc",
+      "sha256": "2d1d901e87805e0bb2f3a3ab951b29224a59a761d6f292c3bd86f35368186fdd",
+      "adapted_sha256": "95223c1f410fa681b1d5e5aec6c604c3a726cc2a945cf434e44315ae5f1580c2"
+    },
+    "fp_compare_impl.inc": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_compare_impl.inc",
+      "sha256": "b3a602d7e840571537aef20a2ad57ad124f2efc7f0a456a37bece30e9dde6394",
+      "adapted_sha256": "286af50f5a13c7871808b2cccc9ecc476a8d3743746115a0a72f9336a6b91b36"
+    },
+    "fp_extend_impl.inc": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_extend_impl.inc",
+      "sha256": "63f9cd801c0c2a04e8becbd22f189eaaa47b5466bc098acc214fe69fd525f92a",
+      "adapted_sha256": "f904978fafcb7d92baf6958e80688aba9ee08ea3e8f03fcc3f10a6e1317b13ca"
+    },
+    "fp_trunc_impl.inc": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_trunc_impl.inc",
+      "sha256": "17098ba776ada9f2cc568a02cf34317bb0b59b8a603ff8a92ea909b7bc8c214b",
+      "adapted_sha256": "0f067ddae708d8856155fd950d001adec0012194a5fd577214b6d54b23af2dc3"
+    },
+    "fp_fixint_impl.inc": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_fixint_impl.inc",
+      "sha256": "9f783582b31c028721a14561f2c5741b5bb19befa557a4575e1436381f966f4e",
+      "adapted_sha256": "24839aa1c4e4afe2e7f7f2709cac3b65fac3a07d21701cd0295659b66ce3a2ce"
+    },
+    "fp_fixuint_impl.inc": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_fixuint_impl.inc",
+      "sha256": "fc0d0b1b6fd1b3ec61ed3cd96e634de9f380eb76b7161fea91ddbddece71ac09",
+      "adapted_sha256": "eb167a4790bfb5a1142dde08a1a33bfba3a8564c6aa21ee59d3ffc2cf67f6e20"
+    },
+    "int_to_fp_impl.inc": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/int_to_fp_impl.inc",
+      "sha256": "5bb2fa67db4fc0c35038240189c23ef94f005d14676f2a5e4deab4085ad05a55",
+      "adapted_sha256": "5088f2a603207898af5a336ea65881c6db670465c8eeaef1558511187f752b70"
+    },
+    "fp_extend.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_extend.h",
+      "sha256": "b3da60a65ab5aca4b93ddd36df8af90051912d1c455c4cea2de0e50ce37c526d",
+      "adapted_sha256": "0784d8b201bcf41db2bc7b3a0173dc18b343cfc12b080eb747b443139a5c81f3"
+    },
+    "fp_trunc.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/fp_trunc.h",
+      "sha256": "90626a0811dcf96be507daa5d7fe872d1efae2c388af4c48eaba45101856be23",
+      "adapted_sha256": "fcf1aae7cced6655b96193409462de79cd961b44ede688f7b443d2dd45681432"
+    },
+    "int_to_fp.h": {
+      "url": "https://raw.githubusercontent.com/llvm/llvm-project/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/compiler-rt/lib/builtins/int_to_fp.h",
+      "sha256": "9ac8fd0650f1560e6c910979e0004c5956ae7da6e3bded7eab0b0270c51bf400",
+      "adapted_sha256": "1141da754ec81f848c130257a0c6409e731c9aa819144ef31d7b39c9ba9be9b7"
+    }
+  }
+}

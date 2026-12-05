@@ -1,0 +1,37 @@
+{
+  "task": "26.1",
+  "status": "partial-inventory-not-contract-freeze",
+  "sources": {
+    "compiler/sysroot/include/s760/bsp.h": "efb12f63e885731439ec4564eba29790f8c77df52e1a5fbd6d8bc9752b900a7d",
+    "compiler/sysroot/include/s760/media.h": "925efb643485337ed33917a181f355bc04515a1011320c9b68e366897d6a62fe",
+    "compiler/sysroot/include/s760/console.h": "2647a06fa2316f9e45ea65d0a07523ad5d3a82bfb42f7a2da3fccb8108da7e9a",
+    "core/src/s760_disk.cpp": "c895c36adb9a50379b0e14b9aab4dfb76df8442c55419641be97024134554e55",
+    "core/src/akai_disk.cpp": "4e63070fb97e5e6ece8ce13d60079d0d3826d6ebe088191615c0da80ff0b3973",
+    "tests/disk_formats.py": "29fd89a55ff64e11448e510a039ec0122252b9862388be155990be819fca41a4",
+    "scripts/verify_native_roland_load.py": "fdcebcd48946bebd875fd7dd863742a5af3afd853e7b8bf871d1e4811fc0fa12",
+    "scripts/verify_native_akai_load.py": "a000d2f75808b6b30f0509ae5a65d83594e4f10bd1298af7ba0c2405fce22000"
+  },
+  "fixtures": [
+    {
+      "kind": "roland",
+      "path": "sample_cds\\roland\\JMD_S760_Freeware_CD.iso",
+      "available": true,
+      "sha256": "1e3e25be27366d9499927417cf9a8194cc66269bca263466ce576e26b8291618",
+      "matches_original_os_evidence": true,
+      "bytes": 606709760
+    },
+    {
+      "kind": "akai",
+      "path": "sample_cds\\s1000\\Best Service - Peter Siedleczek's Advance Orchestra (DISC 1) - String.Ensembles.iso",
+      "available": true,
+      "sha256": "f1879343706559e38c6705148cb48e1bc23e50edc65aecea2a712eafe9fff144",
+      "matches_original_os_evidence": true,
+      "bytes": 28180480
+    }
+  ],
+  "limits": [
+    "No new native or hardware run",
+    "Host round trips are not genuine-format qualification",
+    "Media revisions, DSP tolerances and final API budgets remain to be frozen"
+  ]
+}

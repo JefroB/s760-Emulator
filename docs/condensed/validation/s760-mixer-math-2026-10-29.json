@@ -1,0 +1,193 @@
+{
+  "os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "physical_image_sha256": "32e8fa8bc95a9dc913a16dcf5f87a50a8dc483e8ae7376418cdde1870ac8d1e7",
+  "scope": "bounded numeric interpretation, not DSP ISA or fixed-point execution",
+  "tables": [
+    {
+      "page": "02AF",
+      "base": "8000",
+      "sections": 625,
+      "max_abs_pole": 0.962890625,
+      "neutral_residue": 0.0
+    },
+    {
+      "page": "02AF",
+      "base": "8EA6",
+      "sections": 625,
+      "max_abs_pole": 0.99755859375,
+      "neutral_residue": 0.00048828125
+    },
+    {
+      "page": "02A6",
+      "base": "85FA",
+      "sections": 625,
+      "max_abs_pole": 0.96630859375,
+      "neutral_residue": 0.00048828125
+    },
+    {
+      "page": "02A6",
+      "base": "94A0",
+      "sections": 625,
+      "max_abs_pole": 0.99755859375,
+      "neutral_residue": 0.0
+    },
+    {
+      "page": "02AF",
+      "base": "9D4C",
+      "sections": 625,
+      "max_abs_pole": 0.947265625,
+      "neutral_residue": 0.00048828125
+    },
+    {
+      "page": "02AF",
+      "base": "ABF2",
+      "sections": 625,
+      "max_abs_pole": 0.9970703125,
+      "neutral_residue": 0.00048828125
+    }
+  ],
+  "sections": 3750,
+  "coefficient_words": 11250,
+  "neutral_sections": 150,
+  "booster_relative_gains": [
+    1.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "tone_comparisons": [
+    {
+      "case": 13,
+      "channel": 1,
+      "measured_db": -0.02655858008779002,
+      "predicted_db": -0.011199490690550592,
+      "error_db": -0.015359089397239428
+    },
+    {
+      "case": 13,
+      "channel": 2,
+      "measured_db": 0.004481191051360214,
+      "predicted_db": -0.0027488109404694536,
+      "error_db": 0.007230001991829667
+    },
+    {
+      "case": 14,
+      "channel": 1,
+      "measured_db": 0.013365526279101866,
+      "predicted_db": 0.011112184243914724,
+      "error_db": 0.0022533420351871416
+    },
+    {
+      "case": 14,
+      "channel": 2,
+      "measured_db": -0.0019720738626915328,
+      "predicted_db": 0.0027273592010247164,
+      "error_db": -0.004699433063716249
+    },
+    {
+      "case": 15,
+      "channel": 1,
+      "measured_db": -3.2134505566554123,
+      "predicted_db": -3.1886156098607543,
+      "error_db": -0.02483494679465803
+    },
+    {
+      "case": 15,
+      "channel": 2,
+      "measured_db": -1.0673958191340196,
+      "predicted_db": -1.076254019780249,
+      "error_db": 0.008858200646229442
+    },
+    {
+      "case": 16,
+      "channel": 1,
+      "measured_db": 3.1759448745060164,
+      "predicted_db": 3.183417357229723,
+      "error_db": -0.007472482723706708
+    },
+    {
+      "case": 16,
+      "channel": 2,
+      "measured_db": 1.0776926742747102,
+      "predicted_db": 1.0738910709400158,
+      "error_db": 0.00380160333469437
+    },
+    {
+      "case": 17,
+      "channel": 1,
+      "measured_db": -10.16090132664442,
+      "predicted_db": -10.158509778494636,
+      "error_db": -0.0023915481497844837
+    },
+    {
+      "case": 17,
+      "channel": 2,
+      "measured_db": -11.449781637410002,
+      "predicted_db": -11.456280204217801,
+      "error_db": 0.006498566807799477
+    },
+    {
+      "case": 18,
+      "channel": 1,
+      "measured_db": 10.144746204415052,
+      "predicted_db": 10.155414950832515,
+      "error_db": -0.010668746417463737
+    },
+    {
+      "case": 18,
+      "channel": 2,
+      "measured_db": 11.45767545483237,
+      "predicted_db": 11.45487937616057,
+      "error_db": 0.002796078671799762
+    },
+    {
+      "case": 19,
+      "channel": 1,
+      "measured_db": -0.02375531127449246,
+      "predicted_db": -0.030187414984232143,
+      "error_db": 0.006432103709739682
+    },
+    {
+      "case": 19,
+      "channel": 2,
+      "measured_db": -0.11825372936356161,
+      "predicted_db": -0.1216569958825829,
+      "error_db": 0.0034032665190212863
+    },
+    {
+      "case": 20,
+      "channel": 1,
+      "measured_db": 0.016078603813710138,
+      "predicted_db": 0.03276349649998966,
+      "error_db": -0.01668489268627952
+    },
+    {
+      "case": 20,
+      "channel": 2,
+      "measured_db": 0.13065212626581554,
+      "predicted_db": 0.12420073796546272,
+      "error_db": 0.006451388300352828
+    }
+  ],
+  "max_tone_error_db": 0.02483494679465803,
+  "unresolved": [
+    "bit15 operation meaning",
+    "bit14",
+    "instruction fields",
+    "rounding/saturation",
+    "pipeline/state",
+    "generated shelf hardware qualification"
+  ],
+  "verification": {
+    "passed": 10,
+    "skipped": 0,
+    "negative_arithmetic_models_rejected": 4,
+    "authored_designs": 120,
+    "analytic_response_checks": 360
+  },
+  "source_sha256": {
+    "compiler\\s760_mixer_math.py": "9b11382fb178829c3c4529d2ce7aee3bc9140174d6bf85bbabfe4ed7f0a079d7",
+    "docs\\firmware\\os\\observers\\audit-mixer-coefficient-math.py": "71a9184b2aed5290b80cd06b5189825d9cc2f3430be1cd68c375d142a410493c",
+    "tests\\toolchain\\test_mixer_math.py": "9e327ac872fb8923da499f5d7cb9681d66d4780ec10a897b5398bc08ff5fc73f"
+  }
+}

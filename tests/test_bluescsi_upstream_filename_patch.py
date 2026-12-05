@@ -44,7 +44,7 @@ def sources():
     return data
 
 
-def build_host(directory, patched):
+def build_host(directory, patched, toolbox_transform=None, env_transform=None, main_source=None):
     directory.mkdir()
     source = sources()
     env = source["env.hpp"]["text"]
@@ -56,18 +56,22 @@ def build_host(directory, patched):
     # read: the old stack array's first64 bytes contain no NUL at this boundary.
     env = env.replace("++switch_calls;auto &i=images[id];", "if(!std::memchr(name,0,MAX_FILE_PATH))throw std::runtime_error(\"unterminated switch path\");++switch_calls;auto &i=images[id];")
     env += "\n#define INVALID_FIELD_IN_CDB 0x2400\n"
+    if env_transform:
+        env = env_transform(env)
     (directory / "env.hpp").write_text(env, encoding="utf-8")
     toolbox = source["BlueSCSI_Toolbox.cpp"]["text"]
     disk = source["upstream_functions.inc"]["text"]
     if patched:
         toolbox, disk = patch_toolbox(toolbox), patch_disk(disk)
+    if toolbox_transform:
+        toolbox = toolbox_transform(toolbox)
     (directory / "BlueSCSI_Toolbox.cpp").write_text(toolbox, encoding="utf-8")
     (directory / "upstream_functions.inc").write_text(disk, encoding="utf-8")
     for name in ["BlueSCSI_Toolbox.h", "bluescsi_toolbox.h"]:
         (directory / name).write_text(source["BlueSCSI_Toolbox.h"]["text"], encoding="utf-8")
     for name in ["BlueSCSI_disk.h", "BlueSCSI_cdrom.h", "BlueSCSI_log.h", "minIni.h", "SdFat.h", "scsi2sd_time.h", "sd.h", "mode.h"]:
         (directory / name).write_text('#include "env.hpp"\n', encoding="utf-8")
-    shutil.copyfile(ROOT / "tests/fixtures/bluescsi_filenames/main.cpp", directory / "main.cpp")
+    shutil.copyfile(main_source or ROOT / "tests/fixtures/bluescsi_filenames/main.cpp", directory / "main.cpp")
     compiler = shutil.which("cl" if os.name == "nt" else "c++")
     if not compiler:
         pytest.skip("Host C++17 compiler is required for upstream source execution")

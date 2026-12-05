@@ -1,0 +1,135 @@
+{
+  "date": "2026-10-25",
+  "scope": "Physical small wave-memory program storage, copy-back CPU-RAM execution and restoration",
+  "completed_task": "25.2.8",
+  "requirement": "16.14",
+  "promotion_task_pending": "25.3.5",
+  "hardware": {
+    "machine": "User physical Roland S-760",
+    "boot_rom": "Reported GB-6-selectable patched IC15; physical chip bytes not independently read",
+    "storage": "Same Gotek setup",
+    "video": "Reported S-video through HDMI converter",
+    "runs_observed": 1
+  },
+  "pristine_image": {
+    "filename": "S760OV7.IMG",
+    "sha256": "7c520f61f911d34db2430bfc7656f75e83d9ad59fceb66307770d841b6876f81",
+    "bytes": 1474560,
+    "build_id": "ba552459c9f24e0b6a3be14996f63bbc",
+    "program_sha256": "860bb84baa62d4eb173cc1286d144a54ecfa9daabe2dd9d5613d81bab5a85df6"
+  },
+  "returned_image": {
+    "filename": "S760OV7.IMG",
+    "sha256": "7e6984e58b12904056b868f47e8e21799ea8f161d93ce6d1a268004291726341",
+    "bytes": 1474560,
+    "source": "K:/S760OV7.IMG",
+    "preserved_copy_sha256": "7e6984e58b12904056b868f47e8e21799ea8f161d93ce6d1a268004291726341"
+  },
+  "photos": {
+    "IMG_0741.jpeg": "7e67c62dbb1c748d8f01c64bf85781090f4c73afc37dc7ae74ffdf77cc02c7b3",
+    "IMG_0742.jpeg": "3fabf1d4c8f708cdb56334274383865eb4873f1da4e1d063bb8eb0dc538c0c5f"
+  },
+  "journal": {
+    "valid": true,
+    "problems": [],
+    "attempts": [
+      {
+        "run": 1,
+        "test": 110,
+        "attempt": 1,
+        "status": "pass"
+      }
+    ],
+    "sectors": [
+      2053,
+      2054
+    ],
+    "payload_bytes": 436,
+    "build_identity_matches": true
+  },
+  "result": {
+    "error": 0,
+    "calls": 4,
+    "restored": true,
+    "routine_bytes": 46,
+    "execution_address": 14758,
+    "wave_word_address": 4096,
+    "saved_checksum": 512,
+    "restored_checksum": 512,
+    "returned_values": [
+      34869,
+      30313,
+      39986,
+      4660
+    ],
+    "failed_stage": 0,
+    "snapshot_valid": true,
+    "mismatch_count": 0,
+    "first_mismatch_index": 65535,
+    "expected_word": 0,
+    "actual_word": 0,
+    "gate": {
+      "before": 217,
+      "during": 209,
+      "after": 217,
+      "state_error": 0,
+      "contract_met": true
+    }
+  },
+  "input_values": [
+    0,
+    4660,
+    65535,
+    30209
+  ],
+  "scratch": {
+    "first_wave_word": "0x0FF0",
+    "last_wave_word": "0x102F",
+    "bytes": 128,
+    "code_slot_bytes": 64,
+    "adjacent_guard_bytes_each": 32
+  },
+  "independent_pc_checks": {
+    "compiled_payload_sha256": "c691333b3bd2e2ba46110ea54bb0b22818fd99c8849da00a6f7ac20a5c38477e",
+    "compiled_payload_matches_readback": true,
+    "expected_snapshot_reconstructed_from_packaged_payload": true,
+    "complete_128_byte_readback_matches": true,
+    "adjacent_guards_match_initial": true,
+    "four_results_match_independent_expression": true,
+    "changed_sectors": [
+      2053,
+      2054
+    ],
+    "all_other_disk_bytes_unchanged": true,
+    "snapshot_hashes": {
+      "initial_words": "751fceea58bbbb0fa0edeab9baf9b394bb193a9478e4c80ed6470a392c20e675",
+      "expected_words": "da150f364f715da64061936d3a8c7b032d7116fa835f576b72850929539d210a",
+      "readback_words": "da150f364f715da64061936d3a8c7b032d7116fa835f576b72850929539d210a"
+    }
+  },
+  "observations": [
+    "Both supplied photos report Pass, error0000, calls0004, restored0001, failed stage0000, IDXFFFF/N0000, EXP0000/GOT0000.",
+    "Physical logged control is D9 -> D1 -> D9, with no checked caller-state error.",
+    "Restoration is verified by the target full128-byte comparison and matching0200 checksums; a separate physical RAM probe was not used.",
+    "This is the first observed physical Pass after V3..V6 readback failures; V7 adds audited RAS_CNT acquisition/restoration while retaining V6 word transactions and680-write initialization."
+  ],
+  "limits": [
+    "One physical run on the reported setup; physical stock-ROM and repeated-run acceptance are not established.",
+    "Execution is from CPU RAM0x39A6 after retrieval, not direct wave-RAM instruction fetch.",
+    "Only the128-byte low-address envelope is qualified; installed capacity, high-address aliasing and16MiB/16MiB partition remain untested.",
+    "Concurrent playback, interrupt latency, broad memory preservation and generic BC/A7 wave DMA remain unqualified.",
+    "The exact electrical cause and individual necessity of initialization/mapping steps are not isolated by this successful combined configuration.",
+    "Normal SDK defaults and the permissive native RAS_CNT model remain separate open work."
+  ],
+  "related_evidence": [
+    "s760-wave-overlay-ras-native-2026-10-25.json",
+    "s760-wave-caller-context-2026-10-25.json",
+    "s760-wave-overlay-v6-physical-failure-2026-10-25.json"
+  ],
+  "analysis_tools": {
+    "compiler/s760_diagnostic_disk.py": "fa463a1fdb45c19b0abe353175043fc544aac70a3811aa95bd78fe3e70a82e16",
+    "compiler/s760_overlay_probe.py": "be831a7d45058dd6411f955041fd644dbbb5e413066d8508b9eed0a07f55fc2a",
+    "D:\\S-760\\temp\\work\\record-overlay-v7-return-20261025.py": "25e0c79ba277e645042d4c539202375c4ff8551e0bc079a2ae47bf2adcbabdd2"
+  },
+  "reproduction": "python -m compiler.s760_overlay_probe --extract PATH/TO/RETURNED/S760OV7.IMG; compare against pristine SHA and packaged46-byte payload as described in the physical report"
+}

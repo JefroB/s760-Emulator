@@ -90,3 +90,160 @@ For the first supported profile, use fully distinguishable printable ASCII names
 ## First-profile preflight implementation
 
 The [read-only library preflight](bluescsi-library-preflight.md) enforces visible32-byte names and homogeneous image leaves, rejects ambiguous/unsafe entries and reports100-entry and sector-alignment failures. Eighteen tests plus810 pinned-upstream host assertions establish400 displayed-name/index mount matches for the supported profile. Numeric prefixes after the first underscore can override target block size through getBlockSize; preflight rejects them. This is a host-side restriction, not a firmware filter repair or physical acceptance.
+
+
+## 2026-10-31: new SDK folder-layout review
+
+The user confirms the existing patched Roland OS successfully selects images
+on physical BlueSCSI. Retain that working behavior; historical pending entries
+above are not a rejection of this user observation. The exact new directory
+layout is a separate question.
+
+A fresh GitHub API lookup returned main `5e64e3b4a09088c67a2a6728385600ea67ddbe0d`
+and latest release `v2026.08.17`; the downloaded pinned source confirms the
+previous picker analysis. The user reports latest firmware; the exact installed
+board identity has not been read in this review. Web-cached main source differed,
+so the downloaded commit, rather than cached main line numbers, is authoritative
+for this finding. See validation/bluescsi-layout-review-2026-10-31.json under
+docs/condensed for hashes.
+
+- **Directory setup:** stock ImgDir can explicitly select HD10/CD20/etc.
+  Automatic class directories are HD1/CD2/etc. The trailing zero in the proposed
+  folder names is our naming convention, not automatically decoded LUN routing.
+- **Existing indexed picker:** D7/D8/DA still construct CD plus the target ID.
+  It supports the user's confirmed existing workflow, but does not consult ImgDir.
+- **Configured cycling:** eject advances the configured directory. This can use
+  the new names, but does not itself select an arbitrary requested image index.
+  A browser built on cycling would need bounded identity/recovery qualification;
+  it is not yet an equivalent replacement for the working picker.
+- **File services:** working-directory plus list/get offers another route for
+  reading image contents directly. It is not mounting. Send-prep truncates the
+  destination, so do not use it as an in-place writable HDD block backend.
+
+Recommendation: preserve working indexed selection while designing a resolver
+that uses the configured directory consistently for count/list/select. Treat a
+BlueSCSI change as one candidate, not a mandatory prerequisite until the stock
+alternative is evaluated. Do not rename the user's card or flash firmware as
+part of this investigation. Task26.1.1 remains open for implementation choice
+and verification of the exact new layout.
+
+
+### Configured cycling decision (2026-10-31)
+
+Further inspection of the same pinned source rejects configured cycling as the
+SDK's general named-image selector. `findNextImageAfter` reads `Img0` before
+scanning and returns it immediately whenever nonempty (lines 1180–1190 region).
+Thus the old initial-image configuration cannot simply be retained for cycling.
+Without that override, selection is case-insensitive alphabetical with wrap,
+whereas Toolbox directory indices follow enumeration order. Indices cannot be
+interchanged between these paths.
+
+The reviewed Toolbox metadata exposes device types, capabilities and the shared
+working directory, but no mounted filename/current image index. Tracking eject
+counts assumes an initial state and no external/reset-driven changes. Comparing
+media bytes does not uniquely identify two byte-identical files, especially
+empty HDDs; writing a marker merely to discover identity is not acceptable.
+This is a protocol observability limitation, not an observed hardware failure.
+
+The preferred exact-layout implementation is a small BlueSCSI-side extension:
+resolve the configured per-target ImgDir consistently for all three count/list/
+select operations, retaining CD<id> as the legacy fallback. Advertise this
+behavior explicitly so the new SDK cannot mistake old firmware for support.
+Keep existing image-index semantics and device class; propagate open failures,
+then qualify readiness and media identity. This is a proposed implementation,
+not applied code or an instruction to flash the user's device.
+
+Stock-firmware alternatives remain explicit: retain the proven CD<id> on-card
+layout with logical HDD/ISO labels, or offer configured-directory next-image
+cycling as a separate limited operation. Neither silently satisfies the requested
+exact-folder, direct-selection contract. Direct shared-file reads can serve ISO
+import, but the truncating file-upload API cannot replace safe HDD block writes.
+No additional physical swap is needed to establish these source-level limits.
+
+### SDK selection implementation (2026-10-31)
+
+The configured-directory candidate and SDK capability/listing operations now
+exist; the source proposal above records the decision that preceded them.
+The SDK now also owns a full selection transaction through fresh capacity.
+The pinned switchNextImage implementation sets ejected/reinsert_after_eject
+after successful explicit selection; readiness reports NOT READY once while
+closing the virtual tray. The SDK handles bounded NOT READY/UNIT ATTENTION
+responses through TUR and fixed-format REQUEST SENSE, never by retrying D8.
+
+Failed selection can follow closure of the old file, so old mount tokens become
+invalid before the attempt. Recovery is an explicit fresh selection, not a claim
+that the old image survived. Guarded block IO enforces generation, extent, block
+size and CD write protection. External directory edits/ejects remain outside
+the protocol's identity guarantees and require reset/reselection. No device
+flashing, SD migration, or new-layout physical acceptance has occurred.
+Evidence: `../condensed/validation/bluescsi-sdk-selection-2026-10-31.json`.
+
+
+### Native SDK collection fixture (2026-10-31)
+
+`S760_COLLECTIONS_TEST_PROFILE=1` plus `S760_TOOLBOX_IMAGE_ROOT` enables a
+bounded native model with HD10/CD20-CD60, candidate capability identity and
+failed-select status. It is disabled by default and does not replace physical
+BlueSCSI qualification. The compiled SDK passes list/select/read on both images
+of each collection, rejects old mount tokens after switching and leaves all
+backing files unchanged. Legacy Toolbox regressions pass with the flag absent.
+Evidence: `../condensed/validation/bluescsi-native-collections-2026-10-31.json`.
+
+Native HDD block persistence is also verified across two cold boots: one-sector
+write, reselect/read, persisted read and exact restoration. Independent whole-file
+comparisons guard neighbors and other images. Stale/out-of-range writes and CD
+writes reject, and malformed selection requires a fresh mount before further IO.
+These synthetic block checks do not qualify Roland filesystem writes or physical
+BlueSCSI. Evidence: `../condensed/validation/bluescsi-native-write-recovery-2026-10-31.json`.
+
+### Stock-firmware recheck after COL2 return (2026-10-31)
+
+COL2 returned S760_UNSUPPORTED at target1 before data reads or writes. Its probe
+requires our private S7CD1.0 identity; the report does not establish an old or
+broken official firmware. Latest official firmware and private candidate are
+different implementations, not successive releases. Do not request an official
+upgrade as a remedy for this result.
+
+Rechecked upstream main source and official Toolbox developer documentation:
+https://raw.githubusercontent.com/BlueSCSI/BlueSCSI-v2/main/src/BlueSCSI_Toolbox.cpp
+https://bluescsi.com/docs/Toolbox-Developer-Docs
+
+- Stock DA/D7/D8 resolve the fixed CD directory from the target ID. The reviewed
+  main dispatcher uses a four-byte buffer and CD_IMG_DIR/scsiEncodeID; for IDs1–6
+  these are CD1–CD6, without the LUN0 suffix. ImgDir is not consulted here.
+- D9 SET_WORKING_DIR changes getEffectiveDir for shared-file count/list/get/send.
+  The CD picker dispatch does not call getEffectiveDir. Changing that working
+  directory therefore does not change what D8 mounts.
+- patches/gb6-scsi/build_browser.py get_catalog sends DA then D7. mount sends D8;
+  exchange places the selected index in CDB[1]. It sends no directory path and
+  requires no private S7CD signature. This explains the owner's working stock
+  image switching without claiming support for the newly requested names.
+- The existing configured-cycling analysis still applies. Direct shared-file
+  reads are a distinct backend; the truncating upload API is not a substitute
+  for mounted HDD random block writes.
+
+Decision pending with owner: official firmware plus physical CD1–CD6 folders,
+with accurate HDD/ISO UI labels; or the exact HD10/CD20–CD60 physical layout
+with a separately accepted BlueSCSI extension. Do not silently weaken the exact
+layout requirement, remove the capability guard, rename card folders, or flash.
+COL2 is held until that choice is resolved. This is source/patch-builder review,
+not new physical qualification or a new original-OS decompilation result.
+
+### Official SDK build profile (2026-11-01)
+
+A project-local collections_profile.h defining S760_STOCK_COLLECTIONS=1 selects
+the official path in compiler/bsp/media.c. It maps CD1 HDD / CD2–CD6 optical and
+validates CDn names independently of media class. Ownership is held while MODE
+SENSE(6), DBD, page31/48 bytes checks the complete vendor signature, followed by
+D9/API0. No S7CD identity or private capability bit is required. List/select then
+reuse bounded DA/D7/D8, readiness, capacity and mount-generation handling.
+Unknown API/vendor responses fail before selection. No automatic fallback.
+The absent header retains the historical custom candidate for reproducibility;
+COL3 explicitly selects stock. Promotion to the default packaged SDK remains
+pending physical acceptance, rather than relabeling prior private-profile tests.
+
+Native stock-mode verification uses actual CD1/CD4 directory resolution and
+legacy replies for CD and HDD reads/switches. The full six-target COL3 campaign
+uses the existing synthetic class-layout model (internally custom directories);
+this validates application/control/write behavior separately, not stock-device
+filesystem semantics. No new MAME implementation was required or rebuilt.

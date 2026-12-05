@@ -1,0 +1,243 @@
+{
+  "build_id": "d07f4273bf1aa7b35df4d9f2019fa6f8",
+  "return_sha256": "4cfaf4904f07723f973345d4db218a9b101d86801ee1853b6206ed57566e822f",
+  "baseline_sha256": "6982cfce80e5d57503a63a96da729b09f9e10bdff55cc28fbede9986bbc1f445",
+  "records": 28,
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064,
+    2065,
+    2066,
+    2067,
+    2068,
+    2069,
+    2070,
+    2071,
+    2072,
+    2073,
+    2074,
+    2075,
+    2076,
+    2077,
+    2078,
+    2079,
+    2080
+  ],
+  "cases": [
+    {
+      "case": 0,
+      "audio_passed": true,
+      "capture_error": 0,
+      "frames": 256,
+      "restored": true,
+      "guard_error": 0,
+      "channels": [
+        {
+          "min": -1295,
+          "max": 1303,
+          "mean": -3.64453125,
+          "crossings": 24,
+          "clipped": 0,
+          "expected_hz": 1378.125,
+          "expected_tone_fraction": 0.9966906677196817,
+          "other_tone_fraction": 5.071478006519234e-05,
+          "passed": true
+        },
+        {
+          "min": -1329,
+          "max": 1382,
+          "mean": -3.98828125,
+          "crossings": 40,
+          "clipped": 0,
+          "expected_hz": 2756.25,
+          "expected_tone_fraction": 0.9873404671221452,
+          "other_tone_fraction": 0.00021317790455921174,
+          "passed": true
+        }
+      ],
+      "readback": {
+        "case": 0,
+        "groups": [
+          {
+            "group": 0,
+            "mismatches": 0,
+            "first_mismatch": null
+          },
+          {
+            "group": 1,
+            "mismatches": 0,
+            "first_mismatch": null
+          }
+        ]
+      }
+    },
+    {
+      "case": 1,
+      "audio_passed": true,
+      "capture_error": 0,
+      "frames": 256,
+      "restored": true,
+      "guard_error": 0,
+      "channels": [
+        {
+          "min": -1304,
+          "max": 1295,
+          "mean": -4.65234375,
+          "crossings": 24,
+          "clipped": 0,
+          "expected_hz": 1378.125,
+          "expected_tone_fraction": 0.9965533713092163,
+          "other_tone_fraction": 5.515617420808988e-05,
+          "passed": true
+        },
+        {
+          "min": -1327,
+          "max": 1337,
+          "mean": -4.24609375,
+          "crossings": 40,
+          "clipped": 0,
+          "expected_hz": 2756.25,
+          "expected_tone_fraction": 0.987200093348525,
+          "other_tone_fraction": 0.00019131299969676551,
+          "passed": true
+        }
+      ],
+      "readback": {
+        "case": 1,
+        "groups": [
+          {
+            "group": 0,
+            "mismatches": 0,
+            "first_mismatch": null
+          },
+          {
+            "group": 1,
+            "mismatches": 0,
+            "first_mismatch": null
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "physical only with returned-image provenance; native ADC bypass is not analog evidence",
+  "frozen_files": 635,
+  "independent_parser": {
+    "records": 28,
+    "changed_sectors": [
+      2053,
+      2054,
+      2055,
+      2056,
+      2057,
+      2058,
+      2059,
+      2060,
+      2061,
+      2062,
+      2063,
+      2064,
+      2065,
+      2066,
+      2067,
+      2068,
+      2069,
+      2070,
+      2071,
+      2072,
+      2073,
+      2074,
+      2075,
+      2076,
+      2077,
+      2078,
+      2079,
+      2080
+    ],
+    "cases": [
+      {
+        "case": 0,
+        "audio_passed": true,
+        "channels": [
+          {
+            "min": -1295,
+            "max": 1303,
+            "raw_crossings": 24,
+            "hysteretic_crossings": 16,
+            "tone_fraction": 0.9966906677196817,
+            "other_fraction": 5.071478006519234e-05,
+            "clipped": 0,
+            "tone_pass": true
+          },
+          {
+            "min": -1329,
+            "max": 1382,
+            "raw_crossings": 40,
+            "hysteretic_crossings": 32,
+            "tone_fraction": 0.9873404671221452,
+            "other_fraction": 0.00021317790455921174,
+            "clipped": 0,
+            "tone_pass": true
+          }
+        ],
+        "readback_mismatches": [
+          0,
+          0
+        ],
+        "capture_error": 0,
+        "guards": 0,
+        "restored": true
+      },
+      {
+        "case": 1,
+        "audio_passed": true,
+        "channels": [
+          {
+            "min": -1304,
+            "max": 1295,
+            "raw_crossings": 24,
+            "hysteretic_crossings": 16,
+            "tone_fraction": 0.9965533713092163,
+            "other_fraction": 5.515617420808988e-05,
+            "clipped": 0,
+            "tone_pass": true
+          },
+          {
+            "min": -1327,
+            "max": 1337,
+            "raw_crossings": 40,
+            "hysteretic_crossings": 32,
+            "tone_fraction": 0.987200093348525,
+            "other_fraction": 0.00019131299969676551,
+            "clipped": 0,
+            "tone_pass": true
+          }
+        ],
+        "readback_mismatches": [
+          0,
+          0
+        ],
+        "capture_error": 0,
+        "guards": 0,
+        "restored": true
+      }
+    ],
+    "return_sha256": "4cfaf4904f07723f973345d4db218a9b101d86801ee1853b6206ed57566e822f",
+    "build_id": "d07f4273bf1aa7b35df4d9f2019fa6f8"
+  },
+  "provenance": "User reports real-hardware results on K:; copied K:/S760ISO2.IMG unchanged before analysis",
+  "auditors_sha256": {
+    "audit-mixer-isolation-return.py": "c7f6b4260f0752bc5bac5fa2e8fa8edc47efc60b2dd808bef6dfaef78bcb47a3",
+    "audit-mixer-isolation-raw.py": "7fb6f9a6d26ec81167a695fa4c2ee3635565f6ef4250830c0cc2cb9c6fce13cc"
+  },
+  "qualification": "Bounded physical success for channels 1/13 at 44.1 kHz and explicit candidate gain binding; not all channels/rates or integrated SDK defaults"
+}

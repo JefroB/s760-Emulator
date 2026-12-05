@@ -16,7 +16,8 @@ class s760_image_fixture
 public:
  struct state { bool ejected=false, attention=false, failed=false, writable=false; uint8_t qualifier=0; std::string selected; };
  struct listing { std::vector<std::filesystem::path> paths; bool overflow=false; };
- void configure(const char *root,const char *stall_after=nullptr,const char *write_reset_after=nullptr) {
+ void configure(const char *root,const char *stall_after=nullptr,const char *write_reset_after=nullptr,const char *collections=nullptr) {
+  m_collections=collections && std::string(collections)=="1";
   m_root=root ? root : "";reset();m_stall_enabled=false;m_stall_used=false;m_stall_active=false;
   if (!m_root.empty() && stall_after && *stall_after) {
    char *end=nullptr;const auto value=std::strtoul(stall_after,&end,10);
@@ -55,6 +56,7 @@ public:
   std::error_code ec;
   return !m_root.empty() && target>=0 && target<7 && std::filesystem::is_directory(directory(target),ec);
  }
+ bool collections() const { return m_collections; }
  static bool command(uint8_t op) { return op==0xd7 || op==0xd8 || op==0xda || op==0xd9; }
  state &media(int target) { return m_state[target]; }
  listing list(int target) const {
@@ -124,7 +126,10 @@ private:
  bool m_stall_enabled=false,m_stall_used=false,m_stall_active=false;
  size_t m_stall_after=0;
  size_t m_write_reset_after=0;bool m_write_reset_used=false;
- std::filesystem::path directory(int target) const { return std::filesystem::path(m_root)/("CD"+std::to_string(target)); }
+ bool m_collections=false;
+ std::filesystem::path directory(int target) const {
+  return std::filesystem::path(m_root)/(m_collections ? ((target==1?"HD":"CD")+std::to_string(target)+"0") : ("CD"+std::to_string(target)));
+ }
  static bool valid(const std::string &name) {
   if (name.empty() || !std::isalnum(static_cast<unsigned char>(name[0]))) return false;
   std::string ext=std::filesystem::path(name).extension().string();

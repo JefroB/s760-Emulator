@@ -1,0 +1,31 @@
+{
+  "original_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "reviewed_source_sha256": {
+    "compiler/s760_mixer_program_contract.py": "25bc3a5a8c63fb8fe0878ac7cd2916623d8f50fd0ec2d89c4737f31aa3b89ff9",
+    "docs/firmware/os/observers/audit-mixer-program-structure.py": "a403e751263da4966a565d6b71664af5268510cabfc095118a568403f68aa8d9",
+    "tests/toolchain/test_mixer_program_contract.py": "3b85a5c12fa7e261f78490b79956c2bbcd25411b61982e6bbc75201efb83a5e4"
+  },
+  "scan_interval": [
+    18432,
+    542720
+  ],
+  "indexed_pattern_matches": 89,
+  "independently_decoded_matches": 89,
+  "port_counts": {
+    "DC04": 10,
+    "DC02": 24,
+    "DC06": 28,
+    "DC00": 21,
+    "DC08": 3,
+    "DC0A": 3
+  },
+  "gemini_suite_passed": 22,
+  "combined_pan_suite_passed": 25,
+  "unsupported_promotions": [
+    "exhaustive indirect/whole-payload access coverage",
+    "unique internal full-word read latch",
+    "measured pipeline latency or LRCK period",
+    "complete instruction-set semantics"
+  ],
+  "review": "docs/firmware/os/ic30-gemini-review-2026-10-29.md"
+}

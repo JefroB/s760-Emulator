@@ -1,0 +1,77 @@
+{
+  "date": "2026-10-28",
+  "scope": "Shared recording endpoint integration and bounded native integral-descriptor reconciliation",
+  "task": "25.3.5.5",
+  "status": "recording implementation requalified; final combined hardware/duplex and authored profile remain open",
+  "native_executable_sha256": "47d5bea8afe73772d827bc6e5b172d529163af892bc83c19df00dd2c3f0abc77",
+  "sources": {
+    "compiler\\bsp\\media.c": "2bb407ad912a33936657775ceba8a62d08f7f263ce35dd576c1effb9016eac6a",
+    "compiler\\sysroot\\include\\s760\\media.h": "925efb643485337ed33917a181f355bc04515a1011320c9b68e366897d6a62fe",
+    "compiler\\sysroot\\manifest.json": "f9d0cd81177f55c1e79300cff2f3ba8236f1ec609e550a81473fe173f714125a",
+    "mame-source\\src\\mame\\roland\\s760.cpp": "beaa05f1d3fa52f7d437e3af4f89eae5f71f3ca95210c93dbe56e7c777bb92b7"
+  },
+  "checks": {
+    "immutable_replays": 2,
+    "shared_capture_witness": true,
+    "protocol_negative_and_final_replays_passed": 11,
+    "focused_other_passed": 71,
+    "focused_superseded_expectation_failure": 1,
+    "cmake_release": true,
+    "core": true,
+    "plugin": true,
+    "live_runtime": true,
+    "full_suite": {
+      "passed": 4650,
+      "failed": 9,
+      "all_failed_cases_targeted_retests_pass": true,
+      "clean_complete_rerun": false
+    },
+    "current_recording_journal_passed": 14,
+    "retained_diagnostic_passed": 29,
+    "final_combined_checks_passed": 20
+  },
+  "next_disk": {
+    "name": "S760IN3.IMG",
+    "sha256": "e5a05e7f04f3d3b502661b604399614cab56935f3ac7bb4706e1d9322d339212",
+    "build_id": "048173554ee11236dce35e722d882620",
+    "frozen_files": 306,
+    "native_workflows": 6,
+    "independent": {
+      "omission_controls": [
+        "filter",
+        "output",
+        "mixer"
+      ],
+      "sections": 217,
+      "instructions": 42418,
+      "round_protocols_passed": 12
+    },
+    "delivery": {
+      "source": "D:\\S-760\\compiler\\dist\\s760-input3-20261028\\build\\S760IN3.IMG",
+      "target": "K:\\S760IN3.IMG",
+      "sha256": "e5a05e7f04f3d3b502661b604399614cab56935f3ac7bb4706e1d9322d339212",
+      "previous_images_preserved": {
+        "K:\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+        "K:\\blank_01.IMG": "50c75d9376b6936a49e80e2bdf3307c7e28dcaf8fd89865c5ef398d385bda825",
+        "K:\\S760224.GB6-SELECTABLE-v9.IMG": "0a15c81ad6747803160815393f2c2c207f15861bd5671d349ebde4aa3929af15",
+        "K:\\S760AUD5.IMG": "904dfa3eff5ff5c34dd5c8ba48bd0147b6fbaaa27ebd2484578d35ac25f608b4",
+        "K:\\S760PLAY.IMG": "82f9886af8536e31dbc3d38b6ef26ae19f22663484a9dda20696cdcb5eb2b5aa",
+        "K:\\S760PLY2.IMG": "79584729c49ccdeef6546f7ce129bec4e014e74ab6785b59ea72f31e0065cf40",
+        "K:\\S760PLY3.IMG": "f34c896e5146776f45d0674a7e1f92c30cece95ab304359cd813f2b3cfd3b554",
+        "K:\\S760FULL.IMG": "b947152deae4ec3f7dae48017329824637d8887644678660c54ac61113da521b",
+        "K:\\S760SDK1.IMG": "2f910fac849bf80669fced329ea792abd16a6a75c557a82587ef44a43c856da9",
+        "K:\\S760AUD6.IMG": "77890b1a42d0a30d291cb4bb4e2a99221065d3bdc3d07ec34c469f26d1a22897",
+        "K:\\S760IN1.IMG": "d5a47f3d248f874c1a7d4ea8e270feccc8f22f8cff114d4679f6f1f28ae15e41",
+        "K:\\S760IN2.IMG": "afb5214aa70dc2b9aa6430052145ab6f7abf00a206d1064648c3fbff206b957f",
+        "K:\\S760BND1.IMG": "793456a88827e11538010070b1a21abc0e8b2d1daffb2d482451bb118c67296c",
+        "K:\\S760BND2.IMG": "c6c8caf807449e517163728111bf8cfd8e030e36db356d90b7326904fba6cb91"
+      }
+    }
+  },
+  "limits": [
+    "Bounded repeated analog capture passed S760IN4; exact known-waveform/clock and other extents remain separate",
+    "Duplex hardware qualification pending",
+    "Authored distributable board profile pending",
+    "Other native ADC protocol gaps remain open"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "delivered_utc": "2026-10-27T19:22:03.2384585Z",
+  "source": "D:\\S-760\\compiler\\dist\\s760-audio3-20261027\\S760AUD3.IMG",
+  "destination": "K:\\S760AUD3.IMG",
+  "size_bytes": 1474560,
+  "sha256": "5dcf473fc45e5c313d7cc53521981ef06ff5a1966e79036bee55ee2b47f9b627",
+  "build_id": "69fac120a5bba12c5139f55421c30216",
+  "prior_return": "K:\\S760AUD2.IMG",
+  "prior_return_sha256_before": "7863ea62d59113b15f7ba5d4b67a396d1006634f035729e7c17f0386e7c548c7",
+  "prior_return_sha256_after": "7863ea62d59113b15f7ba5d4b67a396d1006634f035729e7c17f0386e7c548c7",
+  "physical_acceptance": "pending"
+}

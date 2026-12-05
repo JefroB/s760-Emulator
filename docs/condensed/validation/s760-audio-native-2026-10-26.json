@@ -1,0 +1,778 @@
+{
+  "date": "2026-10-26",
+  "task": "25.1.4.15",
+  "physical_task": "25.4.3",
+  "status": "native qualified; physical analog return pending",
+  "image": "compiler/dist/s760-audio-20261026/S760AUD1.IMG",
+  "image_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+  "build_id": "10cf242bf7bd54f1efbd44074be00967",
+  "checks": [
+    {
+      "file": "tests3.xml",
+      "sha256": "4f8f424b0048112147dfae72323187d60e4eb999f8b2b6b537be79cadecb3f38",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "contracts3.xml",
+      "sha256": "32305343bf151b4873365c4156b8264b4e4544f7e77e8012beda00e51dbf5738",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "regressions.xml",
+      "sha256": "1d403e117b3f97aa118e4d84715a46ceffd771600bfea3182cd7f1262a2e920c",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "total_tests": 47,
+  "inputs": {
+    "application.c": "50fcdcd910a50a1a08cf362d8a446209586004d1c17a5bd7bab0a4a9560acea8",
+    "basic.c": "2f386baa5e6736142b91cea573a12157212b6b664af39b8e46cd27de01a00fd7",
+    "console.c": "91e02262ff00a208883b8c4e5d785b0752b0edddfc3cca89023fb24309acb2de",
+    "console_io.asm": "027a2e1546dbadacb0ed67beff58590209d8b456c44449be7280007561431547",
+    "io.asm": "b0cc35ff3a4660017d697654eaa4753967d786be555126dc510716d1f5c37321",
+    "journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "media.c": "f082198819af2d100494623207188e63822cc86dddb0d41dda9dd6f8dd246ed4",
+    "wave.asm": "fb3e911e4489740002c7c46c02d5ba9fa77b2689bc27ea1efa18121a35b96079",
+    "runtime.json": "fd90a7bfdfe18e75703b6026d3a1cbfd163654d9cc79f2201b5401bdd1a19124",
+    "producer": "a6c4e4b730c29762e5e304ee0c4cc453b3357737c846659543622dad0acba407"
+  },
+  "producers": {
+    "build_firmware_image.py": "88f55a6fa27760d397756a914ff2a38689f65f3ebdee560909b6213aa4f80675",
+    "mcs96_archives.py": "af10dc52e1a9b8daca5b14cf11fc9dabbdc390f319a6d7ce5f512aef2dbf3990",
+    "mcs96_assembler.py": "8ed0e2e9a6d6b2cbd3438142dd03d5a7b1f65685a4ee5701d782939b13201b81",
+    "mcs96_board.py": "511b09bca0caa4b26e8f570e970f96499943cd0abfef7a94b311cd34dbb9799f",
+    "mcs96_directives.py": "2bd4f79e1987fbd2baf7328297d90da4bfc2b6cb1e3d2748d939804b9ca967ba",
+    "mcs96_expressions.py": "04b83b42752563b5b9b86686f83aa93b3ac7882c8fb10c19cf91c99e499ae923",
+    "mcs96_firmware_source.py": "1b7cc30020f9fe65fb4164e8c3e1d87650794613bd376c4060f6bafc5efe9778",
+    "mcs96_isa.py": "896a38971f6f6c6f34601f1418f23226c6c799c4a1b95163671f730775d76889",
+    "mcs96_linker.py": "77c909347d5122947cc76a73a9fb396811a5620ffad8fa9ecfd65ad888e2de3c",
+    "mcs96_link_addresses.py": "3cf67e59f91f6bb2346aa85c4ea32fc31a7db66fbf67b1535be5c07ba3495531",
+    "mcs96_link_map.py": "d937e2dc18cc0e6c7c6ec2a7b7317577c8c021fe61e80117ef533f0b40c51625",
+    "mcs96_link_units.py": "9db3cfa643084767ffa70c7e2b87b2068a191c289625945b5c02aad315c220ab",
+    "mcs96_objects.py": "318f544118c95455596d6b719f6a67475c416d2b694becf2249591706d21710f",
+    "mcs96_preprocessor.py": "d5fd280dbfa26dd1c6ec94379fb55b8dc39e75b9507a972fcd05de6bfdf76eb3",
+    "mcs96_source.py": "20e5e0e529c3c2f943a9301a7ef2e8da261d9446913e508f9b26ddfe603312b1",
+    "mcs96_symbols.py": "078cc120b0ca6baf319c43aed0b73e8c52f01ae025d23331da05b9e9618a7c81",
+    "mcs96_target.py": "bfe52d46498e5e7d28774ed8a17e5d6fbccf45cd25c833f3123162bc3a67133d",
+    "s760_abi_probe.py": "373dc5361a224da24baa0c88f2854ea9eaf5933a31da0b950600176f19c10be8",
+    "s760_acceptance.py": "3e1168cea4ee082702cccb633203760539584dc79d26845caf63296519e1fbc2",
+    "s760_acceptance_audit.py": "ae9bbaf6ad08b81a1de85c874ee182940f0c307ca48edbd3abe24322b8fbd7f0",
+    "s760_artifacts.py": "b7a7eb86c08337b2f45949bf38ab165f55c039e7f50238752129594d8903fbc5",
+    "s760_assembly_probe.py": "e485cb3163f08d0d9e4d666773154001e479228de7b6b422e0c2e6e832e0322f",
+    "s760_audio_diagnostic.py": "a6c4e4b730c29762e5e304ee0c4cc453b3357737c846659543622dad0acba407",
+    "s760_backend_probe.py": "948a5b0300a8d3b0cb260ff7b2c9bf2f423130d1746229a6612d0384080d19a3",
+    "s760_banking.py": "48b9da5d9fbb78e23d79b0535444ee3620017d6173dddb6264f49b620a69c58f",
+    "s760_bank_probe.py": "b8994375bb8dd917d57719cb24ea10abbb870c7a5ba30c9c5f415423fdd95cbf",
+    "s760_bsp_probe.py": "fc636e2477fa98ada81e9d8ea0fda7e3c5a36f7bca84ac5c710306f440625261",
+    "s760_compile.py": "78432e3c0aade87f9ca17ee35536d7a92fb5723d769592bf1dbfe5b1f4f6c35b",
+    "s760_compiler_probe.py": "cd285f533d820e25d87623185e076f275c54429693bb7784858b770c2c43daf7",
+    "s760_console_probe.py": "4f7a536a20fe800fd7481091a6de0cb12b7c0bd134e018deb507c2512a5cc158",
+    "s760_core_probe.py": "17f165a9c2a389ea13b2a16233fed2ce2617dbab0516615dfe0559b75d78f211",
+    "s760_crt_benchmark.py": "ef3782bbcf78670d197890d7a2b675ee271dcf93ae3e773cb7542f05e53acdfe",
+    "s760_crt_probe.py": "dbbce546415a3818b7c7e054d7b4c136c76a36b3e2c3500c7a1f9368aeb5f311",
+    "s760_cxx_probe.py": "98ab5391ffd7a196d5739fae7a25a6aee807a4b9baa7a3e6d844e2fcad4dd752",
+    "s760_cxx_runtime_build.py": "4e671512e861ff4edd33ffd9d5d47fc168f111a61cf557097b54978e9a86f0d1",
+    "s760_cxx_runtime_probe.py": "03f7f68a08dc27b9e71d281a322bf23ced7fa45eaa54c744d7dcd052ac66a4c3",
+    "s760_cxx_unwind_probe.py": "d294227ff4a98af6a9c771f8d2ac648cfa2446902db0bfe9e93b0e963318d46c",
+    "s760_c_probe.py": "de2cfdffce9c23717a17973213869da9a16aac054dcd2421df2fe0d5c5fec95b",
+    "s760_diagnostic_build.py": "c373b55e80f4f5d8e7de3177ed5826d2d871ad9afec1f801df56554313fa8cc4",
+    "s760_diagnostic_disk.py": "fa463a1fdb45c19b0abe353175043fc544aac70a3811aa95bd78fe3e70a82e16",
+    "s760_diagnostic_probe.py": "381089e6b36c19b0629b1104b822c6a219186c048b20afa39d26f0dc7b1c0b87",
+    "s760_floppy_completion.py": "eae28137ae7c49a9778759e97e4c31ad77423f84f25e61ac9e6ccddafc8842c3",
+    "s760_integrated_probe.py": "342d81e7227401d3a17e715bedc5d9722df662a5a185ff08676d154ccda4b0c5",
+    "s760_irq_probe.py": "30abaee5466194a99ade54f4126dc12ba1f48cd50ea3ca271846be6ca4a7239a",
+    "s760_media_probe.py": "1d902a16ed829e3e3effbdc64543dd15f13b45d6297f8eadda621df0653baba5",
+    "s760_os_build.py": "bb37368554fd52193b348386bdd261cfd3c62a705a8b7921b278347d632ddebd",
+    "s760_overlay_probe.py": "60051035810fb66e5cbbf1151b9a60d37b01cd70dfa6c15f6af83d6ac976dd06",
+    "s760_persistence_build.py": "80948994864107b3e2648068cd57c32c5cc925728c5c0ee928fe55306cd97d92",
+    "s760_persistence_probe.py": "36543a7411220a49f5b522f3ff83a18217b02e924c017cfd3f82bb16d0fcda04",
+    "s760_persistence_verify.py": "e772af4efde235f8f1ee235b195d81150ce8191ea28409b615ada9c89cf64af7",
+    "s760_project.py": "ce378709e47fa93b976a459632ee318a0e2ef1e4e41299cf89d018dc4b339b83",
+    "s760_qualify_toolchain.py": "b9d6328a9f685e8cc2cc9006bf979843d4b9a024b6a643785c3067770629647f",
+    "s760_read_only_build.py": "5259f7a0b6925437103d04eb4fed5d3f45394037f91b6b90f77db705060c5449",
+    "s760_read_only_probe.py": "5064e148a251f57145be9314115620b37fad32bcb721ae3dedf015be10e138a1",
+    "s760_runtime_build.py": "22bd54cceeec5655eea9172943b9ee6122afdcc2e848bfb2666c9b270f501394",
+    "s760_runtime_probe.py": "0bd47f6ed38e88a3ef6edf8cc909c6e7fac7d345fb0b4097e37cbba7b2101610",
+    "s760_sdk.py": "49593421eb3a850ac1dff134bd3afab84280afd513c19052b5dba242d3f650d5",
+    "s760_sjlj.py": "0a2c68cdcd9a9f051668fc98b77a183eb10674f4edc88226831f2df9e172ff03",
+    "s760_startup.py": "3a9aead6cb24528e23d4a3bf98b46a2ccbfea5fe2b3c2b55f7fc760324451171",
+    "s760_startup_probe.py": "8776d8a391727a77c17ddeb952d1685958d1ae6e628023216952abdf553d4c29",
+    "s760_systems_probe.py": "d6f567368b8c1ef90a45565fe7ff8834918bbdf19ec0087491ae20c4f1ac965c",
+    "s760_trace.py": "9640fc11884572eed0b0e2ee98f2ffb47ef4c1ae426dff613aa073969334c87c",
+    "__init__.py": "37564c54b2957737ff9d44dec93b5611c664d5329409b6c18e4aeae6cf4b5a07"
+  },
+  "observer_sha256": "484b9d554413ba07cc3a056a5936649d194956bb92e7b4cdbaa1da46effc9280",
+  "runs": [
+    {
+      "scenario": "normal",
+      "image_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+      "returned_sha256": "366046460b84d886bdbde098e06580081ff14ba2616d956038ed5d82f8996fcb",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "e56f8a0899022e4384946136aa53aa5c252448421d735b6273397a233dcdb055",
+      "delivered_image": true,
+      "host_pcm_pass": true,
+      "phase": [
+        6
+      ],
+      "error": [
+        0
+      ],
+      "audit": {
+        "playback_frames_checked": [
+          296,
+          296
+        ],
+        "max_sample_error": [
+          1.9252865968155675e-10,
+          1.7795779693602354e-10
+        ],
+        "capture_words_checked": 512,
+        "guards_checked": true,
+        "caller_state_restored": true,
+        "scratch_restored": true
+      },
+      "summary": [
+        1,
+        0,
+        256,
+        1,
+        44100,
+        256,
+        0,
+        0,
+        61540,
+        4196,
+        16,
+        0,
+        61390,
+        4046,
+        32,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "channels": [
+        {
+          "min": -3996,
+          "max": 4196,
+          "mean": 100.0,
+          "crossings": 16,
+          "clipped": 0,
+          "expected_hz": 1378.125,
+          "expected_tone_fraction": 0.9999999903420744,
+          "other_tone_fraction": 7.372822872773124e-31,
+          "passed": true
+        },
+        {
+          "min": -4146,
+          "max": 4046,
+          "mean": -50.0,
+          "crossings": 32,
+          "clipped": 0,
+          "expected_hz": 2756.25,
+          "expected_tone_fraction": 0.9999999944563175,
+          "other_tone_fraction": 1.7982656410206916e-31,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "scenario": "gb6",
+      "image_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+      "returned_sha256": "7b6fb14993680e736defea6dd1cfa3a19bb55cca39e99cf2f5e7fe5908d16c89",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "e76807639d8debb93df627c84a221cde087f6df0a8922ce565a8911931aa348e",
+      "delivered_image": true,
+      "host_pcm_pass": true,
+      "phase": [
+        6
+      ],
+      "error": [
+        0
+      ],
+      "audit": {
+        "playback_frames_checked": [
+          296,
+          296
+        ],
+        "max_sample_error": [
+          1.9252865968155675e-10,
+          1.7795779693602354e-10
+        ],
+        "capture_words_checked": 512,
+        "guards_checked": true,
+        "caller_state_restored": true,
+        "scratch_restored": true
+      },
+      "summary": [
+        1,
+        0,
+        256,
+        1,
+        44100,
+        256,
+        0,
+        0,
+        61540,
+        4196,
+        16,
+        0,
+        61390,
+        4046,
+        32,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "channels": [
+        {
+          "min": -3996,
+          "max": 4196,
+          "mean": 100.0,
+          "crossings": 16,
+          "clipped": 0,
+          "expected_hz": 1378.125,
+          "expected_tone_fraction": 0.9999999903420743,
+          "other_tone_fraction": 6.235720166652764e-31,
+          "passed": true
+        },
+        {
+          "min": -4146,
+          "max": 4046,
+          "mean": -50.0,
+          "crossings": 32,
+          "clipped": 0,
+          "expected_hz": 2756.25,
+          "expected_tone_fraction": 0.9999999944563179,
+          "other_tone_fraction": 1.5355616969850923e-31,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "scenario": "swap",
+      "image_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+      "returned_sha256": "1d60d6e4274bbb4253fe800ab807e35c736c6970f91e62517015509ce9a6d4f5",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "fafa28ba06c9cb637e2842e306ffa21fa4add00c0607eef1be9a9929ce3683d7",
+      "delivered_image": true,
+      "host_pcm_pass": false,
+      "phase": [
+        6
+      ],
+      "error": [
+        0
+      ],
+      "audit": {
+        "playback_frames_checked": [
+          296,
+          296
+        ],
+        "max_sample_error": [
+          1.9252865968155675e-10,
+          1.7795779693602354e-10
+        ],
+        "capture_words_checked": 512,
+        "guards_checked": true,
+        "caller_state_restored": true,
+        "scratch_restored": true
+      },
+      "summary": [
+        1,
+        0,
+        256,
+        1,
+        44100,
+        256,
+        0,
+        1,
+        61390,
+        4046,
+        32,
+        0,
+        61540,
+        4196,
+        16,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "channels": [
+        {
+          "min": -4146,
+          "max": 4046,
+          "mean": -50.0,
+          "crossings": 32,
+          "clipped": 0,
+          "expected_hz": 1378.125,
+          "expected_tone_fraction": 1.7982656410206916e-31,
+          "other_tone_fraction": 0.9999999944563175,
+          "passed": false
+        },
+        {
+          "min": -3996,
+          "max": 4196,
+          "mean": 100.0,
+          "crossings": 16,
+          "clipped": 0,
+          "expected_hz": 2756.25,
+          "expected_tone_fraction": 8.419927938437872e-31,
+          "other_tone_fraction": 0.9999999903420747,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "scenario": "silence",
+      "image_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+      "returned_sha256": "1b78e13f12f54f3fa89147203651e28da1a54c26e5b0119887483eec47a7ec9b",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "54eb5d7f79e907b661c5816a3e30ba2aa82696ba542f8fde483cf24852f1e7a8",
+      "delivered_image": true,
+      "host_pcm_pass": false,
+      "phase": [
+        6
+      ],
+      "error": [
+        0
+      ],
+      "audit": {
+        "playback_frames_checked": [
+          296,
+          296
+        ],
+        "max_sample_error": [
+          1.9252865968155675e-10,
+          1.7795779693602354e-10
+        ],
+        "capture_words_checked": 512,
+        "guards_checked": true,
+        "caller_state_restored": true,
+        "scratch_restored": true
+      },
+      "summary": [
+        1,
+        0,
+        256,
+        1,
+        44100,
+        256,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "channels": [
+        {
+          "min": 0,
+          "max": 0,
+          "mean": 0.0,
+          "crossings": 0,
+          "clipped": 0,
+          "expected_hz": 1378.125,
+          "expected_tone_fraction": 0,
+          "other_tone_fraction": 0,
+          "passed": false
+        },
+        {
+          "min": 0,
+          "max": 0,
+          "mean": 0.0,
+          "crossings": 0,
+          "clipped": 0,
+          "expected_hz": 2756.25,
+          "expected_tone_fraction": 0,
+          "other_tone_fraction": 0,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "scenario": "wrong-frequency",
+      "image_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+      "returned_sha256": "8b8facbf45db3ea994996607855b9490465f31e3bc7fb5d5da7da9d30e2c0d2b",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "8b081fc72b9ef5e77d7ca93ad1d0045b592864b033433565b5a85900150fb290",
+      "delivered_image": true,
+      "host_pcm_pass": false,
+      "phase": [
+        6
+      ],
+      "error": [
+        0
+      ],
+      "audit": {
+        "playback_frames_checked": [
+          296,
+          296
+        ],
+        "max_sample_error": [
+          1.9252865968155675e-10,
+          1.7795779693602354e-10
+        ],
+        "capture_words_checked": 512,
+        "guards_checked": true,
+        "caller_state_restored": true,
+        "scratch_restored": true
+      },
+      "summary": [
+        1,
+        0,
+        256,
+        1,
+        44100,
+        256,
+        0,
+        1,
+        61440,
+        4096,
+        64,
+        0,
+        61440,
+        4096,
+        64,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "channels": [
+        {
+          "min": -4096,
+          "max": 4096,
+          "mean": 0.0,
+          "crossings": 64,
+          "clipped": 0,
+          "expected_hz": 1378.125,
+          "expected_tone_fraction": 2.7264025774061944e-31,
+          "other_tone_fraction": 3.465512435914761e-34,
+          "passed": false
+        },
+        {
+          "min": -4096,
+          "max": 4096,
+          "mean": 0.0,
+          "crossings": 64,
+          "clipped": 0,
+          "expected_hz": 2756.25,
+          "expected_tone_fraction": 3.465512435914761e-34,
+          "other_tone_fraction": 2.7264025774061944e-31,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "scenario": "timeout",
+      "image_sha256": "5aeeebf66f64dc67968f203d3e3152126448dd549a979bed8aaa46a30e744bfe",
+      "returned_sha256": "e488621758d8deaac076a13774c4f9aa7b911d4b84aad1f2e859172d935af83d",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "012c606cf07c89bd64c0d4ce87aaaeb4ba008fc4b5e74d1cb7760b9a7f7d095a",
+      "delivered_image": false,
+      "host_pcm_pass": false,
+      "phase": [
+        6
+      ],
+      "error": [
+        7
+      ],
+      "audit": {
+        "playback_frames_checked": [
+          105,
+          105
+        ],
+        "max_sample_error": [
+          1.9252865968155675e-10,
+          1.7795779693602354e-10
+        ],
+        "capture_words_checked": 512,
+        "guards_checked": true,
+        "caller_state_restored": true,
+        "scratch_restored": true
+      },
+      "summary": [
+        1,
+        7,
+        69,
+        1,
+        44100,
+        256,
+        59395,
+        1,
+        61540,
+        23205,
+        1,
+        0,
+        61390,
+        23205,
+        1,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "channels": [
+        {
+          "min": -3996,
+          "max": 23205,
+          "mean": 13049.1796875,
+          "crossings": 1,
+          "clipped": 0,
+          "expected_hz": 1378.125,
+          "expected_tone_fraction": 0.031254898686836646,
+          "other_tone_fraction": 0.00016380349021746348,
+          "passed": false
+        },
+        {
+          "min": -4146,
+          "max": 23205,
+          "mean": 13030.9375,
+          "crossings": 1,
+          "clipped": 0,
+          "expected_hz": 2756.25,
+          "expected_tone_fraction": 0.011739171288888423,
+          "other_tone_fraction": 0.013509016203162008,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "scenario": "cancel",
+      "image_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+      "returned_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "dce596270b7916744512cb21374a566be8de9f393f67c9443841821d7cd168c8",
+      "delivered_image": true,
+      "host_pcm_pass": false,
+      "phase": [
+        98
+      ],
+      "error": [
+        0
+      ]
+    },
+    {
+      "scenario": "protected",
+      "image_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+      "returned_sha256": "873748df25c6881aebef15cba9d4f29be8d5e481e737de3abc3bbb35d0c32e58",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "538e7d88692b25d92bf5e66d11835e6cdc1daff3aaadb78f7f6daf4b3480f8ae",
+      "delivered_image": true,
+      "host_pcm_pass": false,
+      "phase": [
+        99
+      ],
+      "error": [
+        0
+      ]
+    },
+    {
+      "scenario": "restore",
+      "image_sha256": "c2d41760cb00b51a9bf28990538f606a2c8f9b27f3486ef42be9351e69cfc97a",
+      "returned_sha256": "926e3a37bdb8e9aabb029bdc4169a2c30dbe836e9d4965bcf3463d70ceb3cd49",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "e56f8a0899022e4384946136aa53aa5c252448421d735b6273397a233dcdb055",
+      "delivered_image": false,
+      "host_pcm_pass": false,
+      "phase": [
+        6
+      ],
+      "error": [
+        0
+      ],
+      "audit": {
+        "playback_frames_checked": [
+          296,
+          296
+        ],
+        "max_sample_error": [
+          1.9252865968155675e-10,
+          1.7795779693602354e-10
+        ],
+        "capture_words_checked": 512,
+        "guards_checked": true,
+        "caller_state_restored": true,
+        "scratch_restored": false
+      },
+      "summary": [
+        1,
+        0,
+        256,
+        0,
+        44100,
+        256,
+        0,
+        1,
+        61540,
+        4196,
+        16,
+        0,
+        61390,
+        4046,
+        32,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "channels": [
+        {
+          "min": -3996,
+          "max": 4196,
+          "mean": 100.0,
+          "crossings": 16,
+          "clipped": 0,
+          "expected_hz": 1378.125,
+          "expected_tone_fraction": 0.9999999903420744,
+          "other_tone_fraction": 7.372822872773124e-31,
+          "passed": true
+        },
+        {
+          "min": -4146,
+          "max": 4046,
+          "mean": -50.0,
+          "crossings": 32,
+          "clipped": 0,
+          "expected_hz": 2756.25,
+          "expected_tone_fraction": 0.9999999944563175,
+          "other_tone_fraction": 1.7982656410206916e-31,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "scenario": "slot-conflict",
+      "image_sha256": "0db408372f42fb67da54fad8f93952a5bdfd67c8c67f14b5d9be9f9b7f13345b",
+      "returned_sha256": "79374d4385b869f19f2849eaf01285e975072416cd7b2cc851f419ed1bc50201",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "e56f8a0899022e4384946136aa53aa5c252448421d735b6273397a233dcdb055",
+      "delivered_image": false,
+      "host_pcm_pass": true,
+      "phase": [
+        6
+      ],
+      "error": [
+        0
+      ],
+      "expected_native_rejection": "('AUDIO independent playback PCM/routing/rate', 0, 0.00520563133371373)"
+    }
+  ],
+  "disassembly": {
+    "sections": 176,
+    "instructions": 22939
+  },
+  "lifecycle": {
+    "assertions": 28,
+    "passed": true,
+    "scope": "guest nondefault clock128, invalid ranges/overlaps, exclusive start, stop/reset/close restoration, wave-owner release and stale handles",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6"
+  },
+  "source_wiring": {
+    "physical_outputs": 4,
+    "stereo_out1": [
+      "1=L(MONO)",
+      "2=R"
+    ],
+    "stereo_out2": [
+      "3=L",
+      "4=R"
+    ],
+    "loopback": "output1 to input1/L; output2 to input2/R",
+    "source": "manuals/ROLAND_S-760_SERVICE_NOTES.pdf printed page2",
+    "source_sha256": "9657ce49efe297d04ffe0ab57ae47aab19cde3f72c7e38162c1208081b66a4a5"
+  },
+  "log": {
+    "summary_test": 160,
+    "raw_data_tests": [
+      161,
+      162,
+      163,
+      164
+    ],
+    "records_per_run": 10,
+    "changed_sectors_first_run": [
+      2053,
+      2054,
+      2055,
+      2056,
+      2057,
+      2058,
+      2059,
+      2060,
+      2061,
+      2062
+    ]
+  },
+  "physical_status": "pending",
+  "full_task25_complete": false,
+  "limits": [
+    "Native external ADC injection and speaker output are independent, not an analog feedback loop.",
+    "No physical audio gain, startup transient, noise/distortion or absolute clock calibration claim.",
+    "Only first stereo pair,44100 profile,256 captured frames; no audio/media/IRQ concurrency or wave DMA qualification.",
+    "One-tick timeout is a separately compiled guest variant, not an exact-delivery timeout.",
+    "Public duplex API supplies profile initialization/routing/cleanup; hardware promotion remains BUG-287.",
+    "No CPU/compiler optimization or native emulator implementation changes."
+  ],
+  "superseded_checks": "Earlier harness attempts overfilled ADC ingress or incorrectly simulated timeout with ADC absent; separate lifecycle observer had an exit/variable collision. Preserved failed reports are not counted as passing evidence.",
+  "tests_command": "python -m pytest tests/toolchain/test_audio_diagnostic.py tests/toolchain/test_bsp_media.py tests/toolchain/test_integrated_diagnostic.py tests/toolchain/test_sdk_package.py -q"
+}

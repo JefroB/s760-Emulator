@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-31",
+  "method": "Fresh GitHub API identity lookup and pinned source inspection; no device commands",
+  "upstream_commit": "5e64e3b4a09088c67a2a6728385600ea67ddbe0d",
+  "latest_release_reported_by_api": "v2026.08.17",
+  "installed_version": "User reports latest firmware; exact board build not read",
+  "sources": {
+    "BlueSCSI_cdrom.cpp": "5b88d68138ec5ea8f926efa6fbf112d37e1485bd15a1ec02cfd8241a164bf21b",
+    "BlueSCSI_disk.cpp": "fd7f18accd4aaec20e6ce40c85261bbbd9fa17415ac9b4d19239e5461aced3f8",
+    "BlueSCSI_Toolbox.cpp": "f945b7fdfd9681484a148dea403cef5344d44341aa4a761567be65d87323488a"
+  },
+  "user_evidence": "User confirms existing patched Roland OS image selection works on hardware; this is retained, not reopened.",
+  "conclusions": {
+    "configured_directories": "ImgDir can name HD10/CD20 etc; automatic defaults use HD1/CD2 etc, not two-digit LUN suffixes",
+    "indexed_mount": "D7/D8/DA independently construct CD<id>; not redirected by ImgDir or shared working directory",
+    "cycling": "START STOP eject can advance through configured directory; no chosen filename/index in command",
+    "direct_file_access": "Working-directory/list/get can read arbitrary image files without mounting; send-prep truncates destination, so not a safe random-block HDD update backend"
+  },
+  "limits": [
+    "Source inspection, not physical acceptance of renamed collections",
+    "No card modified or firmware flashed",
+    "Exact-folder random selection via stock configured cycling is not yet qualified"
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "records": 44,
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064,
+    2065,
+    2066,
+    2067,
+    2068,
+    2069,
+    2070,
+    2071,
+    2072,
+    2073,
+    2074,
+    2075,
+    2076,
+    2077,
+    2078,
+    2079,
+    2080,
+    2081,
+    2082,
+    2083,
+    2084,
+    2085,
+    2086,
+    2087,
+    2088,
+    2089,
+    2090,
+    2091,
+    2092,
+    2093,
+    2094,
+    2095,
+    2096
+  ],
+  "captures": [
+    {
+      "run": 1,
+      "outputs": "1/2",
+      "signal_pass": true,
+      "guest_pass": false,
+      "channels": [
+        {
+          "min": -1300,
+          "max": 1299,
+          "raw_crossings": 24,
+          "hysteretic_crossings": 16,
+          "tone_fraction": 0.9966453693877076,
+          "other_fraction": 5.1967276637695165e-05,
+          "clipped": 0
+        },
+        {
+          "min": -1324,
+          "max": 1364,
+          "raw_crossings": 40,
+          "hysteretic_crossings": 32,
+          "tone_fraction": 0.9873981380603298,
+          "other_fraction": 0.00020883545989813462,
+          "clipped": 0
+        }
+      ],
+      "restored": true,
+      "guard_result_separately_observable": false
+    },
+    {
+      "run": 3,
+      "outputs": "3/4",
+      "signal_pass": false,
+      "guest_pass": false,
+      "channels": [
+        {
+          "min": -18,
+          "max": 1,
+          "raw_crossings": 30,
+          "hysteretic_crossings": 2,
+          "tone_fraction": 0.0020859525092906737,
+          "other_fraction": 0.0020244952940559956,
+          "clipped": 0
+        },
+        {
+          "min": -22,
+          "max": -1,
+          "raw_crossings": 10,
+          "hysteretic_crossings": 2,
+          "tone_fraction": 0.00041146246527379565,
+          "other_fraction": 0.00015509671406930466,
+          "clipped": 0
+        }
+      ],
+      "restored": true,
+      "guard_result_separately_observable": false
+    }
+  ],
+  "dma": [
+    {
+      "run": 2,
+      "passed": true,
+      "bytes": 128,
+      "write_verified_by_pio": true,
+      "read_verified": true,
+      "restored": true,
+      "post_dma_journal_works": true
+    },
+    {
+      "run": 4,
+      "passed": true,
+      "bytes": 128,
+      "write_verified_by_pio": true,
+      "read_verified": true,
+      "restored": true,
+      "post_dma_journal_works": true
+    }
+  ],
+  "returned_sha256": "5ab4c2b81f33600aae77a8eb3eacb2a75bcc62f61b21d8468078d1d71dde27a0",
+  "delivered_sha256": "badb7dbe3da1f9b558e00d9315e0c1ec77195c7f9d40d65a28d7e6af48f2b744",
+  "frozen_files": 677,
+  "negative_controls_rejected": [
+    "CRC",
+    "build",
+    "sequence",
+    "DMA data",
+    "raw audio",
+    "program",
+    "unrelated scratch"
+  ],
+  "provenance": "User: first boot outputs1/2, second outputs3/4; hardware S-760",
+  "scope": "Physical bounded128-byte DMA is verified twice; outputs1/2 duplex tones verified; legacy aggregate audio flag prevents separate guard acceptance.",
+  "diagnostic_metric_fix": {
+    "native_host_checks": 14,
+    "failures": 0,
+    "skips": 0,
+    "real_pcm_target_c_counts": [
+      16,
+      32,
+      2,
+      2
+    ],
+    "schema": 4,
+    "separate_guard_field": 53,
+    "physical_status": "corrected candidate not delivered or rerun",
+    "candidate_build": "cc105a45e3fbf664174200d52a90524a"
+  }
+}

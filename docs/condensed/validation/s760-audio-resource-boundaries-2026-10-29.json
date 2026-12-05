@@ -1,0 +1,41 @@
+{
+  "initial_transactions": 2398,
+  "note_transactions": 76,
+  "tvf_reset_transactions": 681,
+  "output_transactions": 51,
+  "mixer_transactions": 1666,
+  "mixer_commits": 554,
+  "reset": {
+    "selector_start": 1024,
+    "entries": 128,
+    "source": "zero stores; no resource bytes needed"
+  },
+  "opaque_32bit_resource": {
+    "entries": 200,
+    "bytes": 800,
+    "sha256": "3103ccad81962777bb11567122818f99f5339168243cd5e7ee1a6c7c4d809b4f",
+    "helper": "0166:9D14",
+    "source_logical": "8008",
+    "selector_start": 0,
+    "source_data_bank": "requires caller-context audit",
+    "meaning": "not an established instruction encoding",
+    "file_offset": 712712,
+    "matching_data_page": 678,
+    "source_match": "complete unique byte match; caller selector propagation not yet audited"
+  },
+  "opaque_16bit_resource": {
+    "entries": 200,
+    "bytes": 400,
+    "sha256": "0d218b637308f70022db9eda5056157288efb43f65cf40f5650b40f472d7037c",
+    "helper": "0166:9D3D",
+    "source_logical": "8328",
+    "selector_start": 512,
+    "source_data_bank": "requires caller-context audit",
+    "file_offset": 713512,
+    "matching_data_page": 678,
+    "source_match": "complete unique byte match; caller selector propagation not yet audited"
+  },
+  "post_load_commits": 25,
+  "live_note_reads": 7,
+  "status": "resource boundary audit only; no authored mixer implementation or physical acceptance"
+}

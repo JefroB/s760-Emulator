@@ -30,7 +30,7 @@ protected:
 	O(bmovi_direct_2w);
 	O(cmpl_direct_2w);
 	O(djnzw_wrrel8);
-	O(idlpd_none);
+	O(idlpd_immed_1b);
 	O(pop_indexed_1w);
 	O(pop_indirect_1w);
 	O(popa_none);

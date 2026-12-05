@@ -1,0 +1,21 @@
+{
+  "bug": "BUG-105",
+  "date": "2026-10-22",
+  "observed_downloaded_dll_zone_id": 3,
+  "archive_sha256": "efeb09f8ee745d1994306760678747b50611d6bb8251ac2e7240bbe20657d439",
+  "remediation": "Existing artifacts/standalone/install-acceptance-v4.ps1: checksum-first archive verification, extraction, package hash verification and scoped removal of download metadata",
+  "repaired_kit": "C:/Users/jborn/Downloads/S760-acceptance-repaired-2026-10-22/s760-standalone-acceptance-2026-10-17-v4",
+  "binaries_changed": false,
+  "desktop_verification": {
+    "flags": ["--verify-desktop", "--no-sound", "--fast"],
+    "boot_rom": "D:/S-760/roms/BOOT/Roland_S-760_v1.11.BIN",
+    "system_disk": "D:/S-760/S760224.IMG",
+    "fresh_state": "D:/S-760/temp/work/standalone-unblock-2026-10-22",
+    "status": "OS ready — Perform Play.",
+    "width": 640,
+    "height": 480,
+    "nonzero": 225776
+  },
+  "regressions": {"passed": 4, "tests": ["tests/test_acceptance_installer.py", "tests/test_acceptance_kit.py"]},
+  "limitations": "Local workstation verification; no new clean-machine or audio qualification. Explorer extraction of a marked ZIP still requires the documented unblocking step."
+}

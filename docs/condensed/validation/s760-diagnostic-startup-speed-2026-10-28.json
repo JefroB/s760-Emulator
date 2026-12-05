@@ -1,0 +1,26 @@
+{
+  "image_sha256": "afb5214aa70dc2b9aa6430052145ab6f7abf00a206d1064648c3fbff206b957f",
+  "frozen_hashes_verified": 341,
+  "retained_tests_passed": 35,
+  "targeted_tests_passed": 6,
+  "initial_harness_failures_excluded": true,
+  "native_workflows": 7,
+  "startup_prompt_reads_fresh": [
+    2,
+    27,
+    52
+  ],
+  "startup_prompt_reads_reopened": [
+    32,
+    57,
+    82
+  ],
+  "total_journal_reads_fresh": 77,
+  "total_journal_reads_reopened": 107,
+  "full_checked_startup_reads": 796,
+  "guard_defect": "still open",
+  "hardware_elapsed_time": "not measured",
+  "physical_speed_status": "pending",
+  "independent_decode_sections": 217,
+  "independent_decode_instructions": 42384
+}

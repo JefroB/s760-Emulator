@@ -1,0 +1,38 @@
+{
+  "task": "26.1.1",
+  "date": "2026-10-31",
+  "verification": {
+    "command": "python -m pytest tests/test_bluescsi_sdk_integration.py tests/test_bluescsi_collections.py tests/toolchain/test_collection_probe.py tests/toolchain/test_collection_mount.py tests/toolchain/test_scsi_handshake.py -q --basetemp=temp/work/collection-map-20261031 --tb=short",
+    "passed": 19,
+    "skipped": 0,
+    "seconds": 59.68
+  },
+  "implementation": [
+    "Default HD10 and CD20-CD60 public map plus custom map validation",
+    "Host connects unchanged production SDK functions to actual patched Toolbox count/list/select and switcher"
+  ],
+  "observations": [
+    "Six collections, two images each, listing and selected payload read correct",
+    "Forced device open failure propagates and invalidates old SDK token; explicit reselection recovers",
+    "Stale handles and CD writes rejected before transport",
+    "Independent comparison of all 12 full image payloads unchanged",
+    "Default map validates in native target execution; invalid custom maps rejected in host integration",
+    "O0/O2 target C and C++ compilation and existing negative controls pass"
+  ],
+  "limits": [
+    "Host substitutes standard SCSI readiness/capacity/read, bus transport and filesystem hardware",
+    "No new native positive extension or physical evidence",
+    "HDD write acceptance, filesystem/browser integration and physical qualification remain pending",
+    "No SD changes or firmware flashing"
+  ],
+  "sha256": {
+    "compiler/bsp/media.c": "9cf4320871d9d8b03ac63e185eba9fc35825c81e9d0a8c65fecd5f9c4a1a37d3",
+    "compiler/sysroot/include/s760/media.h": "324bfb9c22937c93c79567c807844bafc84b60c7fe3eb686868418a6a60c881b",
+    "compiler/sysroot/manifest.json": "67ef9ec117920a6eca51b002fe5a43ac6fe7f334bfccaa6e04fd08c72200a907",
+    "tests/test_bluescsi_sdk_integration.py": "ae651e315d3baf55bc09939aa1bc04694dabbf1e77c70ec3f392cc6b4db37c0a",
+    "tests/fixtures/bluescsi_collections/sdk.cpp": "41e7475cf20073c96aa28d5c40e86bf25cf67d946c742f277ee69e62e7eb8773",
+    "tests/test_bluescsi_collections.py": "b7fb4856cfbbe0d719176545da648a3b59d6d6f63851da340c9aac96c16418b3",
+    "tests/test_bluescsi_upstream_filename_patch.py": "51a7fc8d7b4ebdad958fd71c7adc3bf1fc52441469ff1615c4eb5a605451a740",
+    "scripts/patch_bluescsi_collections.py": "14305a50940569a687e21cea486573d0e35ef14916c9800882769d4f1d4c53dd"
+  }
+}

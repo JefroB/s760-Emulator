@@ -1,0 +1,1242 @@
+{
+  "date": "2026-10-25",
+  "task": "25.1.4.12",
+  "status": "native qualified and hardware package delivered",
+  "physical_task": "25.2.9",
+  "physical_status": "pending",
+  "image": {
+    "path": "compiler/dist/s760-core-20261025/S760CORE.IMG",
+    "sha256": "94546653063ac10b0f29be67764de628f812312a5c0bd57ed0feea7c581525ec"
+  },
+  "image_size": 1474560,
+  "build_id": "2b500e2d78af408578d7480a28f69eee",
+  "package": {
+    "path": "compiler/dist/s760-core-20261025/package.json",
+    "sha256": "ff3fec128f538eb911aa4054c59d141678508871ceaf1995df1d79173b903277"
+  },
+  "source_inputs": {
+    "basic.c": "2f386baa5e6736142b91cea573a12157212b6b664af39b8e46cd27de01a00fd7",
+    "console.c": "91e02262ff00a208883b8c4e5d785b0752b0edddfc3cca89023fb24309acb2de",
+    "media.c": "7321a8f6108e663e065df3ff2e593097c7d031ae37b098c2a3ab74069e157fd2",
+    "console_io.asm": "027a2e1546dbadacb0ed67beff58590209d8b456c44449be7280007561431547",
+    "io.asm": "b0cc35ff3a4660017d697654eaa4753967d786be555126dc510716d1f5c37321",
+    "wave.asm": "fb3e911e4489740002c7c46c02d5ba9fa77b2689bc27ea1efa18121a35b96079",
+    "application.c": "fd2e8bbd5cb4ac24765c42f647da796b5622282db3dbd3b32725ea471dd4a710",
+    "arithmetic.c": "774501480ddbd09022e1629e25b6c353086fe4e9d73ac472762e2fb35cfcf1a2",
+    "banks.c": "3fce67c44c1cd323f7b21fbcb09f918913a196fcd1ab7f61adacf278d5f3bf03",
+    "bridge.asm": "8f15025b54a1fbce7637f283644a5244278cf57f669ab0fd305a4dc9f5f2ca58",
+    "cpp.cpp": "3b4eccde4e5592ee5b143a764f4f4de370d679a6f19e21779a6b259d6b7ea547",
+    "journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "expected.h": "8a56a08e0d5f2394cb8a37ee0ac271603f7565fd5e4af772ac82045537aa3743",
+    "c_runtime": "526a8a832589cfc07959529dbf2cca91154f4ece369a0a0bf1b69d06227bb854",
+    "cxx_runtime": "3ee7c2514ca9e78f1e0df976a833c756077b004dd56b5ba8c2915ba633e5d7f0"
+  },
+  "compiler_producers": {
+    "__init__.py": "37564c54b2957737ff9d44dec93b5611c664d5329409b6c18e4aeae6cf4b5a07",
+    "build_firmware_image.py": "88f55a6fa27760d397756a914ff2a38689f65f3ebdee560909b6213aa4f80675",
+    "mcs96_archives.py": "af10dc52e1a9b8daca5b14cf11fc9dabbdc390f319a6d7ce5f512aef2dbf3990",
+    "mcs96_assembler.py": "8ed0e2e9a6d6b2cbd3438142dd03d5a7b1f65685a4ee5701d782939b13201b81",
+    "mcs96_board.py": "511b09bca0caa4b26e8f570e970f96499943cd0abfef7a94b311cd34dbb9799f",
+    "mcs96_directives.py": "2bd4f79e1987fbd2baf7328297d90da4bfc2b6cb1e3d2748d939804b9ca967ba",
+    "mcs96_expressions.py": "04b83b42752563b5b9b86686f83aa93b3ac7882c8fb10c19cf91c99e499ae923",
+    "mcs96_firmware_source.py": "1b7cc30020f9fe65fb4164e8c3e1d87650794613bd376c4060f6bafc5efe9778",
+    "mcs96_isa.py": "896a38971f6f6c6f34601f1418f23226c6c799c4a1b95163671f730775d76889",
+    "mcs96_link_addresses.py": "3cf67e59f91f6bb2346aa85c4ea32fc31a7db66fbf67b1535be5c07ba3495531",
+    "mcs96_link_map.py": "d937e2dc18cc0e6c7c6ec2a7b7317577c8c021fe61e80117ef533f0b40c51625",
+    "mcs96_link_units.py": "9db3cfa643084767ffa70c7e2b87b2068a191c289625945b5c02aad315c220ab",
+    "mcs96_linker.py": "77c909347d5122947cc76a73a9fb396811a5620ffad8fa9ecfd65ad888e2de3c",
+    "mcs96_objects.py": "318f544118c95455596d6b719f6a67475c416d2b694becf2249591706d21710f",
+    "mcs96_preprocessor.py": "d5fd280dbfa26dd1c6ec94379fb55b8dc39e75b9507a972fcd05de6bfdf76eb3",
+    "mcs96_source.py": "20e5e0e529c3c2f943a9301a7ef2e8da261d9446913e508f9b26ddfe603312b1",
+    "mcs96_symbols.py": "078cc120b0ca6baf319c43aed0b73e8c52f01ae025d23331da05b9e9618a7c81",
+    "mcs96_target.py": "bfe52d46498e5e7d28774ed8a17e5d6fbccf45cd25c833f3123162bc3a67133d",
+    "s760_abi_probe.py": "373dc5361a224da24baa0c88f2854ea9eaf5933a31da0b950600176f19c10be8",
+    "s760_acceptance.py": "3e1168cea4ee082702cccb633203760539584dc79d26845caf63296519e1fbc2",
+    "s760_acceptance_audit.py": "ae9bbaf6ad08b81a1de85c874ee182940f0c307ca48edbd3abe24322b8fbd7f0",
+    "s760_artifacts.py": "b7a7eb86c08337b2f45949bf38ab165f55c039e7f50238752129594d8903fbc5",
+    "s760_assembly_probe.py": "e485cb3163f08d0d9e4d666773154001e479228de7b6b422e0c2e6e832e0322f",
+    "s760_backend_probe.py": "948a5b0300a8d3b0cb260ff7b2c9bf2f423130d1746229a6612d0384080d19a3",
+    "s760_bank_probe.py": "b8994375bb8dd917d57719cb24ea10abbb870c7a5ba30c9c5f415423fdd95cbf",
+    "s760_banking.py": "48b9da5d9fbb78e23d79b0535444ee3620017d6173dddb6264f49b620a69c58f",
+    "s760_bsp_probe.py": "fc636e2477fa98ada81e9d8ea0fda7e3c5a36f7bca84ac5c710306f440625261",
+    "s760_c_probe.py": "de2cfdffce9c23717a17973213869da9a16aac054dcd2421df2fe0d5c5fec95b",
+    "s760_compile.py": "78432e3c0aade87f9ca17ee35536d7a92fb5723d769592bf1dbfe5b1f4f6c35b",
+    "s760_compiler_probe.py": "cd285f533d820e25d87623185e076f275c54429693bb7784858b770c2c43daf7",
+    "s760_console_probe.py": "4f7a536a20fe800fd7481091a6de0cb12b7c0bd134e018deb507c2512a5cc158",
+    "s760_core_probe.py": "29042c44dc069983b0f98b37618d18e0ffd669d2603093e565083ce43cfc904e",
+    "s760_crt_benchmark.py": "ef3782bbcf78670d197890d7a2b675ee271dcf93ae3e773cb7542f05e53acdfe",
+    "s760_crt_probe.py": "dbbce546415a3818b7c7e054d7b4c136c76a36b3e2c3500c7a1f9368aeb5f311",
+    "s760_cxx_probe.py": "98ab5391ffd7a196d5739fae7a25a6aee807a4b9baa7a3e6d844e2fcad4dd752",
+    "s760_cxx_runtime_build.py": "4e671512e861ff4edd33ffd9d5d47fc168f111a61cf557097b54978e9a86f0d1",
+    "s760_cxx_runtime_probe.py": "03f7f68a08dc27b9e71d281a322bf23ced7fa45eaa54c744d7dcd052ac66a4c3",
+    "s760_cxx_unwind_probe.py": "d294227ff4a98af6a9c771f8d2ac648cfa2446902db0bfe9e93b0e963318d46c",
+    "s760_diagnostic_build.py": "c373b55e80f4f5d8e7de3177ed5826d2d871ad9afec1f801df56554313fa8cc4",
+    "s760_diagnostic_disk.py": "fa463a1fdb45c19b0abe353175043fc544aac70a3811aa95bd78fe3e70a82e16",
+    "s760_diagnostic_probe.py": "381089e6b36c19b0629b1104b822c6a219186c048b20afa39d26f0dc7b1c0b87",
+    "s760_floppy_completion.py": "eae28137ae7c49a9778759e97e4c31ad77423f84f25e61ac9e6ccddafc8842c3",
+    "s760_media_probe.py": "e123f7e7ed1c80b1e8d43df3987ef6a68cb5d6b8957ecf664cb02c83aa1f6579",
+    "s760_os_build.py": "bb37368554fd52193b348386bdd261cfd3c62a705a8b7921b278347d632ddebd",
+    "s760_overlay_probe.py": "60051035810fb66e5cbbf1151b9a60d37b01cd70dfa6c15f6af83d6ac976dd06",
+    "s760_persistence_build.py": "80948994864107b3e2648068cd57c32c5cc925728c5c0ee928fe55306cd97d92",
+    "s760_persistence_probe.py": "36543a7411220a49f5b522f3ff83a18217b02e924c017cfd3f82bb16d0fcda04",
+    "s760_persistence_verify.py": "e772af4efde235f8f1ee235b195d81150ce8191ea28409b615ada9c89cf64af7",
+    "s760_project.py": "ce378709e47fa93b976a459632ee318a0e2ef1e4e41299cf89d018dc4b339b83",
+    "s760_qualify_toolchain.py": "b9d6328a9f685e8cc2cc9006bf979843d4b9a024b6a643785c3067770629647f",
+    "s760_read_only_build.py": "5259f7a0b6925437103d04eb4fed5d3f45394037f91b6b90f77db705060c5449",
+    "s760_read_only_probe.py": "5064e148a251f57145be9314115620b37fad32bcb721ae3dedf015be10e138a1",
+    "s760_runtime_build.py": "22bd54cceeec5655eea9172943b9ee6122afdcc2e848bfb2666c9b270f501394",
+    "s760_runtime_probe.py": "0bd47f6ed38e88a3ef6edf8cc909c6e7fac7d345fb0b4097e37cbba7b2101610",
+    "s760_sdk.py": "49593421eb3a850ac1dff134bd3afab84280afd513c19052b5dba242d3f650d5",
+    "s760_sjlj.py": "0a2c68cdcd9a9f051668fc98b77a183eb10674f4edc88226831f2df9e172ff03",
+    "s760_startup.py": "3a9aead6cb24528e23d4a3bf98b46a2ccbfea5fe2b3c2b55f7fc760324451171",
+    "s760_startup_probe.py": "d729e25675201c2600eb3f51e3194d2cc1315d4766f40b7f458dc1fae3c3c321",
+    "s760_trace.py": "9640fc11884572eed0b0e2ee98f2ffb47ef4c1ae426dff613aa073969334c87c"
+  },
+  "runtimes": [
+    {
+      "path": "temp/work/sdk-console-20261025/delivery-libraries/c/runtime.json",
+      "sha256": "526a8a832589cfc07959529dbf2cca91154f4ece369a0a0bf1b69d06227bb854"
+    },
+    {
+      "path": "temp/work/sdk-console-20261025/delivery-libraries/cxx/runtime.json",
+      "sha256": "3ee7c2514ca9e78f1e0df976a833c756077b004dd56b5ba8c2915ba633e5d7f0"
+    }
+  ],
+  "protected_inputs_unchanged": {
+    "roms/BOOT/Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+    "mame-source/mames760.exe": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "temp/work/diag25-gb6-rom-check/IC15-GB6.BIN": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb"
+  },
+  "independent_decode": {
+    "instructions": 30868,
+    "code_sections": 360,
+    "evidence": {
+      "path": "compiler/dist/s760-core-20261025/disassembly.json",
+      "sha256": "e48cbbced7762519396bfdeb08b6ded1a79f9eba6e58e6471c75a0f34cf8be4a"
+    }
+  },
+  "layout": {
+    "path": "compiler/dist/s760-core-20261025/build.map.json",
+    "sha256": "420d82c49d01a6fda770bcf9d5e712bd0bd3de7758953b5472e0be268195acb5"
+  },
+  "fixture": {
+    "path": "compiler/dist/s760-core-20261025/fixture.json",
+    "sha256": "7144ed6a84fb1b4ad7c755b9fb26de56b3ecea4e2dfaac1b6bfecf07fca2e0cd"
+  },
+  "tests": {
+    "command": "python -m pytest tests/toolchain/test_core_diagnostic.py tests/toolchain/test_diagnostic_disk.py -q",
+    "tests": 36,
+    "passed": 36,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 408.036,
+    "junit": {
+      "path": "temp/work/core-20261025/pytest-final-results.xml",
+      "sha256": "daa4799dcc257b59e6be1225a6d4e0e5bd5047b524779ae566f8b5990d365978"
+    }
+  },
+  "exact_image_qualifications": [
+    {
+      "path": "compiler/dist/s760-core-20261025/qualified-mouse.json",
+      "sha256": "54fea7e3aee92c41e725773bd224ab146e28ac1787739a1b4b132ab9924f4855",
+      "controller": "mouse",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "51be796be76ae1848abc2935aa81254b7e3478cea17592685ee8c42660303739",
+      "complete": true,
+      "raw_result_words": 153,
+      "changed_sectors": [
+        2053,
+        2054,
+        2055,
+        2056,
+        2057,
+        2058,
+        2059,
+        2060,
+        2061,
+        2062
+      ],
+      "starts": [
+        [
+          0,
+          8,
+          2053
+        ],
+        [
+          1,
+          8,
+          2055
+        ],
+        [
+          2,
+          8,
+          2057
+        ],
+        [
+          3,
+          8,
+          2059
+        ],
+        [
+          4,
+          8,
+          2061
+        ]
+      ],
+      "bank_visits": [
+        [
+          1,
+          256,
+          32808
+        ],
+        [
+          2,
+          272,
+          32808
+        ],
+        [
+          1,
+          256,
+          32808
+        ],
+        [
+          2,
+          272,
+          32808
+        ],
+        [
+          2,
+          272,
+          32808
+        ],
+        [
+          1,
+          256,
+          32808
+        ],
+        [
+          2,
+          272,
+          32808
+        ],
+        [
+          1,
+          256,
+          32808
+        ]
+      ],
+      "caller_states": [
+        [
+          0,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          0,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          1,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          1,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          2,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          2,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          3,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          3,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          4,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          4,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ]
+      ],
+      "returned_image": {
+        "path": "temp/work/core-20261025/qualified-mouse/native/floppy-export.img",
+        "sha256": "286fb8a4d33ad396bb8eb30903c64324a7e7e22a6d983abb138f46c8b19af45d"
+      },
+      "replay": {
+        "path": "temp/work/core-20261025/qualified-mouse/native/replay.json",
+        "sha256": "62873d1a2924c186206f6141d9f868a7f59332e6f35a57d195ab733e02e3cf52"
+      },
+      "loaded_image": {
+        "path": "temp/work/core-20261025/qualified-mouse/native/loaded.bin",
+        "sha256": "7cba43a36eae3584dc029ea9a1429fbfcb094e55cc0287d74315dcb9c7deff21"
+      },
+      "ready_crt": {
+        "path": "temp/work/core-20261025/qualified-mouse/native/ready-crt.bgra",
+        "sha256": "3bcb39a6185a3f35030bd210f0c7043298f1d7d7fbee28c78f1b0d4bdbfebfda"
+      },
+      "final_crt": {
+        "path": "temp/work/core-20261025/qualified-mouse/native/final-crt.bgra",
+        "sha256": "e702441af6ae28f955e01d4058a382b2011f2b155d830789d63433c6944e13d4"
+      },
+      "final_lcd": {
+        "path": "temp/work/core-20261025/qualified-mouse/native/final-lcd.bgra",
+        "sha256": "6b8310a2cd2cb111e60cfb3dfe45faab8af2314b9713dac2190a58ecc661dfd4"
+      }
+    },
+    {
+      "path": "compiler/dist/s760-core-20261025/qualified-gb6.json",
+      "sha256": "9e7887110db11d0ff2c672b29e2c40712b9948fc06e6d984c5a6b065765bbb97",
+      "controller": "gb6",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "observer_sha256": "053ce665cc4bb1968017c8672963e5f6087fc77132589bb81b83668ac83b3afd",
+      "complete": true,
+      "raw_result_words": 153,
+      "changed_sectors": [
+        2053,
+        2054,
+        2055,
+        2056,
+        2057,
+        2058,
+        2059,
+        2060,
+        2061,
+        2062
+      ],
+      "starts": [
+        [
+          0,
+          8,
+          2053
+        ],
+        [
+          1,
+          8,
+          2055
+        ],
+        [
+          2,
+          8,
+          2057
+        ],
+        [
+          3,
+          8,
+          2059
+        ],
+        [
+          4,
+          8,
+          2061
+        ]
+      ],
+      "bank_visits": [
+        [
+          1,
+          256,
+          32808
+        ],
+        [
+          2,
+          272,
+          32808
+        ],
+        [
+          1,
+          256,
+          32808
+        ],
+        [
+          2,
+          272,
+          32808
+        ],
+        [
+          2,
+          272,
+          32808
+        ],
+        [
+          1,
+          256,
+          32808
+        ],
+        [
+          2,
+          272,
+          32808
+        ],
+        [
+          1,
+          256,
+          32808
+        ]
+      ],
+      "caller_states": [
+        [
+          0,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          0,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          1,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          1,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          2,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          2,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          3,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          3,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          4,
+          4,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        [
+          4,
+          5,
+          8070,
+          0,
+          0,
+          0,
+          16,
+          96,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ]
+      ],
+      "returned_image": {
+        "path": "temp/work/core-20261025/qualified-gb6/native/floppy-export.img",
+        "sha256": "286fb8a4d33ad396bb8eb30903c64324a7e7e22a6d983abb138f46c8b19af45d"
+      },
+      "replay": {
+        "path": "temp/work/core-20261025/qualified-gb6/native/replay.json",
+        "sha256": "a440df4fc9feb3d8275ea79f4b022bcc8619ffae2c3f05ec5209076581ace7c0"
+      },
+      "loaded_image": {
+        "path": "temp/work/core-20261025/qualified-gb6/native/loaded.bin",
+        "sha256": "7cba43a36eae3584dc029ea9a1429fbfcb094e55cc0287d74315dcb9c7deff21"
+      },
+      "ready_crt": {
+        "path": "temp/work/core-20261025/qualified-gb6/native/ready-crt.bgra",
+        "sha256": "3bcb39a6185a3f35030bd210f0c7043298f1d7d7fbee28c78f1b0d4bdbfebfda"
+      },
+      "final_crt": {
+        "path": "temp/work/core-20261025/qualified-gb6/native/final-crt.bgra",
+        "sha256": "e702441af6ae28f955e01d4058a382b2011f2b155d830789d63433c6944e13d4"
+      },
+      "final_lcd": {
+        "path": "temp/work/core-20261025/qualified-gb6/native/final-lcd.bgra",
+        "sha256": "6b8310a2cd2cb111e60cfb3dfe45faab8af2314b9713dac2190a58ecc661dfd4"
+      }
+    }
+  ],
+  "negative_controls": [
+    {
+      "mutation": "arithmetic",
+      "path": "temp/work/core-20261025/pytest-final/test_fault_is_logged_and_stops0/run/qualification.json",
+      "sha256": "b47bbe1e5df11526804ed7d661f9083e69a1a61ea40e53ec79ce5848dd2e8b5b",
+      "failure": {
+        "test": 131,
+        "run": 1,
+        "passed": false,
+        "bad_index": 0,
+        "mismatches": [
+          0,
+          6,
+          12,
+          18
+        ],
+        "before": [
+          0,
+          16,
+          128,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "after": [
+          0,
+          16,
+          128,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "observed": [
+          7,
+          65529,
+          9362,
+          1,
+          8191,
+          65504,
+          33025,
+          33023,
+          128,
+          129,
+          4096,
+          32,
+          4692,
+          13388,
+          150,
+          10,
+          582,
+          18048,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4856,
+          39321,
+          57344,
+          0,
+          23192,
+          0,
+          47845,
+          28250,
+          255,
+          32768,
+          32896,
+          128,
+          129,
+          0,
+          128,
+          4,
+          30856,
+          13398,
+          21854,
+          150,
+          22,
+          0,
+          44450,
+          6699,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          65203,
+          65512,
+          55536,
+          65535,
+          58747,
+          65535
+        ]
+      },
+      "changed_sectors": [
+        2053,
+        2054,
+        2055,
+        2056
+      ]
+    },
+    {
+      "mutation": "guard",
+      "path": "temp/work/core-20261025/pytest-final/test_fault_is_logged_and_stops1/run/qualification.json",
+      "sha256": "25b600c1f03ee7f48fa25419dcb94583c13b31fc4fca536897a808eaca344a6a",
+      "failure": {
+        "test": 132,
+        "run": 1,
+        "passed": false,
+        "bad_index": 68,
+        "mismatches": [
+          68
+        ],
+        "before": [
+          0,
+          16,
+          128,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "after": [
+          0,
+          16,
+          128,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "observed": [
+          0,
+          0,
+          42587,
+          42316,
+          41077,
+          44830,
+          43527,
+          43304,
+          46289,
+          46074,
+          48867,
+          48532,
+          47293,
+          34726,
+          33615,
+          36464,
+          36121,
+          34818,
+          38699,
+          37596,
+          37317,
+          40174,
+          39831,
+          59064,
+          58785,
+          57674,
+          60531,
+          60260,
+          62989,
+          62774,
+          61663,
+          65472,
+          64233,
+          63890,
+          50363,
+          50092,
+          53077,
+          51838,
+          51559,
+          54280,
+          54065,
+          57050,
+          56771,
+          55540,
+          10141,
+          8838,
+          8623,
+          11600,
+          10361,
+          14178,
+          12811,
+          12604,
+          15397,
+          15310,
+          1783,
+          1432,
+          129,
+          4010,
+          2899,
+          5700,
+          5485,
+          4118,
+          7999,
+          6688,
+          6601,
+          25842,
+          0,
+          4951,
+          0
+        ]
+      },
+      "changed_sectors": [
+        2053,
+        2054,
+        2055,
+        2056,
+        2057,
+        2058
+      ]
+    },
+    {
+      "mutation": "cpp",
+      "path": "temp/work/core-20261025/pytest-final/test_fault_is_logged_and_stops2/run/qualification.json",
+      "sha256": "b72f919cf74136ff6dd6c92a2ef92bc6614264b0e8e2a12e53cabc2d43b2657a",
+      "failure": {
+        "test": 133,
+        "run": 1,
+        "passed": false,
+        "bad_index": 7,
+        "mismatches": [
+          7
+        ],
+        "before": [
+          0,
+          16,
+          128,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "after": [
+          0,
+          16,
+          128,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "observed": [
+          1,
+          1888,
+          1891,
+          1,
+          1888,
+          4,
+          4,
+          30293,
+          5
+        ]
+      },
+      "changed_sectors": [
+        2053,
+        2054,
+        2055,
+        2056,
+        2057,
+        2058,
+        2059,
+        2060
+      ]
+    },
+    {
+      "mutation": "bank",
+      "path": "temp/work/core-20261025/pytest-final/test_fault_is_logged_and_stops3/run/qualification.json",
+      "sha256": "7c35418e95a00a92a16e2d57f61af1fb1d6a70529e24b003c877c2de8fd6e0ce",
+      "failure": {
+        "test": 134,
+        "run": 1,
+        "passed": false,
+        "bad_index": 2,
+        "mismatches": [
+          2
+        ],
+        "before": [
+          0,
+          16,
+          128,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "after": [
+          0,
+          16,
+          128,
+          0,
+          0,
+          16,
+          32,
+          1024
+        ],
+        "observed": [
+          17509,
+          17650,
+          17488,
+          4,
+          4
+        ]
+      },
+      "changed_sectors": [
+        2053,
+        2054,
+        2055,
+        2056,
+        2057,
+        2058,
+        2059,
+        2060,
+        2061,
+        2062
+      ]
+    },
+    {
+      "control": "cancel",
+      "path": "temp/work/core-20261025/pytest-final/test_cancel_writes_nothing0/run/qualification.json",
+      "sha256": "0d71ffe8e676121b1daa895a379e7a042a1db2741a7903d78e717b9e684ff11a",
+      "changed_sectors": [],
+      "cases_started": 0
+    },
+    {
+      "control": "write-protection-final-observer",
+      "path": "temp/work/core-20261025/protected-final-observer/qualification.json",
+      "sha256": "b0c08bfc6b65fcee06d454372240485f1ab9578db3e54d955b8c997547b76957",
+      "changed_sectors": [],
+      "cases_started": 0
+    },
+    {
+      "control": "consistent guest arithmetic and expected-table mutation",
+      "expected": "ValueError: guest verdict disagrees with independent core oracle",
+      "pytest": "test_pc_oracle_rejects_consistent_guest_false_pass",
+      "returned_image": {
+        "path": "temp/work/core-20261025/pytest-final/test_pc_oracle_rejects_consist0/run/native/floppy-export.img",
+        "sha256": "14af0b7a6d696ad9cdb83983c0b86c56203cb4faf905ef0647b80fb3879b3ff0"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "test": 130,
+      "words": 8,
+      "expected": [
+        2,
+        4,
+        2,
+        20757,
+        5975,
+        51966,
+        48879,
+        1
+      ]
+    },
+    {
+      "test": 131,
+      "words": 62,
+      "expected": [
+        6,
+        65529,
+        9362,
+        1,
+        8191,
+        65504,
+        33024,
+        33023,
+        128,
+        129,
+        4096,
+        32,
+        4691,
+        13388,
+        150,
+        10,
+        582,
+        18048,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4856,
+        39321,
+        57344,
+        0,
+        23192,
+        0,
+        47845,
+        28250,
+        255,
+        32768,
+        32896,
+        128,
+        129,
+        0,
+        128,
+        4,
+        30856,
+        13398,
+        21854,
+        150,
+        22,
+        0,
+        44450,
+        6699,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        65203,
+        65512,
+        55536,
+        65535,
+        58747,
+        65535
+      ]
+    },
+    {
+      "test": 132,
+      "words": 69,
+      "expected": [
+        0,
+        0,
+        42587,
+        42316,
+        41077,
+        44830,
+        43527,
+        43304,
+        46289,
+        46074,
+        48867,
+        48532,
+        47293,
+        34726,
+        33615,
+        36464,
+        36121,
+        34818,
+        38699,
+        37596,
+        37317,
+        40174,
+        39831,
+        59064,
+        58785,
+        57674,
+        60531,
+        60260,
+        62989,
+        62774,
+        61663,
+        65472,
+        64233,
+        63890,
+        50363,
+        50092,
+        53077,
+        51838,
+        51559,
+        54280,
+        54065,
+        57050,
+        56771,
+        55540,
+        10141,
+        8838,
+        8623,
+        11600,
+        10361,
+        14178,
+        12811,
+        12604,
+        15397,
+        15310,
+        1783,
+        1432,
+        129,
+        4010,
+        2899,
+        5700,
+        5485,
+        4118,
+        7999,
+        6688,
+        6601,
+        25842,
+        0,
+        4951,
+        9320
+      ]
+    },
+    {
+      "test": 133,
+      "words": 9,
+      "expected": [
+        1,
+        1888,
+        1891,
+        1,
+        1888,
+        4,
+        4,
+        30292,
+        5
+      ]
+    },
+    {
+      "test": 134,
+      "words": 5,
+      "expected": [
+        17509,
+        17650,
+        17487,
+        4,
+        4
+      ]
+    }
+  ],
+  "observation_policy": "Real IC15 cold boot, persisted EEPROM selection, external ioport input/media export; read-only CPU/RAM observation, no PC/register/RAM forcing.",
+  "caller_state": "SP, PSW interrupt-enable bit, WSR and all eight selectors compared around every case; other flags not qualified.",
+  "loaded_bytes": "assert_initialization verifies exact authored program span from ROM-loaded memory plus startup copy/zero evidence.",
+  "harness_followup": "The phase-99 I/O-error screenshot was initially captured before the final text finished. Observer-only wait increased to 120 frames; protected media and both exact delivery boots passed again. Target image unchanged.",
+  "bug279": {
+    "status": "FIXED",
+    "initial_junit": {
+      "path": "temp/work/core-20261025/pytest-results.xml",
+      "sha256": "cfbdbfd6376540374921455b54fd3fb8f2fcb5117e5b1b681eca598e5a098c72"
+    },
+    "initial_result": "8 passed / 1 failed: A-bank mutation unexercised",
+    "fix": "Indirect zero-depth A-bank call adds terminal-path coverage; mutation now saved Fail at test134 result index2."
+  },
+  "visual_review": [
+    "normal LCD/CRT pass",
+    "bank fault LCD Fail",
+    "stable protected-media CRT I/O error 000C"
+  ],
+  "optimization": "O2 explicitly selected for this fixture; global compiler default remains O0.",
+  "source_binary_note": "Existing native executable identified by hash; unrelated pre-existing dirty MAME source was not built or claimed as tested.",
+  "limits": [
+    "Physical task25.2.9 pending",
+    "128-byte owned CPU scratch RAM, not installed capacity",
+    "Bounded arithmetic/ABI/runtime cases, not complete language or CPU conformance",
+    "No interrupt delivery/timing, physical latency, SCSI, audio, sample-memory capacity or subsystem concurrency qualification",
+    "Task25 parents and full subsystem package remain open"
+  ]
+}

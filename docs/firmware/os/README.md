@@ -1,5 +1,9 @@
 # Roland operating system
 
+Start with the [consolidated toolchain baseline](../../project/toolchain-authoring-baseline.md) for SDK authoring. Firmware observations and candidate models below are not automatically public SDK guarantees. Dated pending statements describe historical revisions.
+
+- [Authored audio profile: resource boundaries](authored-audio-profile-boundaries.md): identified opaque uploads and the remaining implementation scope.
+
 [Documentation home](../../README.md)
 
 OS 2.24 subsystem decoding, disk structures, UI descriptors, MIDI and SCSI behavior, plus proposed OS changes. Firmware behavior and emulator support have separate evidence requirements.
@@ -28,6 +32,8 @@ OS 2.24 subsystem decoding, disk structures, UI descriptors, MIDI and SCSI behav
 - [Sample selection, stereo pairing and preview state](os-selection-refresh.md)
 - [Independent OS source-project/toolchain review](os-source-toolchain-review.md)
 - [Startup audio control and command tables](os-startup-audio-control.md)
+- [Original OS recording setup, buffer parameters and position reads](original-recording-contract.md)
+- [Original OS playback, amplitude, filter and mixer context](original-playback-contract.md)
 - [Roland S-760 OS v2.24 — Ground-Truth String & Screen Catalog](os-string-catalog.md)
 - [System-message parsing and transfer dispatch](os-system-message-decoding.md)
 - [OS subsystem research inventory](os-test-coverage-matrix.md)
@@ -36,3 +42,7 @@ OS 2.24 subsystem decoding, disk structures, UI descriptors, MIDI and SCSI behav
 - [Transfer allocation and packet lifecycle](os-transfer-lifecycle.md)
 - [Resident UI event queue and descriptor dispatch](os-ui-event-dispatch.md)
 - [Fixed screen callbacks and temporary status rows](os-ui-selection-callbacks.md)
+
+- [Wave-host memory initialization, PIO and caller control contract](wave-host-memory-contract.md)
+
+- [IC30 mixer contract and remaining proof](ic30-mixer-contract.md): CPU field writers, pan/EQ paths, silicon unknowns and authored-profile gates.

@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "stage": "task25-qualified-declared-profile",
+  "physical_status": "Task25 complete for the declared profile;15 subsystem categories reconciled, authored AUT3 physically passes, installed defaults and required regressions verified. No exhaustive silicon/unused-mode claim.",
+  "tests": [
+    {
+      "id": 1,
+      "system": "GB-6",
+      "implemented": true,
+      "procedure": "Four signed axis movements and both single-button press/release sequences, followed by operator confirmation",
+      "equipment": "GB-6 and required OP-760 configuration",
+      "expected": "Four accumulations >=16, button masks 1 then 2; operator verifies directions",
+      "physical_status": "bounded physical pass2026-10-25",
+      "physical_evidence": "docs/condensed/validation/s760-integrated-physical-run2-pass-2026-10-25.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 2,
+      "system": "LCD",
+      "implemented": true,
+      "procedure": "Confirm readable authored text",
+      "equipment": "Built-in LCD",
+      "expected": "Clear readable text; manual observation, not an automatic pixel pass",
+      "physical_status": "bounded physical pass2026-10-25",
+      "physical_evidence": "docs/condensed/validation/s760-integrated-physical-run2-pass-2026-10-25.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 3,
+      "system": "MIDI",
+      "implemented": true,
+      "procedure": "Confirm OUT-to-IN cable, then exact bounded serial loopback",
+      "equipment": "Standard MIDI cable; THRU disconnected",
+      "expected_hex": "903c40803c00",
+      "physical_status": "bounded physical pass2026-10-25",
+      "physical_evidence": "docs/condensed/validation/s760-integrated-physical-run2-pass-2026-10-25.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 4,
+      "system": "Floppy journal persistence",
+      "implemented": true,
+      "procedure": "Guest write/readback followed by power-off and extraction of returned image",
+      "equipment": "Writable diagnostic floppy/Gotek image and a PC image reader",
+      "expected": "Valid CRCs, matching build ID, preserved non-log sectors and returned-image extraction; focused two-boot persistence and bounded integrated GB-6/LCD/MIDI workflow passed.",
+      "physical_status": "focused persistence and bounded integrated workflow qualified 2026-10-25",
+      "physical_evidence": "docs/condensed/validation/s760-journal-persistence-physical-2026-10-25.json",
+      "integrated_evidence": "docs/condensed/validation/s760-integrated-physical-run2-pass-2026-10-25.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 5,
+      "system": "Assembly/C/C++ and mixed language",
+      "implemented": true,
+      "procedure": "Logged mixed assembly/C/C++ and bounded construction/allocation/virtual dispatch/RTTI/exception cases; full language qualification remains open",
+      "focused_implemented": true,
+      "focused_image": "S760CORE.IMG",
+      "log_ids": [
+        130,
+        133
+      ],
+      "physical_status": "PASS for declared bounded procedure; combined SYS3 also passes",
+      "native_evidence": "docs/condensed/validation/s760-core-native-2026-10-25.json",
+      "focused_physical_evidence": "docs/condensed/validation/s760-core-physical-pass-2026-10-25.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 6,
+      "system": "CPU and arithmetic",
+      "implemented": true,
+      "procedure": "Logged independent 16/32-bit integer vectors; instruction/flag coverage and physical timing remain open",
+      "focused_implemented": true,
+      "focused_image": "S760CORE.IMG",
+      "log_ids": [
+        131
+      ],
+      "physical_status": "PASS for declared bounded procedure; combined SYS3 also passes",
+      "native_evidence": "docs/condensed/validation/s760-core-native-2026-10-25.json",
+      "focused_physical_evidence": "docs/condensed/validation/s760-core-physical-pass-2026-10-25.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 7,
+      "system": "RAM and banks",
+      "implemented": true,
+      "procedure": "Logged owned 128-byte CPU RAM scratch with guards/restoration and nested bank calls; installed memory/capacity coverage remains open",
+      "focused_implemented": true,
+      "focused_image": "S760CORE.IMG",
+      "log_ids": [
+        132,
+        134
+      ],
+      "physical_status": "PASS for declared bounded procedure; combined SYS3 also passes",
+      "native_evidence": "docs/condensed/validation/s760-core-native-2026-10-25.json",
+      "focused_physical_evidence": "docs/condensed/validation/s760-core-physical-pass-2026-10-25.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 8,
+      "system": "Interrupts and timers",
+      "implemented": true,
+      "procedure": "Logged nested IRQ3/IRQ5 state canaries, public one-shot HSO timers and masked/deferred delivery; all-source, calibrated timing and concurrency coverage remain open",
+      "focused_implemented": true,
+      "focused_image": "S760IRQ.IMG",
+      "log_ids": [
+        140,
+        141,
+        142
+      ],
+      "physical_status": "PASS for declared bounded procedure; combined SYS3 also passes",
+      "native_evidence": "docs/condensed/validation/s760-irq-native-2026-10-25.json",
+      "focused_physical_evidence": "docs/condensed/validation/s760-irq-physical-pass-2026-10-26.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 9,
+      "system": "CRT",
+      "implemented": true,
+      "procedure": "Dedicated crt profile: text/border, colour bars, geometry/fine detail and mirrored dialogs; optional separately labelled640x200 experiment",
+      "physical_status": "baseline drawing/dialogs qualified 2026-10-25; experimental output evaluated without a 640-dot support claim; full integrated matrix incomplete",
+      "equipment": "User S-video-to-HDMI converter and full-frame photographs",
+      "native_evidence": "docs/condensed/validation/s760-crt-patterns-native-2026-10-25.json",
+      "log_ids": [
+        90,
+        91,
+        92,
+        93,
+        94
+      ],
+      "physical_evidence": "docs/condensed/validation/s760-crt-physical-2026-10-25.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 10,
+      "system": "Panel and Value encoder",
+      "implemented": true,
+      "procedure": "Guided exact 14-switch matrix plus Value clockwise/anticlockwise; fresh release/press, wrong simultaneous keys fail",
+      "focused_implemented": true,
+      "focused_image": "S760SYS1.IMG",
+      "native_evidence": "docs/condensed/validation/s760-systems-native-2026-10-26.json",
+      "log_ids": [
+        150
+      ],
+      "physical_status": "PASS for declared bounded procedure; combined SYS3 also passes",
+      "latest_physical_evidence": "docs/condensed/validation/s760-systems-physical-return-2026-10-26.json",
+      "latest_physical_status": "S760SYS1: panel150/floppy151/wave-address152 pass; SCSI153..159 fail, BUG-282; full matrix open",
+      "physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 11,
+      "system": "Floppy scratch transfers",
+      "implemented": true,
+      "procedure": "32 owned sectors2848..2879, two byte patterns, original restoration/readback and independent full non-journal comparison",
+      "focused_implemented": true,
+      "focused_image": "S760SYS1.IMG",
+      "native_evidence": "docs/condensed/validation/s760-systems-native-2026-10-26.json",
+      "log_ids": [
+        151
+      ],
+      "physical_status": "PASS for declared bounded procedure; combined SYS3 also passes",
+      "latest_physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "latest_physical_status": "SYS3: panel150/floppy151/wave-address152 and all attached SCSI153..159 pass; absent ID0 observed; full matrix open",
+      "physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 12,
+      "system": "SCSI",
+      "implemented": true,
+      "procedure": "INQUIRY/capacity and stable sector0 read on IDs0..6; confirmed disposable ID5 type0/512-byte scratch at8,31,32,last with originals restored",
+      "focused_implemented": true,
+      "focused_image": "S760SYS1.IMG",
+      "native_evidence": "docs/condensed/validation/s760-systems-native-2026-10-26.json",
+      "log_ids": [
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159
+      ],
+      "physical_status": "Bounded physical pass 2026-10-26; 25.4.2.2 complete; raw block IO only, optional absent ID0 is not a device pass",
+      "limits": "Raw blocks only; no filesystem/sample parsing; native ID4 HD40 attachment is BUG-281",
+      "latest_physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "latest_physical_status": "SYS3: panel150/floppy151/wave-address152 and all attached SCSI153..159 pass; absent ID0 observed; full matrix open",
+      "candidate_image": "S760SYS3.IMG",
+      "candidate_evidence": "docs/condensed/validation/s760-systems3-native-2026-10-26.json",
+      "target_log_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "open_bugs": [
+        "BUG-281",
+        "BUG-282",
+        "BUG-285"
+      ],
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 13,
+      "system": "Wave RAM and DMA",
+      "implemented": true,
+      "procedure": "26 distinct word addresses across declared32MiB with expected unique patterns and saved/restored values through public PIO",
+      "focused_physical_evidence": "docs/condensed/validation/s760-sdk-wave-physical-pass-2026-10-25.json",
+      "physical_status": "PASS: owned PIO/copy-back,32MiB address/alias probes, bounded DMA with restoration; arbitrary geometry/all-cell/concurrency not claimed",
+      "focused_implemented": true,
+      "focused_image": "S760SYS1.IMG",
+      "native_evidence": "docs/condensed/validation/s760-systems-native-2026-10-26.json",
+      "log_ids": [
+        152
+      ],
+      "latest_physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+      "latest_physical_status": "SYS3: panel150/floppy151/wave-address152 and all attached SCSI153..159 pass; absent ID0 observed; full matrix open",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "physical_evidence_set": [
+        "docs/condensed/validation/s760-sdk-wave-physical-pass-2026-10-25.json",
+        "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+        "docs/hardware/duplex-dma-physical-2026-10-28.md"
+      ],
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 14,
+      "system": "Audio playback",
+      "implemented": true,
+      "procedure": "Ordinary public media calls with implicit authored board setup; known L/R tones, raw loopback capture, guards and restoration",
+      "equipment": "Four output jacks in two stereo pairs; output1 to sampling1/L and output2 to sampling2/R,32MiB,GB-6+CRT,Gotek",
+      "focused_implemented": true,
+      "focused_image": "S760SDK1.IMG",
+      "log_ids": [
+        160,
+        161,
+        162,
+        163,
+        164
+      ],
+      "native_evidence": "docs/condensed/validation/s760-audio3-native-2026-10-27.json",
+      "physical_status": "PASS: standalone authored AUT3 cold boot, stereo playback/capture, guards and restoration; installed default has matching native program/coefficient/lifecycle contract",
+      "latest_physical_evidence": "docs/condensed/validation/s760-sdk-playback-return-2026-10-28.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "physical_evidence": "docs/condensed/validation/s760-authored-shared-return-2026-10-31.json",
+      "evidence_reconciliation_date": "2026-10-31"
+    },
+    {
+      "id": 15,
+      "system": "Sampling input",
+      "implemented": true,
+      "procedure": "Three repeated256-frame captures: disconnected quiet baseline, external source on L only, then R only; raw data, guards, channel contrast and restoration",
+      "equipment": "External steady audio source with one channel connected at a time;32MiB,GB-6+CRT,Gotek; no S760 playback required",
+      "focused_implemented": true,
+      "focused_image": "S760IN4.IMG",
+      "log_ids": [
+        160,
+        161,
+        162,
+        163,
+        164
+      ],
+      "native_evidence": "docs/testing/s760-external-input4-2026-10-28.md",
+      "physical_status": "PASS: repeated external quiet/L/R capture, separate duplex guards and authored AUT3 loopback; other rates/extents not claimed",
+      "latest_physical_evidence": "docs/condensed/validation/s760-external-input4-return-2026-10-28.json",
+      "qualification_scope": "Declared supported configuration and named procedures; not exhaustive silicon, all-language-case, all-cell or unused-mode coverage",
+      "physical_evidence_set": [
+        "docs/condensed/validation/s760-external-input4-return-2026-10-28.json",
+        "docs/condensed/validation/s760-duplex-guard-physical-2026-10-29.json",
+        "docs/condensed/validation/s760-authored-shared-return-2026-10-31.json"
+      ],
+      "evidence_reconciliation_date": "2026-10-31"
+    }
+  ],
+  "integrated_candidate": {
+    "image": "S760SYS3.IMG",
+    "package": "compiler/dist/s760-systems3-20261026",
+    "log_ids": [
+      130,
+      131,
+      132,
+      133,
+      134,
+      140,
+      141,
+      142,
+      1,
+      2,
+      3,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159
+    ],
+    "native_status": "50 passed: nine exact-image workflows, 35 media/integrated/SDK regressions, six delayed-MMIO checks including 19 scenarios and five rejected mutations",
+    "physical_status": "SYS3 bounded physical pass: all 21 cases, six actual SCSI targets and four ID5 scratch locations; optional ID0 absent; full task 25 open",
+    "full_matrix_complete": false,
+    "report": "docs/testing/s760-systems3-diagnostic-2026-10-26.md",
+    "native_evidence": "docs/condensed/validation/s760-systems3-native-2026-10-26.json",
+    "prior_physical_evidence": "docs/condensed/validation/s760-systems2-physical-return-2026-10-26.json",
+    "target_log_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+    "physical_evidence": "docs/condensed/validation/s760-systems3-physical-pass-2026-10-26.json",
+    "physical_report": "docs/hardware/systems3-physical-qualification-2026-10-26.md"
+  },
+  "integrated_history": [
+    {
+      "image": "S760INT1.IMG",
+      "package": "compiler/dist/s760-integrated-20261026",
+      "log_ids": [
+        130,
+        131,
+        132,
+        133,
+        134,
+        140,
+        141,
+        142,
+        1,
+        2,
+        3
+      ],
+      "native_status": "qualified 2026-10-26: ten exact-image scenarios; 15 combined tests and 50 retained regressions",
+      "physical_status": "bounded combined physical pass 2026-10-26: eleven cases, 233 numeric words, GB-6/display/MIDI and journal ownership; full matrix remains incomplete",
+      "full_matrix_complete": false,
+      "report": "docs/testing/s760-integrated-diagnostic-2026-10-26.md",
+      "native_evidence": "docs/condensed/validation/s760-integrated-native-2026-10-26.json",
+      "physical_evidence": "docs/condensed/validation/s760-integrated-physical-pass-2026-10-26.json",
+      "physical_report": "docs/hardware/integrated-physical-qualification-2026-10-26.md"
+    },
+    {
+      "image": "S760SYS1.IMG",
+      "package": "compiler/dist/s760-systems-20261026",
+      "log_ids": [
+        130,
+        131,
+        132,
+        133,
+        134,
+        140,
+        141,
+        142,
+        1,
+        2,
+        3,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159
+      ],
+      "native_status": "44 passed: nine exact-image workflows,31 existing regressions,four SDK packaging checks",
+      "physical_status": "S760SYS1: 14 cases pass, seven SCSI fail before writes; 25.4.2.1 complete; SCSI 25.4.2.2 pending",
+      "full_matrix_complete": false,
+      "report": "docs/testing/s760-systems-diagnostic-2026-10-26.md",
+      "native_evidence": "docs/condensed/validation/s760-systems-native-2026-10-26.json",
+      "physical_evidence": "docs/condensed/validation/s760-systems-physical-return-2026-10-26.json",
+      "physical_report": "docs/hardware/systems-physical-qualification-2026-10-26.md"
+    },
+    {
+      "image": "S760SYS2.IMG",
+      "package": "compiler/dist/s760-systems2-20261026",
+      "log_ids": [
+        130,
+        131,
+        132,
+        133,
+        134,
+        140,
+        141,
+        142,
+        1,
+        2,
+        3,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159
+      ],
+      "native_status": "48 passed: nine exact-image workflows,35 media/integrated/SDK regressions,four delayed-MMIO checks",
+      "physical_status": "SYS2 run2: 18 passing verdicts including absent ID0; IDs1/3/5 status timeout, two ID5 scratch sectors restored; full SCSI gate open",
+      "full_matrix_complete": false,
+      "report": "docs/testing/s760-systems2-diagnostic-2026-10-26.md",
+      "native_evidence": "docs/condensed/validation/s760-systems2-native-2026-10-26.json",
+      "physical_evidence": "docs/condensed/validation/s760-systems2-physical-return-2026-10-26.json",
+      "physical_report": "docs/hardware/systems2-physical-qualification-2026-10-26.md"
+    }
+  ],
+  "final_package": {
+    "image": "S760FIN1.IMG",
+    "native_evidence": "docs/condensed/validation/s760-final-native-2026-10-28.json",
+    "physical_status": "pending combined hardware return"
+  },
+  "qualification_bundle": {
+    "date": "2026-10-31",
+    "all_required_categories_have_physical_evidence": true,
+    "required_categories": 15,
+    "final_regression_status": "reconciled pass",
+    "scope_rule": "Requirement16 batched-campaign clarification: reuse qualified unaffected cases; broader IC30 research is not a new gate",
+    "single_image_all_systems_claim": false,
+    "report": "docs/testing/task25-closure-ledger-2026-10-31.md",
+    "task25_complete": true,
+    "final_evidence": "docs/condensed/validation/s760-task25-final-2026-10-31.json"
+  }
+}

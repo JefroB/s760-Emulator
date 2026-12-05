@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-24",
+  "evidence_layer": "User photographs of physical S-760 LCD",
+  "configuration": {
+    "hardware": "Physical Roland S-760",
+    "boot_rom": "User-reported project GB-6-selectable patched IC15; physical dump/hash not supplied",
+    "media": "User Gotek/floppy configuration previously used for these tests",
+    "image": "S760READ.IMG",
+    "expected_published_image_sha256": "d5f20a94aeb42ab5eb187aa7b8f36c065f6b8a3720aa024065a1346977a6606e",
+    "identity_limit": "Correlated with the candidate sent immediately before this report; physical selected-media bytes not independently extracted"
+  },
+  "photos": [
+    {
+      "filename": "IMG_0719.jpeg",
+      "sha256": "affc8e1591fd9015d400b73cbc0ea62a2c1618640ca352942a306ce5d065a245",
+      "role": "six-case summary"
+    },
+    {
+      "filename": "IMG_0720.jpeg",
+      "sha256": "a3ee9966987689b9319d53cae93b4a1425c24ab0e68ced83278a041e627d8260",
+      "role": "case1 details"
+    },
+    {
+      "filename": "IMG_0721.jpeg",
+      "sha256": "23ffa964ddc02eaeab4038269c9a4662354eada03cbc07ac66b016444b388b3a",
+      "role": "six-case summary"
+    }
+  ],
+  "summary": {
+    "heading": "ALL READS AND CRCS PASS",
+    "cases": [
+      {
+        "lba_hex": "0000",
+        "status": "OK",
+        "crc32": "7E214DD0"
+      },
+      {
+        "lba_hex": "0804",
+        "status": "OK",
+        "crc32": "F543417E"
+      },
+      {
+        "lba_hex": "0815",
+        "status": "OK",
+        "crc32": "F709AF69"
+      },
+      {
+        "lba_hex": "0816",
+        "status": "OK",
+        "crc32": "2F1DB1D2"
+      },
+      {
+        "lba_hex": "0827",
+        "status": "OK",
+        "crc32": "3C3747C2"
+      },
+      {
+        "lba_hex": "0828",
+        "status": "OK",
+        "crc32": "73193267"
+      }
+    ]
+  },
+  "case1_details": {
+    "LBA": "0000",
+    "CASE": "0001",
+    "ERR": "0000",
+    "CRC": "7E214DD0",
+    "EXPECT": "7E214DD0",
+    "CAL": "0020",
+    "SEEK": "0020",
+    "DMA": "0000",
+    "TC": "0001",
+    "IC4": "0000",
+    "FDC": "0008",
+    "R0": "0000",
+    "R1": "0000",
+    "R2": "0000",
+    "STATE": "0000"
+  },
+  "acceptance": {
+    "task": "25.3.4",
+    "result": "PASS: bounded controlled physical reads",
+    "scope": "Six known-sector CRCs including header, descriptor location and head/track boundaries; readable full LCD summary and case1 detail"
+  },
+  "limits": [
+    "Single reported physical configuration/run, with repeated summary photographs.",
+    "Only case1 detailed registers photographed; summary establishes all six status/CRC checks.",
+    "TC indicates emitted software sequence; no independent electrical pulse capture or original IRQ routing proof.",
+    "No disk write, neighboring-sector preservation, power-cycle persistence or PC log extraction qualified.",
+    "Original integrated diagnostic/journal has not yet been rerun; BUG-265 remains IN-PROGRESS.",
+    "Physical LCD success does not resolve native pixel capture BUG-267 or CRT BUG-264."
+  ]
+}

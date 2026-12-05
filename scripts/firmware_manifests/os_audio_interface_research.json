@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "payload_offset": "0x4800",
+  "regions": [
+    {
+      "name": "voice_mixer_routing",
+      "page": "0x2d", "start": "0xaf69", "end": "0xb044", "entries": ["0xaf69"],
+      "mmio_context": "audio-aperture",
+      "evidence": "Caller must establish data010E=0400 and parameter data page02BE. Pinned CPU routing-table consumer, independently audited by audit-mixer-cpu-contract.py. Fetch page alone does not establish data context.",
+      "summary": [
+        "Four tags per OS channel select two primary/secondary program pairs; live high-word RMW preserves unrelated routing fields.",
+        "OS channel identity comes from CPU table indexing. It must not be equated with chronological mixer input-event ordinal without an interface contract."
+      ]
+    },
+    {
+      "name": "amplitude_command_bracket",
+      "page": "0x2d", "start": "0x85ba", "end": "0x85ea", "entries": ["0x85ba"],
+      "mmio_context": "audio-aperture",
+      "evidence": "Bounded interior instruction window; caller supplies command and data mappings. Physical101018/101034/101036 trace confirms audio aperture, not resident VDP.",
+      "summary": ["Stores incoming TVF command, calls amplitude writer46D1/delay46C2 under fetch001F, restores001B. Hardware command semantics remain incomplete."]
+    },
+    {
+      "name": "amplitude_channel_writer",
+      "page": "0x1f", "start": "0x46d1", "end": "0x46f1", "entries": ["0x46d1"],
+      "mmio_context": "audio-aperture",
+      "evidence": "Existing filter-path analysis and captured TVF channel/amplitude writes; data-window context remains explicit.",
+      "summary": ["Selects a TVF channel and writes the amplitude target pair after the14-NOP delay helper. This is not a VDP pointer write."]
+    },
+    {
+      "name": "voice_slot_position_callers",
+      "page": "0x2d", "start": "0x9aee", "end": "0x9b47", "entries": ["0x9aee", "0x9b31"],
+      "mmio_context": "audio-aperture",
+      "evidence": "Two24-channel loops and direct9B31 helper. Read-only original-OS24-note trace corroborates R86=2*R84 and distinct IC20 slot ranges; this is CPU behavior, not IC29 bus phase.",
+      "summary": [
+        "Both loops bound R84 below24 and set R86=2*R84 before per-channel word access.",
+        "9B31 computes slot=R84+4, adds4 again if R84>11, then shifts by4 for the IC20 register-window offset. Thus logical0..11 use slots4..15, logical12..23 use20..31.",
+        "The position-read helper at9B47 is outside this bounded window. DI/EI and its external call are retained, not treated as a generic IRQ-preserving API."
+      ]
+    },
+    {
+      "name": "board_mute_clock_selection",
+      "page": "0x166", "start": "0xa3c2", "end": "0xa42c", "entries": ["0xa3c2", "0xa3dd", "0xa403", "0xa411"],
+      "mmio_context": "audio-aperture",
+      "evidence": "Existing os-startup-audio-control.md CPU contracts and original internal-port trace. Caller R4A supplies selector; physical signal roles require the service-note mapping.",
+      "summary": ["Bounded PORT1 bits3/4/5 and F000 bit2 helpers participate in routing/mute/clock ownership. These are separate from IC30 program arithmetic."]
+    },
+    {
+      "name": "output_clock_latch",
+      "page": "0x166", "start": "0xa4d1", "end": "0xa52a", "entries": ["0xa4d1"],
+      "mmio_context": "audio-aperture",
+      "evidence": "Existing os-startup-audio-control.md and clock findings. Inputs0/1/2 choose PORT1 bits7:6 and pulse PORT2 bit6; numeric rate semantics are a separate wiring/clock contract.",
+      "summary": ["Clock selection and its bounded latch delays must be considered alongside sample increment, capture clock and frequency-dependent EQ coefficients; this routine alone does not prove a uniform sampler rate."]
+    }
+  ],
+  "bank_links": []
+}

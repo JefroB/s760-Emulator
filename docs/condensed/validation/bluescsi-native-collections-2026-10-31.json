@@ -1,0 +1,40 @@
+{
+  "task": "26.1.1",
+  "date": "2026-10-31",
+  "scope": "Opt-in native collection profile and compiled SDK integration",
+  "hashes": {
+    "mame-source/src/mame/roland/s760.cpp": "1a8efc7bccad2ae8b87e56129274c4773448c752bf0b4b20c25c9ca874aa10ee",
+    "mame-source/src/mame/roland/s760_image_fixture.h": "e75c59c44745e58a9b0ce94cc9441f9d64220f2030f7996732f062ed0873d2b4",
+    "mame-source/mames760.exe": "1c8ad3ace9a61ba76e1e53944ff97b5557f97552c41ef508a9e0ac5094452e9a",
+    "compiler/s760_startup_probe.py": "8dba8220b53de790cea61d7d59773a0aa2e85d658e6fc4481cf832e2bac6b5a1",
+    "tests/toolchain/test_collection_native.py": "451e15a35687522bbba5cb24da26fa093cf4c1974397d6f4b793be056a7b4028"
+  },
+  "focused": {
+    "passed": 38,
+    "seconds": 110.34,
+    "log": "temp/work/collections-native-fresh.log"
+  },
+  "host": {
+    "passed": 6,
+    "seconds": 14.84
+  },
+  "runtime": {
+    "exit": 0,
+    "log": "temp/work/collections-runtime-check-unrestricted.log"
+  },
+  "limits": [
+    "Native profile is a bounded model, not device firmware or physical qualification.",
+    "HDD write acceptance and browser/filesystem integration remain pending.",
+    "Full dependency rebuild encountered MSVC D8000; executable linked successfully using existing dependency libraries and newly built driver.",
+    "Broad suite stopped at checkpoint timeout; isolated retry passed, remaining suite not run."
+  ],
+  "broad_regression": {
+    "passed": 642,
+    "failed": 1,
+    "seconds": 191.99,
+    "failure": "test_native_pcm_origin_and_buffered_checkpoint: checkpoint_save socket timeout",
+    "isolated_retry": "1 passed in 6.20s",
+    "complete": false,
+    "log": "temp/work/collections-full-suite-unrestricted.log"
+  }
+}

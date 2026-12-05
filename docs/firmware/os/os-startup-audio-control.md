@@ -1,6 +1,6 @@
 # Startup audio control and command tables
 
-Explicit startup calls select page0166 before enteringA3C2/A411/9C1E/A4D1/A42C/A52A/A3DD. Their local closure and same-page CDED callees provide [380 instruction anchors and1,340 referenced resource bytes](../../condensed/validation/os-startup-audio-2026-10-16.json). The original input is unchanged; no native run validates this new analysis.
+Explicit startup calls select page0166 before enteringA3C2/A411/9C1E/A42C/A4D1/A52A/A3DD. Their local closure and same-page CDED callees provide [380 instruction anchors and1,340 referenced resource bytes](../../condensed/validation/os-startup-audio-2026-10-16.json). That initial analysis was static. The unchanged-firmware port trace added2026-10-27 below validates bounded startup/calibration controls, not all command tables.
 
 ## Audio command initialization
 
@@ -30,6 +30,10 @@ The routine restores the savedPORT1 selection, reapplies configuration through9E
 | A42C | DrivesPORT2 bit0 low/high/low throughA46E with nested delay loops |
 | A52A | ReadsF00A high bits after a write; conditionally changesF002 bit5 |
 
-The [existing clock finding](../../condensed/06-audio-dsp-and-hardware-parity.md) maps00/10/11 to44.1/48/32kHz. Other signal names are left unresolved here. Delay-loop iteration counts are visible, but elapsed timing is not claimed. Unhandled input values generally preserve the relevant port bits; they can still execute the following latch/delay operations.
+The [existing clock finding](../../condensed/06-audio-dsp-and-hardware-parity.md) maps00/10/11 to44.1/48/32kHz. Unhandled input values generally preserve the relevant port bits; they can still execute the following latch/delay operations.
+
+The [2026-10-27 internal-port trace](../../condensed/validation/s760-audio2-physical-return-2026-10-27.json) observes A42C at boot and Sampling entry: PORT2 C2/C3/C2, with two approximately138.72–138.77ms native-time delays. A3DD then sets PORT1 to18 and F000 toDD. Recording uses F000 D5, retaining PA3 low throughout capture. Register-space snapshots precede the write; data/mask establish the new level.
+
+Service notes printed page18 name P1.4 ANALOG MUTE, P1.5 VCO_SELECT, P1.6/7 FOUT0/1, P2.0 A/D_CAL (reset-gated to A/D_PWD), P2.6 PLL_PLUS, IC20 PA2 D/A_INT and PA3 RAS_CNT. Schematic identity, selected trace rows and independently decoded calibration/gating anchors are retained in that audit. These are observed firmware controls and documented wiring; no individual hardware-failure cause or physical delay measurement is claimed.
 
 Remaining dependencies are configuration producers/bounds, additional audio command tables, native mode-change traces and peripheral instruction semantics. These do not block independent startup/UI/storage decoding.

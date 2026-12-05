@@ -1,0 +1,172 @@
+{
+  "date": "2026-10-22",
+  "bug": "BUG-213",
+  "hardware_log_sha256": "dac84be9ed8309e1eaa67e16ff86417e4673acd77d506e20f83eab852141d1e3",
+  "physical_observation": {
+    "count_command_ms": 98600,
+    "data_in_ms": 98646,
+    "returned_count": 50,
+    "board_stopwrite_timeout_ms": 103648,
+    "configured_images_open": true
+  },
+  "old_os_sha256": "606e277e5f11a4ca1b59dadaf4e9a8395e6c8eed1e3674b4efa78bf3bf1767e4",
+  "new_os_sha256": "43d9b6d8c3142e6b6f2f8c782d0a80dba08d5e8d6e71ec04ee56933684be58b5",
+  "image_bytes": 1474560,
+  "changed_bytes": 628,
+  "native_executable_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+  "native_cases": [
+    {
+      "case": "test_browser_target_latency_0_0",
+      "handoffs": [],
+      "events": [
+        {
+          "finished": 24.958467375,
+          "opcode": 218,
+          "start": 24.958467375
+        },
+        {
+          "finished": 24.959423125,
+          "opcode": 215,
+          "start": 24.959423125
+        }
+      ],
+      "errors": [
+        {
+          "value": 0,
+          "seconds": 22.988820125
+        },
+        {
+          "value": 0,
+          "seconds": 24.934542875
+        }
+      ]
+    },
+    {
+      "case": "test_browser_target_latency_0_1",
+      "errors": [
+        {
+          "value": 0,
+          "seconds": 23.0403405
+        },
+        {
+          "value": 0,
+          "seconds": 24.967697375
+        }
+      ],
+      "handoffs": [],
+      "events": [
+        {
+          "opcode": 218,
+          "start": 24.9943275,
+          "finished": 25.0443425
+        },
+        {
+          "opcode": 215,
+          "start": 25.04529825,
+          "finished": 25.09531325
+        }
+      ]
+    },
+    {
+      "case": "test_browser_target_latency_0_2",
+      "events": [
+        {
+          "finished": 25.02261975,
+          "start": 24.872612,
+          "opcode": 218
+        },
+        {
+          "finished": 25.17358325,
+          "start": 25.0235755,
+          "opcode": 215
+        }
+      ],
+      "handoffs": [],
+      "errors": [
+        {
+          "seconds": 23.023119125,
+          "value": 0
+        },
+        {
+          "seconds": 24.85189475,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "case": "test_browser_target_latency_0_3",
+      "events": [
+        {
+          "finished": 25.06425575,
+          "start": 24.914248,
+          "opcode": 218
+        },
+        {
+          "finished": 25.21521925,
+          "start": 25.0652115,
+          "opcode": 215
+        },
+        {
+          "finished": 36.19393275,
+          "start": 36.043925,
+          "opcode": 216
+        }
+      ],
+      "errors": [
+        {
+          "seconds": 22.938353,
+          "value": 0
+        },
+        {
+          "seconds": 24.90160825,
+          "value": 0
+        },
+        {
+          "seconds": 36.0348095,
+          "value": 0
+        }
+      ],
+      "handoffs": [
+        36.266653625
+      ]
+    },
+    {
+      "case": "test_browser_target_latency_3_0",
+      "errors": [
+        {
+          "value": 0,
+          "seconds": 22.989031625
+        },
+        {
+          "value": 0,
+          "seconds": 24.968754875
+        },
+        {
+          "value": 4,
+          "seconds": 26.162030875
+        }
+      ],
+      "handoffs": [],
+      "events": [
+        {
+          "start": 24.978498875,
+          "opcode": 218
+        }
+      ]
+    }
+  ],
+  "old_50ms_negative_control": {
+    "events": [
+      {
+        "opcode": 218,
+        "start": 24.761448375
+      }
+    ]
+  },
+  "tests_passed": 8,
+  "scope": "Real boot/UI with synthetic peripheral REQ suppression; no guest RAM/register/PC writes. Raw SD log inspected separately. Physical retry pending.",
+  "timeout_policy": "Remove 5000-tick idle cutoff; retain total 32*65536 ticks, 65535 polls, service/cancel and cleanup. Not a universal wall-time bound.",
+  "code_bytes": 4126,
+  "named_bytes": 6751,
+  "free_bytes": 1251
+}

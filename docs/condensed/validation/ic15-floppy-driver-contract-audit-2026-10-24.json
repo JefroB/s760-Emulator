@@ -1,0 +1,211 @@
+{
+  "date": "2026-10-24",
+  "scope": "Original IC15 floppy lifecycle audit; static contracts and bounded unchanged-ROM native trace, physical completion delivery unresolved",
+  "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+  "os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "native": {
+    "original_rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "original_os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "observer_sha256": "3ab594277f36f5a913eab772c95e562442d37c5008b8853581adcc3541badbc8",
+    "handoff": true,
+    "frames": 464,
+    "loaded_bytes": 1032192,
+    "fifo_writes": 1253,
+    "control_writes": 796,
+    "f000_writes": [
+      [
+        8445,
+        1
+      ],
+      [
+        8462,
+        0
+      ],
+      [
+        8479,
+        1
+      ],
+      [
+        8504,
+        217
+      ]
+    ],
+    "dma_isr_pulse_writes": [],
+    "vector_reads": 172
+  },
+  "static_spans": [
+    {
+      "name": "reset_and_mappings",
+      "file_start": 8320,
+      "file_end": 8586,
+      "instruction_anchors": 73,
+      "sha256": "334e9893bab2ba38f57e8ee415fc1298c92ee144fc676d9d9ef3dcfdaf765a7e"
+    },
+    {
+      "name": "fdc_startup",
+      "file_start": 18944,
+      "file_end": 19031,
+      "instruction_anchors": 30,
+      "sha256": "4389e2c04b4af081a2b2f7488fb4aebd1015990553d73075d2e19046e1e20e27"
+    },
+    {
+      "name": "command_handshake",
+      "file_start": 18866,
+      "file_end": 18944,
+      "instruction_anchors": 23,
+      "sha256": "c3ed9000d9b7df2008aff84a20cf8cf52856e43fb0eddbb014594e89e5cb85fd"
+    },
+    {
+      "name": "specify_and_auxiliary",
+      "file_start": 19209,
+      "file_end": 19399,
+      "instruction_anchors": 58,
+      "sha256": "c45aeafaed6aef253babf09083028031cc6048d6d51460f0e024389fe5a1fda4"
+    },
+    {
+      "name": "calibration_and_seek",
+      "file_start": 19489,
+      "file_end": 19875,
+      "instruction_anchors": 123,
+      "sha256": "ceac8253448b3e4d305091c1111ffa2217dd964e1813da7258d560d0085124a3"
+    },
+    {
+      "name": "motor_and_density",
+      "file_start": 19589,
+      "file_end": 19736,
+      "instruction_anchors": 45,
+      "sha256": "1c0c1694b20b1c66bc45c340b90c53fe0b599861f3136c623e403987c0b56b3a"
+    },
+    {
+      "name": "media_controls",
+      "file_start": 19875,
+      "file_end": 20046,
+      "instruction_anchors": 51,
+      "sha256": "b6f2d95f5f16b453fee63271f1a3d005973f5c96f0ac67b7175cc25bd49a687f"
+    },
+    {
+      "name": "header_and_retry",
+      "file_start": 20046,
+      "file_end": 20216,
+      "instruction_anchors": 64,
+      "sha256": "3c9fd3e2b98c6b835d7d5987d3c113ae5e73ed540ef02d290daab494bb1fb706"
+    },
+    {
+      "name": "read_and_interrupt_wait",
+      "file_start": 20216,
+      "file_end": 20340,
+      "instruction_anchors": 43,
+      "sha256": "240c5adb98d9ea0e5f60bbd419e1d67d1847d753aafd324acfc323b6387a3478"
+    },
+    {
+      "name": "dma_setup",
+      "file_start": 20340,
+      "file_end": 20415,
+      "instruction_anchors": 21,
+      "sha256": "5b101fd30bc430d667ca7d4bce1146a8a1ce0f11b47af86ae34b7418ad2f6fb0"
+    },
+    {
+      "name": "payload_and_recovery",
+      "file_start": 20415,
+      "file_end": 20664,
+      "instruction_anchors": 92,
+      "sha256": "2b9e952866bd580554f6fc0d79520e8683772ba9d3712f013cc94f593b2cc85d"
+    },
+    {
+      "name": "fdc_isr",
+      "file_start": 319,
+      "file_end": 416,
+      "instruction_anchors": 33,
+      "sha256": "0857ae6c06354b35a6aadac991d019b32b34fb2ca3be93ce3d25669b54340fdb"
+    },
+    {
+      "name": "completion_stub",
+      "file_start": 304,
+      "file_end": 308,
+      "instruction_anchors": 2,
+      "sha256": "f421b14dae161ef4c3c09145ada2404b28b3e3839051e842ca7e045662663891"
+    },
+    {
+      "name": "completion_handler",
+      "file_start": 736,
+      "file_end": 776,
+      "instruction_anchors": 14,
+      "sha256": "409c7f076d6cbf9a85ad704e72e0b313c901f2d2774dcaba950859f8d9938b70"
+    },
+    {
+      "name": "handoff",
+      "file_start": 18255,
+      "file_end": 18264,
+      "instruction_anchors": 3,
+      "sha256": "c46e12c5ccab24254c34ae77c20f4227aec24f7b3c6dab88878e7e3469a20e4f"
+    }
+  ],
+  "specify_parameters": [
+    3,
+    191,
+    2
+  ],
+  "completion_operations": {
+    "set_mask": 3,
+    "clear_and_mask": 253,
+    "final_low_bits": 1,
+    "ack_register": 285,
+    "invocation": "0130/02E0 source-to-vector delivery remains unqualified; not observed in this native floppy run"
+  },
+  "native_dma": {
+    "starts": 113,
+    "header_count": 512,
+    "payload_count": 9216,
+    "payload_transfers": 112,
+    "payload_loaded_bytes": 1032192,
+    "ic4_enable_values": [
+      0,
+      17
+    ],
+    "f000_writes": [
+      [
+        8445,
+        1
+      ],
+      [
+        8462,
+        0
+      ],
+      [
+        8479,
+        1
+      ],
+      [
+        8504,
+        217
+      ]
+    ],
+    "completion_strobe_observed": false,
+    "gate": "native fast-path load reproduces but does not qualify completion handshake"
+  },
+  "coverage": {
+    "rom": {
+      "classified": 26277,
+      "total": 32768,
+      "percent": 80.1910400390625,
+      "change_percentage_points": 0,
+      "definition": "classified bytes, not semantic understanding"
+    },
+    "os": {
+      "classified": 77680,
+      "total": 1032192,
+      "percent": 7.525731646825397,
+      "change_percentage_points": 0,
+      "definition": "classified bytes, not semantic understanding"
+    }
+  },
+  "sources": {
+    "scripts\\firmware_manifests\\ic15_exploration.json": "7328415e7cdd1060c04b278b179fb85d3f4582dd2bb6415715f67d7c2b9e85e9",
+    "scripts\\firmware_manifests\\os_exploration.json": "4e2e3e2d3738ee10f0ea3a113638bb8342363d50d405cba0f1f2e1375db2c78f",
+    "compiler\\bsp\\media.c": "7f4b753775abfd147f10a49d4e3f67b85e9ca88a177dfa16f0b6966e9e2855dd",
+    "compiler\\bsp\\io.asm": "04698c2b76b22a7c18f2f8c505b0d726b5c8f430db84753d0aca37673d749f6f",
+    "mame-source\\src\\mame\\roland\\s760.cpp": "d998ef145462f74d75a5548048e14a43a788cfe8d060d48de0d0e9e61be02035",
+    "temp\\work\\diag25-boot-contract\\original-observer-aligned.lua": "3ab594277f36f5a913eab772c95e562442d37c5008b8853581adcc3541badbc8"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "task": "25.3.5.6.3.5.2",
+  "control_bus_unchanged": true,
+  "program_words_unchanged": 200,
+  "changed_live_selectors": [
+    {
+      "index": 2802,
+      "before": [
+        1,
+        56326,
+        530,
+        65535
+      ],
+      "after": [
+        1,
+        56326,
+        558,
+        65535
+      ]
+    },
+    {
+      "index": 2805,
+      "before": [
+        1,
+        56326,
+        531,
+        65535
+      ],
+      "after": [
+        1,
+        56326,
+        559,
+        65535
+      ]
+    },
+    {
+      "index": 2808,
+      "before": [
+        1,
+        56326,
+        621,
+        65535
+      ],
+      "after": [
+        1,
+        56326,
+        656,
+        65535
+      ]
+    },
+    {
+      "index": 2811,
+      "before": [
+        1,
+        56326,
+        622,
+        65535
+      ],
+      "after": [
+        1,
+        56326,
+        657,
+        65535
+      ]
+    }
+  ],
+  "compiled_bus_outputs": [
+    {
+      "delay": 0,
+      "corrected": [
+        0.12493896484375,
+        0.062469482421875,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "old": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "delay": 96,
+      "corrected": [
+        0.12493896484375,
+        0.062469482421875,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "old": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "phase_and_label_delay_consistent": true,
+  "physical_status": "pending; arithmetic/bit1/input timing hypotheses remain unqualified",
+  "hashes": {
+    "compiler\\dist\\s760-mixer-isolation1-20261030\\qualified-normal-True\\audio-bus.json": "4bc7b7294246212b228cfd61e5edaa0e8dd4b8205996c781e1b0fa602ffacf0d",
+    "temp\\work\\mixer-isolation2-20261031\\qualified-normal-True\\audio-bus.json": "d0f9544dedbb4c7be286ef8f53932b44df48f6fcd5e44918138b2ea86b1fc53b",
+    "docs\\condensed\\validation\\s760-audio-interface-order-2026-10-31.json": "37af50c301725b036687317e6d038e3e67ac302e9db86f2d5c0c72348a31e884",
+    "docs\\firmware\\os\\observers\\audit-mixer-input-binding.py": "3c520ce4367c9cbf5b18592e9986e2ea09051bc30bee3ecbf8539a57209ab5c8"
+  }
+}

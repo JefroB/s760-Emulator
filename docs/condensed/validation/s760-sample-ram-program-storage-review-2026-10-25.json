@@ -1,0 +1,20 @@
+{
+  "date": "2026-10-25",
+  "kind": "schematic and implemented-path review; no new hardware experiment",
+  "primary_source": {
+    "path": "Manuals/ROLAND_S-760_SERVICE_NOTES.pdf",
+    "sha256": "9657ce49efe297d04ffe0ab57ae47aab19cde3f72c7e38162c1208081b66a4a5",
+    "pages": [
+      4,
+      18,
+      19
+    ]
+  },
+  "conclusions": {
+    "separate_main_and_wave_buses": "observed in original block diagram/schematics",
+    "direct_execution_from_wave_ram": "unproven; wiring suggests indirect access",
+    "program_overlay_store": "plausible design inference; physical arbitrary-byte/copy-back execution and capacity tests pending",
+    "16MiB_16MiB_split": "not qualified",
+    "current_crt_disk": "unchanged"
+  }
+}

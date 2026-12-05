@@ -1,0 +1,2273 @@
+{
+  "date": "2026-10-27",
+  "original_os_only": true,
+  "physical_pass": false,
+  "identities": [
+    {
+      "mode": "stock",
+      "inputs": {
+        "roms\\System\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+        "roms\\BOOT\\Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+        "roms\\FDD\\ROBO_TVF.IMG": "1bcbd06688769883ad0f1477608fd80a134e4b22e7bea76709a98283007f3fad",
+        "mame-source\\mames760.exe": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+        "compiler\\dist\\s760-audio3-20261027\\S760AUD3.IMG": "5dcf473fc45e5c313d7cc53521981ef06ff5a1966e79036bee55ee2b47f9b627",
+        "docs\\firmware\\os\\observers\\trace-audio-controls.py": "f130dcde6da8eb5ed1c7fc77dfea8fc45921322a2f595f1da3f8ed7414c4a7a0"
+      },
+      "firmware_unchanged": true,
+      "guest_state_forcing": false
+    },
+    {
+      "mode": "aud3",
+      "inputs": {
+        "roms\\System\\S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+        "roms\\BOOT\\Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+        "roms\\FDD\\ROBO_TVF.IMG": "1bcbd06688769883ad0f1477608fd80a134e4b22e7bea76709a98283007f3fad",
+        "mame-source\\mames760.exe": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+        "compiler\\dist\\s760-audio3-20261027\\S760AUD3.IMG": "5dcf473fc45e5c313d7cc53521981ef06ff5a1966e79036bee55ee2b47f9b627",
+        "docs\\firmware\\os\\observers\\trace-audio-controls.py": "f130dcde6da8eb5ed1c7fc77dfea8fc45921322a2f595f1da3f8ed7414c4a7a0"
+      },
+      "firmware_unchanged": true,
+      "guest_state_forcing": false
+    }
+  ],
+  "cases": [
+    {
+      "label": "off-left",
+      "program": 0,
+      "pan": 0,
+      "velocity": 127,
+      "note_on": 78.3428798185941,
+      "note_off": 79.29643990929705,
+      "end": 81.266666666667,
+      "peak": [
+        0.002531245583668351,
+        0.0
+      ],
+      "channel": 0,
+      "gain": "7C7A",
+      "envelope_witnesses": [
+        {
+          "line": 7066,
+          "seconds": 78.34446925,
+          "fetch": "000F",
+          "post_instruction_pc": "325F",
+          "physical": "101036",
+          "data": "0000",
+          "channel": 0
+        },
+        {
+          "line": 7073,
+          "seconds": 78.3450725,
+          "fetch": "002D",
+          "post_instruction_pc": "9526",
+          "physical": "101034",
+          "data": "FC7A",
+          "channel": 0
+        },
+        {
+          "line": 7074,
+          "seconds": 78.34508025,
+          "fetch": "002D",
+          "post_instruction_pc": "952E",
+          "physical": "101026",
+          "data": "0000",
+          "channel": 0
+        },
+        {
+          "line": 7075,
+          "seconds": 78.345081625,
+          "fetch": "002D",
+          "post_instruction_pc": "9536",
+          "physical": "101024",
+          "data": "7C7A",
+          "channel": 0
+        },
+        {
+          "line": 7079,
+          "seconds": 78.34512925,
+          "fetch": "001F",
+          "post_instruction_pc": "46F0",
+          "physical": "101034",
+          "data": "7C7A",
+          "channel": 0
+        }
+      ],
+      "filter_witnesses": [
+        {
+          "line": 7053,
+          "seconds": 78.344320125,
+          "fetch": "001F",
+          "post_instruction_pc": "4C62",
+          "physical": "10100A",
+          "data": "0000",
+          "channel": 0
+        },
+        {
+          "line": 7054,
+          "seconds": 78.344321625,
+          "fetch": "001F",
+          "post_instruction_pc": "4C6B",
+          "physical": "101008",
+          "data": "0FFF",
+          "channel": 0
+        },
+        {
+          "line": 7061,
+          "seconds": 78.344432,
+          "fetch": "001F",
+          "post_instruction_pc": "4806",
+          "physical": "101032",
+          "data": "0000",
+          "channel": 0
+        },
+        {
+          "line": 7090,
+          "seconds": 78.34520925,
+          "fetch": "002D",
+          "post_instruction_pc": "903A",
+          "physical": "101030",
+          "data": "BFFF",
+          "channel": 0
+        }
+      ],
+      "activity_witnesses": [
+        {
+          "line": 7114,
+          "seconds": 78.345644375,
+          "fetch": "000F",
+          "post_instruction_pc": "3650",
+          "physical": "101012",
+          "data": "0001",
+          "channel": 0
+        },
+        {
+          "line": 7115,
+          "seconds": 78.34564525,
+          "fetch": "000F",
+          "post_instruction_pc": "3655",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 0
+        },
+        {
+          "line": 7887,
+          "seconds": 79.625668125,
+          "fetch": "001F",
+          "post_instruction_pc": "4C80",
+          "physical": "101012",
+          "data": "0000",
+          "channel": 0
+        },
+        {
+          "line": 7888,
+          "seconds": 79.625669,
+          "fetch": "001F",
+          "post_instruction_pc": "4C85",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 0
+        }
+      ],
+      "first_mixer_commands": [
+        {
+          "line": 7094,
+          "seconds": 78.34557525,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0027",
+          "channel": 0,
+          "words": [
+            "0027",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 7097,
+          "seconds": 78.345581375,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0025",
+          "channel": 0,
+          "words": [
+            "0025",
+            "0000",
+            "FF00"
+          ]
+        },
+        {
+          "line": 7100,
+          "seconds": 78.3455875,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0027",
+          "channel": 0,
+          "words": [
+            "0027",
+            "0000",
+            "00FF"
+          ]
+        },
+        {
+          "line": 7103,
+          "seconds": 78.345598125,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0028",
+          "channel": 0,
+          "words": [
+            "0028",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 7106,
+          "seconds": 78.34560425,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0026",
+          "channel": 0,
+          "words": [
+            "0026",
+            "0000",
+            "FF01"
+          ]
+        },
+        {
+          "line": 7109,
+          "seconds": 78.345610375,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0028",
+          "channel": 0,
+          "words": [
+            "0028",
+            "0000",
+            "01FF"
+          ]
+        },
+        {
+          "line": 7111,
+          "seconds": 78.34562075,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0225",
+          "channel": 0,
+          "words": [
+            "0225",
+            "07FF",
+            "01FF"
+          ]
+        },
+        {
+          "line": 7113,
+          "seconds": 78.3456275,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0226",
+          "channel": 0,
+          "words": [
+            "0226",
+            "0000",
+            "01FF"
+          ]
+        }
+      ],
+      "pcm_sha256": "34e2389eba218b8637b7dd7d8d5c2ce13603c9de7223b0dd0b1d43a757436e1a"
+    },
+    {
+      "label": "off-right",
+      "program": 0,
+      "pan": 127,
+      "velocity": 127,
+      "note_on": 81.35956916099774,
+      "note_off": 82.31312925170069,
+      "end": 84.283333333333,
+      "peak": [
+        0.0,
+        0.002531245583668351
+      ],
+      "channel": 1,
+      "gain": "7C7A",
+      "envelope_witnesses": [
+        {
+          "line": 8034,
+          "seconds": 81.361158375,
+          "fetch": "000F",
+          "post_instruction_pc": "325F",
+          "physical": "101036",
+          "data": "0000",
+          "channel": 1
+        },
+        {
+          "line": 8041,
+          "seconds": 81.361761625,
+          "fetch": "002D",
+          "post_instruction_pc": "9526",
+          "physical": "101034",
+          "data": "FC7A",
+          "channel": 1
+        },
+        {
+          "line": 8042,
+          "seconds": 81.361769375,
+          "fetch": "002D",
+          "post_instruction_pc": "952E",
+          "physical": "101026",
+          "data": "0000",
+          "channel": 1
+        },
+        {
+          "line": 8043,
+          "seconds": 81.36177075,
+          "fetch": "002D",
+          "post_instruction_pc": "9536",
+          "physical": "101024",
+          "data": "7C7A",
+          "channel": 1
+        },
+        {
+          "line": 8047,
+          "seconds": 81.361818375,
+          "fetch": "001F",
+          "post_instruction_pc": "46F0",
+          "physical": "101034",
+          "data": "7C7A",
+          "channel": 1
+        }
+      ],
+      "filter_witnesses": [
+        {
+          "line": 8021,
+          "seconds": 81.36100925,
+          "fetch": "001F",
+          "post_instruction_pc": "4C62",
+          "physical": "10100A",
+          "data": "0000",
+          "channel": 1
+        },
+        {
+          "line": 8022,
+          "seconds": 81.36101075,
+          "fetch": "001F",
+          "post_instruction_pc": "4C6B",
+          "physical": "101008",
+          "data": "0FFF",
+          "channel": 1
+        },
+        {
+          "line": 8029,
+          "seconds": 81.361121125,
+          "fetch": "001F",
+          "post_instruction_pc": "4806",
+          "physical": "101032",
+          "data": "0000",
+          "channel": 1
+        },
+        {
+          "line": 8058,
+          "seconds": 81.361898375,
+          "fetch": "002D",
+          "post_instruction_pc": "903A",
+          "physical": "101030",
+          "data": "BFFF",
+          "channel": 1
+        }
+      ],
+      "activity_witnesses": [
+        {
+          "line": 8082,
+          "seconds": 81.3623335,
+          "fetch": "000F",
+          "post_instruction_pc": "3650",
+          "physical": "101012",
+          "data": "0002",
+          "channel": 1
+        },
+        {
+          "line": 8083,
+          "seconds": 81.362334375,
+          "fetch": "000F",
+          "post_instruction_pc": "3655",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 1
+        },
+        {
+          "line": 8855,
+          "seconds": 82.635530125,
+          "fetch": "001F",
+          "post_instruction_pc": "4C80",
+          "physical": "101012",
+          "data": "0000",
+          "channel": 1
+        },
+        {
+          "line": 8856,
+          "seconds": 82.635531,
+          "fetch": "001F",
+          "post_instruction_pc": "4C85",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 1
+        }
+      ],
+      "first_mixer_commands": [
+        {
+          "line": 8062,
+          "seconds": 81.362264375,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0030",
+          "channel": 1,
+          "words": [
+            "0030",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 8065,
+          "seconds": 81.3622705,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "002E",
+          "channel": 1,
+          "words": [
+            "002E",
+            "0000",
+            "FF00"
+          ]
+        },
+        {
+          "line": 8068,
+          "seconds": 81.362276625,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0030",
+          "channel": 1,
+          "words": [
+            "0030",
+            "0000",
+            "00FF"
+          ]
+        },
+        {
+          "line": 8071,
+          "seconds": 81.36228725,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0031",
+          "channel": 1,
+          "words": [
+            "0031",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 8074,
+          "seconds": 81.362293375,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "002F",
+          "channel": 1,
+          "words": [
+            "002F",
+            "0000",
+            "FF01"
+          ]
+        },
+        {
+          "line": 8077,
+          "seconds": 81.3622995,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0031",
+          "channel": 1,
+          "words": [
+            "0031",
+            "0000",
+            "01FF"
+          ]
+        },
+        {
+          "line": 8079,
+          "seconds": 81.362309875,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "022E",
+          "channel": 1,
+          "words": [
+            "022E",
+            "0000",
+            "01FF"
+          ]
+        },
+        {
+          "line": 8081,
+          "seconds": 81.362316625,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "022F",
+          "channel": 1,
+          "words": [
+            "022F",
+            "07FF",
+            "01FF"
+          ]
+        }
+      ],
+      "pcm_sha256": "85c92a0e9cd1177099d794f9a85a77a3412c3c02e5fc82b918eed3857c1c67ee"
+    },
+    {
+      "label": "off-soft",
+      "program": 0,
+      "pan": 64,
+      "velocity": 32,
+      "note_on": 84.37621315192743,
+      "note_off": 85.32977324263038,
+      "end": 87.316666666667,
+      "peak": [
+        0.00024915594258345664,
+        0.00024915594258345664
+      ],
+      "channel": 2,
+      "gain": "118A",
+      "envelope_witnesses": [
+        {
+          "line": 9002,
+          "seconds": 84.377805375,
+          "fetch": "000F",
+          "post_instruction_pc": "325F",
+          "physical": "101036",
+          "data": "0000",
+          "channel": 2
+        },
+        {
+          "line": 9009,
+          "seconds": 84.378408625,
+          "fetch": "002D",
+          "post_instruction_pc": "9526",
+          "physical": "101034",
+          "data": "918A",
+          "channel": 2
+        },
+        {
+          "line": 9010,
+          "seconds": 84.378416375,
+          "fetch": "002D",
+          "post_instruction_pc": "952E",
+          "physical": "101026",
+          "data": "0000",
+          "channel": 2
+        },
+        {
+          "line": 9011,
+          "seconds": 84.37841775,
+          "fetch": "002D",
+          "post_instruction_pc": "9536",
+          "physical": "101024",
+          "data": "118A",
+          "channel": 2
+        },
+        {
+          "line": 9015,
+          "seconds": 84.378465375,
+          "fetch": "001F",
+          "post_instruction_pc": "46F0",
+          "physical": "101034",
+          "data": "118A",
+          "channel": 2
+        }
+      ],
+      "filter_witnesses": [
+        {
+          "line": 8989,
+          "seconds": 84.37765625,
+          "fetch": "001F",
+          "post_instruction_pc": "4C62",
+          "physical": "10100A",
+          "data": "0000",
+          "channel": 2
+        },
+        {
+          "line": 8990,
+          "seconds": 84.37765775,
+          "fetch": "001F",
+          "post_instruction_pc": "4C6B",
+          "physical": "101008",
+          "data": "0FFF",
+          "channel": 2
+        },
+        {
+          "line": 8997,
+          "seconds": 84.377768125,
+          "fetch": "001F",
+          "post_instruction_pc": "4806",
+          "physical": "101032",
+          "data": "0000",
+          "channel": 2
+        },
+        {
+          "line": 9026,
+          "seconds": 84.378545375,
+          "fetch": "002D",
+          "post_instruction_pc": "903A",
+          "physical": "101030",
+          "data": "BFFF",
+          "channel": 2
+        }
+      ],
+      "activity_witnesses": [
+        {
+          "line": 9050,
+          "seconds": 84.3789805,
+          "fetch": "000F",
+          "post_instruction_pc": "3650",
+          "physical": "101012",
+          "data": "0004",
+          "channel": 2
+        },
+        {
+          "line": 9051,
+          "seconds": 84.378981375,
+          "fetch": "000F",
+          "post_instruction_pc": "3655",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 2
+        },
+        {
+          "line": 9833,
+          "seconds": 85.665177625,
+          "fetch": "001F",
+          "post_instruction_pc": "4C80",
+          "physical": "101012",
+          "data": "0000",
+          "channel": 2
+        },
+        {
+          "line": 9834,
+          "seconds": 85.6651785,
+          "fetch": "001F",
+          "post_instruction_pc": "4C85",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 2
+        }
+      ],
+      "first_mixer_commands": [
+        {
+          "line": 9030,
+          "seconds": 84.378911375,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0039",
+          "channel": 2,
+          "words": [
+            "0039",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 9033,
+          "seconds": 84.3789175,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0037",
+          "channel": 2,
+          "words": [
+            "0037",
+            "0000",
+            "FF00"
+          ]
+        },
+        {
+          "line": 9036,
+          "seconds": 84.378923625,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0039",
+          "channel": 2,
+          "words": [
+            "0039",
+            "0000",
+            "00FF"
+          ]
+        },
+        {
+          "line": 9039,
+          "seconds": 84.37893425,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "003A",
+          "channel": 2,
+          "words": [
+            "003A",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 9042,
+          "seconds": 84.378940375,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0038",
+          "channel": 2,
+          "words": [
+            "0038",
+            "0000",
+            "FF01"
+          ]
+        },
+        {
+          "line": 9045,
+          "seconds": 84.3789465,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "003A",
+          "channel": 2,
+          "words": [
+            "003A",
+            "0000",
+            "01FF"
+          ]
+        },
+        {
+          "line": 9047,
+          "seconds": 84.378956875,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0237",
+          "channel": 2,
+          "words": [
+            "0237",
+            "0596",
+            "01FF"
+          ]
+        },
+        {
+          "line": 9049,
+          "seconds": 84.378963625,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0238",
+          "channel": 2,
+          "words": [
+            "0238",
+            "0596",
+            "01FF"
+          ]
+        }
+      ],
+      "pcm_sha256": "1df2ec1fa3906f947082da5a4bc90b760de08763986b8d7b509e9d782440bb86"
+    },
+    {
+      "label": "off-loud",
+      "program": 0,
+      "pan": 64,
+      "velocity": 127,
+      "note_on": 87.40956916099773,
+      "note_off": 88.36312925170068,
+      "end": 90.333333333333,
+      "peak": [
+        0.0017682858742773533,
+        0.0017682858742773533
+      ],
+      "channel": 3,
+      "gain": "7C7A",
+      "envelope_witnesses": [
+        {
+          "line": 9980,
+          "seconds": 87.41116025,
+          "fetch": "000F",
+          "post_instruction_pc": "325F",
+          "physical": "101036",
+          "data": "0000",
+          "channel": 3
+        },
+        {
+          "line": 9987,
+          "seconds": 87.4117635,
+          "fetch": "002D",
+          "post_instruction_pc": "9526",
+          "physical": "101034",
+          "data": "FC7A",
+          "channel": 3
+        },
+        {
+          "line": 9988,
+          "seconds": 87.41177125,
+          "fetch": "002D",
+          "post_instruction_pc": "952E",
+          "physical": "101026",
+          "data": "0000",
+          "channel": 3
+        },
+        {
+          "line": 9989,
+          "seconds": 87.411772625,
+          "fetch": "002D",
+          "post_instruction_pc": "9536",
+          "physical": "101024",
+          "data": "7C7A",
+          "channel": 3
+        },
+        {
+          "line": 9993,
+          "seconds": 87.41182025,
+          "fetch": "001F",
+          "post_instruction_pc": "46F0",
+          "physical": "101034",
+          "data": "7C7A",
+          "channel": 3
+        }
+      ],
+      "filter_witnesses": [
+        {
+          "line": 9967,
+          "seconds": 87.411011125,
+          "fetch": "001F",
+          "post_instruction_pc": "4C62",
+          "physical": "10100A",
+          "data": "0000",
+          "channel": 3
+        },
+        {
+          "line": 9968,
+          "seconds": 87.411012625,
+          "fetch": "001F",
+          "post_instruction_pc": "4C6B",
+          "physical": "101008",
+          "data": "0FFF",
+          "channel": 3
+        },
+        {
+          "line": 9975,
+          "seconds": 87.411123,
+          "fetch": "001F",
+          "post_instruction_pc": "4806",
+          "physical": "101032",
+          "data": "0000",
+          "channel": 3
+        },
+        {
+          "line": 10004,
+          "seconds": 87.41190025,
+          "fetch": "002D",
+          "post_instruction_pc": "903A",
+          "physical": "101030",
+          "data": "BFFF",
+          "channel": 3
+        }
+      ],
+      "activity_witnesses": [
+        {
+          "line": 10028,
+          "seconds": 87.412335375,
+          "fetch": "000F",
+          "post_instruction_pc": "3650",
+          "physical": "101012",
+          "data": "0008",
+          "channel": 3
+        },
+        {
+          "line": 10029,
+          "seconds": 87.41233625,
+          "fetch": "000F",
+          "post_instruction_pc": "3655",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 3
+        },
+        {
+          "line": 10811,
+          "seconds": 88.69539625,
+          "fetch": "001F",
+          "post_instruction_pc": "4C80",
+          "physical": "101012",
+          "data": "0000",
+          "channel": 3
+        },
+        {
+          "line": 10812,
+          "seconds": 88.695397125,
+          "fetch": "001F",
+          "post_instruction_pc": "4C85",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 3
+        }
+      ],
+      "first_mixer_commands": [
+        {
+          "line": 10008,
+          "seconds": 87.41226625,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0042",
+          "channel": 3,
+          "words": [
+            "0042",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 10011,
+          "seconds": 87.412272375,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0040",
+          "channel": 3,
+          "words": [
+            "0040",
+            "0000",
+            "FF00"
+          ]
+        },
+        {
+          "line": 10014,
+          "seconds": 87.4122785,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0042",
+          "channel": 3,
+          "words": [
+            "0042",
+            "0000",
+            "00FF"
+          ]
+        },
+        {
+          "line": 10017,
+          "seconds": 87.412289125,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0043",
+          "channel": 3,
+          "words": [
+            "0043",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 10020,
+          "seconds": 87.41229525,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0041",
+          "channel": 3,
+          "words": [
+            "0041",
+            "0000",
+            "FF01"
+          ]
+        },
+        {
+          "line": 10023,
+          "seconds": 87.412301375,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0043",
+          "channel": 3,
+          "words": [
+            "0043",
+            "0000",
+            "01FF"
+          ]
+        },
+        {
+          "line": 10025,
+          "seconds": 87.41231175,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0240",
+          "channel": 3,
+          "words": [
+            "0240",
+            "0596",
+            "01FF"
+          ]
+        },
+        {
+          "line": 10027,
+          "seconds": 87.4123185,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0241",
+          "channel": 3,
+          "words": [
+            "0241",
+            "0596",
+            "01FF"
+          ]
+        }
+      ],
+      "pcm_sha256": "6f690ca6fe5ae7341719f66cb326fa9f39664290289492a4dfc6aa2320a9485c"
+    },
+    {
+      "label": "lp64",
+      "program": 14,
+      "pan": 64,
+      "velocity": 127,
+      "note_on": 90.42621315192744,
+      "note_off": 91.37977324263039,
+      "end": 93.35,
+      "peak": [
+        0.0005359765491448343,
+        0.0005359765491448343
+      ],
+      "channel": 4,
+      "gain": "7C7A",
+      "envelope_witnesses": [
+        {
+          "line": 10958,
+          "seconds": 90.427805125,
+          "fetch": "000F",
+          "post_instruction_pc": "325F",
+          "physical": "101036",
+          "data": "0000",
+          "channel": 4
+        },
+        {
+          "line": 10965,
+          "seconds": 90.428408375,
+          "fetch": "002D",
+          "post_instruction_pc": "9526",
+          "physical": "101034",
+          "data": "FC7A",
+          "channel": 4
+        },
+        {
+          "line": 10966,
+          "seconds": 90.428416125,
+          "fetch": "002D",
+          "post_instruction_pc": "952E",
+          "physical": "101026",
+          "data": "0000",
+          "channel": 4
+        },
+        {
+          "line": 10967,
+          "seconds": 90.4284175,
+          "fetch": "002D",
+          "post_instruction_pc": "9536",
+          "physical": "101024",
+          "data": "7C7A",
+          "channel": 4
+        },
+        {
+          "line": 10971,
+          "seconds": 90.428465125,
+          "fetch": "001F",
+          "post_instruction_pc": "46F0",
+          "physical": "101034",
+          "data": "7C7A",
+          "channel": 4
+        }
+      ],
+      "filter_witnesses": [
+        {
+          "line": 10945,
+          "seconds": 90.427656,
+          "fetch": "001F",
+          "post_instruction_pc": "4C62",
+          "physical": "10100A",
+          "data": "0000",
+          "channel": 4
+        },
+        {
+          "line": 10946,
+          "seconds": 90.4276575,
+          "fetch": "001F",
+          "post_instruction_pc": "4C6B",
+          "physical": "101008",
+          "data": "0FFF",
+          "channel": 4
+        },
+        {
+          "line": 10953,
+          "seconds": 90.427767875,
+          "fetch": "001F",
+          "post_instruction_pc": "4806",
+          "physical": "101032",
+          "data": "0000",
+          "channel": 4
+        },
+        {
+          "line": 10983,
+          "seconds": 90.428792,
+          "fetch": "001F",
+          "post_instruction_pc": "480B",
+          "physical": "101030",
+          "data": "01AE",
+          "channel": 4
+        }
+      ],
+      "activity_witnesses": [
+        {
+          "line": 11014,
+          "seconds": 90.429346125,
+          "fetch": "000F",
+          "post_instruction_pc": "3650",
+          "physical": "101012",
+          "data": "0010",
+          "channel": 4
+        },
+        {
+          "line": 11015,
+          "seconds": 90.429347,
+          "fetch": "000F",
+          "post_instruction_pc": "3655",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 4
+        },
+        {
+          "line": 11786,
+          "seconds": 91.7049045,
+          "fetch": "001F",
+          "post_instruction_pc": "4C80",
+          "physical": "101012",
+          "data": "0000",
+          "channel": 4
+        },
+        {
+          "line": 11787,
+          "seconds": 91.704905375,
+          "fetch": "001F",
+          "post_instruction_pc": "4C85",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 4
+        }
+      ],
+      "first_mixer_commands": [
+        {
+          "line": 10994,
+          "seconds": 90.429277,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "004B",
+          "channel": 4,
+          "words": [
+            "004B",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 10997,
+          "seconds": 90.429283125,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0049",
+          "channel": 4,
+          "words": [
+            "0049",
+            "0000",
+            "FF00"
+          ]
+        },
+        {
+          "line": 11000,
+          "seconds": 90.42928925,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "004B",
+          "channel": 4,
+          "words": [
+            "004B",
+            "0000",
+            "00FF"
+          ]
+        },
+        {
+          "line": 11003,
+          "seconds": 90.429299875,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "004C",
+          "channel": 4,
+          "words": [
+            "004C",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 11006,
+          "seconds": 90.429306,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "004A",
+          "channel": 4,
+          "words": [
+            "004A",
+            "0000",
+            "FF01"
+          ]
+        },
+        {
+          "line": 11009,
+          "seconds": 90.429312125,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "004C",
+          "channel": 4,
+          "words": [
+            "004C",
+            "0000",
+            "01FF"
+          ]
+        },
+        {
+          "line": 11011,
+          "seconds": 90.4293225,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0249",
+          "channel": 4,
+          "words": [
+            "0249",
+            "0596",
+            "01FF"
+          ]
+        },
+        {
+          "line": 11013,
+          "seconds": 90.42932925,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "024A",
+          "channel": 4,
+          "words": [
+            "024A",
+            "0596",
+            "01FF"
+          ]
+        }
+      ],
+      "pcm_sha256": "6cd65ddef658de082b182fb56fa854343a9d3f9845ea859e79c8b8fd4406a515"
+    },
+    {
+      "label": "lp64-res64",
+      "program": 17,
+      "pan": 64,
+      "velocity": 127,
+      "note_on": 93.44287981859411,
+      "note_off": 94.39643990929706,
+      "end": 96.366666666667,
+      "peak": [
+        0.0033337704371660948,
+        0.0033337704371660948
+      ],
+      "channel": 5,
+      "gain": "7C7A",
+      "envelope_witnesses": [
+        {
+          "line": 11933,
+          "seconds": 93.44447075,
+          "fetch": "000F",
+          "post_instruction_pc": "325F",
+          "physical": "101036",
+          "data": "0000",
+          "channel": 5
+        },
+        {
+          "line": 11940,
+          "seconds": 93.445074,
+          "fetch": "002D",
+          "post_instruction_pc": "9526",
+          "physical": "101034",
+          "data": "FC7A",
+          "channel": 5
+        },
+        {
+          "line": 11941,
+          "seconds": 93.44508175,
+          "fetch": "002D",
+          "post_instruction_pc": "952E",
+          "physical": "101026",
+          "data": "0000",
+          "channel": 5
+        },
+        {
+          "line": 11942,
+          "seconds": 93.445083125,
+          "fetch": "002D",
+          "post_instruction_pc": "9536",
+          "physical": "101024",
+          "data": "7C7A",
+          "channel": 5
+        },
+        {
+          "line": 11946,
+          "seconds": 93.44513075,
+          "fetch": "001F",
+          "post_instruction_pc": "46F0",
+          "physical": "101034",
+          "data": "7C7A",
+          "channel": 5
+        }
+      ],
+      "filter_witnesses": [
+        {
+          "line": 11920,
+          "seconds": 93.444321625,
+          "fetch": "001F",
+          "post_instruction_pc": "4C62",
+          "physical": "10100A",
+          "data": "0000",
+          "channel": 5
+        },
+        {
+          "line": 11955,
+          "seconds": 93.445215125,
+          "fetch": "002D",
+          "post_instruction_pc": "910E",
+          "physical": "101008",
+          "data": "0055",
+          "channel": 5
+        },
+        {
+          "line": 11957,
+          "seconds": 93.44545675,
+          "fetch": "001F",
+          "post_instruction_pc": "4806",
+          "physical": "101032",
+          "data": "0000",
+          "channel": 5
+        },
+        {
+          "line": 11958,
+          "seconds": 93.445457625,
+          "fetch": "001F",
+          "post_instruction_pc": "480B",
+          "physical": "101030",
+          "data": "01AE",
+          "channel": 5
+        }
+      ],
+      "activity_witnesses": [
+        {
+          "line": 11989,
+          "seconds": 93.44601175,
+          "fetch": "000F",
+          "post_instruction_pc": "3650",
+          "physical": "101012",
+          "data": "0020",
+          "channel": 5
+        },
+        {
+          "line": 11990,
+          "seconds": 93.446012625,
+          "fetch": "000F",
+          "post_instruction_pc": "3655",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 5
+        },
+        {
+          "line": 12771,
+          "seconds": 94.734735875,
+          "fetch": "001F",
+          "post_instruction_pc": "4C80",
+          "physical": "101012",
+          "data": "0000",
+          "channel": 5
+        },
+        {
+          "line": 12772,
+          "seconds": 94.73473675,
+          "fetch": "001F",
+          "post_instruction_pc": "4C85",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 5
+        }
+      ],
+      "first_mixer_commands": [
+        {
+          "line": 11969,
+          "seconds": 93.445942625,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0054",
+          "channel": 5,
+          "words": [
+            "0054",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 11972,
+          "seconds": 93.44594875,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0052",
+          "channel": 5,
+          "words": [
+            "0052",
+            "0000",
+            "FF00"
+          ]
+        },
+        {
+          "line": 11975,
+          "seconds": 93.445954875,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0054",
+          "channel": 5,
+          "words": [
+            "0054",
+            "0000",
+            "00FF"
+          ]
+        },
+        {
+          "line": 11978,
+          "seconds": 93.4459655,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0055",
+          "channel": 5,
+          "words": [
+            "0055",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 11981,
+          "seconds": 93.445971625,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0053",
+          "channel": 5,
+          "words": [
+            "0053",
+            "0000",
+            "FF01"
+          ]
+        },
+        {
+          "line": 11984,
+          "seconds": 93.44597775,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0055",
+          "channel": 5,
+          "words": [
+            "0055",
+            "0000",
+            "01FF"
+          ]
+        },
+        {
+          "line": 11986,
+          "seconds": 93.445988125,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0252",
+          "channel": 5,
+          "words": [
+            "0252",
+            "0596",
+            "01FF"
+          ]
+        },
+        {
+          "line": 11988,
+          "seconds": 93.445994875,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0253",
+          "channel": 5,
+          "words": [
+            "0253",
+            "0596",
+            "01FF"
+          ]
+        }
+      ],
+      "pcm_sha256": "f17cab69a7d108ea3bf00dd1daa1a5c37f6644582e731da5a706a9b6acf673b8"
+    },
+    {
+      "label": "bp-sweep",
+      "program": 5,
+      "pan": 64,
+      "velocity": 127,
+      "note_on": 96.45956916099773,
+      "note_off": 97.41312925170068,
+      "end": 99.383333333333,
+      "peak": [
+        0.00018489986541680992,
+        0.00018489986541680992
+      ],
+      "channel": 6,
+      "gain": "7C7A",
+      "envelope_witnesses": [
+        {
+          "line": 12918,
+          "seconds": 96.461160625,
+          "fetch": "000F",
+          "post_instruction_pc": "325F",
+          "physical": "101036",
+          "data": "0000",
+          "channel": 6
+        },
+        {
+          "line": 12925,
+          "seconds": 96.461763875,
+          "fetch": "002D",
+          "post_instruction_pc": "9526",
+          "physical": "101034",
+          "data": "FC7A",
+          "channel": 6
+        },
+        {
+          "line": 12926,
+          "seconds": 96.461771625,
+          "fetch": "002D",
+          "post_instruction_pc": "952E",
+          "physical": "101026",
+          "data": "0000",
+          "channel": 6
+        },
+        {
+          "line": 12927,
+          "seconds": 96.461773,
+          "fetch": "002D",
+          "post_instruction_pc": "9536",
+          "physical": "101024",
+          "data": "7C7A",
+          "channel": 6
+        },
+        {
+          "line": 12931,
+          "seconds": 96.461820625,
+          "fetch": "001F",
+          "post_instruction_pc": "46F0",
+          "physical": "101034",
+          "data": "7C7A",
+          "channel": 6
+        }
+      ],
+      "filter_witnesses": [
+        {
+          "line": 12939,
+          "seconds": 96.461877,
+          "fetch": "002D",
+          "post_instruction_pc": "9047",
+          "physical": "10100A",
+          "data": "0400",
+          "channel": 6
+        },
+        {
+          "line": 12940,
+          "seconds": 96.461905,
+          "fetch": "002D",
+          "post_instruction_pc": "910E",
+          "physical": "101008",
+          "data": "0FFF",
+          "channel": 6
+        },
+        {
+          "line": 12942,
+          "seconds": 96.46214975,
+          "fetch": "001F",
+          "post_instruction_pc": "4806",
+          "physical": "101032",
+          "data": "0000",
+          "channel": 6
+        },
+        {
+          "line": 12948,
+          "seconds": 96.462238625,
+          "fetch": "001F",
+          "post_instruction_pc": "480B",
+          "physical": "101030",
+          "data": "000B",
+          "channel": 6
+        }
+      ],
+      "activity_witnesses": [
+        {
+          "line": 12972,
+          "seconds": 96.462693,
+          "fetch": "000F",
+          "post_instruction_pc": "3650",
+          "physical": "101012",
+          "data": "0040",
+          "channel": 6
+        },
+        {
+          "line": 12973,
+          "seconds": 96.462693875,
+          "fetch": "000F",
+          "post_instruction_pc": "3655",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 6
+        },
+        {
+          "line": 13752,
+          "seconds": 97.7447005,
+          "fetch": "001F",
+          "post_instruction_pc": "4C80",
+          "physical": "101012",
+          "data": "0000",
+          "channel": 6
+        },
+        {
+          "line": 13753,
+          "seconds": 97.744701375,
+          "fetch": "001F",
+          "post_instruction_pc": "4C85",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 6
+        }
+      ],
+      "first_mixer_commands": [
+        {
+          "line": 12952,
+          "seconds": 96.462623875,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "005D",
+          "channel": 6,
+          "words": [
+            "005D",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 12955,
+          "seconds": 96.46263,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "005B",
+          "channel": 6,
+          "words": [
+            "005B",
+            "0000",
+            "FF00"
+          ]
+        },
+        {
+          "line": 12958,
+          "seconds": 96.462636125,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "005D",
+          "channel": 6,
+          "words": [
+            "005D",
+            "0000",
+            "00FF"
+          ]
+        },
+        {
+          "line": 12961,
+          "seconds": 96.46264675,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "005E",
+          "channel": 6,
+          "words": [
+            "005E",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 12964,
+          "seconds": 96.462652875,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "005C",
+          "channel": 6,
+          "words": [
+            "005C",
+            "0000",
+            "FF01"
+          ]
+        },
+        {
+          "line": 12967,
+          "seconds": 96.462659,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "005E",
+          "channel": 6,
+          "words": [
+            "005E",
+            "0000",
+            "01FF"
+          ]
+        },
+        {
+          "line": 12969,
+          "seconds": 96.462669375,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "025B",
+          "channel": 6,
+          "words": [
+            "025B",
+            "0596",
+            "01FF"
+          ]
+        },
+        {
+          "line": 12971,
+          "seconds": 96.462676125,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "025C",
+          "channel": 6,
+          "words": [
+            "025C",
+            "0596",
+            "01FF"
+          ]
+        }
+      ],
+      "pcm_sha256": "6f78c57b286dd6f3bcfb2420621ef245014037626ddeed39efa39e130f537ac3"
+    },
+    {
+      "label": "hp-sweep",
+      "program": 9,
+      "pan": 64,
+      "velocity": 127,
+      "note_on": 99.47621315192744,
+      "note_off": 100.42977324263039,
+      "end": 102.41666666667,
+      "peak": [
+        0.0019840861205011606,
+        0.0019840861205011606
+      ],
+      "channel": 7,
+      "gain": "7C7A",
+      "envelope_witnesses": [
+        {
+          "line": 13899,
+          "seconds": 99.477805,
+          "fetch": "000F",
+          "post_instruction_pc": "325F",
+          "physical": "101036",
+          "data": "0000",
+          "channel": 7
+        },
+        {
+          "line": 13906,
+          "seconds": 99.47840825,
+          "fetch": "002D",
+          "post_instruction_pc": "9526",
+          "physical": "101034",
+          "data": "FC7A",
+          "channel": 7
+        },
+        {
+          "line": 13907,
+          "seconds": 99.478416,
+          "fetch": "002D",
+          "post_instruction_pc": "952E",
+          "physical": "101026",
+          "data": "0000",
+          "channel": 7
+        },
+        {
+          "line": 13908,
+          "seconds": 99.478417375,
+          "fetch": "002D",
+          "post_instruction_pc": "9536",
+          "physical": "101024",
+          "data": "7C7A",
+          "channel": 7
+        },
+        {
+          "line": 13912,
+          "seconds": 99.478465,
+          "fetch": "001F",
+          "post_instruction_pc": "46F0",
+          "physical": "101034",
+          "data": "7C7A",
+          "channel": 7
+        }
+      ],
+      "filter_witnesses": [
+        {
+          "line": 13920,
+          "seconds": 99.478521375,
+          "fetch": "002D",
+          "post_instruction_pc": "9047",
+          "physical": "10100A",
+          "data": "0200",
+          "channel": 7
+        },
+        {
+          "line": 13921,
+          "seconds": 99.478549375,
+          "fetch": "002D",
+          "post_instruction_pc": "910E",
+          "physical": "101008",
+          "data": "0FFF",
+          "channel": 7
+        },
+        {
+          "line": 13923,
+          "seconds": 99.478794125,
+          "fetch": "001F",
+          "post_instruction_pc": "4806",
+          "physical": "101032",
+          "data": "0000",
+          "channel": 7
+        },
+        {
+          "line": 13929,
+          "seconds": 99.478883,
+          "fetch": "001F",
+          "post_instruction_pc": "480B",
+          "physical": "101030",
+          "data": "000B",
+          "channel": 7
+        }
+      ],
+      "activity_witnesses": [
+        {
+          "line": 13953,
+          "seconds": 99.479337375,
+          "fetch": "000F",
+          "post_instruction_pc": "3650",
+          "physical": "101012",
+          "data": "0080",
+          "channel": 7
+        },
+        {
+          "line": 13954,
+          "seconds": 99.47933825,
+          "fetch": "000F",
+          "post_instruction_pc": "3655",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 7
+        },
+        {
+          "line": 14723,
+          "seconds": 100.753918,
+          "fetch": "001F",
+          "post_instruction_pc": "4C80",
+          "physical": "101012",
+          "data": "0000",
+          "channel": 7
+        },
+        {
+          "line": 14724,
+          "seconds": 100.753918875,
+          "fetch": "001F",
+          "post_instruction_pc": "4C85",
+          "physical": "101010",
+          "data": "0000",
+          "channel": 7
+        }
+      ],
+      "first_mixer_commands": [
+        {
+          "line": 13933,
+          "seconds": 99.47926825,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0062",
+          "channel": 7,
+          "words": [
+            "0062",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 13936,
+          "seconds": 99.479274375,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0060",
+          "channel": 7,
+          "words": [
+            "0060",
+            "0000",
+            "FF00"
+          ]
+        },
+        {
+          "line": 13939,
+          "seconds": 99.4792805,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0062",
+          "channel": 7,
+          "words": [
+            "0062",
+            "0000",
+            "00FF"
+          ]
+        },
+        {
+          "line": 13942,
+          "seconds": 99.479291125,
+          "fetch": "002D",
+          "post_instruction_pc": "AFC3",
+          "physical": "101C06",
+          "data": "0063",
+          "channel": 7,
+          "words": [
+            "0063",
+            "0000",
+            "80FF"
+          ]
+        },
+        {
+          "line": 13945,
+          "seconds": 99.47929725,
+          "fetch": "002D",
+          "post_instruction_pc": "AFE4",
+          "physical": "101C06",
+          "data": "0061",
+          "channel": 7,
+          "words": [
+            "0061",
+            "0000",
+            "FF01"
+          ]
+        },
+        {
+          "line": 13948,
+          "seconds": 99.479303375,
+          "fetch": "002D",
+          "post_instruction_pc": "B005",
+          "physical": "101C06",
+          "data": "0063",
+          "channel": 7,
+          "words": [
+            "0063",
+            "0000",
+            "01FF"
+          ]
+        },
+        {
+          "line": 13950,
+          "seconds": 99.47931375,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0260",
+          "channel": 7,
+          "words": [
+            "0260",
+            "0596",
+            "01FF"
+          ]
+        },
+        {
+          "line": 13952,
+          "seconds": 99.4793205,
+          "fetch": "002D",
+          "post_instruction_pc": "B043",
+          "physical": "101C06",
+          "data": "0261",
+          "channel": 7,
+          "words": [
+            "0261",
+            "0596",
+            "01FF"
+          ]
+        }
+      ],
+      "pcm_sha256": "58601574bec17db7d29ddbc241ec231754960bef4168946823706d3a1dfcfb3c"
+    }
+  ],
+  "negative_controls_rejected": [
+    "off-command",
+    "amplitude-start",
+    "amplitude-companion",
+    "activity",
+    "routing-command"
+  ],
+  "traces": [
+    {
+      "path": "temp\\work\\audio-controls-20261027\\stock\\native\\downstream.tsv",
+      "sha256": "cd834e61c7a71ab42f466422abf4a3d69afabc5f3c212dc235a7bebc7e65ee75",
+      "rows": 14725
+    },
+    {
+      "path": "temp\\work\\audio-controls-20261027\\aud3\\run\\native\\downstream.tsv",
+      "sha256": "ed3423545081726130edd05c58d7cc6f635c804177b0d87cbc4ebeb5e4f10bc8",
+      "rows": 2807
+    }
+  ],
+  "startup_streams": {
+    "boot_program": {
+      "count": 400,
+      "first_tag": "0000",
+      "last_tag": "018F",
+      "words_sha256": "aa1d3916d80db16657fdf35b5614632e3457e43e75fc457415b6a55e555c6193"
+    },
+    "boot_coefficients": {
+      "count": 400,
+      "first_tag": "0200",
+      "last_tag": "038F",
+      "words_sha256": "744cca1a44394d181de8896e60c6f8749cb662779ce7b789648f761bfb4c6a09"
+    },
+    "os_program": {
+      "count": 200,
+      "first_tag": "0000",
+      "last_tag": "00C7",
+      "words_sha256": "a90e307e469ddfd628241ec8a5fbc4059aab513a15a0650564c4f5bfeae1cafc"
+    },
+    "os_coefficients": {
+      "count": 200,
+      "first_tag": "0200",
+      "last_tag": "02C7",
+      "words_sha256": "946150f0379193fcd3cee71e8e86e99a1297fa3ec96dfebf7bea303644efa25a"
+    }
+  },
+  "boot_vs_os_program_differences": 192,
+  "aud3": {
+    "application_writes": [
+      {
+        "line": 2793,
+        "seconds": 25.575816375,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101040",
+        "data": "0001",
+        "channel": 1
+      },
+      {
+        "line": 2794,
+        "seconds": 25.575908,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101034",
+        "data": "7FFF",
+        "channel": 1
+      },
+      {
+        "line": 2795,
+        "seconds": 25.575998875,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101036",
+        "data": "0000",
+        "channel": 1
+      },
+      {
+        "line": 2796,
+        "seconds": 25.576088875,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101040",
+        "data": "000D",
+        "channel": 13
+      },
+      {
+        "line": 2797,
+        "seconds": 25.576179,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101034",
+        "data": "7FFF",
+        "channel": 13
+      },
+      {
+        "line": 2798,
+        "seconds": 25.576269125,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101036",
+        "data": "0000",
+        "channel": 13
+      },
+      {
+        "line": 2799,
+        "seconds": 25.57636,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101C00",
+        "data": "07FF",
+        "channel": 13
+      },
+      {
+        "line": 2800,
+        "seconds": 25.57645075,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101C06",
+        "data": "022E",
+        "channel": 13
+      },
+      {
+        "line": 2801,
+        "seconds": 25.576540875,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101C00",
+        "data": "0000",
+        "channel": 13
+      },
+      {
+        "line": 2802,
+        "seconds": 25.576630875,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101C06",
+        "data": "022F",
+        "channel": 13
+      },
+      {
+        "line": 2803,
+        "seconds": 25.576721,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101C00",
+        "data": "0000",
+        "channel": 13
+      },
+      {
+        "line": 2804,
+        "seconds": 25.576811,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101C06",
+        "data": "02AC",
+        "channel": 13
+      },
+      {
+        "line": 2805,
+        "seconds": 25.576901125,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101C00",
+        "data": "07FF",
+        "channel": 13
+      },
+      {
+        "line": 2806,
+        "seconds": 25.576991125,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101C06",
+        "data": "02AD",
+        "channel": 13
+      },
+      {
+        "line": 2807,
+        "seconds": 25.584271,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101012",
+        "data": "0000",
+        "channel": 13
+      },
+      {
+        "line": 2808,
+        "seconds": 25.584361,
+        "fetch": "0050",
+        "post_instruction_pc": "AD1D",
+        "physical": "101010",
+        "data": "0000",
+        "channel": 13
+      }
+    ],
+    "absent_addresses": [
+      "101008",
+      "10100A",
+      "101024",
+      "101026",
+      "101030",
+      "101032"
+    ],
+    "nonzero_activity_writes": 0,
+    "amplitude_start_bit_writes": 0,
+    "mixer_program_or_route_commands": 0,
+    "native_acceptance_passed": true
+  },
+  "auditor_sha256": "763b9c222b00fa5f5aa3bf84d9d5eb227b2099eef0f5a28bcb91dc6c2f7a979b",
+  "limits": [
+    "Write observations and software sequence requirements, not inferred electrical semantics.",
+    "Stock PCM is native audition, not a physical filter/gain/routing measurement.",
+    "TVF activity bitmap is observed; silicon gating and exact update latch are unproved.",
+    "No complete IC30 instruction interpreter or author-owned routing replacement is established.",
+    "Missing playback setup does not alone explain recording timeout or prove a cable fault."
+  ]
+}

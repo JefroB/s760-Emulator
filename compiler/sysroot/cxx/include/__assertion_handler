@@ -1,0 +1,6 @@
+// S-760 target assertion sink: terminal failure, no hosted diagnostic services.
+#ifndef S760_LIBCPP_ASSERTION_HANDLER
+#define S760_LIBCPP_ASSERTION_HANDLER
+#include <s760/runtime.h>
+#define _LIBCPP_ASSERTION_HANDLER(message) __s760_runtime_fail(13)
+#endif

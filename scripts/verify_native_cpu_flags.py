@@ -43,7 +43,9 @@ emu.register_frame_done(function()
   if phase==0 then
    assert(r:read_u16(0x18)==(all and 0x4ffc or 0x4ffe),'PUSH stack pointer')
    assert(p:read_u16(0x4ffe)==0x8005,'PUSH PSW word')
-   assert(cpu.state['PSW'].value==0,'PUSH PSW not cleared')
+   -- PUSHF/PUSHA clear PSW. The manual sequence subsequently executes
+   -- CLRB INT_MASK1, which sets Z and clears N/C/V (Intel handbook 3-10).
+   assert(cpu.state['PSW'].value==(manual and 0x8000 or 0),'PUSH/manual CLR flags')
    if all then
     assert(p:read_u16(0x4ffc)==0x450e,'Mask/window word: WSR must be low byte')
     assert(r:read_u8(0x13)==0,'PUSHA/manual frame did not clear mask')

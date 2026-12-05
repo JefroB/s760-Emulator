@@ -1,0 +1,74 @@
+{
+  "date": "2026-10-25",
+  "scope": "Physical V2 failure with now-separated test and disk results",
+  "pristine_sha256": "b84bd81dbe241dbcd7b7b130de44151fa0390e3bf3725ed7a95f59e1a37929a3",
+  "returned_sha256": "8d797c16ead40af00aa59e0c19f94cabf091f525a84bf9341faa23422525d105",
+  "photo_hashes": {
+    "IMG_0730.jpeg": "6f10e2d9782eebb01b923f1fcf88f024180e520498cbee18765e46fed9bac060",
+    "IMG_0732.jpeg": "809848f0d3cb99517473388c5ae9cb5c7748c6d9d0a35079353a8b6f24086743"
+  },
+  "screen": {
+    "io_error": 10,
+    "test_error": 7,
+    "phase": 7,
+    "failed_test_stage": 2,
+    "calls": 0,
+    "restored": 0,
+    "log_stage": 5,
+    "fdc_stage": 8,
+    "fdc_status": 4160,
+    "fdc_remaining_dma": 512,
+    "fdc_results": [
+      64,
+      16,
+      0
+    ],
+    "log_lba": 2054
+  },
+  "journal": {
+    "journal": {
+      "format_version": 1,
+      "image_sha256": "8d797c16ead40af00aa59e0c19f94cabf091f525a84bf9341faa23422525d105",
+      "build_id": "788e54284c751fa0935135dfe5687e8f",
+      "program_sha256": "bc484a32c9f8d33c516f86d4c69871213a57d3c9029b2b6dbd0254b3af48486a",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 110,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 110,
+          "attempt": 1,
+          "status": "unfinished"
+        }
+      ],
+      "free_sectors": 794,
+      "appendable": true
+    },
+    "measurements": []
+  },
+  "changed_sectors": [
+    2053
+  ],
+  "non_log_bytes_unchanged": true,
+  "conclusions": [
+    "Wave-to-CPU initial read returned success, but contents have no independent physical verification.",
+    "CPU-to-wave DMA timed out at first store; zero code calls.",
+    "Cleanup did not confirm restoration.",
+    "Failure saving occurs at reading empty completion slot2054, with ST1=10 and DMA0200 remaining.",
+    "Startup status text draws on inherited Roland framebuffer before authored CRT setup.",
+    "No physical overlay success or wave-data-preservation claim."
+  ]
+}

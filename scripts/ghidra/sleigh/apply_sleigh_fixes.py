@@ -1,9 +1,20 @@
-"""Compile and apply MCS-96 SLEIGH fixes for BUG-084 and BUG-086.
+"""Compile and apply maintained MCS-96 SLEIGH corrections.
 
 Fixes:
-- BUG-086: SKIP length corrected to 2 bytes; IDLPD length corrected to 1 byte.
+- BUG-086: SKIP length corrected to 2 bytes.
+- BUG-179: IDLPD consumes an 8-bit key (Intel 1991 Handbook, 3-20).
+  Legal keys preserve flags; invalid keys reset. Supersedes the old one-byte
+  interpretation of the inconsistent KB User's Guide summary table.
 - BUG-084: PUSHA pushes flags word before extension word; extension word uses INT_MASK1 (RAM 0x13)
   and WSR (RAM 0x14); clears PSW and INT_MASK1. POPA restores extension first, then flags.
+- BUG-185: Arithmetic flags use the mathematical sign; carry/borrow preserve
+  intermediate carry and chained zero. SUBB writes its result and three-operand
+  aliases retain their sources until flags have been computed.
+- BUG-187: EXT/EXTB extract a narrow temporary before sign extension.
+- BUG-190/192/196: Defined shift/NORML execution, divide quotient/remainder
+  placement and KB overflow limits, and algebraic long-comparison flags.
+- BUG-200: Concrete flag-stack bytes use PSW high / INT_MASK low; pushing
+  clears both fields. Extension-word WSR low / INT_MASK1 high is retained.
 """
 from pathlib import Path
 import shutil

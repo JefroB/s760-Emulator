@@ -1,0 +1,63 @@
+{
+  "date": "2026-10-25",
+  "scope": "Physical V5 initialization candidate still fails before execution",
+  "pristine_sha256": "0507f61d0937e09f8866ebde5522c577c1509552df5eb972d9c3a83330552f69",
+  "returned_sha256": "bc8f371593ff435443c0afa0e1ae22a2297690c7e9ff6cccee1c3e6379b7e00e",
+  "photos": {
+    "IMG_0737.jpeg": "e89a19680e2ad46f388eb951b44f3585c423ae20cb32c4cb62381fa177f501be",
+    "IMG_0738.jpeg": "f1d0d5d8b3e7b00af672dba7d52accbbfb2a68ceec77cb566ee2cb7e66b7e0ad"
+  },
+  "result": {
+    "error": 40,
+    "calls": 0,
+    "restored": false,
+    "routine_bytes": 46,
+    "execution_address": 14758,
+    "wave_word_address": 4096,
+    "saved_checksum": 0,
+    "restored_checksum": 0,
+    "returned_values": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "failed_stage": 3,
+    "snapshot_valid": true,
+    "mismatch_count": 64,
+    "first_mismatch_index": 0,
+    "expected_word": 65535,
+    "actual_word": 0
+  },
+  "snapshot_hashes": {
+    "initial_words": "84a05d79c7f8df846075b504c44ebac7c90276c189e200c664f8a25333babe58",
+    "expected_words": "0220bf448ead30905e8e4e6824dcafc1bbe699685ca8f6f7d1c5f8674479c0b1",
+    "readback_words": "ad660f58e700e1e94e2472f4df0a4a03d658ea76a7a94c3979bfadd21131b0bc"
+  },
+  "pattern_summary": {
+    "initial_ffff_indices": [
+      0,
+      21
+    ],
+    "readback_nonzero_indices": [
+      26,
+      63
+    ],
+    "readback_exception": {
+      "index": 49,
+      "value_hex": "F9FF"
+    },
+    "authored_program_words_observed": false
+  },
+  "changed_sectors": [
+    2053,
+    2054
+  ],
+  "non_log_bytes_unchanged": true,
+  "limits": [
+    "Adding the original-derived initialization did not resolve the physical readback failure.",
+    "No execution and no confirmed restoration; repeated reads are not independent preservation proof.",
+    "Selector context, latency and port semantics remain hypotheses; the native model passes without required initialization.",
+    "Raw user snapshots remain private."
+  ]
+}

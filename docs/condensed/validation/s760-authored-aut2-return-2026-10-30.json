@@ -1,0 +1,56 @@
+{
+  "records": 10,
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062
+  ],
+  "frames": 256,
+  "capture_error": 0,
+  "guards": 0,
+  "restored": true,
+  "channels": [
+    {
+      "min": -22,
+      "max": 4,
+      "raw_crossings": 18,
+      "hysteretic_crossings": 2,
+      "tone_fraction": 0.0018406056265137104,
+      "other_fraction": 0.0004004977662073951,
+      "clipped": 0,
+      "tone_pass": false
+    },
+    {
+      "min": -22,
+      "max": 4,
+      "raw_crossings": 26,
+      "hysteretic_crossings": 2,
+      "tone_fraction": 2.4840059917738735e-05,
+      "other_fraction": 0.0007055076628929496,
+      "clipped": 0,
+      "tone_pass": false
+    }
+  ],
+  "passed": false,
+  "return_sha256": "6ba8fb749ec2ef528377c8fa687086ed3162603ef758c52ae8e91f4c2db27d35",
+  "baseline_sha256": "2cd3ad0d9b8230cc8fd92f78a002eb5d71227f637a6320dc238836ca4eb221da",
+  "build_id": "7a92e90fde97783afac4bd5d4c71661e",
+  "frozen_files": 626,
+  "rejected": [
+    "crc",
+    "identity",
+    "guard",
+    "raw",
+    "outside"
+  ],
+  "operator_observation": "Silent; no steady tones",
+  "normal_decoder_passed": false,
+  "conclusion": "Restoring the complete scalar note lifecycle is insufficient; generated mixer remains unqualified"
+}

@@ -1,0 +1,28 @@
+{
+  "task": "26.1.1",
+  "date": "2026-10-31",
+  "feature": "Typed bounded collection listing entry decoder",
+  "command": "python -m pytest tests/toolchain/test_collection_entry.py tests/toolchain/test_collection_probe.py tests/toolchain/test_collection_native.py -q --basetemp=temp/work/collections-browser-entry --tb=short",
+  "passed": 8,
+  "skipped": 0,
+  "seconds": 87.25,
+  "hashes": {
+    "compiler/bsp/media.c": "4d61b59909cd3ac1a40702fdcdf87aeba31bf31ae12d6860573c24459f8ba42b",
+    "compiler/sysroot/include/s760/media.h": "1364e6493dafc75a07789484ae97cc4605f1b79ba1aed985aa4f1caeaf53f52e",
+    "compiler/sysroot/manifest.json": "82327f0cbf5bc1ec414797a4c72d810f5acbca754af6349552d34ec62f1c02c8",
+    "tests/toolchain/test_collection_entry.py": "2a02530d741463fb54366bec9fcd29d312f761c5ac5e349ec56ee78510e805d2",
+    "tests/toolchain/test_collection_native.py": "1a7f10944560886789f5b3b52922410f89dafaea36f13ad3cb0e63ee8d7d6cae"
+  },
+  "coverage": [
+    "Independent 40-bit size vector 0xAB12345678",
+    "All 100 indices, maximum-length name and zero-filled name tail",
+    "Malformed flag/index/empty/unterminated name and invalid argument rejection preserve output",
+    "Target C builds O0/O2 and C++ clients",
+    "Native typed decoding of B.img/index1/8192 bytes on all six collections",
+    "Existing native writes/restoration and failed-switch recovery remain passing"
+  ],
+  "limits": [
+    "Display entries are not unique identity, filesystem catalogs or mount authorization",
+    "No physical qualification or full browser UI completion"
+  ]
+}

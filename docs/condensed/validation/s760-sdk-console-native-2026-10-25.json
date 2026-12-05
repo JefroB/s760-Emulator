@@ -1,0 +1,893 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "task": "25.3.5.3",
+  "status": "native-qualified",
+  "physical_task": "25.3.5.4",
+  "physical_status": "pending",
+  "artifact": "compiler/dist/s760-sdk-console-20261025/S760UI1.IMG",
+  "image_bytes": 1474560,
+  "image_sha256": "abe951b1b242770b5d9812255f64ebd32bf0d10af540d175d20d767b580af027",
+  "build_id": "4f30d3655d3a49e9237142f9870df966",
+  "sdk_zip_sha256": "8685b64d0b7e04f4d9680533210d8ffbe5535acc8935c23f07e6d4b59950b5c6",
+  "sdk_manifest_sha256": "719a4498ea8a4af756146b344de5cc1bb28ca0b57dab031bd0f03e0e42de77e2",
+  "sdk_files_verified": 571,
+  "compiler_tools": {
+    "compiler/llvm/bin/mcs96-clang.exe": "c22771e9026e9a0a6511626df9aa533a5e20f5cf3b0610082b38d66ae409879e",
+    "compiler/llvm/bin/mcs96-llc.exe": "8848e88297d484b73c5cff6ac4863f76e7c234ef308bb41d5280dd31e5576348"
+  },
+  "runtime_sha256": "526a8a832589cfc07959529dbf2cca91154f4ece369a0a0bf1b69d06227bb854",
+  "cxx_runtime_sha256": "3ee7c2514ca9e78f1e0df976a833c756077b004dd56b5ba8c2915ba633e5d7f0",
+  "sources": {
+    "compiler/bsp/basic.c": "2f386baa5e6736142b91cea573a12157212b6b664af39b8e46cd27de01a00fd7",
+    "compiler/bsp/io.asm": "b0cc35ff3a4660017d697654eaa4753967d786be555126dc510716d1f5c37321",
+    "compiler/bsp/console.c": "91e02262ff00a208883b8c4e5d785b0752b0edddfc3cca89023fb24309acb2de",
+    "compiler/bsp/console_io.asm": "027a2e1546dbadacb0ed67beff58590209d8b456c44449be7280007561431547",
+    "compiler/sysroot/include/s760/bsp.h": "efb12f63e885731439ec4564eba29790f8c77df52e1a5fbd6d8bc9752b900a7d",
+    "compiler/sysroot/include/s760/console.h": "2647a06fa2316f9e45ea65d0a07523ad5d3a82bfb42f7a2da3fccb8108da7e9a",
+    "compiler/sysroot/manifest.json": "98748dbf5d47260dbd4ad33f862e30a20ce0a1f186db112fccb3cd6f3713d9a5",
+    "compiler/s760_console_probe.py": "4f7a536a20fe800fd7481091a6de0cb12b7c0bd134e018deb507c2512a5cc158",
+    "compiler/s760_startup_probe.py": "d729e25675201c2600eb3f51e3194d2cc1315d4766f40b7f458dc1fae3c3c321",
+    "compiler/targets/s760/console-observer.lua": "c3a186fe604dc5de7964508d3406ea224d7e5be664614593be2de284cb1aa34a",
+    "compiler/examples/console_sdk/application.c": "08fe603d240d0516196cfb8b637cf540a59f5782084e25ccd764edeb1e0987b3",
+    "compiler/examples/console_sdk/cpp_client.cpp": "a98c5871e186f14f259443826ad4bd79f397b20321cf272ba40205b32933703a",
+    "compiler/diagnostic/dialog.c": "1cf90bae58166e71431fe139ee31f7872c52ac25c9ba7465912f8f3f3df2cf9d",
+    "compiler/diagnostic/dialog.h": "dbb53eb5ee8fc1b48460392d3d13ea3edff15585c727f4c631a076b8f33fc718",
+    "compiler/sdk/run_example.py": "fa4e038c1bf7b7ea05af101ac4bdf9ddc963f27fc15cbb9925fb451644c3ec08",
+    "compiler/sdk/files.json": "d7ff200cfcf0f0238f9078fe36c55e97574f51d22eb9a2bdf1a3e7a4b32f2915"
+  },
+  "test_source_sha256": "a34cd235ece5b162c983e8d50cf0e77fb63f51b8e6914d92a428acd61b7b72ad",
+  "protected_inputs": {
+    "roms/BOOT/Roland_S-760_v1.11.BIN": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "S760224.IMG": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+    "mame-source/mames760.exe": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+    "temp/work/diag25-gb6-rom-check/IC15-GB6.BIN": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb"
+  },
+  "build_inputs": {
+    "basic.c": "2f386baa5e6736142b91cea573a12157212b6b664af39b8e46cd27de01a00fd7",
+    "console.c": "91e02262ff00a208883b8c4e5d785b0752b0edddfc3cca89023fb24309acb2de",
+    "media.c": "7321a8f6108e663e065df3ff2e593097c7d031ae37b098c2a3ab74069e157fd2",
+    "console_io.asm": "027a2e1546dbadacb0ed67beff58590209d8b456c44449be7280007561431547",
+    "io.asm": "b0cc35ff3a4660017d697654eaa4753967d786be555126dc510716d1f5c37321",
+    "wave.asm": "fb3e911e4489740002c7c46c02d5ba9fa77b2689bc27ea1efa18121a35b96079",
+    "application.c": "08fe603d240d0516196cfb8b637cf540a59f5782084e25ccd764edeb1e0987b3",
+    "cpp_client.cpp": "a98c5871e186f14f259443826ad4bd79f397b20321cf272ba40205b32933703a",
+    "journal.c": "c1f2b7b976b3f0203b90040cdef2f2906852af90d4de46265ca1e6abd74460d5",
+    "journal.h": "fca8a44147d9fd4c81c4953bb9e49c365e49234b641aca5f6105d55e924586da",
+    "dialog.c": "1cf90bae58166e71431fe139ee31f7872c52ac25c9ba7465912f8f3f3df2cf9d",
+    "dialog.h": "dbb53eb5ee8fc1b48460392d3d13ea3edff15585c727f4c631a076b8f33fc718",
+    "runtime.json": "526a8a832589cfc07959529dbf2cca91154f4ece369a0a0bf1b69d06227bb854"
+  },
+  "stock": {
+    "image_sha256": "abe951b1b242770b5d9812255f64ebd32bf0d10af540d175d20d767b580af027",
+    "build_id": "4f30d3655d3a49e9237142f9870df966",
+    "controller": 0,
+    "crt": 1,
+    "protocol": {
+      "violations": 0,
+      "words": 56672,
+      "maps": 716602,
+      "batch_blocks": 172,
+      "checked_writes": 18206,
+      "default_maps": 52281,
+      "checked_maps": 223664,
+      "default_words": 18388,
+      "mode_writes": 0,
+      "startup_text_errors": 0,
+      "restores": 383,
+      "restore_errors": 0,
+      "exported": true,
+      "cancel_sent": false,
+      "retry_seen": false,
+      "trace": [
+        10,
+        1,
+        2,
+        11,
+        3,
+        4,
+        12,
+        5,
+        6
+      ]
+    },
+    "extraction": {
+      "format_version": 1,
+      "image_sha256": "b68dc3efa94628a03d928bcacf7edb64ca0f4bcb2fe504207e5e14c3f1ae4c05",
+      "build_id": "4f30d3655d3a49e9237142f9870df966",
+      "program_sha256": "5463f6c178ab9c1911f1dd4c918324e5fe97a32fd5e2fd83c8368c046ac333cf",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 120,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2054,
+          "sequence": 2,
+          "run": 1,
+          "test": 120,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "010101010101010101000101010101010101010000000000"
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 120,
+          "attempt": 1,
+          "status": "pass"
+        }
+      ],
+      "free_sectors": 793,
+      "appendable": true
+    },
+    "changed_sectors": [
+      2053,
+      2054
+    ],
+    "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+  },
+  "gb6": {
+    "image_sha256": "abe951b1b242770b5d9812255f64ebd32bf0d10af540d175d20d767b580af027",
+    "build_id": "4f30d3655d3a49e9237142f9870df966",
+    "controller": 1,
+    "crt": 1,
+    "protocol": {
+      "violations": 0,
+      "words": 56672,
+      "maps": 712352,
+      "batch_blocks": 172,
+      "checked_writes": 18206,
+      "default_maps": 52267,
+      "checked_maps": 223664,
+      "default_words": 18388,
+      "mode_writes": 0,
+      "startup_text_errors": 0,
+      "restores": 383,
+      "restore_errors": 0,
+      "exported": true,
+      "cancel_sent": false,
+      "retry_seen": false,
+      "trace": [
+        10,
+        1,
+        2,
+        11,
+        3,
+        4,
+        12,
+        5,
+        6
+      ]
+    },
+    "extraction": {
+      "format_version": 1,
+      "image_sha256": "6e3855cfaced3bc41264e2421fade7853591e54eb441a37a577acea5fb4d333a",
+      "build_id": "4f30d3655d3a49e9237142f9870df966",
+      "program_sha256": "5463f6c178ab9c1911f1dd4c918324e5fe97a32fd5e2fd83c8368c046ac333cf",
+      "valid": true,
+      "records": [
+        {
+          "sector": 2053,
+          "sequence": 1,
+          "run": 1,
+          "test": 120,
+          "attempt": 1,
+          "phase": 1,
+          "automatic": 0,
+          "operator": 0,
+          "payload_hex": ""
+        },
+        {
+          "sector": 2054,
+          "sequence": 2,
+          "run": 1,
+          "test": 120,
+          "attempt": 1,
+          "phase": 2,
+          "automatic": 1,
+          "operator": 1,
+          "payload_hex": "010101010101010101010101010101010101010000000000"
+        }
+      ],
+      "problems": [],
+      "attempts": [
+        {
+          "run": 1,
+          "test": 120,
+          "attempt": 1,
+          "status": "pass"
+        }
+      ],
+      "free_sectors": 793,
+      "appendable": true
+    },
+    "changed_sectors": [
+      2053,
+      2054
+    ],
+    "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+    "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+  },
+  "profiles": {
+    "mouse": {
+      "image_sha256": "4c35f1fd4e8750904ebd0166702c9aa13535a953c834e94414f7345b07334018",
+      "build_id": "33e79afa54aafebd2d3b426182a053da",
+      "controller": 0,
+      "crt": 1,
+      "protocol": {
+        "violations": 0,
+        "words": 56672,
+        "maps": 716073,
+        "batch_blocks": 172,
+        "checked_writes": 18206,
+        "default_maps": 52281,
+        "checked_maps": 223664,
+        "default_words": 18388,
+        "mode_writes": 0,
+        "startup_text_errors": 0,
+        "restores": 383,
+        "restore_errors": 0,
+        "exported": true,
+        "cancel_sent": false,
+        "retry_seen": false,
+        "trace": [
+          10,
+          1,
+          2,
+          11,
+          3,
+          4,
+          12,
+          5,
+          6
+        ]
+      },
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "d50f5ac2dd2194a788fa807c2adcd3545d437cf4f2d4c50ac81f750b3dc5a8ea",
+        "build_id": "33e79afa54aafebd2d3b426182a053da",
+        "program_sha256": "df688267fb552f6806ae924958322db27a788f462d39c5cabde08d6016e9689a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "010101010101010101000101010101010101010000000000"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      },
+      "changed_sectors": [
+        2053,
+        2054
+      ],
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    },
+    "gb6": {
+      "image_sha256": "4c35f1fd4e8750904ebd0166702c9aa13535a953c834e94414f7345b07334018",
+      "build_id": "33e79afa54aafebd2d3b426182a053da",
+      "controller": 1,
+      "crt": 1,
+      "protocol": {
+        "violations": 0,
+        "words": 56672,
+        "maps": 712637,
+        "batch_blocks": 172,
+        "checked_writes": 18206,
+        "default_maps": 52267,
+        "checked_maps": 223664,
+        "default_words": 18388,
+        "mode_writes": 0,
+        "startup_text_errors": 0,
+        "restores": 383,
+        "restore_errors": 0,
+        "exported": true,
+        "cancel_sent": false,
+        "retry_seen": false,
+        "trace": [
+          10,
+          1,
+          2,
+          11,
+          3,
+          4,
+          12,
+          5,
+          6
+        ]
+      },
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "e58c84ee36bb918ca1c8b23a4e1d432c5db82d22e8d32134ba0c0e5afd78f54e",
+        "build_id": "33e79afa54aafebd2d3b426182a053da",
+        "program_sha256": "df688267fb552f6806ae924958322db27a788f462d39c5cabde08d6016e9689a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "010101010101010101010101010101010101010000000000"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      },
+      "changed_sectors": [
+        2053,
+        2054
+      ],
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    },
+    "panel": {
+      "image_sha256": "4c35f1fd4e8750904ebd0166702c9aa13535a953c834e94414f7345b07334018",
+      "build_id": "33e79afa54aafebd2d3b426182a053da",
+      "controller": 2,
+      "crt": 0,
+      "protocol": {
+        "violations": 0,
+        "words": 0,
+        "maps": 463175,
+        "batch_blocks": 0,
+        "checked_writes": 0,
+        "default_maps": 51532,
+        "checked_maps": 39238,
+        "default_words": 0,
+        "mode_writes": 0,
+        "startup_text_errors": 0,
+        "restores": 0,
+        "restore_errors": 0,
+        "exported": true,
+        "cancel_sent": false,
+        "retry_seen": false,
+        "trace": [
+          10,
+          1,
+          11,
+          3,
+          4,
+          12,
+          5,
+          6
+        ]
+      },
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "49efda50a9757c10f4e9a3bcc291109a89603aa8e88b253d7e815bf0484ea628",
+        "build_id": "33e79afa54aafebd2d3b426182a053da",
+        "program_sha256": "df688267fb552f6806ae924958322db27a788f462d39c5cabde08d6016e9689a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "010100000000000001020001010101010101010000000000"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      },
+      "changed_sectors": [
+        2053,
+        2054
+      ],
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    },
+    "no-crt": {
+      "image_sha256": "4c35f1fd4e8750904ebd0166702c9aa13535a953c834e94414f7345b07334018",
+      "build_id": "33e79afa54aafebd2d3b426182a053da",
+      "controller": 2,
+      "crt": 0,
+      "protocol": {
+        "violations": 0,
+        "words": 0,
+        "maps": 463462,
+        "batch_blocks": 0,
+        "checked_writes": 0,
+        "default_maps": 51532,
+        "checked_maps": 39238,
+        "default_words": 0,
+        "mode_writes": 0,
+        "startup_text_errors": 0,
+        "restores": 0,
+        "restore_errors": 0,
+        "exported": true,
+        "cancel_sent": false,
+        "retry_seen": false,
+        "trace": [
+          10,
+          1,
+          11,
+          3,
+          4,
+          12,
+          5,
+          6
+        ]
+      },
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "49efda50a9757c10f4e9a3bcc291109a89603aa8e88b253d7e815bf0484ea628",
+        "build_id": "33e79afa54aafebd2d3b426182a053da",
+        "program_sha256": "df688267fb552f6806ae924958322db27a788f462d39c5cabde08d6016e9689a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "010100000000000001020001010101010101010000000000"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      },
+      "changed_sectors": [
+        2053,
+        2054
+      ],
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    }
+  },
+  "failure_controls": {
+    "busy": {
+      "rejected": true,
+      "image_sha256": "617427dbe5356b221b95c02d735bc5b12ae0c99d4180d58d56d4871d4e520bb7",
+      "phase": 99,
+      "error": 7,
+      "controller": 0,
+      "protocol_violations": 0,
+      "restore_errors": 0,
+      "early_text": 0
+    },
+    "font": {
+      "rejected": true,
+      "image_sha256": "5d9c3be751b8a29e9d668b646fbbc1fc722ca52c54feebb2218fd4965f456540",
+      "phase": 6,
+      "error": 0,
+      "controller": 0,
+      "protocol_violations": 3000,
+      "restore_errors": 0,
+      "early_text": 0
+    },
+    "text": {
+      "rejected": true,
+      "image_sha256": "ecf796499181a9c3adc7264d459a4988d7876e25d7871f4162d5978341edc427",
+      "phase": 6,
+      "error": 0,
+      "controller": 0,
+      "protocol_violations": 0,
+      "restore_errors": 0,
+      "early_text": 0
+    },
+    "boot": {
+      "rejected": true,
+      "image_sha256": "e8b382376d9a1acf830ba7331f7ee356c574b646f3a89648aff571f5e119cdcf",
+      "phase": 2,
+      "error": 0,
+      "controller": 1,
+      "protocol_violations": 0,
+      "restore_errors": 0,
+      "early_text": 0
+    },
+    "restore": {
+      "rejected": true,
+      "image_sha256": "9e24b30d45af47ebcf589d5ddf900766e9a1ba6b961c73891877aa31900966d1",
+      "phase": 6,
+      "error": 0,
+      "controller": 0,
+      "protocol_violations": 0,
+      "restore_errors": 383,
+      "early_text": 0
+    },
+    "early": {
+      "rejected": true,
+      "image_sha256": "f011d52ebf062bbe35ee34e0cfd7f45202d1f4885141851e419401e65747a71b",
+      "phase": 6,
+      "error": 0,
+      "controller": 0,
+      "protocol_violations": 0,
+      "restore_errors": 0,
+      "early_text": 1
+    }
+  },
+  "observation_controls": {
+    "fail": {
+      "image_sha256": "4c35f1fd4e8750904ebd0166702c9aa13535a953c834e94414f7345b07334018",
+      "build_id": "33e79afa54aafebd2d3b426182a053da",
+      "controller": 0,
+      "crt": 1,
+      "protocol": {
+        "violations": 0,
+        "words": 56776,
+        "maps": 726405,
+        "batch_blocks": 172,
+        "checked_writes": 18206,
+        "default_maps": 52281,
+        "checked_maps": 223664,
+        "default_words": 18388,
+        "mode_writes": 0,
+        "startup_text_errors": 0,
+        "restores": 383,
+        "restore_errors": 0,
+        "exported": true,
+        "cancel_sent": false,
+        "retry_seen": false,
+        "trace": [
+          10,
+          1,
+          2,
+          11,
+          3,
+          4,
+          12,
+          5,
+          6
+        ]
+      },
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "814801a9ac5a13105d57fae9e9814022874af70bc225fa63d46351bdc4c992c7",
+        "build_id": "33e79afa54aafebd2d3b426182a053da",
+        "program_sha256": "df688267fb552f6806ae924958322db27a788f462d39c5cabde08d6016e9689a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 2,
+            "payload_hex": "010201010101010101000101010101010101010000000000"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "status": "fail"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      },
+      "changed_sectors": [
+        2053,
+        2054
+      ],
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    },
+    "not-tested": {
+      "image_sha256": "4c35f1fd4e8750904ebd0166702c9aa13535a953c834e94414f7345b07334018",
+      "build_id": "33e79afa54aafebd2d3b426182a053da",
+      "controller": 0,
+      "crt": 1,
+      "protocol": {
+        "violations": 0,
+        "words": 56568,
+        "maps": 705618,
+        "batch_blocks": 172,
+        "checked_writes": 18206,
+        "default_maps": 52281,
+        "checked_maps": 223664,
+        "default_words": 18388,
+        "mode_writes": 0,
+        "startup_text_errors": 0,
+        "restores": 383,
+        "restore_errors": 0,
+        "exported": true,
+        "cancel_sent": false,
+        "retry_seen": false,
+        "trace": [
+          10,
+          1,
+          2,
+          11,
+          3,
+          4,
+          12,
+          5,
+          6
+        ]
+      },
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "3406ea5e0b0aa54a985f00fcade6346875175e4ee911d6e11cd654d0b873efa3",
+        "build_id": "33e79afa54aafebd2d3b426182a053da",
+        "program_sha256": "df688267fb552f6806ae924958322db27a788f462d39c5cabde08d6016e9689a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 3,
+            "payload_hex": "010301010101010101000101010101010101010000000000"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "status": "not-tested"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      },
+      "changed_sectors": [
+        2053,
+        2054
+      ],
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    },
+    "retry-cancel": {
+      "image_sha256": "4c35f1fd4e8750904ebd0166702c9aa13535a953c834e94414f7345b07334018",
+      "build_id": "33e79afa54aafebd2d3b426182a053da",
+      "controller": 0,
+      "crt": 1,
+      "protocol": {
+        "violations": 0,
+        "words": 58180,
+        "maps": 854161,
+        "batch_blocks": 172,
+        "checked_writes": 18206,
+        "default_maps": 52281,
+        "checked_maps": 223664,
+        "default_words": 18388,
+        "mode_writes": 0,
+        "startup_text_errors": 0,
+        "restores": 441,
+        "restore_errors": 0,
+        "exported": true,
+        "cancel_sent": true,
+        "retry_seen": true,
+        "trace": [
+          10,
+          1,
+          2,
+          11,
+          3,
+          4,
+          12,
+          5,
+          6
+        ]
+      },
+      "extraction": {
+        "format_version": 1,
+        "image_sha256": "a862c2351af012b26afe394b74ca13628d1579058b71bcc4762dc958e6f3ae24",
+        "build_id": "33e79afa54aafebd2d3b426182a053da",
+        "program_sha256": "df688267fb552f6806ae924958322db27a788f462d39c5cabde08d6016e9689a",
+        "valid": true,
+        "records": [
+          {
+            "sector": 2053,
+            "sequence": 1,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 1,
+            "automatic": 0,
+            "operator": 0,
+            "payload_hex": ""
+          },
+          {
+            "sector": 2054,
+            "sequence": 2,
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "phase": 2,
+            "automatic": 1,
+            "operator": 1,
+            "payload_hex": "010101010101010101000101010101010101010001000000"
+          }
+        ],
+        "problems": [],
+        "attempts": [
+          {
+            "run": 1,
+            "test": 120,
+            "attempt": 1,
+            "status": "pass"
+          }
+        ],
+        "free_sectors": 793,
+        "appendable": true
+      },
+      "changed_sectors": [
+        2053,
+        2054
+      ],
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92"
+    }
+  },
+  "focused_tests": {
+    "console": 13,
+    "legacy_bsp": 16,
+    "sdk_package": 4,
+    "total": 33,
+    "skipped": 0,
+    "console_junit_sha256": "86b44c190caceac371b68b594943f6bfc8067c4907d0576ed714a1d4ff226543"
+  },
+  "installed_example": {
+    "example": "console-sdk",
+    "result": "passed",
+    "initialized": 74733,
+    "zero_fill": 3678,
+    "initialized_budget": 1032192,
+    "zero_fill_budget": 8192,
+    "scope": "installed native example; physical pending",
+    "sdk_manifest": "D:\\S-760\\temp\\work\\sdk-console-20261025\\installed-delivery\\sdk-manifest.json"
+  },
+  "visual_review": [
+    "checked CRT text/border and erased short row",
+    "checked LCD text and erased short row",
+    "final CRT saved-pass screen"
+  ],
+  "scope_notes": [
+    "Native external input automation is not a physical operator observation.",
+    "The suite positive image predates only the first-dialog VALUE KNOB label clarification; exact delivery stock/GB6 boots cover the final packaged client. Library sources are identical.",
+    "No original firmware or native executable was changed for these checks; existing native executable identity is pinned, not a new native source build.",
+    "Busy and other faults are source mutations; input modes are observer-only and the native environment allowlist was not expanded.",
+    "No physical timing, maximum IRQ latency, higher-resolution mode, RC100, generic wave DMA or compiler optimization policy is qualified."
+  ]
+}

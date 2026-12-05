@@ -1,0 +1,181 @@
+{
+  "records": [
+    {
+      "lba": 2053,
+      "sequence": 1,
+      "run": 1,
+      "test": 200,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2054,
+      "sequence": 2,
+      "run": 1,
+      "test": 200,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2055,
+      "sequence": 3,
+      "run": 1,
+      "test": 201,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2056,
+      "sequence": 4,
+      "run": 1,
+      "test": 201,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2057,
+      "sequence": 5,
+      "run": 1,
+      "test": 202,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2058,
+      "sequence": 6,
+      "run": 1,
+      "test": 202,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2059,
+      "sequence": 7,
+      "run": 1,
+      "test": 203,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2060,
+      "sequence": 8,
+      "run": 1,
+      "test": 203,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2061,
+      "sequence": 9,
+      "run": 1,
+      "test": 204,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2062,
+      "sequence": 10,
+      "run": 1,
+      "test": 204,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062
+  ],
+  "nonjournal_unchanged": true,
+  "build_id": "391e6a2f1be9cf2c6155f73ddffb6561",
+  "fresh_sha256": "b310fcbd23b6cc56e8ef333ea48ef94c54816e955ec2e7cf1980fae7b72adf9b",
+  "returned_sha256": "b947152deae4ec3f7dae48017329824637d8887644678660c54ac61113da521b",
+  "frozen_hashes_verified": 359,
+  "negative_controls_rejected": [
+    "descriptor",
+    "record-crc",
+    "program",
+    "sequence",
+    "build-id",
+    "payload",
+    "reference"
+  ],
+  "physical_status": "bounded compiled baseline pass",
+  "ordinary_sdk_qualification": "open",
+  "test_interpretation": {
+    "200": "left heard",
+    "201": "right heard",
+    "202": "left heard",
+    "203": "right heard",
+    "204": "wave restoration and self-test pass"
+  }
+}

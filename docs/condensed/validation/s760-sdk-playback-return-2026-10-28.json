@@ -1,0 +1,174 @@
+{
+  "records": [
+    {
+      "lba": 2053,
+      "sequence": 1,
+      "run": 1,
+      "test": 190,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2054,
+      "sequence": 2,
+      "run": 1,
+      "test": 190,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2055,
+      "sequence": 3,
+      "run": 1,
+      "test": 191,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2056,
+      "sequence": 4,
+      "run": 1,
+      "test": 191,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2057,
+      "sequence": 5,
+      "run": 1,
+      "test": 192,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2058,
+      "sequence": 6,
+      "run": 1,
+      "test": 192,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2059,
+      "sequence": 7,
+      "run": 1,
+      "test": 193,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2060,
+      "sequence": 8,
+      "run": 1,
+      "test": 193,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "lba": 2061,
+      "sequence": 9,
+      "run": 1,
+      "test": 194,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload": []
+    },
+    {
+      "lba": 2062,
+      "sequence": 10,
+      "run": 1,
+      "test": 194,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062
+  ],
+  "nonjournal_unchanged": true,
+  "build_id": "2f19f7c1935e88e5af1cb218a50941c2",
+  "fresh_sha256": "3ee55ae6a875e3d1bc102bbbad5b740f6cd10f53906b26dbd71cd83827537b2b",
+  "returned_sha256": "2f910fac849bf80669fced329ea792abd16a6a75c557a82587ef44a43c856da9",
+  "frozen_hashes_verified": 287,
+  "corruption_controls_rejected": [
+    "descriptor",
+    "record",
+    "program",
+    "sequence",
+    "identity",
+    "payload",
+    "reference"
+  ],
+  "physical_shared_compatibility_playback": "pass",
+  "authored_profile_and_capture": "open"
+}

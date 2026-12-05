@@ -1,0 +1,254 @@
+#include <s760/bsp.h>
+#include <s760/startup.h>
+#include "os_config.h"
+#include "os_editor.h"
+#include "os_engine.h"
+#include "os_gfx.h"
+#include "os_input.h"
+#include "os_lcd.h"
+#include "os_storage.h"
+#include "os_ui.h"
+
+/* Observable cold-boot & runtime telemetry for emulator/hardware verification. */
+volatile uint16_t os_boot_stage = 0;
+volatile uint16_t os_last_error = 0;
+volatile uint16_t os_controller_mode = 0;
+volatile uint16_t os_has_crt = 0;
+volatile uint32_t os_frame_count = 0;
+volatile uint32_t os_flushes_count = 0;
+volatile uint16_t os_active_screen = 0;
+volatile uint16_t os_storage_ready = 0;
+volatile uint16_t os_storage_fs = 0;
+volatile uint16_t os_storage_items = 0;
+volatile uint16_t os_midi_rx_count = 0;
+volatile uint16_t os_active_voices = 0;
+volatile uint16_t os_part0_cutoff = 0;
+volatile uint16_t os_midi_dbg[6] = { 0, 0, 0, 0, 0, 0 };
+volatile uint16_t os_ed_peak = 0;
+volatile uint16_t os_ed_slices = 0;
+volatile uint16_t os_ed_loaded = 0;
+volatile uint16_t os_rec_count = 0;
+volatile uint16_t os_save_count = 0;
+volatile uint16_t os_io_err = 0;
+
+static s760_device dev_lcd = 0;
+static s760_device dev_crt = 0;
+static s760_device dev_panel = 0;
+static s760_device dev_pointer = 0;
+static s760_device dev_midi = 0;
+
+static os_gfx_ctx g_gfx;
+static os_lcd_ctx g_lcd;
+static os_input_state g_input;
+static os_ui_state g_ui;
+
+extern void __s760_bsp_write(unsigned port, unsigned value);
+extern int __s760_console_batch(unsigned cmd, unsigned word_addr, const uint16_t *words, unsigned count);
+
+static int crt_flush_cb(void *user, uint16_t word_addr, const uint16_t *words, uint16_t count) {
+    (void)user;
+    if (!dev_crt) return 0;
+    return __s760_console_batch(8U, word_addr, words, count);
+}
+
+static int lcd_write_cb(void *user, uint16_t offset, const uint8_t *data, uint16_t count) {
+    (void)user;
+    if (!dev_lcd) return 0;
+    return s760_lcd_write(dev_lcd, offset, data, count, 30000U);
+}
+
+void os_irq_tick(void) {
+    /* Reserved for Phase 3/4 1 kHz synth/MIDI timer tick */
+}
+
+void app_run(void) {
+    os_boot_stage = 1;
+
+    /* Auto-detect IC15 boot controller (GB-6 / Mouse / Panel); fallback to Panel if unknown. */
+    int err = s760_bsp_configure(S760_AUTO);
+    if (err != S760_OK) {
+        err = s760_bsp_configure(S760_PANEL_ONLY);
+        if (err != S760_OK) {
+            os_last_error = (uint16_t)err;
+            for (;;) {}
+        }
+    }
+
+    unsigned ctrl = s760_bsp_controller();
+    unsigned caps = s760_bsp_capabilities();
+    os_controller_mode = (uint16_t)ctrl;
+    os_boot_stage = 2;
+
+    if ((err = s760_bsp_open(S760_LCD, &dev_lcd)) != S760_OK) {
+        os_last_error = (uint16_t)err;
+        for (;;) {}
+    }
+    if ((err = s760_display_init(dev_lcd, 30000U)) != S760_OK) {
+        os_last_error = (uint16_t)err;
+        for (;;) {}
+    }
+
+    if ((err = s760_bsp_open(S760_PANEL, &dev_panel)) != S760_OK) {
+        os_last_error = (uint16_t)err;
+        for (;;) {}
+    }
+
+    if (ctrl != S760_PANEL_ONLY && (caps & S760_CAP(S760_CRT))) {
+        if (s760_bsp_open(S760_CRT, &dev_crt) == S760_OK) {
+            if (s760_display_init(dev_crt, 30000U) == S760_OK) {
+                /* Match qualified console.c VRAM layout (text 0x0800, gfx 0x0C00..0x4A80)
+                 * so all 200 scanlines use the hardware-qualified batched VDP path. */
+                __s760_bsp_write(0xe812U, 0x08U);
+                __s760_bsp_write(0xe816U, 0x0cU);
+                os_has_crt = 1;
+            }
+        }
+    }
+
+    if (ctrl != S760_PANEL_ONLY && (caps & S760_CAP(S760_POINTER))) {
+        (void)s760_bsp_open(S760_POINTER, &dev_pointer);
+    }
+    (void)s760_bsp_open(S760_MIDI, &dev_midi);
+
+    os_boot_stage = 3;
+
+    os_storage_ctx *st = &g_storage;
+    if (os_storage_init(st, 0x200000UL) == S760_OK) {
+        os_storage_ready = 1;
+        /* Auto-probe HD0 first; if absent/unformatted, auto-probe BlueSCSI CD2 (CD20/) then HD1 (HD10/) */
+        if (os_storage_select_device(st, OS_DEV_HD0) != S760_OK ||
+            (st->mounted_fs == OS_FS_NONE && st->item_count == 0U)) {
+            if (os_storage_select_device(st, OS_DEV_CD2) != S760_OK || st->item_count == 0U) {
+                (void)os_storage_select_device(st, OS_DEV_HD1);
+            }
+        }
+        os_storage_fs = st->mounted_fs;
+        os_storage_items = st->item_count;
+    }
+
+    os_engine_ctx *eng = os_engine_global();
+    (void)os_engine_init(eng, 0x200000UL);
+    os_part0_cutoff = eng->parts[0].tvf_cutoff;
+
+    os_editor_ctx *ed = os_editor_global();
+    os_editor_init(ed);
+
+    os_ui_init(&g_ui, (uint8_t)ctrl, os_storage_ready ? st : (os_storage_ctx *)0, eng, ed);
+    os_input_init(&g_input, (uint8_t)ctrl, OS_GFX_HEIGHT);
+    os_lcd_init(&g_lcd, lcd_write_cb, (void *)0);
+    os_gfx_init(&g_gfx, OS_GFX_HEIGHT, os_ui_palette(g_ui.theme)->bg,
+                os_has_crt ? crt_flush_cb : (os_gfx_flush_fn)0, (void *)0);
+
+    os_ui_sync_lcd(&g_ui, &g_lcd);
+    (void)os_lcd_flush(&g_lcd);
+    if (os_has_crt) {
+        err = os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+        if (err != S760_OK) {
+            os_last_error = (uint16_t)err;
+            for (;;) {}
+        }
+    }
+
+    os_flushes_count = g_gfx.flushes_total;
+    os_active_screen = g_ui.screen;
+    os_frame_count = 1;
+    os_boot_stage = 4;
+
+    /* Capture initial pointer position so stationary GB-6/Mouse yields zero delta */
+    int16_t prev_ptr_x = 0;
+    int16_t prev_ptr_y = 0;
+    if (dev_pointer) {
+        s760_pointer_state init_ptr = { 0, 0, 0 };
+        if (s760_pointer_read(dev_pointer, &init_ptr) == S760_OK) {
+            prev_ptr_x = (int16_t)init_ptr.x;
+            prev_ptr_y = (int16_t)init_ptr.y;
+        }
+    }
+
+    /* Main interactive OS loop */
+    for (;;) {
+        s760_panel_state panel = { {0, 0, 0, 0}, 0 };
+        s760_pointer_state ptr = { 0, 0, 0 };
+        os_raw_input raw;
+        os_input_event ev;
+
+        (void)s760_panel_read(dev_panel, &panel);
+        if (dev_pointer) {
+            if (s760_pointer_read(dev_pointer, &ptr) == S760_OK) {
+                raw.ptr_dx = (int16_t)((int16_t)ptr.x - prev_ptr_x);
+                raw.ptr_dy = (int16_t)((int16_t)ptr.y - prev_ptr_y);
+                prev_ptr_x = (int16_t)ptr.x;
+                prev_ptr_y = (int16_t)ptr.y;
+            } else {
+                raw.ptr_dx = 0;
+                raw.ptr_dy = 0;
+            }
+        } else {
+            raw.ptr_dx = 0;
+            raw.ptr_dy = 0;
+        }
+
+        raw.panel_rows[0] = panel.rows[0];
+        raw.panel_rows[1] = panel.rows[1];
+        raw.panel_rows[2] = panel.rows[2];
+        raw.panel_rows[3] = panel.rows[3];
+        raw.value_delta   = panel.value;
+        raw.ptr_buttons   = ptr.buttons;
+
+        os_input_step(&g_input, &raw, &ev);
+        uint8_t ui_dirty = 0;
+
+        /* Drain incoming 31250-baud MIDI UART bytes non-blockingly before heavy work */
+        if (dev_midi) {
+            uint8_t mb = 0;
+            unsigned limit = 32U;
+            uint32_t prev_msgs = eng->midi_rx_msgs;
+            while (limit-- && s760_midi_read(dev_midi, &mb, 0U) == S760_OK) {
+                os_engine_feed_midi_byte(eng, mb, os_storage_ready ? st : (const os_storage_ctx *)0);
+            }
+            if (eng->midi_rx_msgs != prev_msgs) {
+                os_midi_rx_count = (uint16_t)eng->midi_rx_msgs;
+                os_active_voices = eng->active_voices;
+                os_part0_cutoff  = eng->parts[0].tvf_cutoff;
+                for (uint8_t li = 0; li < eng->log_count && li < 3U; ++li) {
+                    os_midi_dbg[li * 2U]     = (uint16_t)(((uint16_t)eng->log[li].type << 8) | eng->log[li].d1);
+                    os_midi_dbg[li * 2U + 1] = eng->log[li].d2;
+                }
+                os_gfx_invalidate(&g_gfx, 280U, 0U, 40U, 18U);
+                if (g_ui.screen == OS_SCR_SYSTEM) {
+                    os_gfx_invalidate(&g_gfx, 0U, 76U, OS_GFX_WIDTH, 88U);
+                }
+                ui_dirty = 1;
+            }
+        }
+
+        /* Advance synth envelopes, LFOs and smoothed CC bindings on bounded cadence (or immediately on MIDI) */
+        if (ui_dirty || (g_ui.tick_count & 3U) == 0U) {
+            os_engine_tick(eng);
+            os_active_voices = eng->active_voices;
+            os_part0_cutoff = eng->parts[0].tvf_cutoff;
+        }
+
+        if (ev.actions != 0 || ev.value_delta != 0) {
+            os_ui_handle_input(&g_ui, &ev, &g_gfx, &g_lcd);
+            os_active_screen = g_ui.screen;
+            os_ed_peak   = ed->peak_abs;
+            os_ed_slices = ed->slice_count;
+            os_ed_loaded = st->loaded_count;
+            os_storage_items = st->item_count;
+            os_rec_count = st->rec_count;
+            os_save_count = st->save_count;
+            os_io_err = (uint16_t)st->last_io_err;
+            ui_dirty = 1;
+        }
+        if (ui_dirty) {
+            (void)os_lcd_flush(&g_lcd);
+            if (os_has_crt) {
+                (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+                os_flushes_count = g_gfx.flushes_total;
+            }
+            os_frame_count++;
+        }
+        g_ui.tick_count++;
+    }
+}

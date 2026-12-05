@@ -1,0 +1,160 @@
+{
+  "os_sha256": "3827ed4c46fd48abbec3095266164853033141d7bd15afe8dda0050d00e073cd",
+  "physical_image_sha256": "32e8fa8bc95a9dc913a16dcf5f87a50a8dc483e8ae7376418cdde1870ac8d1e7",
+  "scope": "bounded EQ instruction candidate versus prior physical gains; not whole-frame qualification",
+  "comparisons": [
+    {
+      "case": 13,
+      "channel": 1,
+      "predicted_db": -0.011199490690553489,
+      "measured_db": -0.02655858008779002,
+      "error_db": 0.015359089397236531
+    },
+    {
+      "case": 13,
+      "channel": 2,
+      "predicted_db": -0.0027488109404655947,
+      "measured_db": 0.004481191051360214,
+      "error_db": -0.007230001991825809
+    },
+    {
+      "case": 14,
+      "channel": 1,
+      "predicted_db": 0.011112184243993697,
+      "measured_db": 0.013365526279101866,
+      "error_db": -0.0022533420351081683
+    },
+    {
+      "case": 14,
+      "channel": 2,
+      "predicted_db": 0.0027273592010806295,
+      "measured_db": -0.0019720738626915328,
+      "error_db": 0.004699433063772162
+    },
+    {
+      "case": 15,
+      "channel": 1,
+      "predicted_db": -3.1886156098607588,
+      "measured_db": -3.2134505566554123,
+      "error_db": 0.02483494679465359
+    },
+    {
+      "case": 15,
+      "channel": 2,
+      "predicted_db": -1.0762540197802652,
+      "measured_db": -1.0673958191340196,
+      "error_db": -0.00885820064624565
+    },
+    {
+      "case": 16,
+      "channel": 1,
+      "predicted_db": 3.1834173572297164,
+      "measured_db": 3.1759448745060164,
+      "error_db": 0.007472482723700047
+    },
+    {
+      "case": 16,
+      "channel": 2,
+      "predicted_db": 1.073891070940002,
+      "measured_db": 1.0776926742747102,
+      "error_db": -0.003801603334708137
+    },
+    {
+      "case": 17,
+      "channel": 1,
+      "predicted_db": -10.158509778494638,
+      "measured_db": -10.16090132664442,
+      "error_db": 0.0023915481497827074
+    },
+    {
+      "case": 17,
+      "channel": 2,
+      "predicted_db": -11.456280204217805,
+      "measured_db": -11.449781637410002,
+      "error_db": -0.00649856680780303
+    },
+    {
+      "case": 18,
+      "channel": 1,
+      "predicted_db": 10.155414950832508,
+      "measured_db": 10.144746204415052,
+      "error_db": 0.010668746417456632
+    },
+    {
+      "case": 18,
+      "channel": 2,
+      "predicted_db": 11.454879376160573,
+      "measured_db": 11.45767545483237,
+      "error_db": -0.0027960786717962094
+    },
+    {
+      "case": 19,
+      "channel": 1,
+      "predicted_db": -0.030187414984229242,
+      "measured_db": -0.02375531127449246,
+      "error_db": -0.006432103709736781
+    },
+    {
+      "case": 19,
+      "channel": 2,
+      "predicted_db": -0.12165699588259171,
+      "measured_db": -0.11825372936356161,
+      "error_db": -0.0034032665190300987
+    },
+    {
+      "case": 20,
+      "channel": 1,
+      "predicted_db": 0.03276349649998966,
+      "measured_db": 0.016078603813710138,
+      "error_db": 0.01668489268627952
+    },
+    {
+      "case": 20,
+      "channel": 2,
+      "predicted_db": 0.12420073796546652,
+      "measured_db": 0.13065212626581554,
+      "error_db": -0.006451388300349026
+    }
+  ],
+  "max_gain_error_db": 0.02483494679465359,
+  "monitor_counterexample": [
+    {
+      "level": 0,
+      "record": [
+        3.0,
+        4.0
+      ],
+      "main": [
+        1,
+        2
+      ]
+    },
+    {
+      "level": 0.5,
+      "record": [
+        3.0,
+        4.0
+      ],
+      "main": [
+        1.0,
+        2.0
+      ]
+    },
+    {
+      "level": 1,
+      "record": [
+        3.0,
+        4.0
+      ],
+      "main": [
+        1,
+        2
+      ]
+    }
+  ],
+  "unresolved": "With voices absent, monitor coefficients have no effect despite nonzero input states. Bit 0 as parallel-input selection is insufficient outside the tested EQ/voice slices.",
+  "source_sha256": {
+    "compiler/s760_mixer_execution_candidate.py": "4c2ef7fd89c8bc856502c5a87b89114f7332aa68be7ccff830892dd76718164f",
+    "docs/firmware/os/observers/audit-mixer-execution-candidate.py": "fb7d171e8dc173efc900102985c8cc5972e93980d6dfd84e829d083e9f8a4385"
+  }
+}

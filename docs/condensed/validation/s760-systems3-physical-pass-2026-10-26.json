@@ -1,0 +1,1834 @@
+{
+  "changed_sectors": [
+    2053,
+    2054,
+    2055,
+    2056,
+    2057,
+    2058,
+    2059,
+    2060,
+    2061,
+    2062,
+    2063,
+    2064,
+    2065,
+    2066,
+    2067,
+    2068,
+    2069,
+    2070,
+    2071,
+    2072,
+    2073,
+    2074,
+    2075,
+    2076,
+    2077,
+    2078,
+    2079,
+    2080,
+    2081,
+    2082,
+    2083,
+    2084,
+    2085,
+    2086,
+    2087,
+    2088,
+    2089,
+    2090,
+    2091,
+    2092,
+    2093,
+    2094
+  ],
+  "changed_bytes": 2859,
+  "records": [
+    {
+      "sector": 2053,
+      "sequence": 1,
+      "run": 1,
+      "test": 130,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2054,
+      "sequence": 2,
+      "run": 1,
+      "test": 130,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "01000800ffff0000000010009000000000001000200000040000100090000000000010002000000402000400020015515717fecaefbe0100"
+    },
+    {
+      "sector": 2055,
+      "sequence": 3,
+      "run": 1,
+      "test": 131,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2056,
+      "sequence": 4,
+      "run": 1,
+      "test": 131,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "01003e00ffff000000001000900000000000100020000004000010009000000000001000200000040600f9ff92240100ff1fe0ff0081ff80800081000010200053124c3496000a0046028046010000000000000000000000f812999900e00000985a0000e5ba5a6eff000080808080008100000080000400887856345e55960016000000a2ad2b1a00000000000000000000000000000000b3fee8fff0d8ffff7be5ffff"
+    },
+    {
+      "sector": 2057,
+      "sequence": 5,
+      "run": 1,
+      "test": 132,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2058,
+      "sequence": 6,
+      "run": 1,
+      "test": 132,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "01004500ffff00000000100090000000000010002000000400001000900000000000100020000004000000005ba64ca575a01eaf07aa28a9d1b4fab3e3be94bdbdb8a6874f83708e198d02882b97dc92c591ee9c979bb8e6a1e54ae173ec64eb0df636f5dff0c0ffe9fa92f9bbc4acc355cf7eca67c908d431d3dadec3ddf4d89d278622af21502d792862370b323c31253cce3bf70698058100aa0f530b44166d1516103f1f201ac919f264000057136824"
+    },
+    {
+      "sector": 2059,
+      "sequence": 7,
+      "run": 1,
+      "test": 133,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2060,
+      "sequence": 8,
+      "run": 1,
+      "test": 133,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "01000900ffff00000000100090000000000010002000000400001000900000000000100020000004010060076307010060070400040054760500"
+    },
+    {
+      "sector": 2061,
+      "sequence": 9,
+      "run": 1,
+      "test": 134,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2062,
+      "sequence": 10,
+      "run": 1,
+      "test": 134,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "01000500ffff000000001000900000000000100020000004000010009000000000001000200000046544f2444f4404000400"
+    },
+    {
+      "sector": 2063,
+      "sequence": 11,
+      "run": 1,
+      "test": 140,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2064,
+      "sequence": 12,
+      "run": 1,
+      "test": 140,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "01002100ffff0000000010009000000000001000200000040000100090000000000010002000000401000100010001000000010002000300000000760176027603760476057606760776087609760a760b760c760d760e760f761076117612761376fecaefbe1080288a"
+    },
+    {
+      "sector": 2065,
+      "sequence": 13,
+      "run": 1,
+      "test": 141,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2066,
+      "sequence": 14,
+      "run": 1,
+      "test": 141,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "01002300ffff000000001000900000000000100020000004000010009000000000001000200000040000401f0000000001000000010000003562a98374210100803e0000000001000000010000002fb6e4f6b5400100c05d0000000001000000010000009829ad89156001000000"
+    },
+    {
+      "sector": 2067,
+      "sequence": 15,
+      "run": 1,
+      "test": 142,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2068,
+      "sequence": 16,
+      "run": 1,
+      "test": 142,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "01000c00ffff00000000100090000000000010002000000400001000900000000000100020000004000000000000000001000000010000000100000030420000"
+    },
+    {
+      "sector": 2069,
+      "sequence": 17,
+      "run": 1,
+      "test": 1,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2070,
+      "sequence": 18,
+      "run": 1,
+      "test": 1,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 1,
+      "payload_hex": "010101010101"
+    },
+    {
+      "sector": 2071,
+      "sequence": 19,
+      "run": 1,
+      "test": 2,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2072,
+      "sequence": 20,
+      "run": 1,
+      "test": 2,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 0,
+      "operator": 1,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2073,
+      "sequence": 21,
+      "run": 1,
+      "test": 3,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2074,
+      "sequence": 22,
+      "run": 1,
+      "test": 3,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 1,
+      "payload_hex": "00050000903c40803c00"
+    },
+    {
+      "sector": 2075,
+      "sequence": 23,
+      "run": 1,
+      "test": 150,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2076,
+      "sequence": 24,
+      "run": 1,
+      "test": 150,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "0100010000000000100000000000000001000200040008001000010102010401010202020402010302030403030003000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "sector": 2077,
+      "sequence": 25,
+      "run": 1,
+      "test": 151,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2078,
+      "sequence": 26,
+      "run": 1,
+      "test": 151,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "010005000000000020003f0b4000400000000000000000000000000000000000b8ee947f5cf3114dc5ece8854a2a6bcabe763e05be78c2444595822540c97858dbee89e8a896e46f59492a24d8405a11c3d26cb52539d1650cebe4430601cf3f00f1a4ebaee958a6e62bd4c720430a48793c6188c83c15bb18757b319afab7ada71fe1525bb00fe26dadca468e0edcad432035e3c3ce66935c34bad9cc371bb0"
+    },
+    {
+      "sector": 2079,
+      "sequence": 27,
+      "run": 1,
+      "test": 152,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2080,
+      "sequence": 28,
+      "run": 1,
+      "test": 152,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "01000500000000001a001a0000001a001a00000000000000a7518641e571c4612311020161314021afd08ec0edf0cce02b900a8069b048a0b7539643f573d4633313120371335023bfd29ec2000000000f00f0ff00000f000f000f000f000f000f000f000f000f0000000f000f000f000f000f000f000f000f0000000f00ffffffff00000f00f0ff00000f000f000f000f000f000f000f000f000f0000000f000f000f000f000f000f000f000f0000000f00ffffffff0000"
+    },
+    {
+      "sector": 2081,
+      "sequence": 29,
+      "run": 1,
+      "test": 153,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2082,
+      "sequence": 30,
+      "run": 1,
+      "test": 153,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "020001000000000000000b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000ff00ff001000a500040000000000000000000000"
+    },
+    {
+      "sector": 2083,
+      "sequence": 31,
+      "run": 1,
+      "test": 154,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2084,
+      "sequence": 32,
+      "run": 1,
+      "test": 154,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "02000500000000000100000005000100127d050000080000eef579da000000000580020133000018426c75655343534943442d524f4d204344552d3535532020312e396100057d1200000800000000000000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e32340000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "sector": 2085,
+      "sequence": 33,
+      "run": 1,
+      "test": 155,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2086,
+      "sequence": 34,
+      "run": 1,
+      "test": 155,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "020005000000000002000000000001005fc01200000200002a715b980000000000000201330000185155414e54554d20426c756553435349205069636f202020312e30200012c05f00000200000000000000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e32340000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "sector": 2087,
+      "sequence": 35,
+      "run": 1,
+      "test": 156,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2088,
+      "sequence": 36,
+      "run": 1,
+      "test": 156,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "02000500000000000300000005000100010a040000080000d48a166c000000000580020133000018426c75655343534943442d524f4d204344552d3535532020312e396100040a01000008000000000000140000050d0a1a0f27143419411e4e235b28682d753282378f3c9c41a946b64bc350d055dd5aea5ff7640469116e1e732b78387d458252875f8c6c9179968600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "sector": 2089,
+      "sequence": 37,
+      "run": 1,
+      "test": 157,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2090,
+      "sequence": 38,
+      "run": 1,
+      "test": 157,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "020005000000000004000000000001005fc01200000200002a715b980000000000000201330000185155414e54554d20426c756553435349205069636f202020312e30200012c05f00000200000000000000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e32340000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "sector": 2091,
+      "sequence": 39,
+      "run": 1,
+      "test": 158,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2092,
+      "sequence": 40,
+      "run": 1,
+      "test": 158,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "020005000000000005000000000001005fc01200000200002a715b985fc0120000000201330000185155414e54554d20426c756553435349205069636f202020312e30200012c05f00000200040004000000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e3234007875aab29466f2a5000000007875aab27875aab275fc95b5000000007875aab27875aab2a75a40e9000000007875aab27875aab24ade067d000000007875aab2080000020000000000000500300000000000000000000000"
+    },
+    {
+      "sector": 2093,
+      "sequence": 41,
+      "run": 1,
+      "test": 159,
+      "attempt": 1,
+      "phase": 1,
+      "automatic": 0,
+      "operator": 0,
+      "payload_hex": ""
+    },
+    {
+      "sector": 2094,
+      "sequence": 42,
+      "run": 1,
+      "test": 159,
+      "attempt": 1,
+      "phase": 2,
+      "automatic": 1,
+      "operator": 0,
+      "payload_hex": "0200050000000000060000000500010086fd020000080000616d6cdd000000000580020133000018426c75655343534943442d524f4d204344552d3535532020312e39610002fd86000008000000000000140000050d0a1a0f27143419411e4e235b28682d753282378f3c9c41a946b64bc350d055dd5aea5ff7640469116e1e732b78387d458252875f8c6c9179968600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "checked_cases": [
+    {
+      "run": 1,
+      "test": 130,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 131,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 132,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 133,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 134,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 140,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 141,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 142,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 1,
+      "automatic": 1,
+      "operator": 1
+    },
+    {
+      "run": 1,
+      "test": 2,
+      "automatic": 0,
+      "operator": 1
+    },
+    {
+      "run": 1,
+      "test": 3,
+      "automatic": 1,
+      "operator": 1
+    },
+    {
+      "run": 1,
+      "test": 150,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 151,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 152,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 153,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 154,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 155,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 156,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 157,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 158,
+      "automatic": 1,
+      "operator": 0
+    },
+    {
+      "run": 1,
+      "test": 159,
+      "automatic": 1,
+      "operator": 0
+    }
+  ],
+  "scsi": [
+    {
+      "target": 0,
+      "test": 153,
+      "phase": 1,
+      "error": 0,
+      "restore_error": 0,
+      "info_error": 11,
+      "telemetry": [
+        1,
+        0,
+        255,
+        255,
+        16,
+        165,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outcome": "absent, no device qualification"
+    },
+    {
+      "target": 1,
+      "test": 154,
+      "phase": 5,
+      "error": 0,
+      "restore_error": 0,
+      "info_error": 0,
+      "telemetry": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": 5,
+      "last_lba": 359698,
+      "block_bytes": 2048,
+      "capacity_bytes": 736663552,
+      "inquiry_hex": "0580020133000018426c75655343534943442d524f4d204344552d3535532020312e3961",
+      "sector0_prefix_hex": "0000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e323400",
+      "stable_sector0": true,
+      "sector0_crc32": "da79f5ee",
+      "outcome": "discovery and stable sector-zero reads passed"
+    },
+    {
+      "target": 2,
+      "test": 155,
+      "phase": 5,
+      "error": 0,
+      "restore_error": 0,
+      "info_error": 0,
+      "telemetry": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": 0,
+      "last_lba": 1228895,
+      "block_bytes": 512,
+      "capacity_bytes": 629194752,
+      "inquiry_hex": "00000201330000185155414e54554d20426c756553435349205069636f202020312e3020",
+      "sector0_prefix_hex": "0000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e323400",
+      "stable_sector0": true,
+      "sector0_crc32": "985b712a",
+      "outcome": "discovery and stable sector-zero reads passed"
+    },
+    {
+      "target": 3,
+      "test": 156,
+      "phase": 5,
+      "error": 0,
+      "restore_error": 0,
+      "info_error": 0,
+      "telemetry": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": 5,
+      "last_lba": 264705,
+      "block_bytes": 2048,
+      "capacity_bytes": 542117888,
+      "inquiry_hex": "0580020133000018426c75655343534943442d524f4d204344552d3535532020312e3961",
+      "sector0_prefix_hex": "00140000050d0a1a0f27143419411e4e235b28682d753282378f3c9c41a946b64bc350d055dd5aea5ff7640469116e1e732b78387d458252875f8c6c91799686",
+      "stable_sector0": true,
+      "sector0_crc32": "6c168ad4",
+      "outcome": "discovery and stable sector-zero reads passed"
+    },
+    {
+      "target": 4,
+      "test": 157,
+      "phase": 5,
+      "error": 0,
+      "restore_error": 0,
+      "info_error": 0,
+      "telemetry": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": 0,
+      "last_lba": 1228895,
+      "block_bytes": 512,
+      "capacity_bytes": 629194752,
+      "inquiry_hex": "00000201330000185155414e54554d20426c756553435349205069636f202020312e3020",
+      "sector0_prefix_hex": "0000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e323400",
+      "stable_sector0": true,
+      "sector0_crc32": "985b712a",
+      "outcome": "discovery and stable sector-zero reads passed"
+    },
+    {
+      "target": 5,
+      "test": 158,
+      "phase": 5,
+      "error": 0,
+      "restore_error": 0,
+      "info_error": 0,
+      "telemetry": [
+        8,
+        512,
+        0,
+        0,
+        0,
+        5,
+        48,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scratch": [
+        {
+          "lba": 8,
+          "original_crc32": "b2aa7578",
+          "expected_pattern_crc32": "a5f26694",
+          "observed_pattern_crc32": "a5f26694",
+          "operation_error": 0,
+          "restore_error": 0,
+          "restored_crc32": "b2aa7578"
+        },
+        {
+          "lba": 31,
+          "original_crc32": "b2aa7578",
+          "expected_pattern_crc32": "b595fc75",
+          "observed_pattern_crc32": "b595fc75",
+          "operation_error": 0,
+          "restore_error": 0,
+          "restored_crc32": "b2aa7578"
+        },
+        {
+          "lba": 32,
+          "original_crc32": "b2aa7578",
+          "expected_pattern_crc32": "e9405aa7",
+          "observed_pattern_crc32": "e9405aa7",
+          "operation_error": 0,
+          "restore_error": 0,
+          "restored_crc32": "b2aa7578"
+        },
+        {
+          "lba": 1228895,
+          "original_crc32": "b2aa7578",
+          "expected_pattern_crc32": "7d06de4a",
+          "observed_pattern_crc32": "7d06de4a",
+          "operation_error": 0,
+          "restore_error": 0,
+          "restored_crc32": "b2aa7578"
+        }
+      ],
+      "type": 0,
+      "last_lba": 1228895,
+      "block_bytes": 512,
+      "capacity_bytes": 629194752,
+      "inquiry_hex": "00000201330000185155414e54554d20426c756553435349205069636f202020312e3020",
+      "sector0_prefix_hex": "0000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e323400",
+      "stable_sector0": true,
+      "sector0_crc32": "985b712a",
+      "outcome": "discovery and stable sector-zero reads passed"
+    },
+    {
+      "target": 6,
+      "test": 159,
+      "phase": 5,
+      "error": 0,
+      "restore_error": 0,
+      "info_error": 0,
+      "telemetry": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "type": 5,
+      "last_lba": 195974,
+      "block_bytes": 2048,
+      "capacity_bytes": 401356800,
+      "inquiry_hex": "0580020133000018426c75655343534943442d524f4d204344552d3535532020312e3961",
+      "sector0_prefix_hex": "00140000050d0a1a0f27143419411e4e235b28682d753282378f3c9c41a946b64bc350d055dd5aea5ff7640469116e1e732b78387d458252875f8c6c91799686",
+      "stable_sector0": true,
+      "sector0_crc32": "dd6c6d61",
+      "outcome": "discovery and stable sector-zero reads passed"
+    }
+  ],
+  "complete": true,
+  "full_matrix_complete": false,
+  "runs": [
+    {
+      "run": 1,
+      "completed_cases": 21,
+      "passed_tests": [
+        130,
+        131,
+        132,
+        133,
+        134,
+        140,
+        141,
+        142,
+        1,
+        2,
+        3,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159
+      ],
+      "failed_tests": [],
+      "complete": true
+    }
+  ],
+  "unchanged_program_descriptor_and_unused_log": true,
+  "floppy_scratch_restored": true,
+  "core_irq_words_checked": 233,
+  "unqualified": [
+    "whole sample RAM contents",
+    "wave DMA",
+    "audio",
+    "concurrency",
+    "all supported configurations"
+  ],
+  "date": "2026-10-26",
+  "tasks": [
+    "25.4.2",
+    "25.4.2.2"
+  ],
+  "status": "bounded physical systems pass; full task 25 remains open",
+  "image_sha256": "968ff4a081feb379314ea519d4d5573011a21466e9087bf64b43778897e9a69e",
+  "pristine_sha256": "725e190a62b09c2edd9aa0875025859afd6ba0c58f685daaf6eaec6ac3c72327",
+  "build_id": "605ec3fe25720cafcc174ef214a3ca76",
+  "audit_sha256": "391425daee6c35d829373475e6ebdf1c2fdc457052ec0eb49ce4a483f8cfaa35",
+  "false_evidence_controls_rejected": [
+    {
+      "test": 130,
+      "record_offset": 82,
+      "mutation": "core value",
+      "rejected": true
+    },
+    {
+      "test": 141,
+      "record_offset": 96,
+      "mutation": "timer timestamp",
+      "rejected": true
+    },
+    {
+      "test": 1,
+      "record_offset": 22,
+      "mutation": "operator verdict",
+      "rejected": true
+    },
+    {
+      "test": 150,
+      "record_offset": 58,
+      "mutation": "panel identity",
+      "rejected": true
+    },
+    {
+      "test": 151,
+      "record_offset": 74,
+      "mutation": "floppy CRC",
+      "rejected": true
+    },
+    {
+      "test": 152,
+      "record_offset": 66,
+      "mutation": "RAM value",
+      "rejected": true
+    },
+    {
+      "test": 154,
+      "record_offset": 21,
+      "mutation": "automatic verdict",
+      "rejected": true
+    },
+    {
+      "test": 156,
+      "record_offset": 66,
+      "mutation": "sector CRC",
+      "rejected": true
+    },
+    {
+      "test": 157,
+      "record_offset": 62,
+      "mutation": "capacity",
+      "rejected": true
+    },
+    {
+      "test": 158,
+      "record_offset": 190,
+      "mutation": "scratch pattern",
+      "rejected": true
+    },
+    {
+      "test": 158,
+      "record_offset": 198,
+      "mutation": "scratch restore",
+      "rejected": true
+    },
+    {
+      "test": 158,
+      "record_offset": 254,
+      "mutation": "SCSI status",
+      "rejected": true
+    },
+    {
+      "test": 159,
+      "record_offset": 110,
+      "mutation": "capacity response",
+      "rejected": true
+    }
+  ],
+  "frozen_package_checksums_verified": 462,
+  "card_media": [
+    {
+      "target": 1,
+      "path": "L:/CD1/Best Service XX-Large.iso",
+      "bytes": 736663552,
+      "block_bytes": 2048,
+      "last_lba": 359698,
+      "sector0_crc32": "da79f5ee",
+      "sector0_prefix_hex": "0000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e323400"
+    },
+    {
+      "target": 2,
+      "path": "L:/CD2/HDD001 600MB.hda",
+      "bytes": 629194752,
+      "block_bytes": 512,
+      "last_lba": 1228895,
+      "sector0_crc32": "985b712a",
+      "sector0_prefix_hex": "0000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e323400"
+    },
+    {
+      "target": 3,
+      "path": "L:/CD3/Akai Snd Lib V1.iso",
+      "bytes": 542117888,
+      "block_bytes": 2048,
+      "last_lba": 264705,
+      "sector0_crc32": "6c168ad4",
+      "sector0_prefix_hex": "00140000050d0a1a0f27143419411e4e235b28682d753282378f3c9c41a946b64bc350d055dd5aea5ff7640469116e1e732b78387d458252875f8c6c91799686"
+    },
+    {
+      "target": 4,
+      "path": "L:/HD40_512 600MB.hda",
+      "bytes": 629194752,
+      "block_bytes": 512,
+      "last_lba": 1228895,
+      "sector0_crc32": "985b712a",
+      "sector0_prefix_hex": "0000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e323400",
+      "sha256": "04b88a995691af20008060067ce64885a6292f95f1f2aa34a858cb7491e1da91"
+    },
+    {
+      "target": 5,
+      "path": "L:/HD50_512 600MB.hda",
+      "bytes": 629194752,
+      "block_bytes": 512,
+      "last_lba": 1228895,
+      "sector0_crc32": "985b712a",
+      "sector0_prefix_hex": "0000000053373730204d5232354100002020202020202020202020202020200020532d3736302053797374656d204469736b202020205665722e20322e323400",
+      "sha256": "04b88a995691af20008060067ce64885a6292f95f1f2aa34a858cb7491e1da91",
+      "scratch": [
+        {
+          "lba": 8,
+          "crc32": "b2aa7578"
+        },
+        {
+          "lba": 31,
+          "crc32": "b2aa7578"
+        },
+        {
+          "lba": 32,
+          "crc32": "b2aa7578"
+        },
+        {
+          "lba": 1228895,
+          "crc32": "b2aa7578"
+        }
+      ]
+    },
+    {
+      "target": 6,
+      "path": "L:/CD6/Zero-G Datafile.iso",
+      "bytes": 401356800,
+      "block_bytes": 2048,
+      "last_lba": 195974,
+      "sector0_crc32": "dd6c6d61",
+      "sector0_prefix_hex": "00140000050d0a1a0f27143419411e4e235b28682d753282378f3c9c41a946b64bc350d055dd5aea5ff7640469116e1e732b78387d458252875f8c6c91799686"
+    }
+  ],
+  "whole_scratch_images_restored": true,
+  "provenance": {
+    "returned": "temp/work/systems3-physical-20261026/S760SYS3-returned.IMG",
+    "source": "K:/S760SYS3.IMG",
+    "audit": "temp/work/systems3-physical-20261026/verify_return.py",
+    "standard_decode": "python -m compiler.s760_integrated_probe extract temp/work/systems3-physical-20261026/S760SYS3-returned.IMG --systems --build-id 605ec3fe25720cafcc174ef214a3ca76"
+  },
+  "target_log_audit": {
+    "commands": [
+      {
+        "target": 1,
+        "opcode": "12",
+        "lba": null,
+        "bytes_in": 36,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 1,
+        "opcode": "25",
+        "lba": null,
+        "bytes_in": 8,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 1,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 2048,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 1,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 2048,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 2,
+        "opcode": "12",
+        "lba": null,
+        "bytes_in": 36,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 2,
+        "opcode": "25",
+        "lba": null,
+        "bytes_in": 8,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 2,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 2,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 3,
+        "opcode": "12",
+        "lba": null,
+        "bytes_in": 36,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 3,
+        "opcode": "25",
+        "lba": null,
+        "bytes_in": 8,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 3,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 2048,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true,
+        "eject_lines": [
+          "[1512882ms] Eject button 2 pressed, passing to CD drive SCSI ID: 3",
+          "[1512882ms] DBG ------ CDROM open tray on ID 3",
+          "[1512887ms] Switching to next image for id 3: CD3/Akai Snd Lib V1.iso",
+          "[1512936ms] DBG ---- Image file is contiguous, SD card sectors 55334464 to 56393287",
+          "[1512938ms] DBG ---- STATUS: 0 GOOD",
+          "[1512944ms] DBG -- BUS_FREE"
+        ],
+        "image_reopen_ms": 49,
+        "status_after_ready_ms": 2
+      },
+      {
+        "target": 3,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 2048,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true,
+        "eject_lines": [
+          "[1514081ms] Eject button 2 pressed, passing to CD drive SCSI ID: 3",
+          "[1514082ms] DBG ------ CDROM close tray on ID 3",
+          "[1514083ms] DBG ---- STATUS: 0 GOOD",
+          "[1514090ms] DBG -- BUS_FREE"
+        ]
+      },
+      {
+        "target": 4,
+        "opcode": "12",
+        "lba": null,
+        "bytes_in": 36,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 4,
+        "opcode": "25",
+        "lba": null,
+        "bytes_in": 8,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 4,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 4,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "12",
+        "lba": null,
+        "bytes_in": 36,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "25",
+        "lba": null,
+        "bytes_in": 8,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 8,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 8,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 8,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true,
+        "eject_lines": [
+          "[1545943ms] Eject button 2 pressed, passing to CD drive SCSI ID: 3",
+          "[1545944ms] DBG ------ CDROM open tray on ID 3",
+          "[1545948ms] Switching to next image for id 3: CD3/Akai Snd Lib V1.iso",
+          "[1545997ms] DBG ---- Image file is contiguous, SD card sectors 55334464 to 56393287",
+          "[1545999ms] DBG ---- STATUS: 0 GOOD",
+          "[1546005ms] DBG -- BUS_FREE"
+        ],
+        "image_reopen_ms": 49,
+        "status_after_ready_ms": 2
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 8,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 8,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true,
+        "eject_lines": [
+          "[1546574ms] Eject button 2 pressed, passing to CD drive SCSI ID: 3",
+          "[1546575ms] DBG ------ CDROM close tray on ID 3",
+          "[1546576ms] DBG ---- STATUS: 0 GOOD",
+          "[1546584ms] DBG -- BUS_FREE"
+        ]
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 31,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 31,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 31,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 31,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 31,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 32,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 32,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 32,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true,
+        "eject_lines": [
+          "[1549044ms] Eject button 2 pressed, passing to CD drive SCSI ID: 3",
+          "[1549045ms] DBG ------ CDROM open tray on ID 3",
+          "[1549049ms] Switching to next image for id 3: CD3/Akai Snd Lib V1.iso",
+          "[1549098ms] DBG ---- Image file is contiguous, SD card sectors 55334464 to 56393287",
+          "[1549100ms] DBG ---- STATUS: 0 GOOD",
+          "[1549106ms] DBG -- BUS_FREE"
+        ],
+        "image_reopen_ms": 49,
+        "status_after_ready_ms": 2
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 32,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 32,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 1228895,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 1228895,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 1228895,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 1228895,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "28",
+        "lba": 1228895,
+        "bytes_in": 512,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 6,
+        "opcode": "12",
+        "lba": null,
+        "bytes_in": 36,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 6,
+        "opcode": "25",
+        "lba": null,
+        "bytes_in": 8,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 6,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 2048,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true,
+        "eject_lines": [
+          "[1555211ms] Eject button 2 pressed, passing to CD drive SCSI ID: 3",
+          "[1555211ms] DBG ------ CDROM close tray on ID 3",
+          "[1555212ms] DBG ---- STATUS: 0 GOOD",
+          "[1555220ms] DBG -- BUS_FREE"
+        ]
+      },
+      {
+        "target": 6,
+        "opcode": "28",
+        "lba": 0,
+        "bytes_in": 2048,
+        "bytes_out": 0,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true,
+        "eject_lines": [
+          "[1556358ms] Eject button 2 pressed, passing to CD drive SCSI ID: 3",
+          "[1556358ms] DBG ------ CDROM open tray on ID 3",
+          "[1556362ms] Switching to next image for id 3: CD3/Akai Snd Lib V1.iso",
+          "[1556412ms] DBG ---- Image file is contiguous, SD card sectors 55334464 to 56393287",
+          "[1556414ms] DBG ---- STATUS: 0 GOOD",
+          "[1556419ms] DBG -- BUS_FREE"
+        ],
+        "image_reopen_ms": 50,
+        "status_after_ready_ms": 2
+      }
+    ],
+    "command_count": 44,
+    "all_good": true,
+    "writes": [
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 8,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 8,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 31,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 31,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 32,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 32,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 1228895,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      },
+      {
+        "target": 5,
+        "opcode": "2a",
+        "lba": 1228895,
+        "bytes_in": 0,
+        "bytes_out": 512,
+        "status": 0,
+        "message_complete": true,
+        "bus_free": true
+      }
+    ],
+    "eject_event_count": 7,
+    "command_phase_resets": 0,
+    "precommand_reset_lines": [
+      "[5591ms] DBG BUS RESET",
+      "[1499822ms] DBG BUS RESET"
+    ],
+    "precommand_reset_scope": "Boot/controller initialization; precedes all 44 diagnostic commands",
+    "observed_config": "BlueSCSI Pico2/W 2026.08.17-rel; unchanged config hash; six attached targets, ID0 absent",
+    "parser_sha256": "149cd7dff475ea3b3f7ac27511f1619ebe1edda9cbf3ea6533109bfc7086a170",
+    "log_sha256": "e0894d2a66ffacbc724439346b847f91ba1e729f19ed58e2c8a2a9448f83b472",
+    "config_sha256": "eae93f210ae6add951e4a72d18742c7b1d67053b123a1b192a52f4b1eeaddd71",
+    "false_evidence_controls": [
+      {
+        "mutation": "CHECK instead of GOOD",
+        "rejected": true
+      },
+      {
+        "mutation": "unexpected scratch target",
+        "rejected": true
+      },
+      {
+        "mutation": "short inquiry",
+        "rejected": true
+      },
+      {
+        "mutation": "missing target command",
+        "rejected": true
+      }
+    ],
+    "sources": [
+      {
+        "Name": "log.txt",
+        "Bytes": 29095,
+        "SHA256": "e0894d2a66ffacbc724439346b847f91ba1e729f19ed58e2c8a2a9448f83b472"
+      },
+      {
+        "Name": "lastlog.txt",
+        "Bytes": 1599,
+        "SHA256": "4a9de66d0e1005f6a62f515a4da7c29e2f999e65910c035c8e42df2c40aec2b3"
+      },
+      {
+        "Name": "bluescsi.ini",
+        "Bytes": 574,
+        "SHA256": "eae93f210ae6add951e4a72d18742c7b1d67053b123a1b192a52f4b1eeaddd71"
+      }
+    ],
+    "limits": [
+      "No physical bus analyzer capture",
+      "Unsolicited button cause unresolved (BUG-285)",
+      "lastlog.txt has another configuration and is retained as provenance only"
+    ]
+  },
+  "report": "docs/hardware/systems3-physical-qualification-2026-10-26.md",
+  "native_comparison": [
+    {
+      "profile": "gb6",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "rom_sha256": "a0a980e284f18ee6f6854c3b37a1d88c06dd21548fb7ae488ac213c47798c2fb",
+      "reference_sha256": "29b9129c50e483057b332a7a44524d1a81dc91d5c9f3da8771ebb1eaf596701c",
+      "core_matches": true,
+      "nested_irq_matches": true,
+      "timer_comparison": [
+        {
+          "arm": 8000,
+          "physical": 8564,
+          "native": 8453,
+          "delta": 111
+        },
+        {
+          "arm": 16000,
+          "physical": 16565,
+          "native": 16463,
+          "delta": 102
+        },
+        {
+          "arm": 24000,
+          "physical": 24597,
+          "native": 24452,
+          "delta": 145
+        },
+        {
+          "arm": "masked 16000",
+          "physical": 16944,
+          "native": 16761,
+          "delta": 183
+        }
+      ],
+      "limits": "Raw Timer1 intervals including setup/measurement; not calibrated IRQ latency. Native authored SCSI fixtures differ from actual card."
+    },
+    {
+      "profile": "mouse",
+      "native_sha256": "0665e6992793b5d4c9506f637511b88fade545b4667dc83bd3533349bcf0bf92",
+      "rom_sha256": "ef3b095445bbc1213e1b7ab38dc32a12dc2a0cb6aee3a7b845ff648c1941efc6",
+      "reference_sha256": "f8615eeca9cf13bb6ea928ce8fa8b682d3bb65750f4829be73d24e1afd81c56c",
+      "core_matches": true,
+      "nested_irq_matches": true,
+      "timer_comparison": [
+        {
+          "arm": 8000,
+          "physical": 8564,
+          "native": 8453,
+          "delta": 111
+        },
+        {
+          "arm": 16000,
+          "physical": 16565,
+          "native": 16463,
+          "delta": 102
+        },
+        {
+          "arm": 24000,
+          "physical": 24597,
+          "native": 24459,
+          "delta": 138
+        },
+        {
+          "arm": "masked 16000",
+          "physical": 16944,
+          "native": 16762,
+          "delta": 182
+        }
+      ],
+      "limits": "Raw Timer1 intervals including setup/measurement; not calibrated IRQ latency. Native authored SCSI fixtures differ from actual card."
+    }
+  ],
+  "configuration": {
+    "sampler": "physical S-760",
+    "ram_mib": 32,
+    "controller": "GB-6 + CRT",
+    "boot_rom": "existing user GB-6-selectable patched IC15; no new dump this return",
+    "video": "S-video to HDMI converter",
+    "midi": "OUT to IN; exact bytes verified",
+    "storage": "Gotek plus BlueSCSI Pico2/W 2026.08.17-rel; six attached targets and optional ID0 absent",
+    "sd_config_sha256": "eae93f210ae6add951e4a72d18742c7b1d67053b123a1b192a52f4b1eeaddd71"
+  },
+  "limitations": [
+    "Full task 25 remains open",
+    "Raw block IO, not Roland/Akai filesystem or sample parsing",
+    "Optional absent ID0 is not device qualification",
+    "Native asynchronous SCSI model BUG-282 remains open; native HD40 attachment BUG-281 remains open",
+    "Seven unsolicited eject events persist (BUG-285)",
+    "No physical bus-analyzer capture or new display photographs; display readability is logged operator observation",
+    "Physical test covers this declared configuration only",
+    "Wave DMA, analog audio/sampling, concurrency and remaining profile coverage are unqualified"
+  ],
+  "card_access": {
+    "initial": "Windows L: unknown filesystem and zero-byte volume; no partition associated during the failed access",
+    "recovery": "User reseated card; files then readable",
+    "modification": "No formatting, repair, configuration or image writes performed by the analysis; corruption not established"
+  },
+  "total_negative_controls": 17
+}
