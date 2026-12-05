@@ -441,6 +441,27 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
         local_ev.actions &= (uint16_t)(~(OS_ACT_CONFIRM | OS_ACT_CANCEL | OS_ACT_PTR_CLICK | OS_ACT_PTR_RCLICK));
 
         if (is_rclick) {
+            if (!ui->jump_open && ui->screen == OS_SCR_PERFORM && ui->subpage == 0U && ui->engine &&
+                cy >= 48 && cy < (int16_t)(48 + 6 * 19)) {
+                uint8_t p = (uint8_t)((cy - 48) / 19);
+                os_part_config *rp = &ui->engine->parts[p];
+                ui->focus_idx = p;
+                ui->engine->selected_part = p;
+                if (cx >= 266 && cx < 306) {
+                    rp->midi_ch = (uint8_t)((rp->midi_ch + 1U) % 16U);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "MIDI Ch +1");
+                } else if (cx >= 224 && cx < 260) {
+                    rp->mute = rp->mute ? 0U : 1U;
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), rp->mute ? "Part Muted" : "Part Active");
+                } else {
+                    rp->level = (uint8_t)clamp_int((int)rp->level + 4, 0, 127);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Part level +");
+                }
+                os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + p * 19U), 304U, 15U);
+                os_gfx_invalidate(gfx, 0, (uint16_t)(h - 20U), OS_GFX_WIDTH, 20U);
+                os_ui_sync_lcd(ui, lcd);
+                return;
+            }
             if (!ui->jump_open && ui->screen != OS_SCR_BROWSER && cy >= 18 && cy < (int16_t)bot_y) {
                 local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
             } else {
@@ -508,6 +529,28 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     }
                 }
             }
+        } else if (ui->screen == OS_SCR_PERFORM && ui->subpage == 0U && ui->engine &&
+                   cy >= 48 && cy < (int16_t)(48 + 6 * 19)) {
+            uint8_t old_p = (uint8_t)(ui->focus_idx % OS_MAX_PARTS);
+            uint8_t p = (uint8_t)((cy - 48) / 19);
+            os_part_config *rp = &ui->engine->parts[p];
+            ui->focus_idx = p;
+            ui->engine->selected_part = p;
+            if (cx >= 224 && cx < 260) {
+                rp->mute = rp->mute ? 0U : 1U;
+                copy_str(ui->status_msg, sizeof(ui->status_msg), rp->mute ? "Part Muted" : "Part Active");
+            } else if (cx >= 266 && cx < 306) {
+                rp->midi_ch = (uint8_t)((rp->midi_ch + 15U) % 16U);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "MIDI Ch -1");
+            } else if (cx >= 104 && cx < 220) {
+                rp->level = (uint8_t)clamp_int((int)rp->level - 4, 0, 127);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "Part level -");
+            }
+            if (old_p < 6U && old_p != p) os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + old_p * 19U), 304U, 15U);
+            os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + p * 19U), 304U, 15U);
+            os_gfx_invalidate(gfx, 0, (uint16_t)(h - 20U), OS_GFX_WIDTH, 20U);
+            os_ui_sync_lcd(ui, lcd);
+            return;
         } else {
             /* Parameter screens: classic Roland S-760 Left-click ticks down (-1) */
             local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
@@ -870,6 +913,7 @@ static void draw_browser_screen(os_gfx_ctx *gfx, const os_ui_state *ui, const os
 
 static void draw_row_item(os_gfx_ctx *gfx, const os_palette *pal, uint16_t row, uint8_t selected, const char *text) {
     uint16_t ry = (uint16_t)(48U + row * 15U);
+    if (gfx->active_y < ry || gfx->active_y >= (uint16_t)(ry + 13U)) return;
     if (selected) {
         os_gfx_fill_rect(gfx, 8U, ry, 304U, 13U, pal->accent);
         os_gfx_text_fit(gfx, 12U, (uint16_t)(ry + 3U), 296U, text, pal->accent_text);
@@ -880,12 +924,16 @@ static void draw_row_item(os_gfx_ctx *gfx, const os_palette *pal, uint16_t row, 
 
 static OS_NOINLINE void draw_perform_body(os_gfx_ctx *gfx, const os_ui_state *ui, const os_palette *pal) {
     char line[44], num[10];
+    uint16_t ay = gfx->active_y;
     const os_part_config *pt = &ui->engine->parts[ui->engine->selected_part];
     if (ui->subpage == 0U) {
         for (uint8_t p = 0; p < 6U; ++p) {
             uint16_t ry = (uint16_t)(48U + p * 19U);
+            if (ay < ry || ay >= (uint16_t)(ry + 15U)) continue;
             const os_part_config *rp = &ui->engine->parts[p];
             uint8_t sel = (p == (ui->focus_idx % OS_MAX_PARTS));
+            uint8_t ch1 = (uint8_t)(rp->midi_ch + 1U);
+            char ch_lbl[5] = { 'C', 'H', (char)('0' + (ch1 / 10U)), (char)('0' + (ch1 % 10U)), '\0' };
             if (sel) os_gfx_fill_rect(gfx, 8U, ry, 304U, 15U, pal->accent);
             os_gfx_text_fit(gfx, 12U, (uint16_t)(ry + 4U), 88U, rp->name, sel ? pal->accent_text : pal->text);
             os_gfx_meter(gfx, 104U, (uint16_t)(ry + 3U), 110U, 9U, rp->level, 127U,
@@ -895,7 +943,8 @@ static OS_NOINLINE void draw_perform_body(os_gfx_ctx *gfx, const os_ui_state *ui
                         rp->mute ? "MUTE" : "ACTV",
                         rp->mute ? pal->accent_text : pal->ok);
             os_gfx_pill(gfx, 266U, (uint16_t)(ry + 2U), 40U, 11U, pal->bg,
-                        rp->solo ? "SOLO" : "CH", rp->solo ? pal->warn : pal->accent);
+                        rp->solo ? "SOLO" : ch_lbl, rp->solo ? pal->warn : pal->accent);
+            break;
         }
     } else if (ui->subpage == 1U) {
         fmt_u16(num, (uint16_t)(pt->midi_ch + 1U)); fmt_kv(line, sizeof(line), "MIDI Channel", num);
