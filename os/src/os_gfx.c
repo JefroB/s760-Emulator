@@ -237,8 +237,10 @@ OS_GFX_HOT static int flush_rect(os_gfx_ctx *gfx, const os_rect *r, os_gfx_draw_
             uint8_t skip = 0U;
             uint16_t h = 0x5A3CU;
             if (cell0 == 0U && ncells == OS_GFX_CELLS_X) {
-                for (uint16_t i = 0; i < nwords; ++i) {
-                    h = (uint16_t)(((h << 5) ^ (h >> 11)) ^ gfx->row_words[i]);
+                const uint16_t *hp = gfx->row_words;
+                for (uint16_t i = nwords; i; --i) {
+                    uint16_t w = *hp++;
+                    h = (uint16_t)((h + w) ^ (h << 3));
                 }
                 if (gfx->row_valid[y] && gfx->row_hash[y] == h) {
                     skip = 1U;

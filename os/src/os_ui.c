@@ -458,7 +458,7 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     copy_str(ui->status_msg, sizeof(ui->status_msg), "Part level +");
                 }
                 os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + p * 19U), 304U, 15U);
-                os_gfx_invalidate(gfx, 0, (uint16_t)(h - 20U), OS_GFX_WIDTH, 20U);
+                os_gfx_invalidate(gfx, 184U, (uint16_t)(h - 15U), 136U, 9U);
                 os_ui_sync_lcd(ui, lcd);
                 return;
             }
@@ -468,11 +468,15 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                 local_ev.actions |= OS_ACT_CANCEL;
             }
         } else if (ui->jump_open) {
-            if (cx >= 40 && cx < 280 && cy >= 52 && cy < 154) {
-                uint8_t row = (uint8_t)((cy - 52) / 16);
-                if (row < OS_SCR_COUNT) {
-                    ui->jump_sel = row;
-                    local_ev.actions |= OS_ACT_CONFIRM;
+            if (cx >= 44 && cx < 276 && cy >= 34 && cy < 160) {
+                if (cy >= 62 && cy < 146) {
+                    uint8_t row = (uint8_t)((cy - 62) / 28);
+                    uint8_t col = (cx >= 160) ? 1U : 0U;
+                    uint8_t idx = (uint8_t)(row * 2U + col);
+                    if (row < 3U && idx < OS_SCR_COUNT) {
+                        ui->jump_sel = idx;
+                        local_ev.actions |= OS_ACT_CONFIRM;
+                    }
                 }
             } else {
                 local_ev.actions |= OS_ACT_CANCEL;
@@ -548,7 +552,7 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             }
             if (old_p < 6U && old_p != p) os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + old_p * 19U), 304U, 15U);
             os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + p * 19U), 304U, 15U);
-            os_gfx_invalidate(gfx, 0, (uint16_t)(h - 20U), OS_GFX_WIDTH, 20U);
+            os_gfx_invalidate(gfx, 184U, (uint16_t)(h - 15U), 136U, 9U);
             os_ui_sync_lcd(ui, lcd);
             return;
         } else {
@@ -1238,16 +1242,22 @@ static OS_NOINLINE void draw_generic_screen(os_gfx_ctx *gfx, const os_ui_state *
     } else if (ui->screen == OS_SCR_PATCH && ui->engine) {
         draw_patch_body(gfx, ui, pal);
     } else if (ui->screen == OS_SCR_MIXER && ui->engine) {
-        for (uint8_t ch = 0; ch < OS_MAX_PARTS; ++ch) {
-            const os_part_config *pt = &ui->engine->parts[ch];
-            uint16_t bx = (uint16_t)(16U + ch * 36U);
-            os_gfx_meter(gfx, bx, 52U, 22U, 64U, pt->mute ? 0U : pt->level, 127U,
-                         pt->solo ? pal->warn : pal->ok, pal->bg, pal->border);
-            uint8_t sel = (ch == (ui->focus_idx % OS_MAX_PARTS));
-            os_gfx_pill(gfx, bx, 122U, 22U, 12U,
-                        pt->mute ? pal->warn : (sel ? pal->accent : pal->bg),
-                        pt->mute ? "M" : (pt->solo ? "S" : "ON"),
-                        (pt->mute || sel) ? pal->accent_text : pal->text);
+        uint16_t ay = gfx->active_y;
+        if (ay >= 52U && ay < 134U) {
+            for (uint8_t ch = 0; ch < OS_MAX_PARTS; ++ch) {
+                const os_part_config *pt = &ui->engine->parts[ch];
+                uint16_t bx = (uint16_t)(16U + ch * 36U);
+                if (ay < 116U) {
+                    os_gfx_meter(gfx, bx, 52U, 22U, 64U, pt->mute ? 0U : pt->level, 127U,
+                                 pt->solo ? pal->warn : pal->ok, pal->bg, pal->border);
+                } else if (ay >= 122U) {
+                    uint8_t sel = (ch == (ui->focus_idx % OS_MAX_PARTS));
+                    os_gfx_pill(gfx, bx, 122U, 22U, 12U,
+                                pt->mute ? pal->warn : (sel ? pal->accent : pal->bg),
+                                pt->mute ? "M" : (pt->solo ? "S" : "ON"),
+                                (pt->mute || sel) ? pal->accent_text : pal->text);
+                }
+            }
         }
     } else if (ui->screen == OS_SCR_SAMPLE) {
         draw_sample_body(gfx, ui, pal);

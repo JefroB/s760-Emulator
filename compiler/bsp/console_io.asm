@@ -99,6 +99,11 @@ sdk_console_batch_clock_add:
  LD 0x58,0x5a
  RET
 sdk_console_batch_ready:
+ LDB 0xe808[0],0x4e
+.if SDK_CONSOLE_BUSY
+ CLRB 0x4e
+.endif
+ JBS 0x4e,1,sdk_console_batch_ready_ok
  CLR 0x56
  LD #0xffff,0x4c
 sdk_console_batch_poll:

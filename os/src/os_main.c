@@ -142,11 +142,13 @@ static void hw_service_cursor_live(void) {
     }
 }
 
+static uint8_t s_flush_div = 0;
+
 static int crt_flush_cb(void *user, uint16_t word_addr, const uint16_t *words, uint16_t count) {
     (void)user;
     if (!dev_crt) return 0;
     int e = __s760_console_batch(8U, word_addr, words, count);
-    hw_service_cursor_live();
+    if ((++s_flush_div & 15U) == 0U) hw_service_cursor_live();
     return e;
 }
 
@@ -271,6 +273,7 @@ void app_run(void) {
     uint16_t last_tick_t = s760_timer_now();
     s_last_ptr_t = last_tick_t;
     int16_t drag_accum = 0;
+    uint8_t lcd_defer_ticks = 0U;
 
     /* Main interactive OS loop */
     for (;;) {
@@ -365,7 +368,9 @@ void app_run(void) {
             os_part0_cutoff = eng->parts[0].tvf_cutoff;
 
             if (ev.actions != 0 || ev.value_delta != 0) {
-                os_ui_handle_input(&g_ui, &ev, &g_gfx, &g_lcd);
+                /* When CRT is active, defer the heavy 160x64 LCD render/flush until
+                 * clicks/drags pause (~200ms) so the CRT reacts immediately! */
+                os_ui_handle_input(&g_ui, &ev, &g_gfx, os_has_crt ? (os_lcd_ctx *)0 : &g_lcd);
                 os_active_screen = g_ui.screen;
                 os_ed_peak   = ed->peak_abs;
                 os_ed_slices = ed->slice_count;
@@ -375,14 +380,21 @@ void app_run(void) {
                 os_save_count = st->save_count;
                 os_io_err = (uint16_t)st->last_io_err;
                 ui_dirty = 1;
+                if (os_has_crt) lcd_defer_ticks = 12U;
             }
             if (ui_dirty) {
-                (void)os_lcd_flush(&g_lcd);
                 if (os_has_crt) {
                     (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
                     os_flushes_count = g_gfx.flushes_total;
+                } else {
+                    (void)os_lcd_flush(&g_lcd);
                 }
                 os_frame_count++;
+            } else if (os_has_crt && lcd_defer_ticks > 0U) {
+                if (--lcd_defer_ticks == 0U) {
+                    os_ui_sync_lcd(&g_ui, &g_lcd);
+                    (void)os_lcd_flush(&g_lcd);
+                }
             }
             g_ui.tick_count++;
         }
