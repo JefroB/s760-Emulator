@@ -323,10 +323,10 @@ OS_GFX_HOT void os_gfx_hline(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w
     uint16_t full1 = color_word1(color);
     uint16_t last_full = (end_bit == 7U) ? c1 : (c1 - 1U);
     if (end_bit == 7U || c0 <= last_full) {
-        for (uint16_t c = c0; c <= last_full; ++c) {
-            uint16_t idx = (c - gfx->clip_cell0) * 2U;
-            gfx->row_words[idx]     = full0;
-            gfx->row_words[idx + 1] = full1;
+        uint16_t *dst = &gfx->row_words[(c0 - gfx->clip_cell0) * 2U];
+        for (uint16_t cnt = (uint16_t)(last_full - c0 + 1U); cnt; --cnt) {
+            *dst++ = full0;
+            *dst++ = full1;
         }
     }
 
@@ -430,11 +430,17 @@ OS_GFX_HOT void os_gfx_text_fit(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_
     if (limit_x > OS_GFX_WIDTH) limit_x = OS_GFX_WIDTH;
     if (x >= limit_x) return;
 
-    uint16_t tw = os_gfx_text_width(text);
-    uint8_t truncated = (tw > (uint16_t)(limit_x - x)) ? 1U : 0U;
     uint16_t avail = (uint16_t)(limit_x - x);
     uint16_t max_chars = (uint16_t)((avail + 1U) / 6U);
     if (max_chars == 0U) return;
+    uint8_t truncated = 0U;
+    {
+        const char *tp = text;
+        uint16_t cnt = 0U;
+        while (*tp++) {
+            if (++cnt > max_chars) { truncated = 1U; break; }
+        }
+    }
 
     uint8_t row_idx = (uint8_t)(ay - y);
     uint16_t cx = x;

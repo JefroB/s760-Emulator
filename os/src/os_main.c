@@ -303,9 +303,9 @@ void app_run(void) {
             }
         }
 
-        /* 2. Paced ~60 Hz panel, pointer (GB-6/MU-1 need >=8ms settle between reads) and synth tick */
+        /* 2. Paced ~125 Hz panel & pointer (8ms settle for GB-6/MU-1) + ~62 Hz synth tick */
         uint16_t now = s760_timer_now();
-        if (ui_dirty || (uint16_t)(now - last_tick_t) >= 16000U) {
+        if (ui_dirty || (uint16_t)(now - last_tick_t) >= 8000U) {
             last_tick_t = now;
             s_last_ptr_t = now;
 
@@ -363,9 +363,11 @@ void app_run(void) {
                 drag_accum = 0;
             }
 
-            os_engine_tick(eng);
-            os_active_voices = eng->active_voices;
-            os_part0_cutoff = eng->parts[0].tvf_cutoff;
+            if ((g_ui.tick_count & 1U) == 0U) {
+                os_engine_tick(eng);
+                os_active_voices = eng->active_voices;
+                os_part0_cutoff = eng->parts[0].tvf_cutoff;
+            }
 
             if (ev.actions != 0 || ev.value_delta != 0) {
                 /* When CRT is active, defer the heavy 160x64 LCD render/flush until

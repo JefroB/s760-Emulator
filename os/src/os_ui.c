@@ -626,7 +626,7 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
     if (ev->actions & OS_ACT_JUMP) {
         ui->jump_open = ui->jump_open ? 0U : 1U;
         ui->jump_sel = ui->screen;
-        os_gfx_invalidate(gfx, 40U, 30U, 240U, 140U);
+        os_gfx_invalidate(gfx, 44U, 34U, 232U, 126U);
         os_ui_sync_lcd(ui, lcd);
         return;
     }
@@ -639,7 +639,7 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             int next = (int)ui->jump_sel + delta;
             while (next < 0) next += OS_SCR_COUNT;
             ui->jump_sel = (uint8_t)(next % OS_SCR_COUNT);
-            os_gfx_invalidate(gfx, 40U, 30U, 240U, 140U);
+            os_gfx_invalidate(gfx, 44U, 62U, 232U, 86U);
         }
         if (ev->actions & OS_ACT_CONFIRM) {
             ui->screen = ui->jump_sel;
@@ -650,17 +650,29 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             os_ui_sync_lcd(ui, lcd);
         } else if (ev->actions & OS_ACT_CANCEL) {
             ui->jump_open = 0;
-            os_gfx_invalidate(gfx, 40U, 30U, 240U, 140U);
+            os_gfx_invalidate(gfx, 44U, 34U, 232U, 126U);
             os_ui_sync_lcd(ui, lcd);
         }
         return;
     }
 
-    /* Value Dial edits focused parameter on parameter screens, or scrolls Browser */
+    /* Value Dial / Left(-1) / Right(+1) / Drag edits focused parameter on parameter screens */
     if (ev->value_delta != 0 && ui->screen != OS_SCR_BROWSER) {
         adjust_focused_param(ui, ev->value_delta);
-        os_gfx_invalidate(gfx, 0, work_y, OS_GFX_WIDTH, work_h);
-        os_gfx_invalidate(gfx, 0, (uint16_t)(h - 20U), OS_GFX_WIDTH, 20U);
+        if (ui->screen == OS_SCR_MIXER) {
+            uint8_t ch = (uint8_t)(ui->focus_idx % OS_MAX_PARTS);
+            os_gfx_invalidate(gfx, (uint16_t)(16U + ch * 36U), 52U, 24U, 84U);
+        } else if ((ui->screen == OS_SCR_PERFORM && ui->subpage > 0U) ||
+                   (ui->screen == OS_SCR_PATCH && ui->subpage > 0U) ||
+                   ui->screen == OS_SCR_SYSTEM) {
+            os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + ui->focus_idx * 15U), 304U, 13U);
+        } else if (ui->screen == OS_SCR_PERFORM && ui->subpage == 0U) {
+            uint8_t p = (uint8_t)(ui->focus_idx % OS_MAX_PARTS);
+            if (p < 6U) os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + p * 19U), 304U, 15U);
+        } else {
+            os_gfx_invalidate(gfx, 0, work_y, OS_GFX_WIDTH, work_h);
+        }
+        os_gfx_invalidate(gfx, 184U, (uint16_t)(h - 15U), 136U, 9U);
         os_ui_sync_lcd(ui, lcd);
         return;
     }
@@ -998,15 +1010,16 @@ static OS_NOINLINE void draw_perform_body(os_gfx_ctx *gfx, const os_ui_state *ui
 
 static OS_NOINLINE void draw_patch_body(os_gfx_ctx *gfx, const os_ui_state *ui, const os_palette *pal) {
     char line[44], num[10];
+    uint16_t ay = gfx->active_y;
     const os_part_config *pt = &ui->engine->parts[ui->engine->selected_part];
     if (ui->subpage == 0U) {
+      if (ay >= 48U && ay < 120U) {
         os_gfx_card(gfx, 12U, 48U, 144U, 72U, pal->bg, pal->border);
         const char *mstr = (pt->tvf_mode == S760_TVF_HPF) ? "TVF HPF CURVE" :
                            (pt->tvf_mode == S760_TVF_BPF) ? "TVF BPF CURVE" :
                            (pt->tvf_mode == S760_TVF_BYPASS) ? "TVF BYPASS" : "TVF LPF CURVE";
         os_gfx_text_fit(gfx, 18U, 52U, 132U, mstr, pal->accent);
         {
-            uint16_t ay = gfx->active_y;
             uint16_t x_min = 18U, x_max = 148U;
             uint16_t pass_y = 84U, bot = 112U;
             uint16_t res_h = (uint16_t)(4U + (pt->tvf_resonance >> 3));
@@ -1096,7 +1109,7 @@ static OS_NOINLINE void draw_patch_body(os_gfx_ctx *gfx, const os_ui_state *ui, 
                 }
             }
         }
-
+      } else if (ay >= 126U && ay < 140U) {
         static const char *const pnames[6] = { "MODE", "CUT", "RES", "ENV", "ATK", "REL" };
         for (uint8_t t = 0; t < 6U; ++t) {
             uint8_t sel = (t == (ui->focus_idx % 6U));
@@ -1104,7 +1117,9 @@ static OS_NOINLINE void draw_patch_body(os_gfx_ctx *gfx, const os_ui_state *ui, 
                         sel ? pal->accent : pal->bg, pnames[t],
                         sel ? pal->accent_text : pal->text);
         }
+      } else if (ay >= 146U && ay < 153U) {
         os_gfx_text_fit(gfx, 14U, 146U, 294U, "CC74=Cutoff CC71=Reso [VAL/F1]", pal->text);
+      }
     } else if (ui->subpage == 1U) {
         fmt_u16(num, pt->key_low); fmt_kv(line, sizeof(line), "Key Split Low", num);
         draw_row_item(gfx, pal, 0, ui->focus_idx == 0U, line);
@@ -1237,6 +1252,8 @@ static OS_NOINLINE void draw_generic_screen(os_gfx_ctx *gfx, const os_ui_state *
     }
     os_gfx_hline(gfx, 10U, 42U, 300U, pal->border);
 
+    if (gfx->active_y < 48U) return;
+
     if (ui->screen == OS_SCR_PERFORM && ui->engine) {
         draw_perform_body(gfx, ui, pal);
     } else if (ui->screen == OS_SCR_PATCH && ui->engine) {
@@ -1306,6 +1323,7 @@ void os_ui_draw(os_gfx_ctx *gfx, void *user) {
         draw_bottom_bar(gfx, ui, pal);
         return;
     }
+    if (ay < 22U || ay >= (uint16_t)(bot_y - 4U)) return;
 
     if (ui->jump_open && ay >= 34U && ay < 160U && gfx->clip_x0 >= 44U && gfx->clip_x1 <= 276U) {
         draw_jump_overlay(gfx, ui, pal);
