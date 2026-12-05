@@ -37,9 +37,17 @@ static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out51
     if (st->scsi_block_is_cd) {
         uint32_t cd_lba = sector >> 2;
         unsigned quarter = (unsigned)(sector & 3U);
-        int err = s760_scsi_block(st->media, 0U, target, cd_lba,
-                                  st->cd_scratch_words, 2048U, OS_IO_TICKS);
-        if (err != S760_OK) return err;
+        if (!st->cached_cd_valid || st->cached_cd_target != target || st->cached_cd_lba != cd_lba) {
+            int err = s760_scsi_block(st->media, 0U, target, cd_lba,
+                                      st->cd_scratch_words, 2048U, OS_IO_TICKS);
+            if (err != S760_OK) {
+                st->cached_cd_valid = 0U;
+                return err;
+            }
+            st->cached_cd_lba = cd_lba;
+            st->cached_cd_target = target;
+            st->cached_cd_valid = 1U;
+        }
         memcpy(out512, ((const uint8_t *)st->cd_scratch_words) + quarter * 512U, 512U);
         return S760_OK;
     }
@@ -184,7 +192,7 @@ static int mount_current_volume(os_storage_ctx *st) {
         st->browse_level = OS_BROWSE_ENTRIES;
         st->item_count = st->roland_fs.sample_count;
         os_storage_load_window(st, 0U);
-        copy_str(st->summary, sizeof(st->summary), "Roland S-760 Volume (OS 2.24)");
+        copy_str(st->summary, sizeof(st->summary), "Roland S-760 Volume");
         return S760_OK;
     }
 
@@ -231,7 +239,9 @@ int os_storage_init(os_storage_ctx *st, uint32_t wave_words) {
     if (!st) return S760_INVALID;
     memset(st, 0, sizeof(*st));
     st->next_wave_word = OS_WAVE_USER_BASE;
-    int err = s760_media_open(18U, wave_words ? wave_words : 0x200000UL, &st->media);
+    st->floppy_spt = 18U;
+    st->wave_words_cap = wave_words ? wave_words : 0x200000UL;
+    int err = s760_media_open(18U, st->wave_words_cap, &st->media);
     if (err != S760_OK) {
         copy_str(st->summary, sizeof(st->summary), "Media open failed");
         return err;
@@ -253,6 +263,7 @@ int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot) {
     os_storage_stop_audition(st);
     st->active_dev = dev_slot;
     st->bluescsi_active = 0;
+    st->cached_cd_valid = 0;
     st->scsi_block_is_cd = (dev_slot >= OS_DEV_CD2 && dev_slot <= OS_DEV_CD4) ? 1U : 0U;
     st->browse_level = OS_BROWSE_ENTRIES;
     st->mounted_fs = OS_FS_NONE;
@@ -260,7 +271,20 @@ int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot) {
     st->window_count = 0;
 
     if (dev_slot == OS_DEV_FDD) {
-        st->total_sectors = 2880U;
+        /* Auto-detect 1.44MB HD (spt=18, 500kbps) vs 720KB DD (spt=9, 250kbps) on Gotek/FDD */
+        uint8_t cur_spt = st->floppy_spt ? st->floppy_spt : 18U;
+        if (s760_floppy_block(st->media, 0U, 0U, st->sector512_words, OS_IO_TICKS) != S760_OK) {
+            uint8_t alt_spt = (cur_spt == 18U) ? 9U : 18U;
+            (void)s760_media_close(st->media);
+            if (s760_media_open(alt_spt, st->wave_words_cap ? st->wave_words_cap : 0x200000UL, &st->media) == S760_OK) {
+                st->floppy_spt = alt_spt;
+                cur_spt = alt_spt;
+                (void)s760_floppy_block(st->media, 0U, 0U, st->sector512_words, OS_IO_TICKS);
+            } else {
+                (void)s760_media_open(cur_spt, st->wave_words_cap ? st->wave_words_cap : 0x200000UL, &st->media);
+            }
+        }
+        st->total_sectors = (cur_spt == 9U) ? 1440U : 2880U;
         return mount_current_volume(st);
     }
 
@@ -276,15 +300,19 @@ int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot) {
     col.directory[3] = '0';
     col.directory[4] = '\0';
 
-    if (s760_scsi_browser_refresh(&st->scsi_browser, st->media, &col,
-                                  st->scsi_rows_words, OS_MAX_BROWSE_IMAGES, OS_IO_TICKS) == S760_OK &&
-        st->scsi_browser.count > 0U) {
+    int br_err = s760_scsi_browser_refresh(&st->scsi_browser, st->media, &col,
+                                           st->scsi_rows_words, OS_MAX_BROWSE_IMAGES, OS_IO_TICKS);
+    if (br_err == S760_OK && st->scsi_browser.count > 0U) {
         st->bluescsi_active = 1;
         st->browse_level = OS_BROWSE_IMAGES;
         st->item_count = (uint16_t)st->scsi_browser.count;
         os_storage_load_window(st, 0U);
         copy_str(st->summary, sizeof(st->summary), "BlueSCSI Folder: Select Image");
         return S760_OK;
+    }
+    if (br_err == S760_NO_DEVICE) {
+        copy_str(st->summary, sizeof(st->summary), "SCSI target not present");
+        return br_err;
     }
 
     /* Fallback: standard SCSI INQUIRY + READ CAPACITY(10) direct mount */
@@ -410,7 +438,11 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
                    ? (OS_WAVE_AUDITION_BASE - st->next_wave_word) : 0U;
     int err = load_entry_to_wave(st, item_idx, st->next_wave_word, avail, &loaded);
     if (err != S760_OK) {
-        copy_str(st->summary, sizeof(st->summary), "Sample append failed");
+        st->last_io_err = (int16_t)err;
+        if (err == S760_CAPACITY) copy_str(st->summary, sizeof(st->summary), "Append fail: Wave RAM full");
+        else if (err == S760_TIMEOUT) copy_str(st->summary, sizeof(st->summary), "Append fail: SCSI timeout");
+        else if (err == S760_IO) copy_str(st->summary, sizeof(st->summary), "Append fail: Read/FAT err");
+        else copy_str(st->summary, sizeof(st->summary), "Sample append failed");
         return err;
     }
     st->loaded[st->loaded_count++] = loaded;

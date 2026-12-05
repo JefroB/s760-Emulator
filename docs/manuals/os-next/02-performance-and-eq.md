@@ -1,0 +1,76 @@
+# Chapter 2 — Performance, MIDI Filters, and 4-Bus EQ
+
+[Previous: Chapter 1 — Disk Browser](01-disk-browser-and-media.md) | [Index](README.md) | [Next: Chapter 3 — Patch Editing](03-patch-and-partial-editing.md)
+
+---
+
+## 1. Overview
+
+The `PERFORM` screen manages 8 multi-timbral parts (`P1` to `P8`), performance parameters, MIDI filters, and 4 stereo output bus equalizers. Press `F3` (`PAGE`) to cycle through subpages `P1/4`, `P2/4`, `P3/4`, and `P4/4`.
+
+---
+
+## 2. Subpage P1/4 — Parts 1 to 8
+
+Subpage `P1/4` shows all 8 parts with their live level bars, active status (`ACTV`/`MUTE`), and MIDI channel assignment. On the 160x64 graphical LCD, the right panel shows 8 vertical mini level meters with an inverted cursor under the active part.
+
+| CRT Display — Perform P1/4 | Graphical LCD — Perform P1/4 |
+| :---: | :---: |
+| ![OS Next Perform P1 CRT](../screenshots/osnext-perform-crt.png) | ![OS Next Perform P1 LCD](../screenshots/osnext-perform-lcd.png) |
+
+### Edit a Part on Subpage P1/4
+
+1. Press `UP` or `DOWN` to highlight a part (`P1:Lead` to `P8`).
+2. Turn the `VALUE` encoder to adjust the part output level (`0..127`).
+3. Press `F1` (`OK`) to mute or unmute the selected part.
+
+### Output Assignments, Pan, Level, and Pitch
+
+- **Stereo Output Buses:** Route each part on `P2/4` to `Out 1/2`, `Out 3/4`, `Out 5/6`, or `Out 7/8`. Each stereo pair feeds its own `P4/4` EQ bus.
+- **Pan and Level:** Set per-part pan (`-64` Left to `+63` Right) on `P2/4` and level (`0..127`) on `P1/4`. Master Output Level is set on `SYSTEM P1/2`.
+- **Pitch Hierarchy:** Combine Master Tune (`SYSTEM P1/2`), Part Transpose (`PERFORM P3/4`), and Patch Coarse Tune (`PATCH P2/3`).
+
+---
+
+## 3. Subpage P2/4 — Part Setup, Part Delete, and Setlists
+
+Subpage `P2/4` edits MIDI channel (`1..16`), Pan (`-64..+63`), Output Bus (`1/2`..`7/8`), and Solo (`ON`/`OFF`). It also runs Init Performance, Delete Part, Save Setlist Slot 1, and Recall Setlist Slot 1. The 160x64 LCD keeps the 8-channel level meters visible across all four `PERFORM` subpages.
+
+![OS Next Perform P2 CRT](../screenshots/osnext-perform-p2-crt.png)
+
+### Edit Part Setup or Save/Recall a Setlist
+
+1. Press `F3` until the top-right badge shows `P2/4`.
+2. Press `UP` or `DOWN` to highlight `MIDI Ch`, `Pan`, `Out Bus`, `Solo`, `Init Perf`, `Delete Part`, `Save Setlist`, or `Recall Setlist`.
+3. Turn `VALUE` or press `F1` to change the parameter or run the focused command.
+
+---
+
+## 4. Subpage P3/4 — MIDI Filters, Transpose, and Velocity Curve
+
+Subpage `P3/4` toggles incoming MIDI message filters for the selected part: Program Change, Pitch Bend, Modulation, Aftertouch, Hold Pedal, and Volume (`CC 7`). It also sets Part Transpose (`-24..+24` semitones) and Velocity Curve (`Linear`, `Soft`, `Hard`).
+
+![OS Next Perform P3 CRT](../screenshots/osnext-perform-p3-crt.png)
+
+1. Press `F3` until the badge shows `P3/4`.
+2. Highlight a MIDI filter flag (`Program`, `Bend`, `Mod`, `Aftertouch`, `Hold`, `Volume`), `Transpose`, or `Vel Curve`.
+3. Press `F1` to toggle a filter flag (`ON`/`OFF`), or turn `VALUE` to adjust `Transpose` and `Vel Curve`.
+
+---
+
+## 5. Subpage P4/4 — 4-Bus Semi-Parametric EQ
+
+Subpage `P4/4` configures a 2-band semi-parametric EQ for each stereo output bus (`Out 1/2`, `Out 3/4`, `Out 5/6`, `Out 7/8`).
+
+![OS Next Perform P4 CRT](../screenshots/osnext-perform-p4-crt.png)
+
+### EQ Parameters and Live MIDI Modulation
+
+| Parameter | Range | Live MIDI Control |
+| :--- | :--- | :--- |
+| Low Frequency | `50 Hz` to `800 Hz` | Front panel / VALUE |
+| Low Gain | `-12 dB` to `+12 dB` | `CC 16` on Control Channel |
+| High Frequency | `1,000 Hz` to `12,000 Hz` | Front panel / VALUE |
+| High Gain | `-12 dB` to `+12 dB` | `CC 17` on Control Channel |
+| Q-Factor | `1` to `16` | Front panel / VALUE |
+| EQ Bypass | `ON` / `OFF` | Press `F1` on Bypass row |

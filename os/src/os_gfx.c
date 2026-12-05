@@ -100,19 +100,27 @@ static const uint8_t font5x7[95][7] = {
     {0x00,0x08,0x15,0x02,0x00,0x00,0x00}  /* '~' */
 };
 
-static uint16_t color_word0(uint8_t color) {
+#if defined(__clang__) || defined(__GNUC__)
+#define OS_GFX_INLINE static inline __attribute__((always_inline))
+#define OS_GFX_HOT    __attribute__((section(".text.os_gfx_hot")))
+#else
+#define OS_GFX_INLINE static inline
+#define OS_GFX_HOT
+#endif
+
+OS_GFX_INLINE uint16_t color_word0(uint8_t color) {
     uint16_t r = (color & 1U) ? 0x00FFU : 0x0000U;
     uint16_t g = (color & 2U) ? 0xFF00U : 0x0000U;
     return r | g;
 }
 
-static uint16_t color_word1(uint8_t color) {
+OS_GFX_INLINE uint16_t color_word1(uint8_t color) {
     uint16_t b  = (color & 4U) ? 0x00FFU : 0x0000U;
     uint16_t ld = (color & 8U) ? 0xFF00U : 0x0000U;
     return b | ld;
 }
 
-static void apply_cell_mask(uint16_t *cell_words, uint8_t mask, uint8_t color) {
+OS_GFX_INLINE void apply_cell_mask(uint16_t *cell_words, uint8_t mask, uint8_t color) {
     uint16_t m_lo = (uint16_t)mask;
     uint16_t m_hi = (uint16_t)mask << 8;
     uint16_t inv = (uint16_t)(~(m_lo | m_hi));
@@ -142,6 +150,10 @@ void os_gfx_init(os_gfx_ctx *gfx, uint16_t height, uint8_t bg_color,
     gfx->in_band = 0;
     gfx->flushes_total = 0;
     gfx->words_total = 0;
+    for (uint16_t y = 0; y < OS_GFX_HEIGHT; ++y) {
+        gfx->row_hash[y] = 0;
+        gfx->row_valid[y] = 0;
+    }
 }
 
 void os_gfx_invalidate_all(os_gfx_ctx *gfx) {
@@ -195,7 +207,7 @@ void os_gfx_invalidate(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint
     }
 }
 
-static int flush_rect(os_gfx_ctx *gfx, const os_rect *r, os_gfx_draw_fn draw_fn, void *user) {
+OS_GFX_HOT static int flush_rect(os_gfx_ctx *gfx, const os_rect *r, os_gfx_draw_fn draw_fn, void *user) {
     uint16_t cell0 = r->x >> 3;
     uint16_t cell_end = (r->x + r->w + 7U) >> 3;
     if (cell_end > OS_GFX_CELLS_X) cell_end = OS_GFX_CELLS_X;
@@ -215,20 +227,41 @@ static int flush_rect(os_gfx_ctx *gfx, const os_rect *r, os_gfx_draw_fn draw_fn,
 
     for (uint16_t y = r->y; y < y_end; ++y) {
         gfx->active_y = y;
-        for (uint16_t c = 0; c < ncells; ++c) {
-            gfx->row_words[c * 2U]     = bg0;
-            gfx->row_words[c * 2U + 1] = bg1;
+        uint16_t *dst = gfx->row_words;
+        for (uint16_t c = ncells; c; --c) {
+            *dst++ = bg0;
+            *dst++ = bg1;
         }
         draw_fn(gfx, user);
         if (gfx->flush) {
-            uint16_t addr = (uint16_t)(OS_GFX_BASE_WORD + y * OS_GFX_WORDS_ROW + cell0 * 2U);
-            int err = gfx->flush(gfx->flush_user, addr, gfx->row_words, nwords);
-            if (err) {
-                gfx->in_band = 0;
-                return err;
+            uint8_t skip = 0U;
+            uint16_t h = 0x5A3CU;
+            if (cell0 == 0U && ncells == OS_GFX_CELLS_X) {
+                const uint16_t *hp = gfx->row_words;
+                for (uint16_t i = nwords; i; --i) {
+                    uint16_t w = *hp++;
+                    h = (uint16_t)((h + w) ^ (h << 3));
+                }
+                if (gfx->row_valid[y] && gfx->row_hash[y] == h) {
+                    skip = 1U;
+                }
+            } else {
+                gfx->row_valid[y] = 0U;
             }
-            gfx->flushes_total++;
-            gfx->words_total += nwords;
+            if (!skip) {
+                uint16_t addr = (uint16_t)(OS_GFX_BASE_WORD + y * OS_GFX_WORDS_ROW + cell0 * 2U);
+                int err = gfx->flush(gfx->flush_user, addr, gfx->row_words, nwords);
+                if (err) {
+                    gfx->in_band = 0;
+                    return err;
+                }
+                if (cell0 == 0U && ncells == OS_GFX_CELLS_X) {
+                    gfx->row_hash[y] = h;
+                    gfx->row_valid[y] = 1U;
+                }
+                gfx->flushes_total++;
+                gfx->words_total += nwords;
+            }
         }
     }
 
@@ -236,7 +269,7 @@ static int flush_rect(os_gfx_ctx *gfx, const os_rect *r, os_gfx_draw_fn draw_fn,
     return 0;
 }
 
-int os_gfx_present(os_gfx_ctx *gfx, os_gfx_draw_fn draw_fn, void *user) {
+OS_GFX_HOT int os_gfx_present(os_gfx_ctx *gfx, os_gfx_draw_fn draw_fn, void *user) {
     if (!gfx || !draw_fn) return 0;
     if (gfx->full_dirty) {
         os_rect full = { 0, 0, OS_GFX_WIDTH, gfx->height };
@@ -253,7 +286,7 @@ int os_gfx_present(os_gfx_ctx *gfx, os_gfx_draw_fn draw_fn, void *user) {
     return 0;
 }
 
-void os_gfx_pixel(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint8_t color) {
+OS_GFX_HOT void os_gfx_pixel(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint8_t color) {
     if (!gfx || !gfx->in_band || y != gfx->active_y) return;
     if (x < gfx->clip_x0 || x >= gfx->clip_x1) return;
     uint16_t cell = (x >> 3) - gfx->clip_cell0;
@@ -261,7 +294,7 @@ void os_gfx_pixel(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint8_t color) {
     apply_cell_mask(&gfx->row_words[cell * 2U], mask, color);
 }
 
-void os_gfx_hline(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint8_t color) {
+OS_GFX_HOT void os_gfx_hline(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint8_t color) {
     if (!gfx || !gfx->in_band || !w || y != gfx->active_y) return;
     uint16_t x0 = x;
     uint16_t x1 = x + w;
@@ -290,10 +323,10 @@ void os_gfx_hline(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint8_t c
     uint16_t full1 = color_word1(color);
     uint16_t last_full = (end_bit == 7U) ? c1 : (c1 - 1U);
     if (end_bit == 7U || c0 <= last_full) {
-        for (uint16_t c = c0; c <= last_full; ++c) {
-            uint16_t idx = (c - gfx->clip_cell0) * 2U;
-            gfx->row_words[idx]     = full0;
-            gfx->row_words[idx + 1] = full1;
+        uint16_t *dst = &gfx->row_words[(c0 - gfx->clip_cell0) * 2U];
+        for (uint16_t cnt = (uint16_t)(last_full - c0 + 1U); cnt; --cnt) {
+            *dst++ = full0;
+            *dst++ = full1;
         }
     }
 
@@ -303,19 +336,19 @@ void os_gfx_hline(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint8_t c
     }
 }
 
-void os_gfx_vline(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t h, uint8_t color) {
+OS_GFX_HOT void os_gfx_vline(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t h, uint8_t color) {
     if (!gfx || !gfx->in_band || !h) return;
     if (gfx->active_y < y || gfx->active_y >= y + h) return;
     os_gfx_pixel(gfx, x, gfx->active_y, color);
 }
 
-void os_gfx_fill_rect(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint8_t color) {
+OS_GFX_HOT void os_gfx_fill_rect(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint8_t color) {
     if (!gfx || !gfx->in_band || !w || !h) return;
     if (gfx->active_y < y || gfx->active_y >= y + h) return;
     os_gfx_hline(gfx, x, gfx->active_y, w, color);
 }
 
-void os_gfx_draw_rect(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint8_t color) {
+OS_GFX_HOT void os_gfx_draw_rect(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint8_t color) {
     if (!gfx || !gfx->in_band || w < 2 || h < 2) return;
     uint16_t ay = gfx->active_y;
     if (ay < y || ay >= y + h) return;
@@ -327,7 +360,7 @@ void os_gfx_draw_rect(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint1
     }
 }
 
-void os_gfx_card(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h,
+OS_GFX_HOT void os_gfx_card(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h,
                  uint8_t fill, uint8_t border) {
     if (!gfx || !gfx->in_band || w < 4 || h < 4) return;
     uint16_t ay = gfx->active_y;
@@ -342,7 +375,7 @@ void os_gfx_card(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h
     }
 }
 
-void os_gfx_pill(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h,
+OS_GFX_HOT void os_gfx_pill(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h,
                  uint8_t fill, const char *label, uint8_t fg) {
     if (!gfx || !gfx->in_band || w < 4 || h < 4) return;
     uint16_t ay = gfx->active_y;
@@ -363,7 +396,7 @@ void os_gfx_pill(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h
     }
 }
 
-void os_gfx_meter(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h,
+OS_GFX_HOT void os_gfx_meter(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t h,
                   uint16_t value, uint16_t max_value, uint8_t fill, uint8_t track, uint8_t border) {
     if (!gfx || !gfx->in_band || w < 4 || h < 3) return;
     uint16_t ay = gfx->active_y;
@@ -381,14 +414,14 @@ void os_gfx_meter(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t w, uint16_t 
     }
 }
 
-uint16_t os_gfx_text_width(const char *text) {
+OS_GFX_HOT uint16_t os_gfx_text_width(const char *text) {
     if (!text) return 0;
     uint16_t len = 0;
     while (text[len]) len++;
     return len ? (uint16_t)(len * 6U - 1U) : 0;
 }
 
-void os_gfx_text_fit(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t max_w,
+OS_GFX_HOT void os_gfx_text_fit(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t max_w,
                      const char *text, uint8_t fg) {
     if (!gfx || !gfx->in_band || !text || !max_w) return;
     uint16_t ay = gfx->active_y;
@@ -397,11 +430,17 @@ void os_gfx_text_fit(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t max_w,
     if (limit_x > OS_GFX_WIDTH) limit_x = OS_GFX_WIDTH;
     if (x >= limit_x) return;
 
-    uint16_t tw = os_gfx_text_width(text);
-    uint8_t truncated = (tw > (uint16_t)(limit_x - x)) ? 1U : 0U;
     uint16_t avail = (uint16_t)(limit_x - x);
     uint16_t max_chars = (uint16_t)((avail + 1U) / 6U);
     if (max_chars == 0U) return;
+    uint8_t truncated = 0U;
+    {
+        const char *tp = text;
+        uint16_t cnt = 0U;
+        while (*tp++) {
+            if (++cnt > max_chars) { truncated = 1U; break; }
+        }
+    }
 
     uint8_t row_idx = (uint8_t)(ay - y);
     uint16_t cx = x;
@@ -431,7 +470,7 @@ void os_gfx_text_fit(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_t max_w,
     }
 }
 
-void os_gfx_text(os_gfx_ctx *gfx, uint16_t x, uint16_t y, const char *text, uint8_t fg) {
+OS_GFX_HOT void os_gfx_text(os_gfx_ctx *gfx, uint16_t x, uint16_t y, const char *text, uint8_t fg) {
     if (!gfx || !text || x >= OS_GFX_WIDTH) return;
     os_gfx_text_fit(gfx, x, y, (uint16_t)(OS_GFX_WIDTH - x), text, fg);
 }
