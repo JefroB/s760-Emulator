@@ -107,6 +107,8 @@ typedef struct {
     uint32_t cached_cd_lba;
     uint8_t  cached_cd_target;
     uint8_t  cached_cd_valid;
+    uint8_t  floppy_spt;      /* Active FDC geometry: 18 (1.44MB HD) or 9 (720KB DD) */
+    uint32_t wave_words_cap;
 
     char summary[40];
 } os_storage_ctx;

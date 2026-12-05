@@ -239,7 +239,9 @@ int os_storage_init(os_storage_ctx *st, uint32_t wave_words) {
     if (!st) return S760_INVALID;
     memset(st, 0, sizeof(*st));
     st->next_wave_word = OS_WAVE_USER_BASE;
-    int err = s760_media_open(18U, wave_words ? wave_words : 0x200000UL, &st->media);
+    st->floppy_spt = 18U;
+    st->wave_words_cap = wave_words ? wave_words : 0x200000UL;
+    int err = s760_media_open(18U, st->wave_words_cap, &st->media);
     if (err != S760_OK) {
         copy_str(st->summary, sizeof(st->summary), "Media open failed");
         return err;
@@ -269,7 +271,20 @@ int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot) {
     st->window_count = 0;
 
     if (dev_slot == OS_DEV_FDD) {
-        st->total_sectors = 2880U;
+        /* Auto-detect 1.44MB HD (spt=18, 500kbps) vs 720KB DD (spt=9, 250kbps) on Gotek/FDD */
+        uint8_t cur_spt = st->floppy_spt ? st->floppy_spt : 18U;
+        if (s760_floppy_block(st->media, 0U, 0U, st->sector512_words, OS_IO_TICKS) != S760_OK) {
+            uint8_t alt_spt = (cur_spt == 18U) ? 9U : 18U;
+            (void)s760_media_close(st->media);
+            if (s760_media_open(alt_spt, st->wave_words_cap ? st->wave_words_cap : 0x200000UL, &st->media) == S760_OK) {
+                st->floppy_spt = alt_spt;
+                cur_spt = alt_spt;
+                (void)s760_floppy_block(st->media, 0U, 0U, st->sector512_words, OS_IO_TICKS);
+            } else {
+                (void)s760_media_open(cur_spt, st->wave_words_cap ? st->wave_words_cap : 0x200000UL, &st->media);
+            }
+        }
+        st->total_sectors = (cur_spt == 9U) ? 1440U : 2880U;
         return mount_current_volume(st);
     }
 
