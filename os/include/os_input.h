@@ -21,6 +21,7 @@ extern "C" {
 #define OS_ACT_THEME       (1U << 9) /* Toggle Dark/Light theme */
 #define OS_ACT_QUICK_SAMP  (1U << 10) /* Shift+F1: Patch Quick-Sampling shortcut */
 #define OS_ACT_SERVICE     (1U << 11) /* Shift+MODE: Hidden Service/Diagnostic mode */
+#define OS_ACT_PTR_CLICK   (1U << 12) /* Confirm originated from pointer click (use cursor_x/y hit-test) */
 
 typedef struct {
     uint16_t panel_rows[4];

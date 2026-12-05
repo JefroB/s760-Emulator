@@ -340,6 +340,9 @@ void app_run(void) {
             raw.ptr_buttons   = ptr.buttons;
 
             os_input_step(&g_input, &raw, &ev);
+            if ((ev.actions & OS_ACT_CONFIRM) && (ptr.buttons & 1U) && !(panel.rows[2] & 0x01U)) {
+                ev.actions |= OS_ACT_PTR_CLICK;
+            }
 
             os_engine_tick(eng);
             os_active_voices = eng->active_voices;

@@ -8,28 +8,29 @@
 #endif
 
 static const os_palette palettes[OS_THEME_COUNT] = {
-    /* OS_THEME_DARK: modern dark slate + cyan accent + crisp white text */
+    /* OS_THEME_DARK: hardware-qualified OP-760 RF5C16A palette (every visible color
+     * sets bit 3 = 1 so cards, borders and dim labels are never masked out on silicon). */
     {
         OS_COL_BLACK,      /* bg */
-        OS_COL_DARK_BLUE,  /* surface */
-        OS_COL_DARK_CYAN,  /* border */
-        OS_COL_CYAN,       /* accent */
+        OS_COL_BLUE,       /* surface (authentic Roland studio blue panels) */
+        OS_COL_CYAN,       /* border */
+        OS_COL_YELLOW,     /* accent */
         OS_COL_BLACK,      /* accent_text */
         OS_COL_WHITE,      /* text */
-        OS_COL_DARK_GRAY,  /* text_dim */
+        OS_COL_CYAN,       /* text_dim */
         OS_COL_GREEN,      /* ok */
-        OS_COL_YELLOW      /* warn */
+        OS_COL_RED         /* warn */
     },
-    /* OS_THEME_LIGHT: high-contrast light surface + blue accent */
+    /* OS_THEME_LIGHT: high-contrast light surface + blue accent (all bit 3 = 1) */
     {
         OS_COL_WHITE,      /* bg */
-        OS_COL_DARK_GRAY,  /* surface */
+        OS_COL_CYAN,       /* surface */
         OS_COL_BLUE,       /* border */
         OS_COL_BLUE,       /* accent */
         OS_COL_WHITE,      /* accent_text */
         OS_COL_BLACK,      /* text */
-        OS_COL_DARK_BLUE,  /* text_dim */
-        OS_COL_DARK_GREEN, /* ok */
+        OS_COL_BLUE,       /* text_dim */
+        OS_COL_GREEN,      /* ok */
         OS_COL_RED         /* warn */
     }
 };
@@ -427,6 +428,78 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
     uint16_t h = gfx->height;
     uint16_t work_y = 18U;
     uint16_t work_h = (h > 38U) ? (uint16_t)(h - 38U) : 100U;
+
+    /* Pointer (Mouse / GB-6) spatial hit-testing when Left-click triggered Confirm */
+    os_input_event local_ev = *ev;
+    if (local_ev.actions & OS_ACT_PTR_CLICK) {
+        int16_t cx = local_ev.cursor_x;
+        int16_t cy = local_ev.cursor_y;
+        uint16_t bot_y = (uint16_t)(h - 20U);
+        local_ev.actions &= (uint16_t)(~(OS_ACT_CONFIRM | OS_ACT_PTR_CLICK));
+
+        if (ui->jump_open) {
+            if (cx >= 40 && cx < 280 && cy >= 52 && cy < 154) {
+                uint8_t row = (uint8_t)((cy - 52) / 16);
+                if (row < OS_SCR_COUNT) {
+                    ui->jump_sel = row;
+                    local_ev.actions |= OS_ACT_CONFIRM;
+                }
+            } else {
+                local_ev.actions |= OS_ACT_CANCEL;
+            }
+        } else if (cy < 18) {
+            /* Top bar: clicking BROWSER / S760 NEXT opens Quick-Jump screen switcher */
+            if (cx < 160) {
+                local_ev.actions |= OS_ACT_JUMP;
+            } else if (cx >= 240) {
+                ui->screen = OS_SCR_SYSTEM;
+                ui->subpage = 0U;
+                ui->focus_idx = 0U;
+                os_gfx_invalidate_all(gfx);
+                os_ui_sync_lcd(ui, lcd);
+                return;
+            }
+        } else if (cy >= (int16_t)bot_y) {
+            /* Bottom softkeys: OK (4..46), BACK (50..92), AUD/PAGE (96..138), JUMP (142..184) */
+            if (cx >= 4 && cx < 46) local_ev.actions |= OS_ACT_CONFIRM;
+            else if (cx >= 50 && cx < 92) local_ev.actions |= OS_ACT_CANCEL;
+            else if (cx >= 96 && cx < 138) local_ev.actions |= OS_ACT_AUDITION;
+            else if (cx >= 142 && cx < 184) local_ev.actions |= OS_ACT_JUMP;
+        } else if (ui->screen == OS_SCR_BROWSER && ui->storage) {
+            if (cy >= 22 && cy < 42) {
+                /* Device selector pills: HD0..FDD at x = 8 + d * 34, width 31 */
+                for (uint8_t d = 0; d < OS_DEV_COUNT; ++d) {
+                    int16_t px = (int16_t)(8 + d * 34);
+                    if (cx >= px && cx < px + 31) {
+                        (void)os_storage_select_device(ui->storage, d);
+                        ui->focus_idx = 0U;
+                        copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->summary);
+                        os_gfx_invalidate_all(gfx);
+                        os_ui_sync_lcd(ui, lcd);
+                        return;
+                    }
+                }
+            } else if (cy >= 52 && cy < (int16_t)(h - 50U) && ui->storage->window_count > 0U) {
+                uint8_t row = (uint8_t)((cy - 52) / 15);
+                if (row < ui->storage->window_count) {
+                    uint16_t clicked_idx = (uint16_t)(ui->storage->window_start + row);
+                    if (clicked_idx == ui->focus_idx) {
+                        local_ev.actions |= OS_ACT_CONFIRM; /* Second click loads/opens */
+                    } else {
+                        ui->focus_idx = clicked_idx;
+                        os_gfx_invalidate(gfx, 0, work_y, OS_GFX_WIDTH, work_h);
+                        os_ui_sync_lcd(ui, lcd);
+                        return;
+                    }
+                }
+            }
+        } else {
+            /* Other screens: workspace click confirms focused control */
+            local_ev.actions |= OS_ACT_CONFIRM;
+        }
+        ev = &local_ev;
+        if (ev->actions == 0 && ev->value_delta == 0) return;
+    }
 
     /* Global MIDI Panic (Shift+F2) */
     if (ev->actions & OS_ACT_PANIC) {
