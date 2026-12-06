@@ -25,9 +25,9 @@ AUDIO IN (ADC) -> [LO-FI BIT/RATE/DRIVE] -> [IC29 TVF FILTER + TVA GATE] -> [DEL
 
 ### Hardware Architecture Highlights
 
-- **Duplex Wave-RAM Ring:** Uses a 2,048-frame stereo ring buffer with 256-frame headroom and assembly burst Wave transfers (`__s760_wave_words`) for continuous lo-fi processing.
-- **IC30 Hardware 2-Band Shelving EQ & 4-Bus Multi-Out:** Routes both the main stereo TVF pair and stereo Delay/Chorus pair live to `Out 1/2`, `3/4`, `5/6`, or `7/8` with physically-verified IC30 (`TC24SC220AF-007`) Low/High shelving EQ (`-12..+12 dB`).
-- **93C46 EEPROM Auto-Recall:** Persists active preset, MIDI channel, Output Bus, and Low/High EQ in onboard 93C46 EEPROM (`0x28..0x2C`, IC15-safe) alongside 16 CRC32 floppy/SCSI User Slots (`U01–U16`).
+- **Duplex Wave-RAM Ring:** Uses a 2,048-frame stereo ring buffer with `__s760_wave_words` assembly transfers for continuous processing.
+- **IC30 2-Band EQ & 4-Bus Multi-Out:** Routes TVF and Delay/Chorus pairs to `Out 1/2`–`7/8` with `-12..+12 dB` IC30 shelving EQ.
+- **93C46 EEPROM Auto-Recall:** Saves preset, MIDI channel, Output Bus, and EQ in `0x28..0x2C` alongside 16 CRC32 User Slots (`U01–U16`).
 - **Physical Converter Clock:** Switches hardware clock between `44.1 kHz`, `48.0 kHz`, and `32.0 kHz` with IC20 rate decimation.
 - **16 MHz Hardware Optimization:** Dirty-caches CRT meters and 8 LCD bands so idle frames do zero bus writes.
 

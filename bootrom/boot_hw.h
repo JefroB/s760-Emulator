@@ -59,11 +59,13 @@ void     boot_lcd_init(void);
 void     boot_lcd_clear(void);
 void     boot_lcd_text(uint8_t row, uint8_t col, const char *s, uint8_t invert);
 void     boot_lcd_progress(uint8_t row, uint8_t pct);
+void     boot_lcd_logo(uint8_t col_byte, uint8_t y0);
 
 void     boot_crt_init(uint8_t tv_pal);
 void     boot_crt_clear(void);
 void     boot_crt_text(uint8_t row, uint8_t col, const char *s, uint8_t attr);
 void     boot_crt_progress(uint8_t row, uint8_t pct);
+void     boot_crt_logo(uint8_t cell_x, uint8_t y0, uint8_t clear_only);
 
 /* Panel & Value dial */
 uint16_t boot_panel_poll(int8_t *val_delta);

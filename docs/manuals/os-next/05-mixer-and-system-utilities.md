@@ -6,7 +6,7 @@
 
 ## 1. Sixteen-Channel Numeric Mixer (`MIXER`)
 
-The `MIXER` screen presents a fast 16-channel numeric console table (`BNK:1-8` for `P1`–`P8` and `BNK:9-16` for `P9`–`P16`) with **Level (`LVL` `0..127`)**, **Pan (`PAN` `L64..C..R63`)**, **Stereo Output Bus (`BUS` `B1`–`B4`)**, and **Output Mute (`OUT` `ON`/`MUTE`)** on CRT, alongside 8-channel vertical faders with Mute (`M`) and Solo (`S`) badges on the 160x64 LCD. Click `BNK:1-8` / `BNK:9-16` on row 3 (or scroll past `P8` with `DOWN`) to switch banks.
+The `MIXER` screen shows a 16-channel numeric console (`BNK:1-8` and `BNK:9-16`) with **Level (`LVL`)**, **Pan (`PAN`)**, **Bus (`BUS`)**, and **Mute (`OUT`)** on CRT. The 160x64 LCD shows 8 vertical faders with Mute (`M`) and Solo (`S`) badges. Click `BNK:1-8` / `BNK:9-16` on row 3 (or scroll past `P8` with `DOWN`) to switch banks.
 
 | CRT Display — 8-Channel Mixer | Graphical LCD — 8-Channel Mixer |
 | :---: | :---: |
@@ -14,8 +14,8 @@ The `MIXER` screen presents a fast 16-channel numeric console table (`BNK:1-8` f
 
 ### Mix Parts Live
 
-1. **Mouse / GB-6:** Click any cell in the `LVL` or `PAN` rows (`Left = -1`, `Right = +1`, `Left-drag = sweep`), click any `BUS` cell to cycle `B1`–`B4`, or click any `OUT` cell to toggle `ON`/`MUTE`.
-2. **Rack Panel:** Press `UP` or `DOWN` to step across `LVL` (`P1..P8`), `PAN` (`P1..P8`), and `BUS` (`P1..P8`), then turn `VALUE` to edit.
+1. **Mouse / GB-6:** Click any `LVL` or `PAN` cell (`Left = -1`, `Right = +1`, `Left-drag = sweep`). Click `BUS` to cycle `B1`–`B4`, or click `OUT` to toggle `ON`/`MUTE`.
+2. **Rack Panel:** Press `UP` or `DOWN` to step across `LVL`, `PAN`, and `BUS`. Turn `VALUE` to edit.
 3. Press `F1` to toggle Mute (`M`) and `F3` to toggle Solo (`S`) on the focused channel.
 
 ---
@@ -65,14 +65,14 @@ Subpage `P2/3` holds disk formatting, memory defragmentation, Mark/Jump rapid na
    - `4: Write Protect` (blocks destructive disk writes when `ON`).
    - `5: Delete Last Sample` (frees the highest loaded Wave RAM slot).
    - `6: Service Self-Test` (runs CPU, RAM, SCSI, and synth diagnostic checks).
-   - `SYSEX DUMP` (row 22): transmits a Roland S-760 DT1 System/Performance SysEx dump (`F0 41 <ID> 57 12 ... F7`) over MIDI OUT and displays live `TX:` / `RX:` SysEx & MIDI SDS packet counters.
+   - `SYSEX DUMP` (row 22): transmits a Roland DT1 System/Performance SysEx dump over MIDI OUT. It shows live `TX:` / `RX:` SysEx and MIDI SDS packet counts.
 3. Press `F1` (or click `SYSEX DUMP`) to run the highlighted command.
 
 ---
 
 ## 4. Hardware Clock, IC30 Digital Booster, MIDI Thru, and Roland Disk Maintenance (`SYSTEM` — Subpage P3/3)
 
-Subpage `P3/3` exposes the remaining hardware-level Roland S-760 System and Disk parameters, all persisted automatically into 93C46 EEPROM (`SAVE EEPROM`):
+Subpage `P3/3` exposes the hardware-level Roland S-760 System and Disk parameters. Use `SAVE EEPROM` on `SYSTEM P1/3` to save them in 93C46 EEPROM:
 
 | CRT Display — System P3/3 (HW Clk / SCSI / Disk) | Graphical LCD — System P3/3 |
 | :---: | :---: |
@@ -91,8 +91,8 @@ Subpage `P3/3` exposes the remaining hardware-level Roland S-760 System and Disk
 
 ### System Parameters, 93C46 EEPROM Persistence, and MIDI SysEx / SDS
 
-- **Non-Volatile 93C46 EEPROM Persistence:** Click `SAVE EEPROM` (or press `DOWN` to `SAVE EEPROM` and press `F1`) on `SYSTEM P1/3` to persist Master Tune, Master Out Level, Preamp Gain, Control MIDI Ch, SysEx Device ID, LCD Contrast, Mouse Sensitivity, SysEx RX Enable, Dark/Light CRT Theme, Master Freq, Digital Boost, Initial Drive, Preview Mode, Output Focus, and MIDI Thru across power cycles. Click `RELOAD` to restore saved values at any time. IC15 Boot ROM settings (`GB-6`, `Mouse`, `Panel-Only`) remain untouched in lower EEPROM words.
-- **MIDI SysEx (DT1) & Sample Dump Standard (SDS):** Set `SysEx Device ID` (`17..32`) on `SYSTEM P1/3`. OS Next receives Roland S-760 DT1 parameter frames and Universal Non-Realtime MIDI SDS (`7E`) packets automatically, and transmits System/Performance dumps via `SYSEX DUMP` on `SYSTEM P2/3`. Save individual samples to Roland disks or export `.WAV` files to FAT16 drives with `SAMPLE P1/3` `SAVE`.
+- **Non-Volatile 93C46 EEPROM Persistence:** Click `SAVE EEPROM` (or focus it and press `F1`) on `SYSTEM P1/3`. This saves all `P1/3` and `P3/3` global settings and CRT Theme across power cycles. Click `RELOAD` to restore saved values. IC15 Boot ROM settings stay untouched in lower EEPROM words.
+- **MIDI SysEx (DT1) & Sample Dump (SDS):** Set `SysEx Device ID` (`17..32`) on `SYSTEM P1/3`. OS Next receives Roland DT1 frames and MIDI SDS (`7E`) packets on MIDI IN. Transmit dumps with `SYSEX DUMP` on `SYSTEM P2/3`, or save samples/WAV files with `SAMPLE P1/3` `SAVE`.
 
 ---
 

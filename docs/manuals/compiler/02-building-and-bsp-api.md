@@ -50,6 +50,6 @@ Include headers from `compiler/sysroot/include/s760/`:
 - Keep Left and Right Wave RAM buffers non-overlapping when calling `s760_audio_capture` or `s760_audio_play`.
 - Keep single capture or playback transfer length at or below `2,048` frames per call.
 - Align stack buffers passed to SCSI or DMA APIs with `_Alignas(2)`.
-- **Assembly Burst PIO (`wave.asm` / `media.c`):** Bulk Wave RAM transfers and SCSI DATA-IN reads use in-bank assembly burst routines (`__s760_wave_words`, `__s760_scsi_data_pio`) for ~15x faster throughput over byte-at-a-time C loops.
-- **93C46 EEPROM Partitioning:** `s760_eeprom_write_word` rejects addresses `< 0x20` (`S760_READ_ONLY`) so user OSes can never overwrite IC15 Boot ROM configuration (`0x00..0x1F`). S-760FX uses `0x28..0x2C`; S-760 OS Next uses `0x30..0x37`.
-- **Banked `run` Context Layout (`0x8000..0xBFE0`):** In `cxx_layout`, `data_regions` (`.bss`) and `load_start..load_limit` (`.rodata`/`.data`) share the resident `0x8000..0xBFE0` window; never raise `load_limit` past `0xBFE0` (above `0xC000` is the fetch-banked window).
+- **Assembly Burst PIO (`wave.asm` / `media.c`):** Bulk Wave RAM and SCSI reads use `__s760_wave_words` and `__s760_scsi_data_pio` for fast transfers.
+- **93C46 EEPROM Partitioning:** `s760_eeprom_write_word` blocks addresses below `0x20` (`S760_INVALID`) to protect IC15 Boot ROM settings. S-760FX uses `0x28..0x2C`; S-760 OS Next uses `0x30..0x37`.
+- **Banked `run` Context Layout (`0x8000..0xBFE0`):** In `cxx_layout`, `data_regions` and `load_start..load_limit` share `0x8000..0xBFE0`. Do not raise `load_limit` past `0xBFE0`.

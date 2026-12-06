@@ -1,4 +1,11 @@
 #include "boot_hw.h"
+#include "boot_logo.h"
+
+/* 4-bit -> 8-bit 2x horizontal pixel expansion table for crisp 96x96 CRT logo */
+static const uint8_t k_exp4[16] = {
+    0x00,0x03,0x0C,0x0F,0x30,0x33,0x3C,0x3F,
+    0xC0,0xC3,0xCC,0xCF,0xF0,0xF3,0xFC,0xFF
+};
 
 /* Compact clean-room 5x7 ASCII bitmap font (0x20..0x7E), bit4=left..bit0=right */
 static const uint8_t k_font5x7[95][7] = {
@@ -309,24 +316,36 @@ void boot_lcd_text(uint8_t row, uint8_t col, const char *s, uint8_t invert) {
 void boot_lcd_progress(uint8_t row, uint8_t pct) {
     if (row >= 8U) return;
     if (pct > 100U) pct = 100U;
-    uint8_t fill_px = (uint8_t)((uint16_t)pct * 144U / 100U);
+    /* Compact 12-byte (96px) progress bar at cols 7..18 so 48x48 logo stays visible on left */
+    uint8_t fill_px = (uint8_t)((uint16_t)pct * 92U / 100U);
     for (uint8_t y = 1U; y < 7U; ++y) {
-        uint16_t addr = (uint16_t)((row * 8U + y) * 20U + 1U);
+        uint16_t addr = (uint16_t)((row * 8U + y) * 20U + 7U);
         lcd_set_addr(addr);
         lcd_cmd(0x42U);
-        for (uint8_t bx = 0U; bx < 18U; ++bx) {
+        for (uint8_t bx = 0U; bx < 12U; ++bx) {
             uint8_t b = 0U;
             if (y == 1U || y == 6U) {
                 b = 0xFFU;
             } else {
                 for (uint8_t bit = 0U; bit < 8U; ++bit) {
                     uint8_t px = (uint8_t)(bx * 8U + bit);
-                    if (px == 0U || px == 143U || (px >= 2U && px < (uint8_t)(2U + fill_px))) {
+                    if (px == 0U || px == 95U || (px >= 2U && px < (uint8_t)(2U + fill_px))) {
                         b |= (uint8_t)(0x80U >> bit);
                     }
                 }
             }
             lcd_dat(b);
+        }
+    }
+}
+
+void boot_lcd_logo(uint8_t col_byte, uint8_t y0) {
+    for (uint8_t y = 0U; y < 48U; ++y) {
+        uint16_t addr = (uint16_t)((uint16_t)(y0 + y) * 20U + col_byte);
+        lcd_set_addr(addr);
+        lcd_cmd(0x42U);
+        for (uint8_t bx = 0U; bx < 6U; ++bx) {
+            lcd_dat(k_th3rdwave_logo[y][bx]);
         }
     }
 }
@@ -404,6 +423,27 @@ void boot_crt_progress(uint8_t row, uint8_t pct) {
         vdp_put((i < filled) ? 0xA120U : 0x802DU); /* green solid block vs '-' */
     }
     vdp_put(0xF05DU); /* ']' */
+}
+
+void boot_crt_logo(uint8_t cell_x, uint8_t y0, uint8_t clear_only) {
+    /* Draw (or clear) 48x48 logo at 2x scale = 96x96 pixels (12 cells wide x 96 lines) in VDP gfx plane 0x0C00 */
+    for (uint8_t sy = 0U; sy < 48U; ++sy) {
+        for (uint8_t rep = 0U; rep < 2U; ++rep) {
+            uint16_t dy = (uint16_t)y0 + (uint16_t)sy * 2U + rep;
+            uint16_t waddr = (uint16_t)(0x0C00U + 2U * (dy * 40U + cell_x));
+            vdp_set_addr(waddr);
+            for (uint8_t bx = 0U; bx < 6U; ++bx) {
+                uint8_t src = clear_only ? 0U : k_th3rdwave_logo[sy][bx];
+                uint8_t hi = k_exp4[src >> 4];
+                uint8_t lo = k_exp4[src & 0x0FU];
+                /* Bright white (R=G=B): word0 = (G<<8)|R, word1 = B */
+                vdp_put(((uint16_t)hi << 8) | hi);
+                vdp_put((uint16_t)hi);
+                vdp_put(((uint16_t)lo << 8) | lo);
+                vdp_put((uint16_t)lo);
+            }
+        }
+    }
 }
 
 /* =========================================================================

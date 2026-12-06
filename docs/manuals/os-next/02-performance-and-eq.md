@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-The `PERFORM` screen manages 16 multi-timbral parts (`Bank 1–8`: `P1`–`P8`, `Bank 9–16`: `P9`–`P16` via the `BNK:1-8`/`BNK:9-16` bank toggle on row 3), performance parameters, MIDI filters, and 4 stereo output bus equalizers. Press `F3` (`PAGE`) to cycle through subpages `P1/4`, `P2/4`, `P3/4`, and `P4/4`.
+The `PERFORM` screen manages 16 multi-timbral parts, performance parameters, MIDI filters, and 4 stereo bus equalizers. Use `BNK:1-8`/`BNK:9-16` on row 3 to switch banks. Press `F3` (`PAGE`) to cycle through subpages `P1/4`, `P2/4`, `P3/4`, and `P4/4`.
 
 ---
 
@@ -20,13 +20,13 @@ Subpage `P1/4` shows all 8 parts with their live level bars, active status (`ACT
 
 ### Edit a Part and Assign Samples on Subpage P1/4
 
-1. Press `UP` or `DOWN` to highlight a part (`P1` to `P8`). Each row shows the currently assigned sample name (for example `P1:PNO:A/D`).
-2. **Assign a Sample:** Left-click the sample name column on a part row (or press `F1` when samples are loaded) to cycle through all samples loaded in Wave RAM and assign any sound directly to that part.
-3. **Adjust Level, Mute, and MIDI Channel:** Turn the `VALUE` encoder to adjust part output level (`0..127`), or click/Right-click the level bar, `ACTV`/`MUTE` badge, or `CH01`–`CH16` column directly on CRT.
+1. Press `UP` or `DOWN` to highlight a part (`P1` to `P8`). Each row shows the assigned sample name (for example `P1:PNO:A/D`).
+2. **Assign a Sample:** Left-click the sample column on a part row (or press `F1`) to cycle loaded Wave RAM samples.
+3. **Adjust Level, Mute, and MIDI Channel:** Turn `VALUE` to adjust part level (`0..127`). Click the level bar, `ACTV`/`MUTE` badge, or `CH01`–`CH16` column on CRT.
 
 ### Output Assignments, Pan, Level, and Pitch
 
-- **IC30 Hardware Stereo Output Buses:** Route each part on `P2/4` (or `MIXER` `BUS` row) to `Out 1/2` (`B1`), `Out 3/4` (`B2`), `Out 5/6` (`B3`), or `Out 7/8` (`B4`). OS Next dynamically rewrites the voice's IC30 (`TC24SC220AF-007`) Program RAM routing words and stereo pan Coefficient RAM gains in real time, and each stereo pair feeds its own hardware `P4/4` shelving EQ bus.
+- **IC30 Hardware Output Buses:** Route each part on `P2/4` or `MIXER` to `Out 1/2` (`B1`) through `Out 7/8` (`B4`). OS Next writes IC30 (`TC24SC220AF-007`) Program RAM routing and stereo pan gains in real time. Each stereo pair feeds its `P4/4` shelving EQ bus.
 - **Pan and Level:** Set per-part pan (`-64` Left to `+63` Right) on `P2/4` and level (`0..127`) on `P1/4`. Master Output Level is set on `SYSTEM P1/2`.
 - **Pitch Hierarchy:** Combine Master Tune (`SYSTEM P1/2`), Part Transpose (`PERFORM P3/4`), and Patch Coarse Tune (`PATCH P2/3`).
 
