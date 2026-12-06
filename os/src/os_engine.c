@@ -18,8 +18,10 @@ static void copy_str(char *dst, unsigned cap, const char *src) {
 
 static void init_default_part(os_part_config *p, uint8_t idx) {
     static const char *const names[OS_MAX_PARTS] = {
-        "P1:Lead", "P2:Bass", "P3:Pad", "P4:Keys",
-        "P5:Brass", "P6:Strng", "P7:Drums", "P8:FX"
+        "P1:Lead",  "P2:Bass",  "P3:Pad",   "P4:Keys",
+        "P5:Brass", "P6:Strng", "P7:Drums", "P8:FX",
+        "P9:Org",   "P10:Perc", "P11:Gtr",  "P12:Flut",
+        "P13:Syn1", "P14:Syn2", "P15:Vox",  "P16:Aux"
     };
     memset(p, 0, sizeof(*p));
     copy_str(p->name, sizeof(p->name), names[idx % OS_MAX_PARTS]);
@@ -109,6 +111,7 @@ static void build_voice_patch(const os_part_config *part, const os_storage_ctx *
     if (st && slot < st->loaded_count && st->loaded[slot].in_use) {
         const os_loaded_sample *s = &st->loaded[slot];
         out->wave_start = s->wave_word_addr;
+        out->start_frame = s->sample_start;
         out->loop_start_frame = s->loop_start;
         out->loop_end_frame = s->loop_end ? s->loop_end : (s->frame_count ? s->frame_count : 256U);
         out->loop_mode = s->loop_mode;
@@ -412,7 +415,7 @@ void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage
                 if (msg.data1 < pt->key_low || msg.data1 > pt->key_high) continue;
                 if (msg.data2 < pt->vel_low || msg.data2 > pt->vel_high) continue;
 
-                int note = (int)msg.data1 + (int)pt->transpose + (int)pt->coarse_tune;
+                int note = (int)msg.data1 + (int)pt->transpose + (int)pt->coarse_tune + (int)pt->octave_shift * 12;
                 if (note < 0) note = 0;
                 if (note > 127) note = 127;
                 uint8_t vel = shape_velocity(msg.data2, pt->vel_curve);
@@ -422,6 +425,16 @@ void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage
                     for (uint8_t vi = 0; vi < eng->synth.max_voices; ++vi) {
                         if (eng->synth.voices[vi].active && eng->synth.voices[vi].channel == msg.channel) {
                             (void)s760_synth_voice_stop(&eng->synth, eng->synth.voices[vi].handle);
+                            eng->voice_choke[vi] = 0U;
+                        }
+                    }
+                }
+                /* Exclusive Choke Groups (Exc1..Exc16): stop active voices in same group */
+                if (pt->choke_group > 0U) {
+                    for (uint8_t vi = 0; vi < eng->synth.max_voices && vi < 16U; ++vi) {
+                        if (eng->synth.voices[vi].active && eng->voice_choke[vi] == pt->choke_group) {
+                            (void)s760_synth_voice_stop(&eng->synth, eng->synth.voices[vi].handle);
+                            eng->voice_choke[vi] = 0U;
                         }
                     }
                 }
@@ -430,6 +443,12 @@ void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage
                 build_voice_patch(pt, st, (uint8_t)note, vel, &vp);
                 s760_voice_handle vh = 0;
                 if (s760_synth_note_on(&eng->synth, msg.channel, (uint8_t)note, vel, &vp, &vh) == S760_OK) {
+                    for (uint8_t vi = 0; vi < eng->synth.max_voices && vi < 16U; ++vi) {
+                        if (eng->synth.voices[vi].active && eng->synth.voices[vi].handle == vh) {
+                            eng->voice_choke[vi] = pt->choke_group;
+                            break;
+                        }
+                    }
                     uint8_t slot = select_smt_sample_slot(pt, vel);
                     if (st && st->media_open && slot < st->loaded_count) {
                         const os_loaded_sample *ls = &st->loaded[slot];

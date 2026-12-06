@@ -23,11 +23,13 @@ The `SAMPLE` screen edits audio samples in Wave RAM. The CRT shows the waveform 
 3. Press `F1` to capture stereo 16-bit PCM audio through the IC29 ADC into Wave RAM.
 4. Review the captured waveform on the CRT and LCD screens.
 
-### Select Sample Slot, Root Key (`KEY:`), and Loop Mode (`LOOP:`)
+### Select Sample Slot, Root Key (`KEY:`), 7 Loop Modes (`LOOP:`), and Loop Start (`LP:`)
 
-1. **Row 3 Sample Slot Selector:** Row 3 displays the active sample slot and name (for example `S01/ PNO:A/D A2`). Click the slot or sample name to cycle through all loaded samples in Wave RAM directly on `SAMPLE`.
+1. **Row 3 Sample Slot Selector:** Row 3 displays the active sample slot (`S01`–`S24`) and name (for example `S01/ PNO:A/D A2`). Click the slot or sample name to cycle through all loaded samples in Wave RAM directly on `SAMPLE`.
 2. **Direct Root Key (`KEY:`):** Click `KEY:` on row 19 (or press `DOWN` to focus `KEY:` and turn `VALUE`) to set the sample's original MIDI Root Key (`21..108`, e.g. `45` = `A2`, `60` = `C4`).
-3. **Direct Loop Mode (`LOOP:`):** Click `LOOP:` on row 19 (or focus `LOOP:` and turn `VALUE` / press `F1`) to cycle between `FWD` (Forward Loop), `ALT` (Alternating Ping-Pong Loop), and `1SH` (One-Shot).
+3. **All 7 Roland Loop Modes (`LOOP:`):** Click `LOOP:` on row 19 (or focus `LOOP:` and turn `VALUE` / press `F1`) to cycle across all 7 Roland S-760 loop modes: `FWD`, `FWD+R`, `1SH`, `FWD+1`, `ALT`, `REV1`, and `REV`.
+4. **Numeric Loop Start (`LP:`):** Click `LP:` on row 19 (or focus `LP:` and turn `VALUE`) to step Loop Start directly in 16-frame increments.
+5. **Configurable ADC Recording (`P2/3`) & Format/Start Trim (`P3/3`):** On `SAMPLE P2/3`, set `REC Sample Rate` (`44.1`/`48.0`/`32.0`/`22.0`/`24.0 kHz`) and `REC Mode / Len` (`MONO`/`STEREO`, `4K`–`128K` frames) before pressing `REC` on `P1/3`. On `SAMPLE P3/3`, toggle `Sample Format` (`MONO`/`STEREO`) and edit `Start Trim (f)` directly.
 
 ### Zero-Snap, Auto-Slice, Normalize, Save, and Undo
 

@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-#define OS_MAX_PARTS       8U
+#define OS_MAX_PARTS       16U
 #define OS_MAX_CC_BINDINGS 6U
 #define OS_MIDI_LOG_CAP    6U
 #define OS_MAX_EQ_BUSES    4U
@@ -65,6 +65,8 @@ typedef struct {
     uint8_t vel_curve;     /* 0=Linear, 1=Soft, 2=Hard */
     int8_t  coarse_tune;   /* -24..+24 semitones */
     int8_t  fine_tune;     /* -50..+50 cents */
+    int8_t  octave_shift;  /* -2..+2 octaves */
+    uint8_t choke_group;   /* 0=OFF, 1..16 = Exc1..Exc16 */
     uint8_t bend_range;    /* 0..12 semitones */
     uint8_t key_low;       /* 0..127 key split low */
     uint8_t key_high;      /* 0..127 key split high */
@@ -141,6 +143,7 @@ typedef struct {
 
     /* Live telemetry & MIDI monitor */
     uint8_t active_voices;
+    uint8_t voice_choke[16];   /* Active choke group (1..16) per voice slot */
     uint16_t midi_ch_activity; /* Bitmask of channels with recent traffic */
     uint32_t midi_rx_msgs;
     uint32_t clock_pulses;

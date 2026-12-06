@@ -254,22 +254,61 @@ int main(void) {
     check(eng->parts[0].out_bus == 1U, "MIXER pointer BUS -> B2");
     click_cell(&ui, &gfx, &lcd, 7U, 18U, 0U); /* P1 OUT click -> Mute */
     check(eng->parts[0].mute == 1U, "MIXER pointer MUTE");
-    /* Rack-panel BUS edit via focus_idx = 16 */
-    ui.focus_idx = 16U;
+    /* Rack-panel BUS edit via focus_idx = OS_MAX_PARTS * 2 */
+    ui.focus_idx = OS_MAX_PARTS * 2U;
     send_act(&ui, &gfx, &lcd, 0U, 1);
     check(eng->parts[0].out_bus == 2U, "MIXER rack BUS -> B3");
+    /* 16-Part Bank switch (BNK:1-8 -> BNK:9-16) */
+    click_cell(&ui, &gfx, &lcd, 32U, 3U, 0U);
+    check(ui.part_bank == 1U && eng->selected_part == 8U, "MIXER switched to Bank 9-16");
+    click_cell(&ui, &gfx, &lcd, 32U, 3U, 0U);
+    check(ui.part_bank == 0U && eng->selected_part == 0U, "MIXER switched back to Bank 1-8");
 
-    /* 7. SAMPLE P1/3: Direct KEY (Root Key) & LOOP mode editing (Pointer + Rack) */
+    /* 7. PATCH P2/3 (Fine Tune, Octave Shift, TVA Decay, Choke Group) & P3/3 (4-SMT, 8 LFO) */
+    ui.screen = OS_SCR_PATCH; ui.subpage = 1U;
+    ui.focus_idx = 4U; send_act(&ui, &gfx, &lcd, 0U, 12);
+    check(eng->parts[0].fine_tune == 12, "PATCH P2 Fine Tune -> +12");
+    ui.focus_idx = 5U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(eng->parts[0].octave_shift == 1, "PATCH P2 Octave Shift -> +1");
+    ui.focus_idx = 7U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(eng->parts[0].choke_group == 1U, "PATCH P2 Choke Group -> EX01");
+    /* Verify Exc1 choke group stops active voice on another part in group 1 */
+    eng->parts[0].mute = 0U; eng->parts[1].mute = 0U;
+    eng->parts[1].choke_group = 1U;
+    os_engine_panic(eng);
+    uint8_t ch0_on[3] = { 0x90U, 60U, 100U };
+    for (int i = 0; i < 3; ++i) os_engine_feed_midi_byte(eng, ch0_on[i], st);
+    check(eng->active_voices == 1U, "Choke group part 0 voice active");
+    uint8_t ch1_on[3] = { 0x91U, 62U, 100U };
+    for (int i = 0; i < 3; ++i) os_engine_feed_midi_byte(eng, ch1_on[i], st);
+    check(eng->active_voices == 1U, "Choke group part 1 choked part 0 voice");
+    ui.subpage = 2U;
+    ui.focus_idx = 3U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(eng->parts[0].smt_slots[3] == 1U && eng->parts[0].smt_vel_hi[3] == 127U, "PATCH P3 SMT Layer 4");
+    ui.focus_idx = 4U; send_act(&ui, &gfx, &lcd, 0U, 5);
+    check(eng->parts[0].lfo_waveform < 8U, "PATCH P3 8-shape LFO");
+
+    /* 8. SAMPLE P1/3 (7 Loop Modes, KEY, LP:), P2/3 (REC Rate/Mode/Len), P3/3 (ST/MN, Start Trim) */
     ui.screen = OS_SCR_SAMPLE; ui.subpage = 0U; ui.focus_idx = 0U;
     ed->active_sample = 0U;
     uint8_t rk0 = st->loaded[0].root_key;
     click_cell(&ui, &gfx, &lcd, 5U, 19U, 0U); /* KEY: +1 */
     check(st->loaded[0].root_key == rk0 + 1U, "SAMPLE pointer Root Key +1");
     uint8_t lm0 = st->loaded[0].loop_mode;
-    click_cell(&ui, &gfx, &lcd, 15U, 19U, 0U); /* LOOP: cycle */
-    check(st->loaded[0].loop_mode != lm0, "SAMPLE pointer Loop Mode cycled");
+    click_cell(&ui, &gfx, &lcd, 15U, 19U, 0U); /* LOOP: cycle 7 modes */
+    check(st->loaded[0].loop_mode == (uint8_t)((lm0 + 1U) % 7U), "SAMPLE pointer 7-mode Loop cycled");
+    ui.subpage = 1U;
+    ui.focus_idx = 6U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(st->rec_rate_idx == 1U, "SAMPLE P2 REC Rate -> 48kHz");
+    ui.focus_idx = 7U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(st->rec_stereo == 1U, "SAMPLE P2 REC Mode -> STEREO");
+    ui.subpage = 2U;
+    ui.focus_idx = 6U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(st->loaded[0].is_stereo == 1U, "SAMPLE P3 Format -> STEREO");
+    ui.focus_idx = 7U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(st->loaded[0].sample_start == 16U, "SAMPLE P3 Start Trim -> 16f");
 
-    /* 8. SYSTEM P1/2: Live settings + SAVE EEPROM / RELOAD (Pointer + Rack) */
+    /* 9. SYSTEM P1/2: Live settings + SAVE EEPROM / RELOAD (Pointer + Rack) */
     ui.screen = OS_SCR_SYSTEM; ui.subpage = 0U; ui.focus_idx = 2U;
     eng->master_tune_tenths_hz = 4400U;
     send_act(&ui, &gfx, &lcd, 0U, 5); /* Rack Value +5 -> 440.5 Hz */

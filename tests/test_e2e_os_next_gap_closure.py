@@ -437,3 +437,108 @@ def test_e2e_system_eeprom_save_reload_rack(tmp_path: Path):
     assert data["sys_open"]["scr"] == 5 and data["sys_open"]["lcd"] > 50
     assert "Saved to EEPROM" in data["sys_saved"]["status"]
     assert "Loaded EEPROM" in data["sys_reloaded"]["status"]
+
+
+# =============================================================================
+# 6. 16-Part Bank Switch + PATCH P2/3 (Fine Tune / Octave / Choke) & P3/3 (4-SMT)
+# =============================================================================
+def test_e2e_16part_and_patch_depth_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: MIXER BNK:9-16 -> PATCH P2/3 Choke & Fine Tune -> P3/3 4-SMT."""
+    steps = """
+    {'click', 18, 24, 1}, -- JUMP
+    {'click', 10, 15, 1}, -- MIXER
+    {'click', 32, 3, 1},  -- Click BNK:1-8 -> BNK:9-16
+    {'rec', 'bank_b'},
+    {'click', 18, 24, 1}, -- JUMP
+    {'click', 10, 12, 1}, -- PATCH
+    {'click', 13, 24, 1}, -- PAGE -> P2/3
+    {'click', 10, 14, 2}, -- Right-click Fine Tune (+1)
+    {'click', 10, 20, 2}, -- Right-click Choke Group (+1 -> EX01)
+    {'click', 13, 24, 1}, -- PAGE -> P3/3 (4-SMT / 8-LFO)
+    {'click', 10, 12, 2}, -- Right-click SMT Layer 4 (+1)
+    {'rec', 'patch_depth'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "depth_gb6", OSNEXT_IMG, _gap_lua(steps), 60,
+        extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["bank_b"]["scr"] == 4 and "9-16" in data["bank_b"]["status"]
+    assert data["patch_depth"]["scr"] == 2 and data["patch_depth"]["frames"] > data["bank_b"]["frames"]
+
+
+def test_e2e_16part_and_patch_depth_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: MODE -> PATCH -> F3 P2/3 -> DOWN x7 Choke -> Value +1 -> F3 P3/3."""
+    steps = """
+    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, -- PATCH
+    {'tap', ':PANEL1', 1}, -- F3 -> P2/3
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 7 Choke Group
+    {'val', 1},            -- Choke -> EX01
+    {'rec', 'p2_done'},
+    {'tap', ':PANEL1', 1}, -- F3 -> P3/3 (4-SMT / 8-LFO)
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 3 SMT Layer 4
+    {'val', 1},
+    {'rec', 'p3_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "depth_rack", OSNEXT_IMG, _gap_lua(steps), 60,
+        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["p2_done"]["scr"] == 2 and data["p2_done"]["lcd"] > 50
+    assert data["p3_done"]["frames"] > data["p2_done"]["frames"]
+
+
+# =============================================================================
+# 7. SAMPLE P2/3 Configurable REC Setup + P3/3 Stereo/Mono & Start Trim
+# =============================================================================
+def test_e2e_sample_rec_setup_and_trim_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: Load sample -> SAMPLE P2/3 REC Rate & Mode -> P3/3 ST/MN & Start Trim."""
+    steps = """
+    {'click_load', 10, 6, 1}, -- Mount 01_CLAV_D6.IMG
+    {'click_load', 10, 6, 1}, -- Load sample 0
+    {'click', 18, 24, 1},     -- JUMP
+    {'click', 22, 12, 1},     -- SAMPLE
+    {'click', 13, 24, 1},     -- PAGE -> P2/3 (DSP + REC Setup)
+    {'click', 10, 18, 1},     -- Click REC Sample Rate -> 48kHz
+    {'click', 10, 20, 1},     -- Click REC Mode -> STEREO
+    {'rec', 'rec_cfg'},
+    {'click', 13, 24, 1},     -- PAGE -> P3/3 (Edit / Format / Start Trim)
+    {'click', 10, 18, 1},     -- Click Sample Format -> STEREO
+    {'click', 10, 20, 1},     -- Click Start Trim -> +16f
+    {'rec', 'trim_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sample_rec_gb6", OSNEXT_IMG, _gap_lua(steps), 85,
+        bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["rec_cfg"]["scr"] == 3 and data["rec_cfg"]["loaded"] >= 1
+    assert data["trim_done"]["frames"] > data["rec_cfg"]["frames"]
+
+
+def test_e2e_sample_rec_setup_and_trim_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: Load sample -> SAMPLE P2/3 REC Rate/Mode -> P3/3 Start Trim."""
+    steps = """
+    {'tap_load', ':PANEL2', 1}, -- Mount 01_CLAV_D6.IMG
+    {'tap_load', ':PANEL2', 1}, -- Load sample 0
+    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1},
+    {'tap', ':PANEL1', 1}, -- F3 -> P2/3
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 6 REC Rate
+    {'val', 1},
+    {'tap', ':PANEL0', 4}, -- focus 7 REC Mode
+    {'val', 1},
+    {'rec', 'rec_cfg'},
+    {'tap', ':PANEL1', 1}, -- F3 -> P3/3
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 6 Format
+    {'val', 1},
+    {'tap', ':PANEL0', 4}, -- focus 7 Start Trim
+    {'val', 1},
+    {'rec', 'trim_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sample_rec_rack", OSNEXT_IMG, _gap_lua(steps), 85,
+        bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["rec_cfg"]["scr"] == 3 and data["rec_cfg"]["lcd"] > 50
+    assert data["trim_done"]["frames"] > data["rec_cfg"]["frames"]

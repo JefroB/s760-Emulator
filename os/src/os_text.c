@@ -156,26 +156,35 @@ static OS_TXT_NOINLINE void render_perform(os_text_ctx *txt, const os_ui_state *
     if (!eng) return;
     const os_part_config *pt = &eng->parts[eng->selected_part];
     txt_put(txt, 3U, 2U, OS_TA_YELLOW,
-            ui->subpage == 0U ? "PERFORM P1/4: PARTS & MIDI CH" :
+            ui->subpage == 0U ? "PERFORM P1/4: PARTS & MIDI" :
             ui->subpage == 1U ? "PERFORM P2/4: PART SETUP & SETLIST" :
             ui->subpage == 2U ? "PERFORM P3/4: MIDI RX FILTERS" :
                                 "PERFORM P4/4: OUTPUT EQ");
+    if (ui->subpage == 0U) {
+        txt_put(txt, 3U, 30U, OS_TA_CYAN | OS_TA_INV, (ui->part_bank & 1U) ? " BNK:9-16" : " BNK:1-8 ");
+    }
     txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
 
     if (ui->subpage == 0U) {
+        uint8_t base_p = (uint8_t)((ui->part_bank & 1U) * 8U);
         for (uint8_t p = 0; p < 6U; ++p) {
+            uint8_t pidx = (uint8_t)(base_p + p);
             uint8_t ry = (uint8_t)(6U + p * 2U);
-            const os_part_config *rp = &eng->parts[p];
-            uint8_t sel = (p == (ui->focus_idx % OS_MAX_PARTS));
+            const os_part_config *rp = &eng->parts[pidx];
+            uint8_t sel = (pidx == (ui->focus_idx % OS_MAX_PARTS));
             uint8_t attr = sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE;
             txt_fill_row(txt, ry, 1U, 38U, attr, ' ');
             char pname[11];
-            pname[0] = 'P'; pname[1] = (char)('1' + p); pname[2] = ':';
+            uint8_t pnum = (uint8_t)(pidx + 1U);
+            unsigned po = 0;
+            pname[po++] = 'P';
+            if (pnum >= 10U) pname[po++] = (char)('0' + (pnum / 10U));
+            pname[po++] = (char)('0' + (pnum % 10U));
+            pname[po++] = ':';
             const char *sn = (ui->storage && ui->storage->loaded_count > 0U && rp->sample_slot < ui->storage->loaded_count)
                            ? ui->storage->loaded[rp->sample_slot].name : "(Empty)";
-            unsigned k = 0;
-            for (; k < 7U && sn[k]; ++k) pname[3U + k] = sn[k];
-            pname[3U + k] = '\0';
+            for (unsigned k = 0; po < 10U && sn[k]; ++k) pname[po++] = sn[k];
+            pname[po] = '\0';
             txt_put_fit(txt, ry, 2U, 10U, attr, pname);
             /* Solid colored block level meter (no ASCII brackets/equals) */
             uint8_t filled = (uint8_t)(((uint16_t)rp->level * 12U) / 127U);
@@ -226,7 +235,19 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
     const os_engine_ctx *eng = ui->engine;
     if (!eng) return;
     const os_part_config *pt = &eng->parts[eng->selected_part];
-    char plbl[5] = { ' ', 'P', (char)('1' + (eng->selected_part & 7U)), ' ', '\0' };
+    uint8_t pnum = (uint8_t)(eng->selected_part + 1U);
+    char plbl[5];
+    plbl[0] = 'P';
+    if (pnum >= 10U) {
+        plbl[1] = (char)('0' + (pnum / 10U));
+        plbl[2] = (char)('0' + (pnum % 10U));
+        plbl[3] = ' ';
+    } else {
+        plbl[1] = (char)('0' + pnum);
+        plbl[2] = ' ';
+        plbl[3] = ' ';
+    }
+    plbl[4] = '\0';
     txt_put(txt, 3U, 1U, OS_TA_YELLOW | OS_TA_INV, plbl);
     const char *sname = "(No Sample)";
     if (ui->storage && ui->storage->loaded_count > 0U && pt->sample_slot < ui->storage->loaded_count) {
@@ -261,23 +282,30 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
         txt_put(txt, 20U, 2U, OS_TA_CYAN, "L=-1 R=+1 Drag=Sweep");
         txt_put(txt, 20U, 24U, (ui->focus_idx == 6U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, " TMPL:A-J ");
     } else if (ui->subpage == 1U) {
-        fmt_u(num, pt->key_low);  txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "Key Split Low", num);
-        fmt_u(num, pt->key_high); txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "Key Split High", num);
-        fmt_u(num, pt->vel_low);  txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Vel Split Low", num);
-        fmt_u(num, pt->vel_high); txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Vel Split High", num);
+        fmt_u(num, pt->key_low);       txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "Key Split Low", num);
+        fmt_u(num, pt->key_high);      txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "Key Split High", num);
         static const char *const km[3] = { "POLY", "MONO", "LEGATO" };
-        txt_kv_row(txt, 14U, ui->focus_idx == 4U, "Key Assign", km[pt->key_assign % 3U]);
-        fmt_i(num, pt->coarse_tune); txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Coarse Tune", num);
-        fmt_u(num, pt->bend_range);  txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Bend Range", num);
+        txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Key Assign", km[pt->key_assign % 3U]);
+        fmt_i(num, pt->coarse_tune);   txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Coarse Tune", num);
+        fmt_i(num, pt->fine_tune);     txt_kv_row(txt, 14U, ui->focus_idx == 4U, "Fine Tune (ct)", num);
+        fmt_i(num, pt->octave_shift);  txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Octave Shift", num);
+        fmt_u(num, pt->tva_decay);     txt_kv_row(txt, 18U, ui->focus_idx == 6U, "TVA Decay", num);
+        if (pt->choke_group == 0U) {
+            txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Choke Group", "OFF");
+        } else {
+            char cg[5]; cg[0] = 'E'; cg[1] = 'X'; fmt_u2(cg + 2, pt->choke_group);
+            txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Choke Group", cg);
+        }
     } else {
-        static const char *const lwf[4] = { "SIN", "TRI", "SAW", "SQR" };
-        txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "LFO Waveform", lwf[pt->lfo_waveform % 4U]);
-        fmt_u(num, pt->lfo_rate);        txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "LFO Rate", num);
-        fmt_i(num, pt->lfo_pitch_depth); txt_kv_row(txt, 10U, ui->focus_idx == 2U, "LFO Pitch Depth", num);
-        fmt_i(num, pt->lfo_tvf_depth);   txt_kv_row(txt, 12U, ui->focus_idx == 3U, "LFO TVF Depth", num);
-        fmt_i(num, pt->lfo_tva_depth);   txt_kv_row(txt, 14U, ui->focus_idx == 4U, "LFO TVA Depth", num);
-        fmt_u(num, pt->vel_xfade);       txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Vel X-Fade", num);
-        fmt_u(num, pt->mod_depth);       txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Mod Wheel Depth", num);
+        fmt_u(num, pt->smt_slots[0]); txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "SMT Layer 1", num);
+        fmt_u(num, pt->smt_slots[1]); txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "SMT Layer 2", num);
+        fmt_u(num, pt->smt_slots[2]); txt_kv_row(txt, 10U, ui->focus_idx == 2U, "SMT Layer 3", num);
+        fmt_u(num, pt->smt_slots[3]); txt_kv_row(txt, 12U, ui->focus_idx == 3U, "SMT Layer 4", num);
+        static const char *const lwf[8] = { "SIN", "TRI", "SUP", "SDW", "SQU", "RND", "BUP", "BDW" };
+        txt_kv_row(txt, 14U, ui->focus_idx == 4U, "LFO Waveform", lwf[pt->lfo_waveform % 8U]);
+        fmt_u(num, pt->lfo_rate);        txt_kv_row(txt, 16U, ui->focus_idx == 5U, "LFO Rate", num);
+        fmt_i(num, pt->lfo_tvf_depth);   txt_kv_row(txt, 18U, ui->focus_idx == 6U, "LFO TVF Depth", num);
+        fmt_u(num, ui->audition_note);   txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Audition Key", num);
     }
 }
 
@@ -308,26 +336,42 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
         }
         if (st && st->loaded_count > 0U && sidx < st->loaded_count) {
             const os_loaded_sample *ls = &st->loaded[sidx];
-            char kb[6];
+            static const char *const lms[7] = { "FWD  ", "FWD+R", "1SH  ", "FWD+1", "ALT  ", "REV1 ", "REV  " };
+            char kb[8];
             fmt_u(kb, ls->root_key);
             txt_put(txt, 19U, 2U, (ui->focus_idx == 6U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "KEY:");
-            txt_put_fit(txt, 19U, 6U, 4U, OS_TA_WHITE, kb);
-            const char *lm = (ls->loop_mode == 0U) ? "FWD" : (ls->loop_mode == 1U) ? "ALT" : "1SH";
-            txt_put(txt, 19U, 12U, (ui->focus_idx == 7U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "LOOP:");
-            txt_put(txt, 19U, 17U, OS_TA_WHITE, lm);
+            txt_put_fit(txt, 19U, 6U, 3U, OS_TA_WHITE, kb);
+            txt_put(txt, 19U, 10U, (ui->focus_idx == 7U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "LOOP:");
+            txt_put(txt, 19U, 15U, OS_TA_WHITE, lms[ls->loop_mode % 7U]);
+            fmt_u(kb, (uint16_t)(ls->loop_start >> 4));
+            txt_put(txt, 19U, 21U, (ui->focus_idx == 8U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "LP:");
+            txt_put_fit(txt, 19U, 24U, 4U, OS_TA_WHITE, kb);
             fmt_u(kb, (uint16_t)(ls->frame_count >> 10));
-            txt_put(txt, 19U, 23U, OS_TA_CYAN, "LEN:");
-            txt_put_fit(txt, 19U, 27U, 4U, OS_TA_WHITE, kb);
-            txt_put(txt, 19U, 31U, OS_TA_CYAN, "KW");
+            txt_put(txt, 19U, 29U, OS_TA_CYAN, "LEN:");
+            txt_put_fit(txt, 19U, 33U, 4U, OS_TA_WHITE, kb);
+            txt_put(txt, 19U, 37U, OS_TA_CYAN, "K");
         } else {
             txt_put(txt, 19U, 2U, OS_TA_CYAN, "OK=Execute  AUD=Audition  PAGE=DSP");
         }
     } else if (ui->subpage == 1U) {
         static const char *const dsp[6] = { "Crossfade Loop", "Auto Trim", "Bit Reduce (8b)", "Rate Convert /2", "Time Stretch", "Compress 4:1" };
         for (uint8_t i = 0; i < 6U; ++i) txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, dsp[i], "[OK]");
+        static const char *const rr[5] = { "44.1kHz", "48.0kHz", "32.0kHz", "22.0kHz", "24.0kHz" };
+        static const char *const rl[4] = { "4K f", "16K f", "64K f", "128K f" };
+        if (st) {
+            txt_kv_row(txt, 18U, ui->focus_idx == 6U, "REC Sample Rate", rr[st->rec_rate_idx % 5U]);
+            txt_kv_row(txt, 20U, ui->focus_idx == 7U, "REC Mode / Len",
+                       st->rec_stereo ? (st->rec_len_idx ? "STEREO 16K+" : "STEREO 4K") : rl[st->rec_len_idx % 4U]);
+        }
     } else {
         static const char *const sp[6] = { "Splice Cut 16f", "Splice Erase", "Reverse Sample", "Mix 2 Samples", "Active Sample", "Defrag Wave RAM" };
         for (uint8_t i = 0; i < 6U; ++i) txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, sp[i], "[OK]");
+        if (st && st->loaded_count > 0U && sidx < st->loaded_count) {
+            char sb[8];
+            txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Sample Format", st->loaded[sidx].is_stereo ? "STEREO" : "MONO");
+            fmt_u(sb, (uint16_t)(st->loaded[sidx].sample_start));
+            txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Start Trim (f)", sb);
+        }
     }
 }
 
@@ -352,7 +396,8 @@ static void fmt_pan3(char *dst, int8_t pan) {
 }
 
 static OS_TXT_NOINLINE void render_mixer(os_text_ctx *txt, const os_ui_state *ui) {
-    txt_put(txt, 3U, 2U, OS_TA_YELLOW, "MIXER: 8-CH LEVEL / PAN / BUS / MUTE");
+    txt_put(txt, 3U, 2U, OS_TA_YELLOW, "MIXER: 16-CH LVL/PAN/BUS");
+    txt_put(txt, 3U, 30U, OS_TA_CYAN | OS_TA_INV, (ui->part_bank & 1U) ? " BNK:9-16" : " BNK:1-8 ");
     txt_put(txt, 6U,  1U, OS_TA_CYAN, "CH");
     txt_put(txt, 9U,  1U, OS_TA_CYAN, "LVL");
     txt_put(txt, 12U, 1U, OS_TA_CYAN, "PAN");
@@ -360,19 +405,27 @@ static OS_TXT_NOINLINE void render_mixer(os_text_ctx *txt, const os_ui_state *ui
     txt_put(txt, 18U, 1U, OS_TA_CYAN, "OUT");
     if (ui->engine) {
         char buf[4];
-        for (uint8_t ch = 0; ch < OS_MAX_PARTS; ++ch) {
+        uint8_t base_p = (uint8_t)((ui->part_bank & 1U) * 8U);
+        for (uint8_t ch = 0; ch < 8U; ++ch) {
+            uint8_t pidx = (uint8_t)(base_p + ch);
             uint8_t col = (uint8_t)(6U + ch * 4U);
-            const os_part_config *pt = &ui->engine->parts[ch];
-            uint8_t sel_lvl = (ui->focus_idx == ch);
-            uint8_t sel_pan = (ui->focus_idx == (uint16_t)(OS_MAX_PARTS + ch));
-            char lbl[4] = { 'P', (char)('1' + ch), ' ', '\0' };
-            txt_put(txt, 6U, col, (sel_lvl || sel_pan) ? OS_TA_YELLOW : OS_TA_WHITE, lbl);
+            const os_part_config *pt = &ui->engine->parts[pidx];
+            uint8_t sel_lvl = (ui->focus_idx == pidx);
+            uint8_t sel_pan = (ui->focus_idx == (uint16_t)(OS_MAX_PARTS + pidx));
+            uint8_t sel_bus = (ui->focus_idx == (uint16_t)(OS_MAX_PARTS * 2U + pidx));
+            char lbl[4];
+            uint8_t pnum = (uint8_t)(pidx + 1U);
+            lbl[0] = 'P';
+            if (pnum >= 10U) { lbl[1] = (char)('0' + (pnum / 10U)); lbl[2] = (char)('0' + (pnum % 10U)); }
+            else { lbl[1] = (char)('0' + pnum); lbl[2] = ' '; }
+            lbl[3] = '\0';
+            txt_put(txt, 6U, col, (sel_lvl || sel_pan || sel_bus) ? OS_TA_YELLOW : OS_TA_WHITE, lbl);
             fmt_u3(buf, pt->level);
             txt_put(txt, 9U, col, sel_lvl ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE, buf);
             fmt_pan3(buf, pt->pan);
             txt_put(txt, 12U, col, sel_pan ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, buf);
             char bstr[4] = { 'B', (char)('1' + (pt->out_bus & 3U)), ' ', '\0' };
-            txt_put(txt, 15U, col, OS_TA_WHITE, bstr);
+            txt_put(txt, 15U, col, sel_bus ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE, bstr);
             txt_put(txt, 18U, col, pt->mute ? (OS_TA_RED | OS_TA_INV)
                                             : (pt->solo ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_GREEN),
                     pt->mute ? "MT " : (pt->solo ? "SL " : "ON "));

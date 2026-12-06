@@ -22,7 +22,7 @@ S-760 OS Next is a replacement operating system for the Roland S-760 Digital Sam
 ### Hardware Capabilities
 
 - **Multi-Format Storage:** Reads Roland S-760/S-770, Akai S1000 (including `.PRG` multisample keygroups), FAT16/WAV, ISO9660 CD-ROM, and BlueSCSI drives with burst-accelerated PIO transfers.
-- **16-Voice Hardware DSP Engine:** Drives the real IC18/IC19 S-760 DSP across 8 multi-timbral parts, 4-layer SMT, resonant TVF, ADSR envelopes, LFOs, Factory Patch Templates (`A`–`J`), and 4-bus EQ over the full 32 MB Wave RAM.
+- **16-Voice / 16-Part Hardware DSP Engine:** Drives the real IC18/IC19 S-760 DSP across 16 multi-timbral parts (`Bank 1–8` / `9–16`), 24 loaded sample slots, 4-layer SMT, `Exc1..16` choke groups, resonant TVF, ADSR envelopes, 8-waveform LFOs, Factory Patch Templates (`A`–`J`), and 4-bus EQ over the full 32 MB Wave RAM.
 - **Sample Editor and DSP:** Records stereo ADC audio, edits Root Key (`KEY:`) and Loop Mode (`LOOP:`), trims, loops, auto-slices, processes DSP, and saves to Roland disks.
 - **Non-Volatile 93C46 EEPROM Settings:** Saves and auto-loads global System settings and Dark/Light CRT Theme in upper 93C46 EEPROM words (`0x30`–`0x37`) without disturbing IC15 Boot ROM settings.
 - **Graphical 160x64 LCD:** Shows waveforms, filter curves, ADSR graphs, 8-channel faders, scrollbars, and 5 inverted softkeys.

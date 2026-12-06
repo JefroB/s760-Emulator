@@ -19,7 +19,7 @@ The `BROWSER` screen mounts SCSI hard drives, BlueSCSI Toolbox folders, CD-ROMs,
 
 ### Sound Data Compatibility and Drive Scan
 
-- **Roland Compatibility:** Reads S-760, S-770, S-750, and SP-700 volumes, performances, patches, partials, and samples.
+- **Roland Compatibility & Volume Multisample Load:** Reads S-760, S-770, S-750, and SP-700 volumes and samples. Multi-sample Roland volumes also expose a `[LOAD ALL VOLUME]` (`VOL`) entry at the end of the list that batch-loads all samples into Wave RAM (up to 24 slots) and automatically builds midpoint keyboard split zones from each sample's Root Key.
 - **Akai S1000 Multisample Programs (`PRG`):** Selecting an Akai `PRG` entry automatically parses its keygroups, streams each referenced S1000 sample into Wave RAM, and populates the active part's key-zone map (`low_key`..`high_key`) so MIDI notes trigger the right sample across the keyboard.
 - **Full 32 MB Wave RAM and Sample Rates:** Uncapped 32 MB (`16M` 16-bit words) Wave RAM addressing. Supported rates are 44.1, 48, 32, 22.05, and 24 kHz.
 - **SCSI Drive Rescan:** Press `LEFT` or `RIGHT` (or click a drive pill `HD0`–`FDD` on CRT) to switch drives and rescan the selected target bus.

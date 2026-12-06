@@ -106,9 +106,12 @@ static void hw_voice_dsp_sink(void *ctx, const s760_voice_dsp_frame *f) {
     if (!s_hw_audio_armed) return;
 
     const s760_voice *v = &eng->synth.voices[ch];
-    /* Apply Master Tune offset (4400 = 440.0 Hz) to Q12 pitch ratio -> IC18 Q14 pitch */
+    /* Apply Master Tune offset (4400 = 440.0 Hz) + Part Fine Tune (-50..+50 cents) */
     int32_t pitch14 = (int32_t)f->pitch_ratio_q12 << 2;
     int32_t tune_d = (int32_t)eng->master_tune_tenths_hz - 4400L;
+    if (v->channel < OS_MAX_PARTS) {
+        tune_d += (int32_t)eng->parts[v->channel].fine_tune * 3L;
+    }
     if (tune_d != 0L) {
         pitch14 += (pitch14 * tune_d) / 4400L;
     }

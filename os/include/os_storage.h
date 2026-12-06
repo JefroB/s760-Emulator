@@ -11,9 +11,9 @@
 extern "C" {
 #endif
 
-/* Full BlueSCSI Toolbox collection limit (100 images x 40 bytes = 4000 bytes). */
-#define OS_MAX_BROWSE_IMAGES  100U
-#define OS_MAX_LOADED_SAMPLES 16U
+/* BlueSCSI Toolbox collection limit (56 images x 40 bytes = 2240 bytes). */
+#define OS_MAX_BROWSE_IMAGES  56U
+#define OS_MAX_LOADED_SAMPLES 24U
 #define OS_WAVE_MAX_WORDS     0x1000000UL /* Full 32 MB Wave RAM (16M x 16-bit words) */
 #define OS_WAVE_AUDITION_BASE 0x001000UL  /* Low 64 KB audition scratch (safe on 2MB..32MB SIMMs) */
 #define OS_WAVE_AUDITION_MAX  32768UL
@@ -52,15 +52,17 @@ typedef struct {
 typedef struct {
     char name[17];
     uint32_t wave_word_addr;
+    uint32_t sample_start; /* Direct trim start offset in frames */
     uint32_t frame_count;
     uint32_t loop_start;
     uint32_t loop_end;
     uint32_t sample_rate_hz;
-    uint8_t  loop_mode;
+    uint8_t  loop_mode;    /* 0=FWD,1=FWD+R,2=1SH,3=FWD+1,4=ALT,5=REV1,6=REV */
     uint8_t  root_key;
     uint8_t  low_key;
     uint8_t  high_key;
-    uint8_t  zone_group; /* 0 = single sample, >0 = multisample program group */
+    uint8_t  zone_group;   /* 0 = single sample, >0 = multisample program group */
+    uint8_t  is_stereo;    /* 0 = Mono, 1 = Stereo */
     uint8_t  source_fs;
     uint8_t  in_use;
 } os_loaded_sample;
@@ -107,6 +109,10 @@ typedef struct {
     int16_t  last_io_err;
     uint8_t  write_protect;   /* 1 = block destructive writes/saves */
     uint16_t rec_threshold;   /* Auto-trigger recording threshold (0 = immediate) */
+    uint8_t  rec_rate_idx;    /* 0=44.1k, 1=48k, 2=32k, 3=22.05k, 4=24k */
+    uint8_t  rec_stereo;      /* 0=Mono, 1=Stereo */
+    uint8_t  rec_len_idx;     /* 0=4K, 1=16K, 2=64K, 3=128K frames */
+    uint8_t  rec_thresh_7bit; /* 0..127 trigger threshold */
     uint32_t cached_cd_lba;
     uint8_t  cached_cd_target;
     uint8_t  cached_cd_valid;

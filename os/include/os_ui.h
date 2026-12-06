@@ -41,6 +41,7 @@ typedef struct {
     uint8_t scsi_target;     /* 0..6 */
     uint8_t mark_slot;       /* Active Mark/Jump bookmark slot (0..9) */
     uint8_t eq_bus;          /* Active EQ output bus (0..3) */
+    uint8_t part_bank;       /* 0 = Parts 1..8, 1 = Parts 9..16 */
     uint8_t audition_note;   /* 88-key interactive audition note (21..108, default 60) */
     uint16_t ram_used_kb;    /* Used Wave RAM (KB) */
     uint16_t ram_total_kb;   /* Total Wave RAM (KB) */

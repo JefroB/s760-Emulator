@@ -37,26 +37,25 @@ Subpage `P1/3` shows the live TVF frequency response curve and TVA envelope summ
 
 ---
 
-## 3. Subpage P2/3 — Key/Velocity Splits and Patch Control
+## 3. Subpage P2/3 — Key Splits, Tune, TVA Decay, and Choke Groups
 
-Subpage `P2/3` edits Key Split (`0..127`), Velocity Split (`1..127`), Key Assign (`POLY`/`MONO`/`LEGATO`), Coarse Tune (`-24..+24`), and Bend Range (`0..12`). On the graphical LCD, the right box draws the live ADSR envelope polyline.
+Subpage `P2/3` edits `Key Split Low`/`High` (`0..127`), `Key Assign` (`POLY`/`MONO`/`LEGATO`), `Coarse Tune` (`-24..+24`), `Fine Tune` (`-50..+50` cents, wired directly to IC18 pitch), `Octave Shift` (`-2..+2`), `TVA Decay` (`0..127`), and `Choke Group` (`OFF` / `EX01`..`EX16` exclusive hi-hat/drum choke groups). On the graphical LCD, the right box draws the live ADSR envelope polyline.
 
-| CRT Display — Patch P2/3 (Splits / Control) | Graphical LCD — Patch P2/3 (ADSR Curve) |
+| CRT Display — Patch P2/3 (Splits / Tune / Choke) | Graphical LCD — Patch P2/3 (ADSR Curve) |
 | :---: | :---: |
 | ![OS Next Patch P2 CRT](../screenshots/osnext-patch-p2-crt.png) | ![OS Next Patch P2 LCD](../screenshots/osnext-patch-p2-lcd.png) |
 
-### Configure Key Splits, Velocity Splits, and Patch Control
+### Configure Key Splits, Tuning, and Exclusive Choke Groups
 
 1. Press `F3` until the badge shows `P2/3`.
-2. Select `Key Low` or `Key High` and turn `VALUE` to set the active MIDI note range (`0..127`) for keyboard splits.
-3. Select `Vel Low` or `Vel High` to configure velocity switching and positional crossfade between adjacent parts.
-4. Set `Key Assign` (`POLY`, `MONO`, `LEGATO`), `Coarse Tune` (`-24..+24`), and `Bend Range` (`0..12`).
+2. Select `Key Split Low` or `Key Split High` and turn `VALUE` (or click) to set the active MIDI note range (`0..127`).
+3. Set `Key Assign`, `Coarse Tune`, `Fine Tune (ct)`, `Octave Shift`, `TVA Decay`, and `Choke Group` (`EX01`–`EX16`). Any two parts sharing a Choke Group automatically silence each other on Note-On.
 
 ---
 
-## 4. Subpage P3/3 — 4-Layer SMT, LFO, Aftertouch, and 88-Key Audition
+## 4. Subpage P3/3 — 4-Layer SMT, 8-Shape LFO, and 88-Key Audition
 
-Subpage `P3/3` assigns SMT velocity layers, LFO Waveform (`5` shapes), LFO Rate (`1..127`), LFO TVF Depth (`-63..+63`), Aftertouch Target, and 88-Key Audition (`21..108`). On the graphical LCD, two full-width bars draw the active key range and velocity window.
+Subpage `P3/3` assigns all **4 SMT velocity layers** (`SMT Layer 1`–`4`, slots `0..23`), **8 Roland LFO Waveforms** (`SIN`, `TRI`, `SUP`, `SDW`, `SQU`, `RND`, `BUP`, `BDW`), `LFO Rate` (`1..127`), `LFO TVF Depth` (`-63..+63`), and `Audition Key` (`21..108`). On the graphical LCD, two full-width bars draw the active key range and velocity window.
 
 | CRT Display — Patch P3/3 (SMT / LFO) | Graphical LCD — Patch P3/3 (Split Bars) |
 | :---: | :---: |

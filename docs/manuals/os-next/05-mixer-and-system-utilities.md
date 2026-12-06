@@ -4,9 +4,9 @@
 
 ---
 
-## 1. Eight-Channel Numeric Mixer (`MIXER`)
+## 1. Sixteen-Channel Numeric Mixer (`MIXER`)
 
-The `MIXER` screen presents a fast 8-channel numeric console table (`P1`–`P8`) with **Level (`LVL` `0..127`)**, **Pan (`PAN` `L64..C..R63`)**, **Stereo Output Bus (`BUS` `B1`–`B4`)**, and **Output Mute (`OUT` `ON`/`MUTE`)** on CRT, alongside 8-channel vertical faders with Mute (`M`) and Solo (`S`) badges on the 160x64 LCD.
+The `MIXER` screen presents a fast 16-channel numeric console table (`BNK:1-8` for `P1`–`P8` and `BNK:9-16` for `P9`–`P16`) with **Level (`LVL` `0..127`)**, **Pan (`PAN` `L64..C..R63`)**, **Stereo Output Bus (`BUS` `B1`–`B4`)**, and **Output Mute (`OUT` `ON`/`MUTE`)** on CRT, alongside 8-channel vertical faders with Mute (`M`) and Solo (`S`) badges on the 160x64 LCD. Click `BNK:1-8` / `BNK:9-16` on row 3 (or scroll past `P8` with `DOWN`) to switch banks.
 
 | CRT Display — 8-Channel Mixer | Graphical LCD — 8-Channel Mixer |
 | :---: | :---: |

@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-The `PERFORM` screen manages 8 multi-timbral parts (`P1` to `P8`), performance parameters, MIDI filters, and 4 stereo output bus equalizers. Press `F3` (`PAGE`) to cycle through subpages `P1/4`, `P2/4`, `P3/4`, and `P4/4`.
+The `PERFORM` screen manages 16 multi-timbral parts (`Bank 1–8`: `P1`–`P8`, `Bank 9–16`: `P9`–`P16` via the `BNK:1-8`/`BNK:9-16` bank toggle on row 3), performance parameters, MIDI filters, and 4 stereo output bus equalizers. Press `F3` (`PAGE`) to cycle through subpages `P1/4`, `P2/4`, `P3/4`, and `P4/4`.
 
 ---
 

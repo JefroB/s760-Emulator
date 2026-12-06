@@ -144,6 +144,13 @@ static int read_item_at(os_storage_ctx *st, uint16_t idx, os_browse_item *out) {
     }
 
     if (st->mounted_fs == OS_FS_ROLAND) {
+        if (st->roland_fs.sample_count > 1U && idx == st->roland_fs.sample_count) {
+            copy_str(out->name, sizeof(out->name), "[LOAD ALL VOLUME]");
+            copy_str(out->tag, sizeof(out->tag), "VOL");
+            out->index = idx;
+            out->size_info = st->roland_fs.sample_count;
+            return S760_OK;
+        }
         s760_roland_sample_info info;
         int err = s760_roland_read_sample(&st->roland_fs, idx, &info);
         if (err != S760_OK) return err;
@@ -213,7 +220,9 @@ static int mount_current_volume(os_storage_ctx *st) {
                          st->total_sectors, scratch) == S760_OK) {
         st->mounted_fs = OS_FS_ROLAND;
         st->browse_level = OS_BROWSE_ENTRIES;
-        st->item_count = st->roland_fs.sample_count;
+        st->item_count = (st->roland_fs.sample_count > 1U)
+                       ? (uint16_t)(st->roland_fs.sample_count + 1U)
+                       : st->roland_fs.sample_count;
         os_storage_load_window(st, 0U);
         copy_str(st->summary, sizeof(st->summary), "Roland S-760 Volume");
         return S760_OK;
@@ -501,6 +510,50 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
         }
     }
 
+    /* 2b. Roland Volume multisample batch load ([LOAD ALL VOLUME] sentinel item) */
+    if (st->mounted_fs == OS_FS_ROLAND && st->roland_fs.sample_count > 1U &&
+        item_idx == st->roland_fs.sample_count) {
+        uint8_t base_slot = st->loaded_count;
+        uint8_t grp = (uint8_t)(base_slot + 1U);
+        uint8_t loaded_n = 0U;
+        uint32_t cap = st->wave_words_cap ? st->wave_words_cap : OS_WAVE_MAX_WORDS;
+        for (uint16_t si = 0; si < st->roland_fs.sample_count && st->loaded_count < OS_MAX_LOADED_SAMPLES; ++si) {
+            uint32_t avail = (cap > st->next_wave_word) ? (cap - st->next_wave_word) : 0U;
+            os_loaded_sample ls;
+            if (load_entry_to_wave(st, si, st->next_wave_word, avail, &ls) == S760_OK) {
+                ls.zone_group = grp;
+                st->loaded[st->loaded_count++] = ls;
+                st->next_wave_word += (ls.frame_count + 255U) & ~255UL;
+                loaded_n++;
+            }
+        }
+        if (loaded_n > 0U) {
+            /* Compute midpoint keyboard split zones from each sample's root_key */
+            for (uint8_t i = 0; i < loaded_n; ++i) {
+                uint8_t idx_i = (uint8_t)(base_slot + i);
+                uint8_t rk = st->loaded[idx_i].root_key ? st->loaded[idx_i].root_key : 60U;
+                uint8_t lo = 0U, hi = 127U;
+                for (uint8_t j = 0; j < loaded_n; ++j) {
+                    if (j == i) continue;
+                    uint8_t rj = st->loaded[base_slot + j].root_key ? st->loaded[base_slot + j].root_key : 60U;
+                    if (rj < rk) {
+                        uint8_t mid = (uint8_t)(((uint16_t)rj + (uint16_t)rk + 1U) >> 1);
+                        if (mid > lo) lo = mid;
+                    } else if (rj > rk) {
+                        uint8_t mid = (uint8_t)(((uint16_t)rk + (uint16_t)rj) >> 1);
+                        if (mid < hi) hi = mid;
+                    }
+                }
+                st->loaded[idx_i].low_key = lo;
+                st->loaded[idx_i].high_key = hi;
+            }
+            copy_str(st->summary, sizeof(st->summary), "Loaded Roland Vol multisample");
+            return S760_OK;
+        }
+        copy_str(st->summary, sizeof(st->summary), "Roland Vol load failed");
+        return S760_NOT_READY;
+    }
+
     /* 3. Non-destructive Append/Merge sample load into Wave RAM */
     if (st->loaded_count >= OS_MAX_LOADED_SAMPLES) {
         copy_str(st->summary, sizeof(st->summary), "Workspace sample slots full");
@@ -647,45 +700,60 @@ int os_storage_save_roland_sample(os_storage_ctx *st, uint8_t loaded_idx, uint16
 }
 
 int os_storage_record_sample(os_storage_ctx *st, const char *name, uint16_t frames) {
-    if (!st || !st->media_open || frames == 0U || frames > 2048U) return S760_INVALID;
+    static const uint32_t k_rec_rates[5] = { 44100UL, 48000UL, 32000UL, 22050UL, 24000UL };
+    static const uint32_t k_rec_lens[4]  = { 4096UL, 16384UL, 65536UL, 131072UL };
+    if (!st || !st->media_open) return S760_INVALID;
     if (st->loaded_count >= OS_MAX_LOADED_SAMPLES) return S760_CAPACITY;
     os_storage_stop_audition(st);
 
+    uint32_t target_frames = frames ? (uint32_t)frames : k_rec_lens[st->rec_len_idx % 4U];
     uint32_t dest = st->next_wave_word;
     if (dest == 0U) dest = OS_WAVE_USER_BASE;
-    uint32_t right = dest + (uint32_t)frames;
     uint32_t cap = st->wave_words_cap ? st->wave_words_cap : OS_WAVE_MAX_WORDS;
-    if (dest + (uint32_t)frames * 2UL >= cap) return S760_CAPACITY;
+    uint32_t words_needed = st->rec_stereo ? (target_frames * 2UL) : target_frames;
+    if (dest + words_needed >= cap) return S760_CAPACITY;
 
-    int err = s760_audio_capture(st->media, dest, right, frames);
-    if (err != S760_OK) {
+    /* Capture in 2048-frame hardware ADC bursts up to target_frames */
+    uint32_t done_frames = 0U;
+    while (done_frames < target_frames) {
+        uint32_t chunk = target_frames - done_frames;
+        if (chunk > 2048UL) chunk = 2048UL;
+        uint32_t left_addr = dest + done_frames;
+        uint32_t right_addr = st->rec_stereo ? (dest + target_frames + done_frames) : left_addr;
+        int err = s760_audio_capture(st->media, left_addr, right_addr, (unsigned)chunk);
+        if (err != S760_OK) {
+            st->last_io_err = (int16_t)err;
+            copy_str(st->summary, sizeof(st->summary), "Audio capture start failed");
+            return err;
+        }
+        unsigned completed = 0;
+        err = s760_audio_wait(st->media, OS_IO_TICKS, &completed);
+        (void)s760_audio_stop(st->media);
         st->last_io_err = (int16_t)err;
-        copy_str(st->summary, sizeof(st->summary), "Audio capture start failed");
-        return err;
-    }
-    unsigned completed = 0;
-    err = s760_audio_wait(st->media, OS_IO_TICKS, &completed);
-    (void)s760_audio_stop(st->media);
-    st->last_io_err = (int16_t)err;
-    if (err != S760_OK) {
-        copy_str(st->summary, sizeof(st->summary), "Audio capture wait failed");
-        return err;
+        if (err != S760_OK) {
+            copy_str(st->summary, sizeof(st->summary), "Audio capture wait failed");
+            return err;
+        }
+        done_frames += completed ? (uint32_t)completed : chunk;
+        if (frames > 0U) break; /* Explicit short capture completes in one burst */
     }
 
     os_loaded_sample *s = &st->loaded[st->loaded_count++];
     memset(s, 0, sizeof(*s));
     copy_str(s->name, sizeof(s->name), name ? name : "REC_SAMPLE");
     s->wave_word_addr = dest;
-    s->frame_count    = completed ? completed : frames;
+    s->sample_start   = 0U;
+    s->frame_count    = done_frames;
     s->loop_start     = 0U;
-    s->loop_end       = s->frame_count;
+    s->loop_end       = done_frames;
     s->loop_mode      = 2U; /* one-shot */
     s->root_key       = 60U;
-    s->sample_rate_hz = 44100U;
+    s->sample_rate_hz = k_rec_rates[st->rec_rate_idx % 5U];
+    s->is_stereo      = st->rec_stereo ? 1U : 0U;
     s->source_fs      = OS_FS_ROLAND;
     s->in_use         = 1;
 
-    st->next_wave_word = dest + (((uint32_t)frames * 2UL + 255UL) & ~255UL);
+    st->next_wave_word = dest + ((words_needed + 255UL) & ~255UL);
     st->rec_count++;
     copy_str(st->summary, sizeof(st->summary), "Captured audio OK");
     return S760_OK;
