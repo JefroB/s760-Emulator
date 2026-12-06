@@ -174,6 +174,10 @@ static void present_hybrid_crt(void) {
     if (!os_has_crt) return;
     (void)os_text_present(&g_text, &g_ui);
     uint8_t has_gfx = os_text_screen_has_gfx(&g_ui);
+    /* Discard any legacy full-screen os_gfx_invalidate_all() rects so os_ui_draw
+     * NEVER paints bitmap text/bars behind the 40x25 hardware text plane! */
+    g_gfx.dirty_count = 0U;
+    g_gfx.full_dirty = 0U;
     if (has_gfx) {
         uint16_t band_h = (g_ui.screen == OS_SCR_MIXER) ? 88U : 72U;
         os_gfx_invalidate(&g_gfx, 0U, 48U, OS_GFX_WIDTH, band_h);
