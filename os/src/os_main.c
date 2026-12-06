@@ -219,6 +219,19 @@ static int hw_eeprom_write_word(uint8_t addr, uint16_t val) {
     return ok;
 }
 
+static int hw_midi_tx_cb(void *user, uint8_t byte) {
+    (void)user;
+    if (dev_midi) {
+        int err = s760_midi_write(dev_midi, byte, 1000U);
+        if (err == S760_TIMEOUT) {
+            __s760_bsp_write(0x116U, byte);
+            return S760_OK;
+        }
+        return err;
+    }
+    return S760_OK;
+}
+
 static int hw_sys_eeprom_io(void *user, uint8_t is_save) {
     (void)user;
     os_engine_ctx *eng = os_engine_global();
@@ -649,6 +662,8 @@ void app_run(void) {
     g_ui.busy_user = (void *)0;
     g_ui.on_sys_eeprom = hw_sys_eeprom_io;
     g_ui.sys_eeprom_user = (void *)0;
+    g_ui.on_midi_tx = hw_midi_tx_cb;
+    g_ui.midi_tx_user = (void *)0;
     (void)hw_sys_eeprom_io((void *)0, 0U); /* Auto-load saved System Settings from 93C46 EEPROM */
     os_input_init(&g_input, (uint8_t)ctrl, OS_GFX_HEIGHT);
     os_lcd_init(&g_lcd, lcd_write_cb, (void *)0);

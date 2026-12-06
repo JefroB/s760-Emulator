@@ -359,9 +359,16 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
         static const char *const rr[5] = { "44.1kHz", "48.0kHz", "32.0kHz", "22.0kHz", "24.0kHz" };
         static const char *const rl[4] = { "4K f", "16K f", "64K f", "128K f" };
         if (st) {
+            char tb[6];
             txt_kv_row(txt, 18U, ui->focus_idx == 6U, "REC Sample Rate", rr[st->rec_rate_idx % 5U]);
             txt_kv_row(txt, 20U, ui->focus_idx == 7U, "REC Mode / Len",
                        st->rec_stereo ? (st->rec_len_idx ? "STEREO 16K+" : "STEREO 4K") : rl[st->rec_len_idx % 4U]);
+            txt_put(txt, 22U, 2U, (ui->focus_idx == 8U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "TRIG:");
+            if (st->rec_thresh_7bit == 0U) txt_put(txt, 22U, 7U, OS_TA_WHITE, "OFF ");
+            else { fmt_u(tb, st->rec_thresh_7bit); txt_put_fit(txt, 22U, 7U, 4U, OS_TA_WHITE, tb); }
+            txt_put(txt, 22U, 13U, OS_TA_CYAN, "VU:");
+            fmt_u(tb, st->rec_peak_level);
+            txt_put_fit(txt, 22U, 16U, 4U, OS_TA_GREEN, tb);
         }
     } else {
         static const char *const sp[6] = { "Splice Cut 16f", "Splice Erase", "Reverse Sample", "Mix 2 Samples", "Active Sample", "Defrag Wave RAM" };
@@ -371,6 +378,11 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
             txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Sample Format", st->loaded[sidx].is_stereo ? "STEREO" : "MONO");
             fmt_u(sb, (uint16_t)(st->loaded[sidx].sample_start));
             txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Start Trim (f)", sb);
+            txt_put(txt, 22U, 2U, (ui->focus_idx == 8U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "RENAME:");
+            txt_put_fit(txt, 22U, 10U, 12U, OS_TA_WHITE, st->loaded[sidx].name);
+            fmt_u(sb, (uint16_t)(ui->rename_pos + 1U));
+            txt_put(txt, 22U, 24U, OS_TA_CYAN, "POS:");
+            txt_put_fit(txt, 22U, 28U, 3U, OS_TA_YELLOW, sb);
         }
     }
 }
@@ -469,6 +481,15 @@ static OS_TXT_NOINLINE void render_system(os_text_ctx *txt, const os_ui_state *u
         };
         for (uint8_t i = 0; i < 8U; ++i) {
             txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, ut[i], "[OK]");
+        }
+        txt_put(txt, 22U, 2U, (ui->focus_idx == 8U) ? (OS_TA_YELLOW | OS_TA_INV) : (OS_TA_CYAN | OS_TA_INV), " SYSEX DUMP ");
+        if (eng) {
+            txt_put(txt, 22U, 16U, OS_TA_CYAN, "TX:");
+            fmt_u(num, eng->sysex_tx_count);
+            txt_put_fit(txt, 22U, 19U, 4U, OS_TA_YELLOW, num);
+            txt_put(txt, 22U, 25U, OS_TA_CYAN, "RX:");
+            fmt_u(num, eng->sysex_rx_count);
+            txt_put_fit(txt, 22U, 28U, 4U, OS_TA_GREEN, num);
         }
     }
 }

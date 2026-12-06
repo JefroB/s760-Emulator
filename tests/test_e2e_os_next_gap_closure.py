@@ -542,3 +542,93 @@ def test_e2e_sample_rec_setup_and_trim_rack(tmp_path: Path):
     )
     assert data["rec_cfg"]["scr"] == 3 and data["rec_cfg"]["lcd"] > 50
     assert data["trim_done"]["frames"] > data["rec_cfg"]["frames"]
+
+
+# =============================================================================
+# 8. SAMPLE P2/3 ADC Trigger Threshold + P3/3 On-Screen Sample Rename
+# =============================================================================
+def test_e2e_sample_trig_and_rename_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: Load sample -> SAMPLE P2/3 TRIG: -> P3/3 On-Screen RENAME."""
+    steps = """
+    {'click_load', 10, 6, 1}, -- Mount 01_CLAV_D6.IMG
+    {'click_load', 10, 6, 1}, -- Load sample 0
+    {'click', 18, 24, 1},     -- JUMP
+    {'click', 22, 12, 1},     -- SAMPLE
+    {'click', 13, 24, 1},     -- PAGE -> P2/3
+    {'click', 6, 22, 1},      -- Click TRIG: (+4)
+    {'rec', 'trig_set'},
+    {'click', 13, 24, 1},     -- PAGE -> P3/3
+    {'click', 12, 22, 1},     -- Click RENAME char (+1)
+    {'click', 5, 22, 1},      -- Click RENAME cursor (+1)
+    {'rec', 'renamed'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "trig_ren_gb6", OSNEXT_IMG, _gap_lua(steps), 85,
+        bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["trig_set"]["scr"] == 3 and "Trig" in data["trig_set"]["status"]
+    assert "Rename" in data["renamed"]["status"]
+
+
+def test_e2e_sample_trig_and_rename_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: Load sample -> SAMPLE P2/3 DOWN x8 TRIG -> P3/3 DOWN x8 RENAME."""
+    steps = """
+    {'tap_load', ':PANEL2', 1}, -- Mount 01_CLAV_D6.IMG
+    {'tap_load', ':PANEL2', 1}, -- Load sample 0
+    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1},
+    {'tap', ':PANEL1', 1}, -- F3 -> P2/3
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 8 TRIG
+    {'val', 1},
+    {'rec', 'trig_set'},
+    {'tap', ':PANEL1', 1}, -- F3 -> P3/3
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 8 RENAME
+    {'val', 1},
+    {'tap', ':PANEL2', 1}, -- F1 advance rename cursor
+    {'rec', 'renamed'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "trig_ren_rack", OSNEXT_IMG, _gap_lua(steps), 85,
+        bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["trig_set"]["scr"] == 3 and "Trig" in data["trig_set"]["status"]
+    assert "Rename" in data["renamed"]["status"]
+
+
+# =============================================================================
+# 9. SYSTEM P2/2 MIDI SysEx Dump TX
+# =============================================================================
+def test_e2e_system_sysex_dump_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: SYSTEM P2/2 -> Click SYSEX DUMP -> transmits Roland DT1 SysEx."""
+    steps = """
+    {'click', 18, 24, 1}, -- JUMP
+    {'click', 22, 15, 1}, -- SYSTEM
+    {'click', 13, 24, 1}, -- PAGE -> P2/2
+    {'click', 6, 22, 1},  -- Click SYSEX DUMP
+    {'rec', 'sysex_tx'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sysex_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["sysex_tx"]["scr"] == 5 and "SysEx Dump" in data["sysex_tx"]["status"]
+
+
+def test_e2e_system_sysex_dump_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: MODE -> SYSTEM -> F3 P2/2 -> DOWN x8 SYSEX DUMP -> F1."""
+    steps = """
+    {'tap', ':PANEL0', 1},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL2', 1}, -- SYSTEM
+    {'tap', ':PANEL1', 1}, -- F3 -> P2/2
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 8 SYSEX DUMP
+    {'tap', ':PANEL2', 1}, -- F1 send SysEx dump
+    {'rec', 'sysex_tx'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sysex_rack", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["sysex_tx"]["scr"] == 5 and "SysEx Dump" in data["sysex_tx"]["status"]

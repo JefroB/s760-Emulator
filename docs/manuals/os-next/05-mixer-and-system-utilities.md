@@ -65,12 +65,13 @@ Subpage `P2/2` holds disk formatting, memory defragmentation, Mark/Jump rapid na
    - `4: Write Protect` (blocks destructive disk writes when `ON`).
    - `5: Delete Last Sample` (frees the highest loaded Wave RAM slot).
    - `6: Service Self-Test` (runs CPU, RAM, SCSI, and synth diagnostic checks).
-3. Press `F1` to run the highlighted command.
+   - `SYSEX DUMP` (row 22): transmits a Roland S-760 DT1 System/Performance SysEx dump (`F0 41 <ID> 57 12 ... F7`) over MIDI OUT and displays live `TX:` / `RX:` SysEx & MIDI SDS packet counters.
+3. Press `F1` (or click `SYSEX DUMP`) to run the highlighted command.
 
-### System Parameters and 93C46 EEPROM Persistence
+### System Parameters, 93C46 EEPROM Persistence, and MIDI SysEx / SDS
 
 - **Non-Volatile 93C46 EEPROM Persistence:** Click `SAVE EEPROM` (or press `DOWN` to `SAVE EEPROM` and press `F1`) on `SYSTEM P1/2` to persist Master Tune, Master Out Level, Preamp Gain, Control MIDI Ch, SysEx Device ID, LCD Contrast, Mouse Sensitivity, SysEx RX Enable, and Dark/Light CRT Theme across power cycles. Click `RELOAD` to restore saved values at any time. IC15 Boot ROM settings (`GB-6`, `Mouse`, `Panel-Only`) remain untouched in lower EEPROM words.
-- **MIDI System, Volume, and Sample Dump:** Set `SysEx Device ID` (`17..32`) on `SYSTEM P1/2` to match your sequencer before sending SysEx dumps. Save performance and sample edits to disk with `SAMPLE P1/3` `SAVE`.
+- **MIDI SysEx (DT1) & Sample Dump Standard (SDS):** Set `SysEx Device ID` (`17..32`) on `SYSTEM P1/2`. OS Next receives Roland S-760 DT1 parameter frames and Universal Non-Realtime MIDI SDS (`7E`) packets automatically, and transmits System/Performance dumps via `SYSEX DUMP` on `SYSTEM P2/2`. Save individual samples to Roland disks or export `.WAV` files to FAT16 drives with `SAMPLE P1/3` `SAVE`.
 
 ---
 

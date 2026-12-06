@@ -149,7 +149,17 @@ typedef struct {
     uint32_t clock_pulses;
     os_midi_log_entry log[OS_MIDI_LOG_CAP];
     uint8_t log_count;
+
+    /* Roland SysEx (DT1) & MIDI Sample Dump Standard (SDS) state */
+    uint8_t sysex_buf[20];
+    uint8_t sysex_len;
+    uint8_t sysex_active;
+    uint16_t sysex_rx_count;
+    uint16_t sysex_tx_count;
 } os_engine_ctx;
+
+typedef int (*os_midi_tx_fn)(void *user, uint8_t byte);
+int os_engine_send_sysex_dump(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user);
 
 os_engine_ctx *os_engine_global(void);
 int os_engine_init(os_engine_ctx *eng, uint32_t wave_words);

@@ -42,6 +42,7 @@ typedef struct {
     uint8_t mark_slot;       /* Active Mark/Jump bookmark slot (0..9) */
     uint8_t eq_bus;          /* Active EQ output bus (0..3) */
     uint8_t part_bank;       /* 0 = Parts 1..8, 1 = Parts 9..16 */
+    uint8_t rename_pos;      /* On-screen sample rename cursor (0..11) */
     uint8_t audition_note;   /* 88-key interactive audition note (21..108, default 60) */
     uint16_t ram_used_kb;    /* Used Wave RAM (KB) */
     uint16_t ram_total_kb;   /* Total Wave RAM (KB) */
@@ -55,6 +56,8 @@ typedef struct {
     void *busy_user;
     os_ui_sys_io_fn on_sys_eeprom;
     void *sys_eeprom_user;
+    os_midi_tx_fn on_midi_tx;
+    void *midi_tx_user;
 } os_ui_state;
 
 void os_ui_init(os_ui_state *ui, uint8_t controller_mode,

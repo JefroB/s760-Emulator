@@ -140,13 +140,13 @@ static inline int current_max_focus(const os_ui_state *ui) {
     }
     if (ui->screen == OS_SCR_SAMPLE) {
         if (ui->subpage == 0U) return 8; /* 0..5 Actions + 6 RootKey + 7 LoopMode + 8 LoopStart */
-        if (ui->subpage == 1U) return 7; /* 0..5 DSP + 6 REC Rate + 7 REC Mode/Len */
-        return 7; /* 0..5 Edit/RAM + 6 Stereo/Mono + 7 Start Trim */
+        if (ui->subpage == 1U) return 8; /* 0..5 DSP + 6 REC Rate + 7 REC Mode/Len + 8 REC Trig */
+        return 8; /* 0..5 Edit/RAM + 6 Stereo/Mono + 7 Start Trim + 8 Rename */
     }
     if (ui->screen == OS_SCR_MIXER) return (int)(OS_MAX_PARTS * 3U - 1U); /* LVL, PAN, BUS */
     if (ui->screen == OS_SCR_SYSTEM) {
         if (ui->subpage == 0U) return 9; /* 0..7 Settings + 8 Save EEPROM + 9 Reload */
-        return 7;
+        return 8; /* 0..7 Utilities + 8 MIDI SysEx Dump */
     }
     return 4;
 }
@@ -294,6 +294,11 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
                 copy_str(ui->status_msg, sizeof(ui->status_msg), "REC Mode/Len OK");
                 return;
             }
+            if (f == 8U) {
+                st->rec_thresh_7bit = (uint8_t)clamp_int((int)st->rec_thresh_7bit + delta * 4, 0, 127);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "REC Trig updated");
+                return;
+            }
         } else if (ui->subpage == 2U && sidx < st->loaded_count && st->loaded[sidx].in_use) {
             os_loaded_sample *ls = &st->loaded[sidx];
             if (f == 6U) {
@@ -306,6 +311,17 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
                 if (ns < 0) ns = 0;
                 if ((uint32_t)ns < ls->frame_count) ls->sample_start = (uint32_t)ns;
                 copy_str(ui->status_msg, sizeof(ui->status_msg), "Start Trim updated");
+                return;
+            }
+            if (f == 8U) {
+                static const char k_abc[39] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_ ";
+                uint8_t pos = ui->rename_pos % 12U;
+                unsigned len = 0; while (ls->name[len] && len < 12U) ++len;
+                while (len <= pos) { ls->name[len++] = ' '; ls->name[len] = '\0'; }
+                int cur = 0;
+                for (int i = 0; i < 39; ++i) if (k_abc[i] == ls->name[pos]) { cur = i; break; }
+                ls->name[pos] = k_abc[(cur + 39 + delta) % 39];
+                copy_str(ui->status_msg, sizeof(ui->status_msg), ls->name);
                 return;
             }
         }
@@ -405,9 +421,18 @@ static OS_NOINLINE void handle_confirm_action(os_ui_state *ui, os_gfx_ctx *gfx) 
             } else if (f == 7U && ed) {
                 (void)os_editor_run_service_diag(ed, st, eng);
                 copy_str(ui->status_msg, sizeof(ui->status_msg), "Service Diag: OK");
+            } else if (f == 8U && eng && ui->on_midi_tx) {
+                int r = os_engine_send_sysex_dump(eng, ui->on_midi_tx, ui->midi_tx_user);
+                copy_str(ui->status_msg, sizeof(ui->status_msg),
+                         r == S760_OK ? "Sent SysEx Dump!" : "SysEx TX fail");
             }
         }
     } else if (ui->screen == OS_SCR_SAMPLE && ed && st) {
+        if (f == 8U && ui->subpage == 2U) {
+            ui->rename_pos = (uint8_t)((ui->rename_pos + 1U) % 12U);
+            copy_str(ui->status_msg, sizeof(ui->status_msg), "Rename cursor +1");
+            return;
+        }
         if (f >= 6U) {
             adjust_focused_param(ui, 1);
             return;
@@ -434,7 +459,11 @@ static OS_NOINLINE void handle_confirm_action(os_ui_state *ui, os_gfx_ctx *gfx) 
                 }
                 copy_str(ui->status_msg, sizeof(ui->status_msg), st->summary);
             } else if (act == 4U) {
-                (void)os_storage_save_roland_sample(st, sidx, st->roland_fs.sample_count);
+                if (st->mounted_fs == OS_FS_FAT16) {
+                    (void)os_storage_save_wav(st, sidx);
+                } else {
+                    (void)os_storage_save_roland_sample(st, sidx, st->roland_fs.sample_count);
+                }
                 copy_str(ui->status_msg, sizeof(ui->status_msg), st->summary);
             } else {
                 (void)os_editor_undo(ed, st, sidx);
@@ -595,7 +624,21 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     if (ch < OS_MAX_PARTS) {
                         ui->focus_idx = (row >= 11U && row <= 13U) ? (uint16_t)(OS_MAX_PARTS + ch) : ch;
                     }
-                } else if (ui->screen == OS_SCR_SYSTEM && ui->subpage == 0U && row == 22U && ui->on_sys_eeprom) {
+                } else if (ui->screen == OS_SCR_SYSTEM && ui->subpage == 1U && row == 22U &&
+                   col >= 2U && col <= 15U && ui->engine && ui->on_midi_tx) {
+            int r = os_engine_send_sysex_dump(ui->engine, ui->on_midi_tx, ui->midi_tx_user);
+            copy_str(ui->status_msg, sizeof(ui->status_msg),
+                     r == S760_OK ? "Sent SysEx Dump!" : "SysEx TX fail");
+            os_ui_sync_lcd(ui, lcd);
+            return;
+        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 1U && row == 22U && col >= 2U && col <= 14U) {
+            ui->focus_idx = 8U;
+            local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
+        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 2U && row == 22U && col >= 2U && col <= 24U) {
+            ui->focus_idx = 8U;
+            if (col <= 9U) local_ev.actions |= OS_ACT_CONFIRM;
+            else local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
+        } else if (ui->screen == OS_SCR_SYSTEM && ui->subpage == 0U && row == 22U && ui->on_sys_eeprom) {
             if (col >= 2U && col <= 15U) {
                 int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 1U);
                 copy_str(ui->status_msg, sizeof(ui->status_msg),
@@ -775,6 +818,20 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
                 }
             }
+        } else if (ui->screen == OS_SCR_SYSTEM && ui->subpage == 1U && row == 22U &&
+                   col >= 2U && col <= 15U && ui->engine && ui->on_midi_tx) {
+            int r = os_engine_send_sysex_dump(ui->engine, ui->on_midi_tx, ui->midi_tx_user);
+            copy_str(ui->status_msg, sizeof(ui->status_msg),
+                     r == S760_OK ? "Sent SysEx Dump!" : "SysEx TX fail");
+            os_ui_sync_lcd(ui, lcd);
+            return;
+        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 1U && row == 22U && col >= 2U && col <= 14U) {
+            ui->focus_idx = 8U;
+            local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
+        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 2U && row == 22U && col >= 2U && col <= 24U) {
+            ui->focus_idx = 8U;
+            if (col <= 9U) local_ev.actions |= OS_ACT_CONFIRM;
+            else local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
         } else if (ui->screen == OS_SCR_SYSTEM && ui->subpage == 0U && row == 22U && ui->on_sys_eeprom) {
             if (col >= 2U && col <= 15U) {
                 int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 1U);
@@ -994,7 +1051,16 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             if (ui->storage->loaded_count > prev_loaded) {
                 uint8_t sidx = (uint8_t)(ui->storage->loaded_count - 1U);
                 if (ui->engine) {
-                    ui->engine->parts[ui->engine->selected_part].sample_slot = sidx;
+                    os_part_config *pt = &ui->engine->parts[ui->engine->selected_part];
+                    pt->sample_slot = sidx;
+                    if (ui->storage->roland_patch_valid) {
+                        pt->coarse_tune   = ui->storage->roland_coarse_tune;
+                        pt->tvf_mode      = ui->storage->roland_tvf_mode;
+                        pt->tvf_cutoff    = ui->storage->roland_tvf_cutoff;
+                        pt->tvf_resonance = ui->storage->roland_tvf_reso;
+                        pt->tvf_env_depth = ui->storage->roland_tvf_env;
+                        ui->storage->roland_patch_valid = 0U;
+                    }
                 }
                 if (ui->editor) {
                     ui->editor->active_sample = sidx;

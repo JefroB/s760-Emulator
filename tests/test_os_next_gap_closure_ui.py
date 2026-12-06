@@ -159,6 +159,8 @@ static void mock_dsp_sink(void *ctx, const s760_voice_dsp_frame *f) {
 }
 static int g_eeprom_saves = 0, g_eeprom_loads = 0;
 static uint16_t g_saved_tune = 4400U;
+static int g_sysex_tx_bytes = 0;
+static int mock_midi_tx(void *u, uint8_t b) { (void)u; (void)b; g_sysex_tx_bytes++; return S760_OK; }
 static int mock_eeprom_io(void *u, uint8_t is_save) {
     os_engine_ctx *eng = (os_engine_ctx *)u;
     if (is_save) { g_eeprom_saves++; g_saved_tune = eng->master_tune_tenths_hz; return S760_OK; }
@@ -199,6 +201,8 @@ int main(void) {
     os_ui_init(&ui, S760_GB6, st, eng, ed);
     ui.on_sys_eeprom = mock_eeprom_io;
     ui.sys_eeprom_user = eng;
+    ui.on_midi_tx = mock_midi_tx;
+    ui.midi_tx_user = eng;
 
     /* 1. Browser: Mount Akai CD2, verify 9 items (>6), test PG+ and PG- pointer paging */
     check(os_storage_select_device(st, OS_DEV_CD2) == S760_OK, "mount akai cd2");
@@ -307,8 +311,18 @@ int main(void) {
     check(st->loaded[0].is_stereo == 1U, "SAMPLE P3 Format -> STEREO");
     ui.focus_idx = 7U; send_act(&ui, &gfx, &lcd, 0U, 1);
     check(st->loaded[0].sample_start == 16U, "SAMPLE P3 Start Trim -> 16f");
+    /* ADC Trigger Threshold (SAMPLE P2/3 focus 8) & On-Screen Rename (SAMPLE P3/3 focus 8) */
+    ui.subpage = 1U;
+    click_cell(&ui, &gfx, &lcd, 6U, 22U, 0U); /* TRIG: +4 */
+    check(st->rec_thresh_7bit == 4U, "SAMPLE P2 REC Trig -> 4");
+    ui.subpage = 2U;
+    char c0 = st->loaded[0].name[0];
+    click_cell(&ui, &gfx, &lcd, 12U, 22U, 0U); /* RENAME char +1 */
+    check(st->loaded[0].name[0] != c0, "SAMPLE P3 On-Screen Rename mutated char 0");
+    click_cell(&ui, &gfx, &lcd, 5U, 22U, 0U); /* RENAME cursor +1 */
+    check(ui.rename_pos == 1U, "SAMPLE P3 Rename cursor -> 1");
 
-    /* 9. SYSTEM P1/2: Live settings + SAVE EEPROM / RELOAD (Pointer + Rack) */
+    /* 9. SYSTEM P1/2: Live settings + SAVE EEPROM / RELOAD & P2/2 MIDI SysEx/SDS TX & RX */
     ui.screen = OS_SCR_SYSTEM; ui.subpage = 0U; ui.focus_idx = 2U;
     eng->master_tune_tenths_hz = 4400U;
     send_act(&ui, &gfx, &lcd, 0U, 5); /* Rack Value +5 -> 440.5 Hz */
@@ -319,6 +333,16 @@ int main(void) {
     ui.focus_idx = 9U; /* Rack focus RELOAD */
     send_act(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0);
     check(g_eeprom_loads == 1 && eng->master_tune_tenths_hz == 4405U, "SYSTEM rack RELOAD EEPROM");
+    /* SysEx DT1 RX + SDS RX + SysEx Dump TX */
+    uint8_t sx_dt1[9] = { 0xF0U, 0x41U, 17U, 0x57U, 0x12U, 0x01U, 0x00U, 0x55U, 0xF7U };
+    for (int i = 0; i < 9; ++i) os_engine_feed_midi_byte(eng, sx_dt1[i], st);
+    check(eng->parts[0].tvf_cutoff == 0x55U && eng->sysex_rx_count == 1U, "Roland SysEx DT1 RX");
+    uint8_t sx_sds[7] = { 0xF0U, 0x7EU, 0x00U, 0x01U, 0x00U, 0x00U, 0xF7U };
+    for (int i = 0; i < 7; ++i) os_engine_feed_midi_byte(eng, sx_sds[i], st);
+    check(eng->sysex_rx_count == 2U, "MIDI SDS RX");
+    ui.subpage = 1U;
+    click_cell(&ui, &gfx, &lcd, 6U, 22U, 0U); /* Click SYSEX DUMP */
+    check(eng->sysex_tx_count == 1U && g_sysex_tx_bytes == 14, "SYSTEM P2 SysEx Dump TX");
 
     /* 9. Verify os_text_present renders all 6 screens cleanly without crashing */
     for (uint8_t s = 0; s < OS_SCR_COUNT; ++s) {

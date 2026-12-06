@@ -330,8 +330,79 @@ void os_engine_start_cc_learn(os_engine_ctx *eng, uint8_t target_param) {
     eng->learn_target = target_param;
 }
 
+static void process_sysex_frame(os_engine_ctx *eng) {
+    if (!eng || !eng->sysex_rx_enable || eng->sysex_len < 5U) return;
+    /* Roland S-760 DT1: 41 <dev_id> 57 12 <addr_hi> <addr_lo> <val> */
+    if (eng->sysex_buf[0] == 0x41U && eng->sysex_buf[2] == 0x57U &&
+        eng->sysex_buf[3] == 0x12U && eng->sysex_len >= 7U) {
+        uint8_t dev = eng->sysex_buf[1];
+        if (dev == (uint8_t)(eng->sysex_device_id - 1U) || dev == eng->sysex_device_id || dev == 0x7FU) {
+            uint8_t ah = eng->sysex_buf[4];
+            uint8_t al = eng->sysex_buf[5];
+            uint8_t val = (uint8_t)(eng->sysex_buf[6] & 0x7FU);
+            if (ah == 0x00U && al == 0x01U) eng->master_out_level = val;
+            else if (ah == 0x01U && al == 0x00U) eng->parts[0].tvf_cutoff = val;
+            else if (ah == 0x01U && al == 0x01U) eng->parts[0].tvf_resonance = val;
+            eng->sysex_rx_count++;
+        }
+        return;
+    }
+    /* MIDI Sample Dump Standard (Universal Non-Realtime): 7E <ch> 01/02/03 */
+    if (eng->sysex_buf[0] == 0x7EU &&
+        (eng->sysex_buf[2] == 0x01U || eng->sysex_buf[2] == 0x02U || eng->sysex_buf[2] == 0x03U)) {
+        eng->sysex_rx_count++;
+    }
+}
+
+int os_engine_send_sysex_dump(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user) {
+    if (!eng || !tx_cb) return S760_INVALID;
+    uint8_t msg[14];
+    msg[0]  = 0xF0U;
+    msg[1]  = 0x41U; /* Roland */
+    msg[2]  = (uint8_t)(eng->sysex_device_id & 0x7FU);
+    msg[3]  = 0x57U; /* S-760 model ID */
+    msg[4]  = 0x12U; /* DT1 Data Set 1 */
+    msg[5]  = 0x00U; /* System/Perf base */
+    msg[6]  = 0x00U;
+    msg[7]  = (uint8_t)(eng->master_out_level & 0x7FU);
+    msg[8]  = (uint8_t)((eng->master_tune_tenths_hz >> 7) & 0x7FU);
+    msg[9]  = (uint8_t)(eng->master_tune_tenths_hz & 0x7FU);
+    msg[10] = (uint8_t)(eng->parts[0].tvf_cutoff & 0x7FU);
+    msg[11] = (uint8_t)(eng->parts[0].tvf_resonance & 0x7FU);
+    uint8_t sum = 0U;
+    for (uint8_t i = 5U; i <= 11U; ++i) sum = (uint8_t)((sum + msg[i]) & 0x7FU);
+    msg[12] = (uint8_t)((128U - sum) & 0x7FU);
+    msg[13] = 0xF7U;
+    for (uint8_t i = 0U; i < 14U; ++i) {
+        int err = tx_cb(user, msg[i]);
+        if (err != S760_OK) return err;
+    }
+    eng->sysex_tx_count++;
+    return S760_OK;
+}
+
 void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage_ctx *st) {
     if (!eng) return;
+    if (byte == 0xF0U) {
+        eng->sysex_active = 1U;
+        eng->sysex_len = 0U;
+        return;
+    }
+    if (eng->sysex_active) {
+        if (byte == 0xF7U) {
+            eng->sysex_active = 0U;
+            eng->midi_rx_msgs++;
+            process_sysex_frame(eng);
+            return;
+        }
+        if (byte < 0x80U) {
+            if (eng->sysex_len < sizeof(eng->sysex_buf)) {
+                eng->sysex_buf[eng->sysex_len++] = byte;
+            }
+            return;
+        }
+        if (byte < 0xF8U) eng->sysex_active = 0U;
+    }
     s760_midi_message msg;
     if (s760_midi_parser_feed(&eng->parser, byte, &msg) != 1) return;
 

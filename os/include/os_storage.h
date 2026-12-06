@@ -11,8 +11,8 @@
 extern "C" {
 #endif
 
-/* BlueSCSI Toolbox collection limit (56 images x 40 bytes = 2240 bytes). */
-#define OS_MAX_BROWSE_IMAGES  56U
+/* BlueSCSI Toolbox collection limit (48 images x 40 bytes = 1920 bytes). */
+#define OS_MAX_BROWSE_IMAGES  48U
 #define OS_MAX_LOADED_SAMPLES 24U
 #define OS_WAVE_MAX_WORDS     0x1000000UL /* Full 32 MB Wave RAM (16M x 16-bit words) */
 #define OS_WAVE_AUDITION_BASE 0x001000UL  /* Low 64 KB audition scratch (safe on 2MB..32MB SIMMs) */
@@ -113,6 +113,14 @@ typedef struct {
     uint8_t  rec_stereo;      /* 0=Mono, 1=Stereo */
     uint8_t  rec_len_idx;     /* 0=4K, 1=16K, 2=64K, 3=128K frames */
     uint8_t  rec_thresh_7bit; /* 0..127 trigger threshold */
+    uint8_t  rec_peak_level;  /* Live 0..127 ADC peak VU level */
+    /* Parsed Roland on-disk Patch/Partial parameters from last Volume load */
+    uint8_t  roland_patch_valid;
+    int8_t   roland_coarse_tune;
+    uint8_t  roland_tvf_mode;
+    uint8_t  roland_tvf_cutoff;
+    uint8_t  roland_tvf_reso;
+    int8_t   roland_tvf_env;
     uint32_t cached_cd_lba;
     uint8_t  cached_cd_target;
     uint8_t  cached_cd_valid;
@@ -143,8 +151,9 @@ int os_storage_back(os_storage_ctx *st);
 int os_storage_audition_item(os_storage_ctx *st, uint16_t item_idx);
 void os_storage_stop_audition(os_storage_ctx *st);
 
-/* Save a loaded workspace sample back to a writable Roland OS 2.24 floppy/HDD. */
+/* Save a loaded workspace sample back to a writable Roland OS 2.24 floppy/HDD or FAT16 .WAV. */
 int os_storage_save_roland_sample(os_storage_ctx *st, uint8_t loaded_idx, uint16_t target_sample_idx);
+int os_storage_save_wav(os_storage_ctx *st, uint8_t loaded_idx);
 
 /* Capture external audio into a new workspace sample slot in Wave RAM. */
 int os_storage_record_sample(os_storage_ctx *st, const char *name, uint16_t frames);

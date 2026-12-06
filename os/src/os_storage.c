@@ -547,6 +547,19 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
                 st->loaded[idx_i].low_key = lo;
                 st->loaded[idx_i].high_key = hi;
             }
+            /* Parse on-disk Roland Partial TVF/Tune parameters if present */
+            st->roland_patch_valid = 0U;
+            if (st->roland_fs.partial_count > 0U) {
+                s760_roland_partial_info pi;
+                if (s760_roland_read_partial(&st->roland_fs, 0U, &pi) == S760_OK) {
+                    st->roland_patch_valid = 1U;
+                    st->roland_coarse_tune = pi.coarse_tune;
+                    st->roland_tvf_mode    = pi.tvf_mode;
+                    st->roland_tvf_cutoff  = pi.tvf_cutoff;
+                    st->roland_tvf_reso    = pi.tvf_resonance;
+                    st->roland_tvf_env     = (int8_t)((int)pi.tvf_env_depth - 64);
+                }
+            }
             copy_str(st->summary, sizeof(st->summary), "Loaded Roland Vol multisample");
             return S760_OK;
         }
@@ -699,12 +712,142 @@ int os_storage_save_roland_sample(os_storage_ctx *st, uint8_t loaded_idx, uint16
     return err;
 }
 
+int os_storage_save_wav(os_storage_ctx *st, uint8_t loaded_idx) {
+    if (!st || st->mounted_fs != OS_FS_FAT16 || loaded_idx >= st->loaded_count) return S760_INVALID;
+    if (st->write_protect || st->scsi_block_is_cd) {
+        st->last_io_err = S760_READ_ONLY;
+        copy_str(st->summary, sizeof(st->summary), "Write protected");
+        return S760_READ_ONLY;
+    }
+    const os_loaded_sample *s = &st->loaded[loaded_idx];
+    uint32_t data_bytes = s->frame_count * 2UL;
+    uint32_t total_bytes = 44UL + data_bytes;
+    uint16_t spc = st->fat_fs.sectors_per_cluster ? st->fat_fs.sectors_per_cluster : 1U;
+    uint32_t clus_bytes = (uint32_t)spc * 512UL;
+    uint16_t need_clus = (uint16_t)((total_bytes + clus_bytes - 1UL) / clus_bytes);
+    if (need_clus == 0U) need_clus = 1U;
+
+    /* Find free contiguous clusters in FAT sector 0 (clusters 2..255) */
+    uint8_t *fat = (uint8_t *)st->sector512_words;
+    int err = storage_read_sector512(st, st->fat_fs.fat_lba, fat);
+    if (err != S760_OK) return err;
+    uint16_t first_c = 0U, run = 0U;
+    for (uint16_t c = 2U; c < 254U; ++c) {
+        uint16_t v = (uint16_t)((uint16_t)fat[c * 2U] | ((uint16_t)fat[c * 2U + 1U] << 8));
+        if (v == 0U) {
+            if (run == 0U) first_c = c;
+            if (++run >= need_clus) break;
+        } else {
+            run = 0U;
+        }
+    }
+    if (run < need_clus) return S760_CAPACITY;
+    for (uint16_t i = 0U; i < need_clus; ++i) {
+        uint16_t c = (uint16_t)(first_c + i);
+        uint16_t nxt = (i + 1U < need_clus) ? (uint16_t)(c + 1U) : 0xFFFFU;
+        fat[c * 2U] = (uint8_t)(nxt & 0xFFU);
+        fat[c * 2U + 1U] = (uint8_t)(nxt >> 8);
+    }
+    err = storage_write_sector512(st, st->fat_fs.fat_lba, fat);
+    if (err != S760_OK) return err;
+
+    /* Write RIFF/WAVE header + PCM sectors */
+    uint32_t lba = st->fat_fs.data_lba + (uint32_t)(first_c - 2U) * (uint32_t)spc;
+    uint32_t sr = s->sample_rate_hz ? s->sample_rate_hz : 44100UL;
+    uint32_t riff_sz = 36UL + data_bytes;
+    uint32_t byte_rate = sr * 2UL;
+    uint32_t rem = data_bytes;
+    uint32_t woff = 0U;
+    uint8_t *sec = (uint8_t *)st->sector512_words;
+    memset(sec, 0, 512U);
+    memcpy(sec + 0, "RIFF", 4U);
+    sec[4] = (uint8_t)riff_sz; sec[5] = (uint8_t)(riff_sz >> 8);
+    sec[6] = (uint8_t)(riff_sz >> 16); sec[7] = (uint8_t)(riff_sz >> 24);
+    memcpy(sec + 8, "WAVEfmt ", 8U);
+    sec[16] = 16U; sec[20] = 1U; sec[22] = 1U;
+    sec[24] = (uint8_t)sr; sec[25] = (uint8_t)(sr >> 8);
+    sec[26] = (uint8_t)(sr >> 16); sec[27] = (uint8_t)(sr >> 24);
+    sec[28] = (uint8_t)byte_rate; sec[29] = (uint8_t)(byte_rate >> 8);
+    sec[30] = (uint8_t)(byte_rate >> 16); sec[31] = (uint8_t)(byte_rate >> 24);
+    sec[32] = 2U; sec[34] = 16U;
+    memcpy(sec + 36, "data", 4U);
+    sec[40] = (uint8_t)data_bytes; sec[41] = (uint8_t)(data_bytes >> 8);
+    sec[42] = (uint8_t)(data_bytes >> 16); sec[43] = (uint8_t)(data_bytes >> 24);
+    uint32_t first_pcm = (rem > 468UL) ? 468UL : rem;
+    if (first_pcm > 0U) {
+        (void)s760_wave_transfer(st->media, 0U, s->wave_word_addr, sec + 44, (unsigned)first_pcm, OS_IO_TICKS);
+        woff += first_pcm >> 1;
+        rem -= first_pcm;
+    }
+    err = storage_write_sector512(st, lba++, sec);
+    if (err != S760_OK) return err;
+    while (rem > 0U) {
+        uint32_t take = (rem > 512UL) ? 512UL : rem;
+        if (take < 512UL) memset(sec, 0, 512U);
+        (void)s760_wave_transfer(st->media, 0U, s->wave_word_addr + woff, sec, (unsigned)take, OS_IO_TICKS);
+        err = storage_write_sector512(st, lba++, sec);
+        if (err != S760_OK) return err;
+        woff += take >> 1;
+        rem -= take;
+    }
+
+    /* Insert 8.3 directory entry in root sector 0 */
+    err = storage_read_sector512(st, st->fat_fs.root_lba, sec);
+    if (err != S760_OK) return err;
+    for (unsigned e = 0; e < 16U; ++e) {
+        uint8_t *de = sec + e * 32U;
+        if (de[0] == 0x00U || de[0] == 0xE5U) {
+            memset(de, 0, 32U);
+            for (unsigned k = 0; k < 8U; ++k) {
+                char ch = s->name[k];
+                if (ch >= 'a' && ch <= 'z') ch = (char)(ch - 32);
+                de[k] = (ch >= 33 && ch < 127) ? (uint8_t)ch : (uint8_t)' ';
+            }
+            de[8] = 'W'; de[9] = 'A'; de[10] = 'V';
+            de[11] = 0x20U;
+            de[26] = (uint8_t)(first_c & 0xFFU);
+            de[27] = (uint8_t)(first_c >> 8);
+            de[28] = (uint8_t)total_bytes; de[29] = (uint8_t)(total_bytes >> 8);
+            de[30] = (uint8_t)(total_bytes >> 16); de[31] = (uint8_t)(total_bytes >> 24);
+            err = storage_write_sector512(st, st->fat_fs.root_lba, sec);
+            if (err == S760_OK) {
+                st->save_count++;
+                copy_str(st->summary, sizeof(st->summary), "Exported WAV OK");
+            }
+            return err;
+        }
+    }
+    return S760_CAPACITY;
+}
+
 int os_storage_record_sample(os_storage_ctx *st, const char *name, uint16_t frames) {
     static const uint32_t k_rec_rates[5] = { 44100UL, 48000UL, 32000UL, 22050UL, 24000UL };
     static const uint32_t k_rec_lens[4]  = { 4096UL, 16384UL, 65536UL, 131072UL };
     if (!st || !st->media_open) return S760_INVALID;
     if (st->loaded_count >= OS_MAX_LOADED_SAMPLES) return S760_CAPACITY;
     os_storage_stop_audition(st);
+
+    /* Optional ADC Trigger Gate ("Waiting for Trigger") & live peak VU meter */
+    if (st->rec_thresh_7bit > 0U && frames == 0U) {
+        uint16_t thr = (uint16_t)st->rec_thresh_7bit * 256U;
+        uint16_t peak = 0U;
+        for (uint8_t poll = 0U; poll < 6U; ++poll) {
+            if (s760_audio_capture(st->media, OS_WAVE_AUDITION_BASE, OS_WAVE_AUDITION_BASE, 64U) == S760_OK) {
+                unsigned c = 0U;
+                (void)s760_audio_wait(st->media, OS_IO_TICKS, &c);
+                (void)s760_audio_stop(st->media);
+                int16_t probe[32];
+                if (s760_wave_transfer(st->media, 0U, OS_WAVE_AUDITION_BASE, probe, sizeof(probe), OS_IO_TICKS) == S760_OK) {
+                    for (unsigned i = 0; i < 32U; ++i) {
+                        uint16_t a = (probe[i] < 0) ? (uint16_t)(-probe[i]) : (uint16_t)probe[i];
+                        if (a > peak) peak = a;
+                    }
+                }
+            }
+            st->rec_peak_level = (uint8_t)(peak >> 8);
+            if (peak >= thr) break;
+        }
+    }
 
     uint32_t target_frames = frames ? (uint32_t)frames : k_rec_lens[st->rec_len_idx % 4U];
     uint32_t dest = st->next_wave_word;
