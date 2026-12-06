@@ -1,0 +1,307 @@
+#include "boot_hw.h"
+
+/* Observable telemetry in 03F0 Work RAM (.bss) for native MAME verification */
+volatile uint16_t boot_stage = 0;      /* 1=init, 2=setup, 3=loading, 4=handoff, 5=no_media */
+volatile uint16_t boot_in_setup = 0;
+volatile uint16_t boot_has_crt = 0;
+volatile uint16_t boot_loaded_src = 0; /* 0=none, 8=floppy, 1..7=scsi+1 */
+
+static uint8_t s_has_crt;
+
+static void fmt_int(char *dst, int16_t v) {
+    char tmp[8];
+    uint8_t n = 0U, p = 0U;
+    if (v < 0) {
+        dst[p++] = '-';
+        v = (int16_t)(-v);
+    }
+    if (v == 0) {
+        tmp[n++] = '0';
+    } else {
+        while (v > 0 && n < 6U) {
+            tmp[n++] = (char)('0' + (v % 10));
+            v = (int16_t)(v / 10);
+        }
+    }
+    while (n > 0U) dst[p++] = tmp[--n];
+    dst[p] = '\0';
+}
+
+static const char *ctrl_name(uint8_t c) {
+    if (c == 1U) return "RC-100";
+    if (c == 2U) return "GB-6  ";
+    return "MOUSE ";
+}
+
+static const char *drive_name(uint8_t d) {
+    static const char *const k_names[10] = {
+        "AUTO  ", "FLOPPY", "SCSI 0", "SCSI 1", "SCSI 2",
+        "SCSI 3", "SCSI 4", "SCSI 5", "SCSI 6", "SCSI 7"
+    };
+    return k_names[(d <= 9U) ? d : 0U];
+}
+
+static void show_progress(uint8_t pct) {
+    boot_lcd_progress(6U, pct);
+    if (s_has_crt) boot_crt_progress(14U, pct);
+}
+
+static void draw_splash(const char *status_line, const char *sub_line) {
+    boot_lcd_clear();
+    boot_lcd_text(0U, 0U, " S-760 BOOT ROM 1.0 ", 1U);
+    boot_lcd_text(2U, 0U, status_line, 0U);
+    if (sub_line) boot_lcd_text(4U, 0U, sub_line, 0U);
+    boot_lcd_text(7U, 0U, "[MODE] Setup Menu   ", 0U);
+
+    if (s_has_crt) {
+        boot_crt_clear();
+        boot_crt_text(2U, 4U, "  ROLAND S-760 CLEAN-ROOM BOOT  ", 0xF1U);
+        boot_crt_text(4U, 4U, "  IC15 Open-Source EPROM  v1.0  ", 0xE0U);
+        boot_crt_text(8U, 4U, status_line, 0xF0U);
+        if (sub_line) boot_crt_text(10U, 4U, sub_line, 0xB0U);
+        boot_crt_text(22U, 4U, "Hold [MODE] at power-on for Setup", 0xE0U);
+    }
+}
+
+static void draw_setup_menu(uint8_t sel, uint8_t full_clear) {
+    volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
+    char nbuf[8];
+    char line[21];
+
+    if (full_clear) boot_lcd_clear();
+    boot_lcd_text(0U, 0U, "  IC15 BOOT SETUP   ", 1U);
+
+    /* Row 0: Controller */
+    boot_lcd_text(1U, 0U, "Ctrl: ", sel == 0U);
+    boot_lcd_text(1U, 6U, ctrl_name(cfg[CFG_OFF_CONTROLLER]), sel == 0U);
+
+    /* Row 1: Boot Drive */
+    boot_lcd_text(2U, 0U, "Boot: ", sel == 1U);
+    boot_lcd_text(2U, 6U, drive_name(cfg[CFG_OFF_BOOT_DRIVE]), sel == 1U);
+
+    /* Row 2: Self SCSI ID */
+    fmt_int(nbuf, (int16_t)cfg[CFG_OFF_SELF_SCSI_ID]);
+    boot_lcd_text(3U, 0U, "SCSI: ID ", sel == 2U);
+    boot_lcd_text(3U, 9U, nbuf, sel == 2U);
+    boot_lcd_text(3U, 10U, "   ", sel == 2U);
+
+    /* Row 3: LCD Contrast */
+    fmt_int(nbuf, (int16_t)(int8_t)cfg[CFG_OFF_CONTRAST]);
+    boot_lcd_text(4U, 0U, "LCD : ", sel == 3U);
+    boot_lcd_text(4U, 6U, nbuf, sel == 3U);
+    boot_lcd_text(4U, 10U, "    ", sel == 3U);
+
+    /* Row 4: TV System */
+    boot_lcd_text(5U, 0U, "TV  : ", sel == 4U);
+    boot_lcd_text(5U, 6U, cfg[CFG_OFF_TV_SYS] ? "PAL " : "NTSC", sel == 4U);
+
+    boot_lcd_text(7U, 0U, "F1:SAVE+BOOT F2:BOOT", 1U);
+
+    if (s_has_crt) {
+        if (full_clear) boot_crt_clear();
+        boot_crt_text(2U, 4U, "   S-760 IC15 SYSTEM SETUP MENU ", 0xF1U);
+        boot_crt_text(6U, 6U, "Controller Mode : ", sel == 0U ? 0xB1U : 0xF0U);
+        boot_crt_text(6U, 24U, ctrl_name(cfg[CFG_OFF_CONTROLLER]), sel == 0U ? 0xB1U : 0xE0U);
+
+        boot_crt_text(8U, 6U, "Boot Drive      : ", sel == 1U ? 0xB1U : 0xF0U);
+        boot_crt_text(8U, 24U, drive_name(cfg[CFG_OFF_BOOT_DRIVE]), sel == 1U ? 0xB1U : 0xE0U);
+
+        fmt_int(nbuf, (int16_t)cfg[CFG_OFF_SELF_SCSI_ID]);
+        boot_crt_text(10U, 6U, "Self SCSI ID    : ", sel == 2U ? 0xB1U : 0xF0U);
+        boot_crt_text(10U, 24U, nbuf, sel == 2U ? 0xB1U : 0xE0U);
+        boot_crt_text(10U, 25U, "   ", sel == 2U ? 0xB1U : 0xE0U);
+
+        fmt_int(nbuf, (int16_t)(int8_t)cfg[CFG_OFF_CONTRAST]);
+        boot_crt_text(12U, 6U, "LCD Contrast    : ", sel == 3U ? 0xB1U : 0xF0U);
+        boot_crt_text(12U, 24U, nbuf, sel == 3U ? 0xB1U : 0xE0U);
+        boot_crt_text(12U, 28U, "   ", sel == 3U ? 0xB1U : 0xE0U);
+
+        boot_crt_text(14U, 6U, "TV Video System : ", sel == 4U ? 0xB1U : 0xF0U);
+        boot_crt_text(14U, 24U, cfg[CFG_OFF_TV_SYS] ? "PAL " : "NTSC", sel == 4U ? 0xB1U : 0xE0U);
+
+        (void)line;
+        boot_crt_text(19U, 4U, "[UP/DN] Select   [L/R or VAL] Edit", 0xE0U);
+        boot_crt_text(21U, 4U, "[F1] Save EEPROM & Boot  [F2] Boot", 0xA0U);
+    }
+}
+
+static void run_setup_menu(void) {
+    volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
+    uint8_t sel = 0U;
+    uint16_t prev_btn = boot_panel_poll(0);
+
+    boot_stage = 2U;
+    draw_setup_menu(sel, 1U);
+    boot_in_setup = 1U;
+
+    /* Wait for initial MODE release if held at power-on */
+    for (uint16_t w = 0U; w < 400U; ++w) {
+        if (!(boot_panel_poll(0) & BTN_MODE)) break;
+        boot_delay_ticks(64U);
+    }
+    boot_write8(0xF012U, 0U); /* Clear any stale power-on encoder latch */
+    prev_btn = boot_panel_poll(0);
+
+    for (;;) {
+        int8_t vd = 0;
+        uint16_t btn = boot_panel_poll(&vd);
+        uint16_t edge = (uint16_t)(btn & (uint16_t)(~prev_btn));
+        prev_btn = btn;
+
+        if (edge & BTN_F1) {
+            boot_cfg_save();
+            boot_in_setup = 0U;
+            return;
+        }
+        if (edge & BTN_F2) {
+            boot_in_setup = 0U;
+            return;
+        }
+
+        uint8_t dirty = 0U;
+        if (edge & BTN_UP) {
+            sel = (sel == 0U) ? 4U : (uint8_t)(sel - 1U);
+            dirty = 1U;
+        } else if (edge & BTN_DOWN) {
+            sel = (sel >= 4U) ? 0U : (uint8_t)(sel + 1U);
+            dirty = 1U;
+        }
+
+        int8_t step = vd;
+        if (edge & BTN_RIGHT) step = 1;
+        else if (edge & BTN_LEFT) step = -1;
+
+        if (step != 0) {
+            if (sel == 0U) {
+                if (s_has_crt) {
+                    int16_t c = (int16_t)cfg[CFG_OFF_CONTROLLER] + step;
+                    if (c < 0) c = 2;
+                    if (c > 2) c = 0;
+                    cfg[CFG_OFF_CONTROLLER] = (uint8_t)c;
+                } else {
+                    cfg[CFG_OFF_CONTROLLER] = 0U;
+                }
+            } else if (sel == 1U) {
+                int16_t d = (int16_t)cfg[CFG_OFF_BOOT_DRIVE] + step;
+                if (d < 0) d = 9;
+                if (d > 9) d = 0;
+                cfg[CFG_OFF_BOOT_DRIVE] = (uint8_t)d;
+            } else if (sel == 2U) {
+                int16_t s = (int16_t)cfg[CFG_OFF_SELF_SCSI_ID] + step;
+                if (s < 0) s = 7;
+                if (s > 7) s = 0;
+                cfg[CFG_OFF_SELF_SCSI_ID] = (uint8_t)s;
+            } else if (sel == 3U) {
+                int16_t k = (int16_t)(int8_t)cfg[CFG_OFF_CONTRAST] + step;
+                if (k < -50) k = -50;
+                if (k > 50)  k = 50;
+                cfg[CFG_OFF_CONTRAST] = (uint8_t)(int8_t)k;
+                boot_apply_contrast((int8_t)k);
+            } else if (sel == 4U) {
+                cfg[CFG_OFF_TV_SYS] = cfg[CFG_OFF_TV_SYS] ? 0U : 1U;
+            }
+            dirty = 1U;
+        }
+
+        if (dirty) draw_setup_menu(sel, 0U);
+        boot_delay_ticks(120U);
+    }
+}
+
+static uint8_t try_boot_sequence(void) {
+    volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
+    uint8_t bdrv = cfg[CFG_OFF_BOOT_DRIVE];
+    char banner[32];
+
+    boot_stage = 3U;
+
+    /* 1. Floppy first if AUTO (0) or FLOPPY (1) */
+    if (bdrv == 0U || bdrv == 1U) {
+        draw_splash("Checking Floppy...", "Drive: 1.44MB FDD");
+        if (boot_load_floppy(banner, show_progress)) {
+            cfg[CFG_OFF_LAST_BOOT] = 8U;
+            boot_loaded_src = 8U;
+            draw_splash("Loaded from Floppy:", banner);
+            show_progress(100U);
+            return 1U;
+        }
+    }
+
+    /* 2. Specific SCSI target (2..9 => ID 0..7) */
+    if (bdrv >= 2U && bdrv <= 9U) {
+        uint8_t tid = (uint8_t)(bdrv - 2U);
+        draw_splash("Checking SCSI...", drive_name(bdrv));
+        if (boot_load_scsi(tid, banner, show_progress)) {
+            cfg[CFG_OFF_LAST_BOOT] = tid;
+            boot_loaded_src = (uint16_t)(tid + 1U);
+            draw_splash("Loaded from SCSI:", banner);
+            show_progress(100U);
+            return 1U;
+        }
+    }
+
+    /* 3. AUTO fallback: probe SCSI IDs 0..6 */
+    if (bdrv == 0U) {
+        uint8_t self_id = cfg[CFG_OFF_SELF_SCSI_ID] & 7U;
+        for (uint8_t tid = 0U; tid < 7U; ++tid) {
+            if (tid == self_id) continue;
+            draw_splash("Scanning SCSI...", drive_name((uint8_t)(tid + 2U)));
+            if (boot_load_scsi(tid, banner, show_progress)) {
+                cfg[CFG_OFF_LAST_BOOT] = tid;
+                boot_loaded_src = (uint16_t)(tid + 1U);
+                draw_splash("Loaded from SCSI:", banner);
+                show_progress(100U);
+                return 1U;
+            }
+        }
+    }
+
+    return 0U;
+}
+
+void boot_main(void) {
+    volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
+    boot_stage = 1U;
+
+    /* 1. Load & validate 93C46 EEPROM configuration into 0x4CAA..0x4D29 */
+    boot_cfg_load();
+
+    /* 2. Detect OP-760 CRT board and update 0x4CAE / controller gating */
+    s_has_crt = boot_detect_crt();
+    boot_has_crt = s_has_crt;
+    if (!s_has_crt) {
+        cfg[CFG_OFF_DISPLAY] = 0U;
+        cfg[CFG_OFF_CONTROLLER] = 0U;
+    } else if (cfg[CFG_OFF_DISPLAY] == 0U) {
+        cfg[CFG_OFF_DISPLAY] = 1U;
+    }
+
+    /* 3. Apply LCD contrast and initialize displays */
+    boot_apply_contrast((int8_t)cfg[CFG_OFF_CONTRAST]);
+    boot_lcd_init();
+    if (s_has_crt) {
+        boot_crt_init(cfg[CFG_OFF_TV_SYS]);
+    }
+
+    /* 4. Check power-on MODE button for IC15 Setup Menu */
+    if (boot_panel_poll(0) & BTN_MODE) {
+        run_setup_menu();
+    }
+
+    /* 5. Boot loop: load OS disk or wait for media / MODE */
+    for (;;) {
+        if (try_boot_sequence()) {
+            boot_stage = 4U;
+            boot_handoff();
+        }
+        boot_stage = 5U;
+        draw_splash("Insert System Disk", "Press [MODE] Setup");
+        for (uint16_t w = 0U; w < 25U; ++w) {
+            if (boot_panel_poll(0) & BTN_MODE) {
+                run_setup_menu();
+                break;
+            }
+            boot_delay_ticks(600U);
+        }
+    }
+}
