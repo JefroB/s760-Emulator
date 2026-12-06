@@ -255,9 +255,10 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
     }
     txt_put_fit(txt, 3U, 6U, 18U, OS_TA_CYAN | OS_TA_INV, sname);
     txt_put(txt, 3U, 26U, OS_TA_YELLOW,
-            ui->subpage == 0U ? "P1/3 TVF/TVA" :
-            ui->subpage == 1U ? "P2/3 SPLITS " :
-                                "P3/3 LFO/SMT");
+            ui->subpage == 0U ? "P1/4 TVF/TVA" :
+            ui->subpage == 1U ? "P2/4 SPLITS " :
+            ui->subpage == 2U ? "P3/4 LFO/SMT" :
+                                "P4/4 ENV/MOD");
 
     if (ui->subpage == 0U) {
         /* Transparent window (rows 6..14) exposes real 320x200 TVF & TVA curves! */
@@ -296,7 +297,7 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
             char cg[5]; cg[0] = 'E'; cg[1] = 'X'; fmt_u2(cg + 2, pt->choke_group);
             txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Choke Group", cg);
         }
-    } else {
+    } else if (ui->subpage == 2U) {
         fmt_u(num, pt->smt_slots[0]); txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "SMT Layer 1", num);
         fmt_u(num, pt->smt_slots[1]); txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "SMT Layer 2", num);
         fmt_u(num, pt->smt_slots[2]); txt_kv_row(txt, 10U, ui->focus_idx == 2U, "SMT Layer 3", num);
@@ -306,6 +307,16 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
         fmt_u(num, pt->lfo_rate);        txt_kv_row(txt, 16U, ui->focus_idx == 5U, "LFO Rate", num);
         fmt_i(num, pt->lfo_tvf_depth);   txt_kv_row(txt, 18U, ui->focus_idx == 6U, "LFO TVF Depth", num);
         fmt_u(num, ui->audition_note);   txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Audition Key", num);
+    } else {
+        static const char *const att[5] = { "OFF", "CUT", "RES", "LVL", "LFO" };
+        fmt_u(num, pt->tva_sustain);     txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "TVA Sustain", num);
+        fmt_i(num, pt->tvf_key_follow);  txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "TVF KeyFollow", num);
+        fmt_u(num, pt->tvf_attack);      txt_kv_row(txt, 10U, ui->focus_idx == 2U, "TVF Attack", num);
+        fmt_u(num, pt->analog_feel);     txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Analog Feel", num);
+        fmt_u(num, pt->bend_range);      txt_kv_row(txt, 14U, ui->focus_idx == 4U, "Bend Range", num);
+        txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Aftertouch Tgt", att[pt->at_target % 5U]);
+        fmt_i(num, pt->lfo_pitch_depth); txt_kv_row(txt, 18U, ui->focus_idx == 6U, "LFO Pitch Dep", num);
+        fmt_u(num, pt->vel_xfade);       txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Vel Crossfade", num);
     }
 }
 
@@ -346,10 +357,9 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
             fmt_u(kb, (uint16_t)(ls->loop_start >> 4));
             txt_put(txt, 19U, 21U, (ui->focus_idx == 8U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "LP:");
             txt_put_fit(txt, 19U, 24U, 4U, OS_TA_WHITE, kb);
-            fmt_u(kb, (uint16_t)(ls->frame_count >> 10));
-            txt_put(txt, 19U, 29U, OS_TA_CYAN, "LEN:");
-            txt_put_fit(txt, 19U, 33U, 4U, OS_TA_WHITE, kb);
-            txt_put(txt, 19U, 37U, OS_TA_CYAN, "K");
+            fmt_u(kb, (uint16_t)((ls->loop_end ? ls->loop_end : ls->frame_count) >> 4));
+            txt_put(txt, 19U, 29U, (ui->focus_idx == 9U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "LE:");
+            txt_put_fit(txt, 19U, 32U, 5U, OS_TA_WHITE, kb);
         } else {
             txt_put(txt, 19U, 2U, OS_TA_CYAN, "OK=Execute  AUD=Audition  PAGE=DSP");
         }
@@ -450,8 +460,9 @@ static OS_TXT_NOINLINE void render_system(os_text_ctx *txt, const os_ui_state *u
     char num[8];
     const os_engine_ctx *eng = ui->engine;
     txt_put(txt, 3U, 2U, OS_TA_YELLOW,
-            ui->subpage == 0U ? "SYSTEM P1/2: GLOBAL SETTINGS" :
-                                "SYSTEM P2/2: UTILITY & DIAGNOSTICS");
+            ui->subpage == 0U ? "SYSTEM P1/3: GLOBAL SETTINGS" :
+            ui->subpage == 1U ? "SYSTEM P2/3: UTILITY & SYSEX" :
+                                "SYSTEM P3/3: HW CLK / SCSI / DISK");
     if (ui->subpage == 0U) {
         txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "UI Theme", ui->theme == OS_THEME_DARK ? "DARK" : "LIGHT");
         txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "MIDI CC Learn", (eng && eng->learn_armed) ? "ARMED" : "OFF");
@@ -474,7 +485,7 @@ static OS_TXT_NOINLINE void render_system(os_text_ctx *txt, const os_ui_state *u
             fmt_u(num, (uint16_t)eng->midi_rx_msgs);
             txt_put_fit(txt, 22U, 31U, 6U, OS_TA_YELLOW, num);
         }
-    } else {
+    } else if (ui->subpage == 1U) {
         static const char *const ut[8] = {
             "Bookmark Mark", "Bookmark Jump", "Init Performance", "Defrag Wave RAM",
             "Format Roland", "Write Protect", "Delete Last Sample", "Service Diag"
@@ -491,6 +502,18 @@ static OS_TXT_NOINLINE void render_system(os_text_ctx *txt, const os_ui_state *u
             fmt_u(num, eng->sysex_rx_count);
             txt_put_fit(txt, 22U, 28U, 4U, OS_TA_GREEN, num);
         }
+    } else if (eng) {
+        static const char *const mf[3] = { "44.1kHz", "48.0kHz", "32.0kHz" };
+        static const char *const db[4] = { "-6 dB", "0 dB", "+6 dB", "+12 dB" };
+        static const char *const dr[6] = { "HD0", "HD1", "CD2", "CD3", "CD4", "FDD" };
+        txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "Master Freq",     mf[eng->master_freq_idx % 3U]);
+        txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "Digital Boost",   db[eng->digital_booster & 3U]);
+        txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Initial Drive",   dr[eng->init_drive % 6U]);
+        txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Preview Mode",    eng->preview_chord ? "CHORD" : "SINGLE");
+        txt_kv_row(txt, 14U, ui->focus_idx == 4U, "Output Focus",    eng->output_focus ? "OMNI SOLO" : "PERFORM");
+        txt_kv_row(txt, 16U, ui->focus_idx == 5U, "MIDI Thru",       eng->midi_thru_en ? "ON" : "OFF");
+        txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Save Roland Ptch","[OK]");
+        txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Disk Del Sample", "[OK]");
     }
 }
 

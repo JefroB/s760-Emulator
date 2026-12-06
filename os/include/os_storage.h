@@ -11,9 +11,9 @@
 extern "C" {
 #endif
 
-/* BlueSCSI Toolbox collection limit (24 images x 40 bytes = 960 bytes). */
-#define OS_MAX_BROWSE_IMAGES  24U
-#define OS_MAX_LOADED_SAMPLES 24U
+/* BlueSCSI Toolbox collection limit (12 images x 40 bytes = 480 bytes). */
+#define OS_MAX_BROWSE_IMAGES  12U
+#define OS_MAX_LOADED_SAMPLES 16U
 #define OS_WAVE_MAX_WORDS     0x1000000UL /* Full 32 MB Wave RAM (16M x 16-bit words) */
 #define OS_WAVE_AUDITION_BASE 0x001000UL  /* Low 64 KB audition scratch (safe on 2MB..32MB SIMMs) */
 #define OS_WAVE_AUDITION_MAX  32768UL
@@ -153,6 +153,10 @@ void os_storage_stop_audition(os_storage_ctx *st);
 
 /* Save a loaded workspace sample back to a writable Roland OS 2.24 floppy/HDD or FAT16 .WAV. */
 int os_storage_save_roland_sample(os_storage_ctx *st, uint8_t loaded_idx, uint16_t target_sample_idx);
+int os_storage_save_roland_partial(os_storage_ctx *st, uint16_t partial_idx,
+                                   int8_t coarse_tune, uint8_t tvf_mode, uint8_t tvf_cutoff,
+                                   uint8_t tvf_reso, int8_t tvf_env);
+int os_storage_delete_roland_sample(os_storage_ctx *st, uint16_t sample_idx);
 int os_storage_save_wav(os_storage_ctx *st, uint8_t loaded_idx);
 
 /* Capture external audio into a new workspace sample slot in Wave RAM. */

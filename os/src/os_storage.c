@@ -712,6 +712,52 @@ int os_storage_save_roland_sample(os_storage_ctx *st, uint8_t loaded_idx, uint16
     return err;
 }
 
+int os_storage_save_roland_partial(os_storage_ctx *st, uint16_t partial_idx,
+                                   int8_t coarse_tune, uint8_t tvf_mode, uint8_t tvf_cutoff,
+                                   uint8_t tvf_reso, int8_t tvf_env) {
+    if (!st || st->mounted_fs != OS_FS_ROLAND) return S760_INVALID;
+    if (st->write_protect || st->scsi_block_is_cd) {
+        copy_str(st->summary, sizeof(st->summary), "Write protected");
+        return S760_READ_ONLY;
+    }
+    int err = s760_roland_enable_write(&st->roland_fs, storage_write_sector512, st, st->scsi_block_is_cd);
+    if (err != S760_OK) return err;
+    s760_roland_partial_info pi;
+    err = s760_roland_read_partial(&st->roland_fs, partial_idx, &pi);
+    if (err != S760_OK) return err;
+    pi.coarse_tune = coarse_tune;
+    pi.tvf_mode = tvf_mode;
+    pi.tvf_cutoff = tvf_cutoff;
+    pi.tvf_resonance = tvf_reso;
+    pi.tvf_env_depth = (uint8_t)((int)tvf_env + 64);
+    err = s760_roland_update_partial(&st->roland_fs, partial_idx, &pi);
+    st->last_io_err = (int16_t)err;
+    if (err == S760_OK) {
+        st->save_count++;
+        copy_str(st->summary, sizeof(st->summary), "Saved Roland Partial OK");
+    }
+    return err;
+}
+
+int os_storage_delete_roland_sample(os_storage_ctx *st, uint16_t sample_idx) {
+    if (!st || st->mounted_fs != OS_FS_ROLAND) return S760_INVALID;
+    if (st->write_protect || st->scsi_block_is_cd) {
+        copy_str(st->summary, sizeof(st->summary), "Write protected");
+        return S760_READ_ONLY;
+    }
+    int err = s760_roland_enable_write(&st->roland_fs, storage_write_sector512, st, st->scsi_block_is_cd);
+    if (err != S760_OK) return err;
+    err = s760_roland_delete_sample(&st->roland_fs, sample_idx);
+    st->last_io_err = (int16_t)err;
+    if (err == S760_OK) {
+        st->item_count = (st->roland_fs.sample_count > 1U)
+                       ? (uint16_t)(st->roland_fs.sample_count + 1U)
+                       : st->roland_fs.sample_count;
+        copy_str(st->summary, sizeof(st->summary), "Deleted Roland Sample");
+    }
+    return err;
+}
+
 int os_storage_save_wav(os_storage_ctx *st, uint8_t loaded_idx) {
     if (!st || st->mounted_fs != OS_FS_FAT16 || loaded_idx >= st->loaded_count) return S760_INVALID;
     if (st->write_protect || st->scsi_block_is_cd) {

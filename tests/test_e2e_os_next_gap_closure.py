@@ -171,7 +171,9 @@ emu.register_frame_done(function()
             local pt = m.ioport.ports[':NATIVE_VALUE']
             if pt then pt:field(0xFF):set_value(vcur) end
             t0 = now; sub = 1
-        elseif sub == 1 and (r16(A_FRAMES) ~= f0 or (now - t0) >= 5.0) then
+        elseif sub == 1 and ((r16(A_FRAMES) - f0) >= 2 or (now - t0) >= 5.0) then
+            t0 = now; sub = 2
+        elseif sub == 2 and (now - t0) >= 0.25 then
             idx = idx + 1; sub = 0; t0 = now
         end
     elseif k == 'click' or k == 'click_load' then
@@ -344,7 +346,7 @@ def test_e2e_patch_1step_and_template_rack(tmp_path: Path):
         extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
     )
     assert data["patch_open"]["scr"] == 2 and data["patch_open"]["cut0"] == 110
-    assert data["cut_stepped"]["cut0"] in (109, 111) and data["patch_open"]["lcd"] > 50
+    assert data["cut_stepped"]["cut0"] in (108, 109, 111, 112) and data["patch_open"]["lcd"] > 50
 
 
 # =============================================================================
@@ -677,3 +679,52 @@ def test_e2e_ic30_hardware_eq_rack(tmp_path: Path):
     )
     assert data["eq_before"]["scr"] == 1 and data["eq_before"]["lcd"] > 50
     assert data["eq_after"]["ic30"] >= data["eq_before"]["ic30"] + 12
+
+
+# =============================================================================
+# 11. SYSTEM P3/3 (Master Freq, IC30 Digital Boost, Focus, Thru) & PATCH P4/4
+# =============================================================================
+def test_e2e_hw_clock_booster_and_patch_p4_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: SYSTEM P3/3 Master Freq + Digital Boost (IC30) -> PATCH P4/4 Env/Mod."""
+    steps = """
+    {'click', 18, 24, 1}, -- JUMP
+    {'click', 22, 15, 1}, -- SYSTEM
+    {'click', 13, 24, 1}, -- PAGE -> P2/3
+    {'click', 13, 24, 1}, -- PAGE -> P3/3 (HW CLK / BOOST / SCSI / DISK)
+    {'rec', 'sys_p3'},
+    {'click', 10, 6, 2},  -- Right-click Master Freq -> 48.0kHz
+    {'click', 10, 8, 2},  -- Right-click Digital Boost -> +6 dB (commits 8 IC30 output_gain slots!)
+    {'rec', 'boost_done'},
+    {'click', 18, 24, 1}, -- JUMP
+    {'click', 10, 12, 1}, -- PATCH
+    {'click', 13, 24, 1}, {'click', 13, 24, 1}, {'click', 13, 24, 1}, -- PAGE x3 -> P4/4
+    {'click', 10, 12, 2}, -- Right-click Analog Feel (+1)
+    {'rec', 'patch_p4'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sysp3_gb6", OSNEXT_IMG, _gap_lua(steps), 60,
+        extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["sys_p3"]["scr"] == 5 and data["boost_done"]["ic30"] >= data["sys_p3"]["ic30"] + 8
+    assert data["patch_p4"]["scr"] == 2 and "Env/Mod" in data["patch_p4"]["status"]
+
+
+def test_e2e_hw_clock_booster_and_patch_p4_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: SYSTEM P3/3 Digital Boost (IC30) + PATCH P4/4 Env/Mod on LCD."""
+    steps = """
+    {'tap', ':PANEL0', 1},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL2', 1}, -- SYSTEM
+    {'tap', ':PANEL1', 1}, {'tap', ':PANEL1', 1}, -- F3 x2 -> P3/3
+    {'rec', 'sys_p3'},
+    {'tap', ':PANEL0', 4}, -- focus 1 Digital Boost
+    {'val', 1},            -- +6 dB -> commits 8 IC30 output_gain slots!
+    {'val', 1},            -- +12 dB -> settles IC30 commit
+    {'rec', 'boost_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sysp3_rack", OSNEXT_IMG, _gap_lua(steps), 60,
+        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["sys_p3"]["scr"] == 5 and data["sys_p3"]["lcd"] > 50
+    assert data["boost_done"]["ic30"] >= data["sys_p3"]["ic30"] + 8

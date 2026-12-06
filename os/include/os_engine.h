@@ -97,6 +97,7 @@ typedef struct {
     int8_t  lfo_tva_depth; /* -63..+63 */
     uint8_t at_target;     /* enum os_cc_target for Aftertouch */
     uint8_t mod_depth;     /* 0..127 Mod-Wheel depth */
+    uint8_t analog_feel;   /* 0..127 subtle pitch drift */
     uint8_t clock_sync;    /* 1 = sync LFO to MIDI Clock */
 } os_part_config;
 
@@ -134,6 +135,12 @@ typedef struct {
     uint8_t  sysex_rx_enable;       /* 1 = receive SysEx/SDS */
     uint8_t  lcd_contrast;          /* 0..15 */
     uint8_t  mouse_sensitivity;     /* 1..8 */
+    uint8_t  master_freq_idx;       /* 0=44.1kHz, 1=48.0kHz, 2=32.0kHz */
+    uint8_t  digital_booster;       /* 0=-6dB, 1=0dB, 2=+6dB, 3=+12dB */
+    uint8_t  init_drive;            /* 0..5 initial boot drive */
+    uint8_t  preview_chord;         /* 0=Single, 1=Chord (3-note triad) */
+    uint8_t  output_focus;          /* 0=Perform multi-timbral, 1=Omni Solo active part */
+    uint8_t  midi_thru_en;          /* 1=Forward incoming MIDI bytes to MIDI OUT */
 
     /* CC Learn & smoothing */
     os_cc_binding bindings[OS_MAX_CC_BINDINGS];

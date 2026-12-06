@@ -54,6 +54,7 @@ extern int __s760_wave_init(void);
 extern void __s760_audio_parameter(unsigned reg, unsigned value);
 extern void __s760_audio_voice_start(unsigned slot);
 extern void __s760_audio_position_set(unsigned slot, uint32_t position);
+extern void __s760_audio_clock(unsigned clk_bits);
 extern void __s760_board_audio_initial(void);
 extern void __s760_board_audio_gains(unsigned ch, unsigned l, unsigned r);
 
@@ -64,6 +65,8 @@ static uint16_t s_hw_voice_mask = 0U;
 static uint16_t s_hw_voice_handles[S760_SYNTH_MAX_VOICES];
 static uint8_t  s_hw_voice_bus[S760_SYNTH_MAX_VOICES];
 static uint16_t s_hw_eq_sig[OS_MAX_EQ_BUSES];
+static uint8_t  s_hw_freq_idx = 0U;
+static uint8_t  s_hw_booster = 1U;
 
 static void hw_ic30_put(unsigned slot, unsigned lo, unsigned hi) {
     uint32_t irq = __s760_irq_save();
@@ -149,6 +152,13 @@ static void hw_ic30_apply_eq(const os_engine_ctx *eng, uint8_t bus) {
             hw_ic30_put(0x200U | sl[3U + k], k_eq_low[li][k],  0U);
         }
     }
+}
+
+static void hw_ic30_apply_booster(uint8_t booster) {
+    static const uint8_t k_out_slots[8] = { 188, 93, 189, 94, 29, 126, 30, 127 };
+    static const uint16_t k_boost_w[4]  = { 0x0A00U, 0x1400U, 0x2800U, 0x3FFFU };
+    uint16_t w = k_boost_w[booster & 3U];
+    for (uint8_t i = 0U; i < 8U; ++i) hw_ic30_put(0x200U | k_out_slots[i], w, 0U);
 }
 
 static void hw_audio_arm_once(void) {
@@ -344,7 +354,12 @@ static int hw_sys_eeprom_io(void *user, uint8_t is_save) {
         w[3] = (uint16_t)(((uint16_t)eng->control_ch << 8) | eng->sysex_device_id);
         w[4] = (uint16_t)(((uint16_t)eng->lcd_contrast << 8) | g_ui.theme);
         w[5] = (uint16_t)(((uint16_t)eng->mouse_sensitivity << 8) | eng->sysex_rx_enable);
-        w[6] = 0U;
+        w[6] = (uint16_t)(((uint16_t)(eng->master_freq_idx & 3U) << 12) |
+                          ((uint16_t)(eng->digital_booster & 3U) << 10) |
+                          ((uint16_t)(eng->init_drive & 7U) << 6) |
+                          ((uint16_t)(eng->preview_chord & 1U) << 2) |
+                          ((uint16_t)(eng->output_focus & 1U) << 1) |
+                          (eng->midi_thru_en & 1U));
         w[7] = (uint16_t)(w[0] ^ w[1] ^ w[2] ^ w[3] ^ w[4] ^ w[5] ^ w[6] ^ 0xA55AU);
         for (uint8_t i = 0; i < 8U; ++i) {
             int e = hw_eeprom_write_word((uint8_t)(OS_EEPROM_BASE_ADDR + i), w[i]);
@@ -367,6 +382,14 @@ static int hw_sys_eeprom_io(void *user, uint8_t is_save) {
     g_ui.theme             = (uint8_t)((w[4] & 0xFFU) % OS_THEME_COUNT);
     eng->mouse_sensitivity = (uint8_t)((w[5] >> 8) & 0x0FU);
     eng->sysex_rx_enable   = (uint8_t)(w[5] & 1U);
+    eng->master_freq_idx   = (uint8_t)((w[6] >> 12) & 3U);
+    if (eng->master_freq_idx > 2U) eng->master_freq_idx = 0U;
+    eng->digital_booster   = (uint8_t)((w[6] >> 10) & 3U);
+    eng->init_drive        = (uint8_t)((w[6] >> 6) & 7U);
+    if (eng->init_drive >= OS_DEV_COUNT) eng->init_drive = 0U;
+    eng->preview_chord     = (uint8_t)((w[6] >> 2) & 1U);
+    eng->output_focus      = (uint8_t)((w[6] >> 1) & 1U);
+    eng->midi_thru_en      = (uint8_t)(w[6] & 1U);
     return S760_OK;
 }
 
@@ -828,6 +851,7 @@ void app_run(void) {
             unsigned limit = 32U;
             uint32_t prev_msgs = eng->midi_rx_msgs;
             while (limit-- && s760_midi_read(dev_midi, &mb, 0U) == S760_OK) {
+                if (eng->midi_thru_en) (void)hw_midi_tx_cb((void *)0, mb);
                 os_engine_feed_midi_byte(eng, mb, os_storage_ready ? st : (const os_storage_ctx *)0);
             }
             if (eng->midi_rx_msgs != prev_msgs) {
@@ -918,9 +942,19 @@ void app_run(void) {
                                               (q->bypass & 1U));
                     if (sig != s_hw_eq_sig[eb]) {
                         s_hw_eq_sig[eb] = sig;
+                        if (!s_hw_audio_armed) hw_audio_arm_once();
                         if (s_hw_audio_armed) hw_ic30_apply_eq(eng, eb);
-                        else { hw_audio_arm_once(); if (s_hw_audio_armed) hw_ic30_apply_eq(eng, eb); }
                     }
+                }
+                if (eng->master_freq_idx != s_hw_freq_idx) {
+                    static const unsigned k_clk[3] = { 0x00U, 0x80U, 0xC0U };
+                    s_hw_freq_idx = eng->master_freq_idx;
+                    __s760_audio_clock(k_clk[s_hw_freq_idx % 3U]);
+                }
+                if (eng->digital_booster != s_hw_booster) {
+                    s_hw_booster = eng->digital_booster;
+                    if (!s_hw_audio_armed) hw_audio_arm_once();
+                    if (s_hw_audio_armed) hw_ic30_apply_booster(s_hw_booster);
                 }
             }
 

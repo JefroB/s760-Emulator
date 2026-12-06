@@ -20,15 +20,15 @@ The `MIXER` screen presents a fast 16-channel numeric console table (`BNK:1-8` f
 
 ---
 
-## 2. System and Live MIDI Monitor (`SYSTEM` — Subpage P1/2)
+## 2. System and Live MIDI Monitor (`SYSTEM` — Subpage P1/3)
 
-Subpage `P1/2` configures global sampler parameters and shows a live 31,250 baud MIDI event monitor.
+Subpage `P1/3` configures global sampler parameters and shows a live 31,250 baud MIDI event monitor.
 
-| CRT Display — System P1/2 (MIDI Monitor) | Graphical LCD — System P1/2 |
+| CRT Display — System P1/3 (MIDI Monitor) | Graphical LCD — System P1/3 |
 | :---: | :---: |
 | ![OS Next System P1 CRT](../screenshots/osnext-system-crt.png) | ![OS Next System P1 LCD](../screenshots/osnext-system-lcd.png) |
 
-### System P1/2 Parameters
+### System P1/3 Parameters
 
 | Parameter | Range / Action |
 | :--- | :--- |
@@ -46,20 +46,20 @@ Subpage `P1/2` configures global sampler parameters and shows a live 31,250 baud
 
 ---
 
-## 3. Utilities, Mark/Jump Bookmarks, and Diagnostics (`SYSTEM` — Subpage P2/2)
+## 3. Utilities, Mark/Jump Bookmarks, and Diagnostics (`SYSTEM` — Subpage P2/3)
 
-Subpage `P2/2` holds disk formatting, memory defragmentation, Mark/Jump rapid navigation bookmarks (`01..10`), write protection, and the hardware service self-test.
+Subpage `P2/3` holds disk formatting, memory defragmentation, Mark/Jump rapid navigation bookmarks (`01..10`), write protection, and the hardware service self-test.
 
-| CRT Display — System P2/2 (Utilities) | Graphical LCD — System P2/2 |
+| CRT Display — System P2/3 (Utilities) | Graphical LCD — System P2/3 |
 | :---: | :---: |
 | ![OS Next System P2 CRT](../screenshots/osnext-system-p2-crt.png) | ![OS Next System P2 LCD](../screenshots/osnext-system-p2-lcd.png) |
 
 ### Run a Utility Command
 
-1. Press `F3` on `SYSTEM` until the badge shows `P2/2`.
+1. Press `F3` on `SYSTEM` until the badge shows `P2/3`.
 2. Press `UP` or `DOWN` to highlight a utility item:
    - `Mark Slot [F1/VAL]` and `Jump To Mark [F1]` (10 rapid screen/part bookmarks).
-   - `1: Init Performance` (resets all 8 parts to factory defaults).
+   - `1: Init Performance` (resets all 16 parts to factory defaults).
    - `2: Defrag Wave RAM` (compacts free sample memory).
    - `3: Format Roland Disk` (writes a clean Roland S-760 volume header).
    - `4: Write Protect` (blocks destructive disk writes when `ON`).
@@ -68,16 +68,37 @@ Subpage `P2/2` holds disk formatting, memory defragmentation, Mark/Jump rapid na
    - `SYSEX DUMP` (row 22): transmits a Roland S-760 DT1 System/Performance SysEx dump (`F0 41 <ID> 57 12 ... F7`) over MIDI OUT and displays live `TX:` / `RX:` SysEx & MIDI SDS packet counters.
 3. Press `F1` (or click `SYSEX DUMP`) to run the highlighted command.
 
+---
+
+## 4. Hardware Clock, IC30 Digital Booster, MIDI Thru, and Roland Disk Maintenance (`SYSTEM` — Subpage P3/3)
+
+Subpage `P3/3` exposes the remaining hardware-level Roland S-760 System and Disk parameters, all persisted automatically into 93C46 EEPROM (`SAVE EEPROM`):
+
+| CRT Display — System P3/3 (HW Clk / SCSI / Disk) | Graphical LCD — System P3/3 |
+| :---: | :---: |
+| ![OS Next System P3 CRT](../screenshots/osnext-system-p3-crt.png) | ![OS Next System P3 LCD](../screenshots/osnext-system-p3-lcd.png) |
+
+| Parameter | Range / Hardware Effect |
+| :--- | :--- |
+| `Master Freq` | Switches the hardware IC18 audio master clock (`44.1 kHz`, `48.0 kHz`, `32.0 kHz`) via `__s760_audio_clock()`. |
+| `Digital Boost` | Programs all 8 IC30 (`TC24SC220AF-007`) output gain coefficient slots live (`-6 dB`, `0 dB`, `+6 dB`, `+12 dB`). |
+| `Initial Drive` | Selects the default boot SCSI/floppy drive (`HD0`–`FDD`) persisted in 93C46 EEPROM. |
+| `Preview Mode` | Switches `PATCH P3/4` audition playback between `SINGLE` note and `CHORD` (3-note major triad). |
+| `Output Focus` | Switches MIDI input routing between `PERFORM` (per-part MIDI channels) and `OMNI SOLO` (active part responds to all channels). |
+| `MIDI Thru` | Enables/disables live software MIDI IN -> MIDI OUT forwarding (`OFF`/`ON`). |
+| `Save Roland Ptch` | Commits the active Part's TVF/Tune/Envelope Partial parameters back to the mounted Roland S-760 disk (`s760_roland_update_partial`). |
+| `Disk Del Sample` | Deletes the active sample entry from the mounted Roland S-760 disk (`s760_roland_delete_sample`, respects `Write Protect`). |
+
 ### System Parameters, 93C46 EEPROM Persistence, and MIDI SysEx / SDS
 
-- **Non-Volatile 93C46 EEPROM Persistence:** Click `SAVE EEPROM` (or press `DOWN` to `SAVE EEPROM` and press `F1`) on `SYSTEM P1/2` to persist Master Tune, Master Out Level, Preamp Gain, Control MIDI Ch, SysEx Device ID, LCD Contrast, Mouse Sensitivity, SysEx RX Enable, and Dark/Light CRT Theme across power cycles. Click `RELOAD` to restore saved values at any time. IC15 Boot ROM settings (`GB-6`, `Mouse`, `Panel-Only`) remain untouched in lower EEPROM words.
-- **MIDI SysEx (DT1) & Sample Dump Standard (SDS):** Set `SysEx Device ID` (`17..32`) on `SYSTEM P1/2`. OS Next receives Roland S-760 DT1 parameter frames and Universal Non-Realtime MIDI SDS (`7E`) packets automatically, and transmits System/Performance dumps via `SYSEX DUMP` on `SYSTEM P2/2`. Save individual samples to Roland disks or export `.WAV` files to FAT16 drives with `SAMPLE P1/3` `SAVE`.
+- **Non-Volatile 93C46 EEPROM Persistence:** Click `SAVE EEPROM` (or press `DOWN` to `SAVE EEPROM` and press `F1`) on `SYSTEM P1/3` to persist Master Tune, Master Out Level, Preamp Gain, Control MIDI Ch, SysEx Device ID, LCD Contrast, Mouse Sensitivity, SysEx RX Enable, Dark/Light CRT Theme, Master Freq, Digital Boost, Initial Drive, Preview Mode, Output Focus, and MIDI Thru across power cycles. Click `RELOAD` to restore saved values at any time. IC15 Boot ROM settings (`GB-6`, `Mouse`, `Panel-Only`) remain untouched in lower EEPROM words.
+- **MIDI SysEx (DT1) & Sample Dump Standard (SDS):** Set `SysEx Device ID` (`17..32`) on `SYSTEM P1/3`. OS Next receives Roland S-760 DT1 parameter frames and Universal Non-Realtime MIDI SDS (`7E`) packets automatically, and transmits System/Performance dumps via `SYSEX DUMP` on `SYSTEM P2/3`. Save individual samples to Roland disks or export `.WAV` files to FAT16 drives with `SAMPLE P1/3` `SAVE`.
 
 ---
 
-## 4. Service Diagnostic Self-Test (`Shift + MODE`)
+## 5. Service Diagnostic Self-Test (`Shift + MODE`)
 
-Press `Shift + MODE` (or run `6: Service Self-Test` on `SYSTEM P2/2`) to verify CPU, Wave RAM, SCSI, and synth health. The bottom status bar reports `Service Diag: OK` when all checks pass.
+Press `Shift + MODE` (or run `6: Service Self-Test` on `SYSTEM P2/3`) to verify CPU, Wave RAM, SCSI, and synth health. The bottom status bar reports `Service Diag: OK` when all checks pass.
 
 | Service Self-Test CRT | Service Self-Test LCD |
 | :---: | :---: |
@@ -85,7 +106,7 @@ Press `Shift + MODE` (or run `6: Service Self-Test` on `SYSTEM P2/2`) to verify 
 
 ---
 
-## 5. Light Theme and Hidden Hardware Shortcuts
+## 6. Light Theme and Hidden Hardware Shortcuts
 
 Press `Shift + F3` to toggle between Dark and Light CRT palettes. The monochrome 160x64 LCD stays unchanged.
 

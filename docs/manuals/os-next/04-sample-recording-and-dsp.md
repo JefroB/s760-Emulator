@@ -23,12 +23,12 @@ The `SAMPLE` screen edits audio samples in Wave RAM. The CRT shows the waveform 
 3. Press `F1` to capture stereo 16-bit PCM audio through the IC29 ADC into Wave RAM.
 4. Review the captured waveform on the CRT and LCD screens.
 
-### Select Sample Slot, Root Key (`KEY:`), 7 Loop Modes (`LOOP:`), and Loop Start (`LP:`)
+### Select Sample Slot, Root Key (`KEY:`), 7 Loop Modes (`LOOP:`), and Loop Points (`LP:` / `LE:`)
 
-1. **Row 3 Sample Slot Selector:** Row 3 displays the active sample slot (`S01`–`S24`) and name (for example `S01/ PNO:A/D A2`). Click the slot or sample name to cycle through all loaded samples in Wave RAM directly on `SAMPLE`.
+1. **Row 3 Sample Slot Selector:** Row 3 displays the active sample slot (`S01`–`S16`) and name (for example `S01/ PNO:A/D A2`). Click the slot or sample name to cycle through all loaded samples in Wave RAM directly on `SAMPLE`.
 2. **Direct Root Key (`KEY:`):** Click `KEY:` on row 19 (or press `DOWN` to focus `KEY:` and turn `VALUE`) to set the sample's original MIDI Root Key (`21..108`, e.g. `45` = `A2`, `60` = `C4`).
 3. **All 7 Roland Loop Modes (`LOOP:`):** Click `LOOP:` on row 19 (or focus `LOOP:` and turn `VALUE` / press `F1`) to cycle across all 7 Roland S-760 loop modes: `FWD`, `FWD+R`, `1SH`, `FWD+1`, `ALT`, `REV1`, and `REV`.
-4. **Numeric Loop Start (`LP:`):** Click `LP:` on row 19 (or focus `LP:` and turn `VALUE`) to step Loop Start directly in 16-frame increments.
+4. **Numeric Loop Start (`LP:`) & Loop End (`LE:`):** Click `LP:` or `LE:` on row 19 (or focus with `UP`/`DOWN` and turn `VALUE`) to step Loop Start and Loop End directly in 16-frame increments with live waveform marker updates.
 5. **Configurable ADC Recording & Trigger Gate (`P2/3`):** On `SAMPLE P2/3`, set `REC Sample Rate` (`44.1`/`48.0`/`32.0`/`22.0`/`24.0 kHz`), `REC Mode / Len` (`MONO`/`STEREO`, `4K`–`128K` frames), and `TRIG:` threshold (`OFF` or `1..127` with live `VU:` peak readout) before pressing `REC` on `P1/3`.
 6. **On-Screen Sample Rename, Format & Start Trim (`P3/3`) + FAT16 `.WAV` Export:** On `SAMPLE P3/3`, toggle `Sample Format` (`MONO`/`STEREO`), adjust `Start Trim (f)`, and use `RENAME:` (`VALUE` or click name to cycle `A-Z 0-9 - _`; `F1` or click `RENAME:` to advance `POS:1..12`). Pressing `SAVE` on `P1/3` writes Roland OS 2.24 samples to Roland media or exports standard 16-bit PCM `.WAV` files directly to mounted FAT16 drives.
 

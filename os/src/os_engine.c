@@ -274,6 +274,7 @@ int os_engine_init(os_engine_ctx *eng, uint32_t wave_words) {
     eng->sysex_rx_enable = 1U;
     eng->lcd_contrast = 8U;
     eng->mouse_sensitivity = 4U;
+    eng->digital_booster = 1U; /* 0 dB unity */
 
     /* Default modern CC bindings: CC74 -> Cutoff, CC71 -> Resonance,
      * CC16 -> EQ Low Gain, CC17 -> EQ High Gain */
@@ -481,7 +482,7 @@ void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage
         }
         for (uint8_t p = 0; p < OS_MAX_PARTS; ++p) {
             os_part_config *pt = &eng->parts[p];
-            if (pt->midi_ch == msg.channel) {
+            if (eng->output_focus ? (p == eng->selected_part) : (pt->midi_ch == msg.channel)) {
                 if (pt->mute || (any_solo && !pt->solo)) continue;
                 if (msg.data1 < pt->key_low || msg.data1 > pt->key_high) continue;
                 if (msg.data2 < pt->vel_low || msg.data2 > pt->vel_high) continue;

@@ -6,15 +6,15 @@
 
 ## 1. Overview
 
-The `PATCH` screen edits the sound-shaping engine for the active part. It has three subpages (`P1/3` TVF/TVA, `P2/3` Key/Velocity Splits and Patch Control, and `P3/3` SMT, LFO, and 88-Key Audition). Every subpage renders matching live graphs on both the OP-760 CRT and the 160x64 graphical LCD.
+The `PATCH` screen edits the sound-shaping engine for the active part. It has four subpages (`P1/4` TVF/TVA, `P2/4` Key/Velocity Splits and Patch Control, `P3/4` SMT, LFO, and 88-Key Audition, and `P4/4` Deep Envelope, Analog Feel, Bend, Aftertouch, and Velocity Crossfade). Every subpage renders matching live graphs on both the OP-760 CRT and the 160x64 graphical LCD.
 
 ---
 
-## 2. Subpage P1/3 — Time Variant Filter (TVF)
+## 2. Subpage P1/4 — Time Variant Filter (TVF)
 
-Subpage `P1/3` shows the live TVF frequency response curve and TVA envelope summary. On the graphical LCD, the right 70x41 pixel box draws the live resonant filter curve.
+Subpage `P1/4` shows the live TVF frequency response curve and TVA envelope summary. On the graphical LCD, the right 70x41 pixel box draws the live resonant filter curve.
 
-| CRT Display — Patch P1/3 (TVF) | Graphical LCD — Patch P1/3 (TVF) |
+| CRT Display — Patch P1/4 (TVF) | Graphical LCD — Patch P1/4 (TVF) |
 | :---: | :---: |
 | ![OS Next Patch P1 CRT](../screenshots/osnext-patch-crt.png) | ![OS Next Patch P1 LCD](../screenshots/osnext-patch-lcd.png) |
 
@@ -37,34 +37,50 @@ Subpage `P1/3` shows the live TVF frequency response curve and TVA envelope summ
 
 ---
 
-## 3. Subpage P2/3 — Key Splits, Tune, TVA Decay, and Choke Groups
+## 3. Subpage P2/4 — Key Splits, Tune, TVA Decay, and Choke Groups
 
-Subpage `P2/3` edits `Key Split Low`/`High` (`0..127`), `Key Assign` (`POLY`/`MONO`/`LEGATO`), `Coarse Tune` (`-24..+24`), `Fine Tune` (`-50..+50` cents, wired directly to IC18 pitch), `Octave Shift` (`-2..+2`), `TVA Decay` (`0..127`), and `Choke Group` (`OFF` / `EX01`..`EX16` exclusive hi-hat/drum choke groups). On the graphical LCD, the right box draws the live ADSR envelope polyline.
+Subpage `P2/4` edits `Key Split Low`/`High` (`0..127`), `Key Assign` (`POLY`/`MONO`/`LEGATO`), `Coarse Tune` (`-24..+24`), `Fine Tune` (`-50..+50` cents, wired directly to IC18 pitch), `Octave Shift` (`-2..+2`), `TVA Decay` (`0..127`), and `Choke Group` (`OFF` / `EX01`..`EX16` exclusive hi-hat/drum choke groups). On the graphical LCD, the right box draws the live ADSR envelope polyline.
 
-| CRT Display — Patch P2/3 (Splits / Tune / Choke) | Graphical LCD — Patch P2/3 (ADSR Curve) |
+| CRT Display — Patch P2/4 (Splits / Tune / Choke) | Graphical LCD — Patch P2/4 (ADSR Curve) |
 | :---: | :---: |
 | ![OS Next Patch P2 CRT](../screenshots/osnext-patch-p2-crt.png) | ![OS Next Patch P2 LCD](../screenshots/osnext-patch-p2-lcd.png) |
 
 ### Configure Key Splits, Tuning, and Exclusive Choke Groups
 
-1. Press `F3` until the badge shows `P2/3`.
+1. Press `F3` until the badge shows `P2/4`.
 2. Select `Key Split Low` or `Key Split High` and turn `VALUE` (or click) to set the active MIDI note range (`0..127`).
 3. Set `Key Assign`, `Coarse Tune`, `Fine Tune (ct)`, `Octave Shift`, `TVA Decay`, and `Choke Group` (`EX01`–`EX16`). Any two parts sharing a Choke Group automatically silence each other on Note-On.
 
 ---
 
-## 4. Subpage P3/3 — 4-Layer SMT, 8-Shape LFO, and 88-Key Audition
+## 4. Subpage P3/4 — 4-Layer SMT, 8-Shape LFO, and 88-Key Audition
 
-Subpage `P3/3` assigns all **4 SMT velocity layers** (`SMT Layer 1`–`4`, slots `0..23`), **8 Roland LFO Waveforms** (`SIN`, `TRI`, `SUP`, `SDW`, `SQU`, `RND`, `BUP`, `BDW`), `LFO Rate` (`1..127`), `LFO TVF Depth` (`-63..+63`), and `Audition Key` (`21..108`). On the graphical LCD, two full-width bars draw the active key range and velocity window.
+Subpage `P3/4` assigns all **4 SMT velocity layers** (`SMT Layer 1`–`4`, slots `0..15`), **8 Roland LFO Waveforms** (`SIN`, `TRI`, `SUP`, `SDW`, `SQU`, `RND`, `BUP`, `BDW`), `LFO Rate` (`1..127`), `LFO TVF Depth` (`-63..+63`), and `Audition Key` (`21..108`). On the graphical LCD, two full-width bars draw the active key range and velocity window.
 
-| CRT Display — Patch P3/3 (SMT / LFO) | Graphical LCD — Patch P3/3 (Split Bars) |
+| CRT Display — Patch P3/4 (SMT / LFO) | Graphical LCD — Patch P3/4 (Split Bars) |
 | :---: | :---: |
 | ![OS Next Patch P3 CRT](../screenshots/osnext-patch-p3-crt.png) | ![OS Next Patch P3 LCD](../screenshots/osnext-patch-p3-lcd.png) |
 
-### Configure SMT Layers, LFO, and Quick Sampling
+### Configure SMT Layers, LFO, Single/Chord Preview, and Quick Sampling
 
-1. Press `F3` until the badge shows `P3/3`.
+1. Press `F3` until the badge shows `P3/4`.
 2. Assign loaded sample slots (`0..15`) to SMT velocity layers.
-3. Highlight `LFO Wave`, `LFO Rate`, `LFO TVF Depth`, or `Aftertouch Target` and turn `VALUE` to shape modulation.
-4. Highlight `Audition Note` (`21..108`), turn `VALUE` to pick a key, and press `F1` to trigger an audition note.
+3. Highlight `LFO Wave`, `LFO Rate`, or `LFO TVF Depth` and turn `VALUE` to shape modulation.
+4. Highlight `Audition Note` (`21..108`), turn `VALUE` to pick a key, and press `F1` to trigger either a single note or a 3-note major triad chord (controlled by `Preview Mode` on `SYSTEM P3/3`).
 5. Press `Shift + F1` from `PERFORM` or `PATCH` to run **Quick Sampling**. OS Next records `QSAMP` into Wave RAM, assigns it to the active part, and builds slices.
+
+---
+
+## 5. Subpage P4/4 — Deep Envelope, Analog Feel, Bend, Aftertouch, and Crossfade
+
+Subpage `P4/4` exposes the deep Roland Partial/Patch synthesis parameters: `TVA Sustain` (`0..127`), `TVF KeyFollow` (`-100..+100`), `TVF Attack` (`0..127`), `Analog Feel` (`0..127` organic per-voice pitch drift), `Bend Range` (`0..24` semitones), `Aftertouch Tgt` (`OFF`/`CUT`/`VOL`/`LFO`), `LFO Pitch Dep` (`-63..+63`), and `Vel Crossfade` (`0..127`).
+
+| CRT Display — Patch P4/4 (Env / Mod) | Graphical LCD — Patch P4/4 |
+| :---: | :---: |
+| ![OS Next Patch P4 CRT](../screenshots/osnext-patch-p4-crt.png) | ![OS Next Patch P4 LCD](../screenshots/osnext-patch-p4-lcd.png) |
+
+### Shape Deep Modulation and Analog Feel
+
+1. Press `F3` until the badge shows `P4/4`.
+2. Use `UP`/`DOWN` and `VALUE` (or Left/Right mouse clicks) to adjust `TVA Sustain`, `TVF KeyFollow`, `TVF Attack`, and `Analog Feel`.
+3. Set `Bend Range`, `Aftertouch Tgt`, `LFO Pitch Dep`, and `Vel Crossfade` for expressive MIDI performance.

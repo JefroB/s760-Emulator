@@ -50,10 +50,10 @@ static const char *const dev_labels[OS_DEV_COUNT] = {
 static const uint8_t screen_subpages[OS_SCR_COUNT] = {
     1U, /* BROWSER */
     4U, /* PERFORM: Parts, Setup/Setlist, MIDI Filters, Output EQ */
-    3U, /* PATCH:   TVF/TVA, Splits/Tuning, SMT/LFO/88-Key */
-    3U, /* SAMPLE:  Waveform/Core, DSP Suite, Splice/Scrub/Defrag */
+    4U, /* PATCH:   TVF/TVA, Splits/Tuning, SMT/LFO/88-Key, Env/Mod/Drift */
+    3U, /* SAMPLE:  Waveform/Core, DSP+REC, Splice/Scrub/Rename */
     1U, /* MIXER */
-    2U  /* SYSTEM:  Config/MIDI Mon, Mark-Jump/Cmd Menu */
+    3U  /* SYSTEM:  Config/EEPROM, Utilities/SysEx, HW Clk/Boost/SCSI/Disk */
 };
 
 static inline void copy_str(char *dst, unsigned cap, const char *src) {
@@ -139,14 +139,15 @@ static inline int current_max_focus(const os_ui_state *ui) {
         return 7; /* P2/3: 0..7 Splits/Tune/Decay/Choke; P3/3: 0..7 4-SMT/LFO/Audition */
     }
     if (ui->screen == OS_SCR_SAMPLE) {
-        if (ui->subpage == 0U) return 8; /* 0..5 Actions + 6 RootKey + 7 LoopMode + 8 LoopStart */
+        if (ui->subpage == 0U) return 9; /* 0..5 Actions + 6 RootKey + 7 LoopMode + 8 LP + 9 LE */
         if (ui->subpage == 1U) return 8; /* 0..5 DSP + 6 REC Rate + 7 REC Mode/Len + 8 REC Trig */
         return 8; /* 0..5 Edit/RAM + 6 Stereo/Mono + 7 Start Trim + 8 Rename */
     }
     if (ui->screen == OS_SCR_MIXER) return (int)(OS_MAX_PARTS * 3U - 1U); /* LVL, PAN, BUS */
     if (ui->screen == OS_SCR_SYSTEM) {
         if (ui->subpage == 0U) return 9; /* 0..7 Settings + 8 Save EEPROM + 9 Reload */
-        return 8; /* 0..7 Utilities + 8 MIDI SysEx Dump */
+        if (ui->subpage == 1U) return 8; /* 0..7 Utilities + 8 MIDI SysEx Dump */
+        return 7; /* P3/3: 0..5 HW Clk/Boost/SCSI/Preview/Focus/Thru + 6..7 Disk Ops */
     }
     return 4;
 }
@@ -253,6 +254,16 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
             else if (f == 6U) pt->lfo_tvf_depth = (int8_t)clamp_int((int)pt->lfo_tvf_depth + delta, -63, 63);
             else if (f == 7U) ui->audition_note = (uint8_t)clamp_int((int)ui->audition_note + delta, 21, 108);
             copy_str(ui->status_msg, sizeof(ui->status_msg), "SMT/LFO updated");
+        } else if (ui->subpage == 3U) {
+            if (f == 0U) pt->tva_sustain = (uint8_t)clamp_int((int)pt->tva_sustain + delta, 0, 127);
+            else if (f == 1U) pt->tvf_key_follow = (int8_t)clamp_int((int)pt->tvf_key_follow + delta * 5, -100, 100);
+            else if (f == 2U) pt->tvf_attack = (uint8_t)clamp_int((int)pt->tvf_attack + delta, 0, 127);
+            else if (f == 3U) pt->analog_feel = (uint8_t)clamp_int((int)pt->analog_feel + delta, 0, 127);
+            else if (f == 4U) pt->bend_range = (uint8_t)clamp_int((int)pt->bend_range + delta, 0, 12);
+            else if (f == 5U) pt->at_target = (uint8_t)((pt->at_target + 5 + delta) % 5);
+            else if (f == 6U) pt->lfo_pitch_depth = (int8_t)clamp_int((int)pt->lfo_pitch_depth + delta, -63, 63);
+            else if (f == 7U) pt->vel_xfade = (uint8_t)clamp_int((int)pt->vel_xfade + delta, 0, 64);
+            copy_str(ui->status_msg, sizeof(ui->status_msg), "Env/Mod updated");
         }
         return;
     }
@@ -276,6 +287,14 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
                 uint32_t ne = ls->loop_end ? ls->loop_end : ls->frame_count;
                 if ((uint32_t)ns < ne) ls->loop_start = (uint32_t)ns;
                 copy_str(ui->status_msg, sizeof(ui->status_msg), "Loop Start updated");
+                return;
+            }
+            if (f == 9U) {
+                uint32_t cur_e = ls->loop_end ? ls->loop_end : ls->frame_count;
+                int32_t ne = (int32_t)cur_e + (int32_t)delta * 16L;
+                if (ne > (int32_t)ls->frame_count) ne = (int32_t)ls->frame_count;
+                if (ne > (int32_t)ls->loop_start + 16L) ls->loop_end = (uint32_t)ne;
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "Loop End updated");
                 return;
             }
         } else if (ui->subpage == 1U) {
@@ -354,6 +373,14 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
         } else if (ui->subpage == 1U && f == 0U) {
             ui->mark_slot = (uint8_t)((ui->mark_slot + OS_MARK_SLOTS + delta) % OS_MARK_SLOTS);
             copy_str(ui->status_msg, sizeof(ui->status_msg), "Mark slot selected");
+        } else if (ui->subpage == 2U) {
+            if (f == 0U) eng->master_freq_idx = (uint8_t)((eng->master_freq_idx + 3 + delta) % 3);
+            else if (f == 1U) eng->digital_booster = (uint8_t)clamp_int((int)eng->digital_booster + delta, 0, 3);
+            else if (f == 2U) eng->init_drive = (uint8_t)((eng->init_drive + 6 + delta) % 6);
+            else if (f == 3U) eng->preview_chord = eng->preview_chord ? 0U : 1U;
+            else if (f == 4U) eng->output_focus = eng->output_focus ? 0U : 1U;
+            else if (f == 5U) eng->midi_thru_en = eng->midi_thru_en ? 0U : 1U;
+            copy_str(ui->status_msg, sizeof(ui->status_msg), "HW Sys cfg updated");
         }
     }
 }
@@ -386,7 +413,7 @@ static OS_NOINLINE void handle_confirm_action(os_ui_state *ui, os_gfx_ctx *gfx) 
             } else {
                 adjust_focused_param(ui, 1);
             }
-        } else {
+        } else if (ui->subpage == 1U) {
             if (f == 0U && ed) {
                 (void)os_editor_mark(ed, ui->mark_slot, ui->screen, ui->focus_idx,
                                      eng ? eng->selected_part : 0U);
@@ -425,6 +452,18 @@ static OS_NOINLINE void handle_confirm_action(os_ui_state *ui, os_gfx_ctx *gfx) 
                 int r = os_engine_send_sysex_dump(eng, ui->on_midi_tx, ui->midi_tx_user);
                 copy_str(ui->status_msg, sizeof(ui->status_msg),
                          r == S760_OK ? "Sent SysEx Dump!" : "SysEx TX fail");
+            }
+        } else if (ui->subpage == 2U) {
+            if (f == 6U && st && eng) {
+                const os_part_config *pt = &eng->parts[eng->selected_part];
+                (void)os_storage_save_roland_partial(st, 0U, pt->coarse_tune, pt->tvf_mode,
+                                                     pt->tvf_cutoff, pt->tvf_resonance, pt->tvf_env_depth);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), st->summary);
+            } else if (f == 7U && st && st->roland_fs.sample_count > 0U) {
+                (void)os_storage_delete_roland_sample(st, (uint16_t)(st->roland_fs.sample_count - 1U));
+                copy_str(ui->status_msg, sizeof(ui->status_msg), st->summary);
+            } else {
+                adjust_focused_param(ui, 1);
             }
         }
     } else if (ui->screen == OS_SCR_SAMPLE && ed && st) {
@@ -541,12 +580,17 @@ static OS_NOINLINE void handle_confirm_action(os_ui_state *ui, os_gfx_ctx *gfx) 
             }
         }
     } else if (ui->screen == OS_SCR_PATCH && eng) {
-        if (ui->subpage == 2U && f == 6U) {
+        if (ui->subpage == 2U && f == 7U) {
             uint8_t ch = eng->parts[eng->selected_part].midi_ch & 0x0FU;
-            os_engine_feed_midi_byte(eng, (uint8_t)(0x90U | ch), st);
-            os_engine_feed_midi_byte(eng, ui->audition_note, st);
-            os_engine_feed_midi_byte(eng, 100U, st);
-            copy_str(ui->status_msg, sizeof(ui->status_msg), "Audition Note Sent");
+            uint8_t notes[3] = { ui->audition_note, (uint8_t)(ui->audition_note + 4U), (uint8_t)(ui->audition_note + 7U) };
+            uint8_t cnt = eng->preview_chord ? 3U : 1U;
+            for (uint8_t ni = 0U; ni < cnt; ++ni) {
+                if (notes[ni] > 127U) break;
+                os_engine_feed_midi_byte(eng, (uint8_t)(0x90U | ch), st);
+                os_engine_feed_midi_byte(eng, notes[ni], st);
+                os_engine_feed_midi_byte(eng, 100U, st);
+            }
+            copy_str(ui->status_msg, sizeof(ui->status_msg), eng->preview_chord ? "Chord Preview Sent" : "Audition Note Sent");
         } else {
             adjust_focused_param(ui, 1);
         }
@@ -783,8 +827,8 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->loaded[ui->editor->active_sample].name);
             os_ui_sync_lcd(ui, lcd);
             return;
-        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U && row == 19U && col >= 2U && col < 29U) {
-            ui->focus_idx = (col < 10U) ? 6U : ((col < 21U) ? 7U : 8U);
+        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U && row == 19U && col >= 2U && col < 38U) {
+            ui->focus_idx = (col < 10U) ? 6U : ((col < 21U) ? 7U : ((col < 29U) ? 8U : 9U));
             local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
         } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U && row >= 16U && row <= 17U && col >= 2U) {
             uint8_t a = (uint8_t)((col - 2U) / 6U);

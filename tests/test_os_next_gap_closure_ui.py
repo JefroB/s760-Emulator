@@ -344,6 +344,24 @@ int main(void) {
     click_cell(&ui, &gfx, &lcd, 6U, 22U, 0U); /* Click SYSEX DUMP */
     check(eng->sysex_tx_count == 1U && g_sysex_tx_bytes == 14, "SYSTEM P2 SysEx Dump TX");
 
+    /* 10. PATCH P4/4 (TVA Sus, TVF KF, Analog Feel, Bend, AT, LFO Pitch, Vel XFade) & SYSTEM P3/3 */
+    ui.screen = OS_SCR_PATCH; ui.subpage = 3U;
+    ui.focus_idx = 0U; send_act(&ui, &gfx, &lcd, 0U, -5);
+    check(eng->parts[0].tva_sustain == 100U, "PATCH P4 TVA Sustain -> 100");
+    ui.focus_idx = 3U; send_act(&ui, &gfx, &lcd, 0U, 15);
+    check(eng->parts[0].analog_feel == 15U, "PATCH P4 Analog Feel -> 15");
+    ui.screen = OS_SCR_SYSTEM; ui.subpage = 2U;
+    ui.focus_idx = 0U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(eng->master_freq_idx == 1U, "SYSTEM P3 Master Freq -> 48kHz");
+    ui.focus_idx = 1U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(eng->digital_booster == 2U, "SYSTEM P3 Digital Boost -> +6 dB");
+    ui.focus_idx = 3U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(eng->preview_chord == 1U, "SYSTEM P3 Preview Mode -> CHORD");
+    ui.focus_idx = 4U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(eng->output_focus == 1U, "SYSTEM P3 Output Focus -> OMNI SOLO");
+    ui.focus_idx = 5U; send_act(&ui, &gfx, &lcd, 0U, 1);
+    check(eng->midi_thru_en == 1U, "SYSTEM P3 MIDI Thru -> ON");
+
     /* 9. Verify os_text_present renders all 6 screens cleanly without crashing */
     for (uint8_t s = 0; s < OS_SCR_COUNT; ++s) {
         ui.screen = s; ui.subpage = 0U;
