@@ -11,8 +11,8 @@
 extern "C" {
 #endif
 
-/* BlueSCSI Toolbox collection limit (48 images x 40 bytes = 1920 bytes). */
-#define OS_MAX_BROWSE_IMAGES  48U
+/* BlueSCSI Toolbox collection limit (24 images x 40 bytes = 960 bytes). */
+#define OS_MAX_BROWSE_IMAGES  24U
 #define OS_MAX_LOADED_SAMPLES 24U
 #define OS_WAVE_MAX_WORDS     0x1000000UL /* Full 32 MB Wave RAM (16M x 16-bit words) */
 #define OS_WAVE_AUDITION_BASE 0x001000UL  /* Low 64 KB audition scratch (safe on 2MB..32MB SIMMs) */

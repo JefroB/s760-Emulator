@@ -26,7 +26,7 @@ Subpage `P1/4` shows all 8 parts with their live level bars, active status (`ACT
 
 ### Output Assignments, Pan, Level, and Pitch
 
-- **Stereo Output Buses:** Route each part on `P2/4` to `Out 1/2`, `Out 3/4`, `Out 5/6`, or `Out 7/8`. Each stereo pair feeds its own `P4/4` EQ bus.
+- **IC30 Hardware Stereo Output Buses:** Route each part on `P2/4` (or `MIXER` `BUS` row) to `Out 1/2` (`B1`), `Out 3/4` (`B2`), `Out 5/6` (`B3`), or `Out 7/8` (`B4`). OS Next dynamically rewrites the voice's IC30 (`TC24SC220AF-007`) Program RAM routing words and stereo pan Coefficient RAM gains in real time, and each stereo pair feeds its own hardware `P4/4` shelving EQ bus.
 - **Pan and Level:** Set per-part pan (`-64` Left to `+63` Right) on `P2/4` and level (`0..127`) on `P1/4`. Master Output Level is set on `SYSTEM P1/2`.
 - **Pitch Hierarchy:** Combine Master Tune (`SYSTEM P1/2`), Part Transpose (`PERFORM P3/4`), and Patch Coarse Tune (`PATCH P2/3`).
 
@@ -60,7 +60,7 @@ Subpage `P3/4` toggles incoming MIDI message filters for the selected part: Prog
 
 ## 5. Subpage P4/4 — 4-Bus Semi-Parametric EQ
 
-Subpage `P4/4` configures a 2-band semi-parametric EQ for each stereo output bus (`Out 1/2`, `Out 3/4`, `Out 5/6`, `Out 7/8`).
+Subpage `P4/4` configures a real-time **IC30 (`TC24SC220AF-007`) hardware 2-band shelving EQ** for each stereo output bus (`Out 1/2`, `Out 3/4`, `Out 5/6`, `Out 7/8`). Adjusting Low Gain, High Gain, or EQ Bypass commits all 12 IC30 Coefficient RAM filter words (Left + Right High/Low shelves) live to hardware silicon.
 
 ![OS Next Perform P4 CRT](../screenshots/osnext-perform-p4-crt.png)
 

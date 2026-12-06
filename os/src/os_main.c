@@ -1,4 +1,5 @@
 #include <s760/bsp.h>
+#include <s760/runtime.h>
 #include <s760/startup.h>
 #include "os_config.h"
 #include "os_editor.h"
@@ -31,6 +32,7 @@ volatile uint16_t os_ed_loaded = 0;
 volatile uint16_t os_rec_count = 0;
 volatile uint16_t os_save_count = 0;
 volatile uint16_t os_io_err = 0;
+volatile uint16_t os_ic30_updates = 0;
 
 static s760_device dev_lcd = 0;
 static s760_device dev_crt = 0;
@@ -52,16 +54,107 @@ extern int __s760_wave_init(void);
 extern void __s760_audio_parameter(unsigned reg, unsigned value);
 extern void __s760_audio_voice_start(unsigned slot);
 extern void __s760_audio_position_set(unsigned slot, uint32_t position);
+extern void __s760_board_audio_initial(void);
+extern void __s760_board_audio_gains(unsigned ch, unsigned l, unsigned r);
 
 /* Real-hardware IC18/IC19/IC30 polyphonic synth voice sink (up to 16 voices).
- * Maps synth slot 0..15 -> IC18 voice slot 4..19 and IC19 TVF channel 0..15. */
+ * Maps synth slot 0..15 -> IC18 voice slot 4..19, IC19 TVF 0..15, IC30 MEQ 0..15. */
 static uint8_t  s_hw_audio_armed = 0U;
 static uint16_t s_hw_voice_mask = 0U;
 static uint16_t s_hw_voice_handles[S760_SYNTH_MAX_VOICES];
+static uint8_t  s_hw_voice_bus[S760_SYNTH_MAX_VOICES];
+static uint16_t s_hw_eq_sig[OS_MAX_EQ_BUSES];
+
+static void hw_ic30_put(unsigned slot, unsigned lo, unsigned hi) {
+    uint32_t irq = __s760_irq_save();
+    __s760_bsp_write16(0xDC00U, lo);
+    __s760_bsp_write16(0xDC02U, hi);
+    __s760_bsp_write16(0xDC06U, slot);
+    __s760_irq_restore(irq);
+    os_ic30_updates++;
+}
+
+/* Authored IC30 (TC24SC220AF-007) per-voice program words from audio_default.inc */
+typedef struct {
+    uint8_t  lr;
+    uint16_t lo[4];
+    uint8_t  keep[4]; /* untouched byte in hi: [0]=wr, [1]=wr, [2]=rd, [3]=rd */
+} ic30_voice_map;
+
+static const ic30_voice_map k_ic30_vmap[16] = {
+    {  36, {0x8081,0x8085,0x80e4,0x80e5}, {0x01,0x80,0x69,0x80} },
+    {  46, {0x8081,0x8085,0x80e4,0x80e5}, {0x68,0x6a,0x6c,0x80} },
+    {  56, {0x0081,0x0085,0x00e4,0x00e7}, {0x6b,0x6d,0x6f,0x80} },
+    {  66, {0x0081,0x0085,0x00e4,0x00e7}, {0x6e,0x70,0x72,0x80} },
+    {  76, {0x0081,0x0087,0x00e0,0x0081}, {0x71,0x73,0x80,0x00} },
+    {  79, {0x0081,0x0085,0x00e4,0x00e5}, {0x01,0x80,0x75,0x80} },
+    {  89, {0x0081,0x0085,0x00e4,0x00e6}, {0x74,0x76,0x80,0x67} },
+    {  96, {0x0481,0x0685,0x00e4,0x40e5}, {0x80,0x80,0x78,0x80} },
+    { 106, {0x4081,0x4087,0x40e0,0x4081}, {0x77,0x79,0x80,0x00} },
+    { 109, {0x4081,0x4085,0x40e4,0x40e5}, {0x01,0x80,0x7b,0x80} },
+    { 122, {0x8081,0x8087,0x80e4,0x80e4}, {0x01,0x80,0x80,0x73} },
+    { 129, {0x8481,0x8087,0x80e0,0x8081}, {0x80,0x5b,0x80,0x00} },
+    { 132, {0x8081,0x8085,0x80e4,0x80e5}, {0x01,0x80,0x7e,0x80} },
+    { 144, {0x8081,0x8085,0x80e6,0x80e4}, {0x0b,0x03,0x04,0x80} },
+    { 153, {0x0081,0x0085,0x00e6,0x00e4}, {0x0e,0x06,0x07,0x80} },
+    { 162, {0x0081,0x0085,0x00e4,0x00e6}, {0x5e,0x5f,0x60,0x5b} }
+};
+
+static void hw_ic30_set_voice_bus(unsigned ch, uint8_t bus) {
+    if (ch >= 16U) return;
+    bus &= 3U;
+    s_hw_voice_bus[ch] = bus;
+    const ic30_voice_map *m = &k_ic30_vmap[ch];
+    uint8_t lb = (uint8_t)(bus * 2U);
+    uint8_t rb = (uint8_t)(lb + 1U);
+    /* Preserve shared neighbor bus nibble on overlapping slots 79, 109, 132 */
+    uint8_t lr_hi = (ch == 5U || ch == 9U || ch == 12U) ? (uint8_t)(s_hw_voice_bus[ch - 1U] * 2U + 1U) : m->keep[0];
+    uint8_t rw_lo = (ch == 4U || ch == 8U || ch == 11U) ? (uint8_t)(s_hw_voice_bus[ch + 1U] * 2U) : m->keep[3];
+    hw_ic30_put(m->lr + 0U, m->lo[0], ((unsigned)lr_hi << 8) | lb);
+    hw_ic30_put(m->lr + 1U, m->lo[1], ((unsigned)m->keep[1] << 8) | rb);
+    hw_ic30_put(m->lr + 2U, m->lo[2], ((unsigned)lb << 8) | m->keep[2]);
+    hw_ic30_put(m->lr + 3U, m->lo[3], ((unsigned)rb << 8) | rw_lo);
+}
+
+/* Physically-verified IC30 bilinear shelving EQ coefficients (-12..+12 dB, 3 dB steps) */
+static const uint16_t k_eq_low[9][3] = {
+    {0x87cb,0x8858,0x8773}, {0x87da,0x8851,0x8789}, {0x87e7,0x884b,0x879b},
+    {0x87f4,0x8849,0x87ab}, {0x1400,0x0000,0x0000}, {0x9406,0x8849,0x87c4},
+    {0x940d,0x884c,0x87cd}, {0x9414,0x8852,0x87d5}, {0x941b,0x885a,0x87dc}
+};
+static const uint16_t k_eq_high[9][3] = {
+    {0x82c7,0x8f46,0x85f4}, {0x839b,0x8ec6,0x859f}, {0x84b2,0x8e0e,0x8540},
+    {0x8620,0x8d0a,0x84d6}, {0x1400,0x0000,0x0000}, {0x9539,0x89af,0x83de},
+    {0x96d1,0x9b87,0x8351}, {0xa470,0x99c3,0x82ba}, {0xa5c3,0xabb6,0x8219}
+};
+/* IC30 Coefficient RAM slots for Buses 0..3 (L/R: High[3], Low[3]) from audio_default.json */
+static const uint8_t k_eq_slots[8][6] = {
+    {  5,  3,  1,   7,  2,  4}, { 15, 13, 11,  17, 12, 14},
+    { 43, 41, 39,  45, 40, 42}, { 53, 51, 49,  55, 50, 52},
+    { 63, 61, 59,  65, 60, 62}, { 73, 71, 69,  75, 70, 72},
+    { 86, 84, 82,  88, 83, 85}, {103,101, 99, 105,100,102}
+};
+
+static void hw_ic30_apply_eq(const os_engine_ctx *eng, uint8_t bus) {
+    if (!eng || bus >= OS_MAX_EQ_BUSES) return;
+    const os_eq_band *eq = &eng->out_eq[bus];
+    uint8_t li = eq->bypass ? 4U : (uint8_t)((eq->low_gain_db + 13) / 3);
+    uint8_t hi = eq->bypass ? 4U : (uint8_t)((eq->high_gain_db + 13) / 3);
+    if (li > 8U) li = 8U;
+    if (hi > 8U) hi = 8U;
+    for (uint8_t side = 0U; side < 2U; ++side) {
+        const uint8_t *sl = k_eq_slots[bus * 2U + side];
+        for (uint8_t k = 0U; k < 3U; ++k) {
+            hw_ic30_put(0x200U | sl[k],      k_eq_high[hi][k], 0U);
+            hw_ic30_put(0x200U | sl[3U + k], k_eq_low[li][k],  0U);
+        }
+    }
+}
 
 static void hw_audio_arm_once(void) {
     if (s_hw_audio_armed) return;
     if (__s760_wave_init() != S760_OK) return;
+    __s760_board_audio_initial();
     /* Enable board audio outputs (PORT1.4 + IC20 PA.2) & IC18 playback clocks */
     __s760_bsp_write(15U, __s760_bsp_read(15U) | 0x10U);
     __s760_bsp_write(0xF000U, __s760_bsp_read(0xF000U) | 0x04U);
@@ -145,10 +238,17 @@ static void hw_voice_dsp_sink(void *ctx, const s760_voice_dsp_frame *f) {
         __s760_audio_parameter(0xC400U + hw_slot * 16U + 4U, (unsigned)pitch14);
     }
 
-    /* Scale TVA gain by Master Out Level (0..127) and update IC19 TVF + attenuation */
-    uint32_t peak_g = (f->gain_left > f->gain_right) ? f->gain_left : f->gain_right;
-    peak_g = (peak_g * (uint32_t)eng->master_out_level) / 127UL;
-    if (peak_g > 0x7FFUL) peak_g = 0x7FFUL;
+    /* Scale TVA gain by Master Out Level (0..127), route IC30 Multi-Out & Pan, update IC19 TVF */
+    uint8_t out_bus = (v->channel < OS_MAX_PARTS) ? (eng->parts[v->channel].out_bus & 3U) : 0U;
+    if (s_hw_voice_bus[ch] != out_bus) {
+        hw_ic30_set_voice_bus(ch, out_bus);
+    }
+    unsigned lg = (unsigned)(((uint32_t)f->gain_left  * (uint32_t)eng->master_out_level) / 127UL);
+    unsigned rg = (unsigned)(((uint32_t)f->gain_right * (uint32_t)eng->master_out_level) / 127UL);
+    if (lg > 0x7FFU) lg = 0x7FFU;
+    if (rg > 0x7FFU) rg = 0x7FFU;
+    __s760_board_audio_gains(ch, lg, rg);
+    uint32_t peak_g = (lg > rg) ? lg : rg;
     uint16_t atten15 = (uint16_t)(0x7FFFU - (uint16_t)(peak_g << 4));
     uint16_t res15 = (uint16_t)((uint16_t)f->tvf_resonance << 8);
     hw_apply_tvf_voice(ch, f->tvf_mode, f->tvf_cutoff_15, res15, atten15);
@@ -652,6 +752,12 @@ void app_run(void) {
     os_engine_ctx *eng = os_engine_global();
     (void)os_engine_init(eng, OS_WAVE_MAX_WORDS);
     os_engine_set_dsp_sink(eng, hw_voice_dsp_sink, eng);
+    for (uint8_t eb = 0U; eb < OS_MAX_EQ_BUSES; ++eb) {
+        const os_eq_band *q = &eng->out_eq[eb];
+        s_hw_eq_sig[eb] = (uint16_t)(((uint16_t)(uint8_t)(q->low_gain_db + 16) << 8) |
+                                     ((uint16_t)(uint8_t)(q->high_gain_db + 16) << 1) |
+                                     (q->bypass & 1U));
+    }
     os_part0_cutoff = eng->parts[0].tvf_cutoff;
 
     os_editor_ctx *ed = os_editor_global();
@@ -805,6 +911,17 @@ void app_run(void) {
                 os_engine_tick(eng);
                 os_active_voices = eng->active_voices;
                 os_part0_cutoff = eng->parts[0].tvf_cutoff;
+                for (uint8_t eb = 0U; eb < OS_MAX_EQ_BUSES; ++eb) {
+                    const os_eq_band *q = &eng->out_eq[eb];
+                    uint16_t sig = (uint16_t)(((uint16_t)(uint8_t)(q->low_gain_db + 16) << 8) |
+                                              ((uint16_t)(uint8_t)(q->high_gain_db + 16) << 1) |
+                                              (q->bypass & 1U));
+                    if (sig != s_hw_eq_sig[eb]) {
+                        s_hw_eq_sig[eb] = sig;
+                        if (s_hw_audio_armed) hw_ic30_apply_eq(eng, eb);
+                        else { hw_audio_arm_once(); if (s_hw_audio_armed) hw_ic30_apply_eq(eng, eb); }
+                    }
+                }
             }
 
             if (ev.actions != 0 || ev.value_delta != 0) {

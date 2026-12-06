@@ -100,6 +100,7 @@ local A_ITEMS  = {hex(syms['os_storage_items'])}
 local A_LOADED = {hex(syms['os_ed_loaded'])}
 local A_FRAMES = {hex(syms['os_frame_count'])}
 local A_CUT0   = {hex(syms['os_part0_cutoff'])}
+local A_IC30   = {hex(syms['os_ic30_updates'])}
 local A_INPUT  = {hex(syms['g_input'])}
 local A_UI     = {hex(syms['g_ui'])}
 
@@ -130,7 +131,7 @@ local res = {{}}
 local function rec(k)
     res[k] = {{
         stage=r16(A_STAGE), scr=r16(A_SCR), items=r16(A_ITEMS), loaded=r16(A_LOADED),
-        frames=r16(A_FRAMES), cut0=r16(A_CUT0), crt=lit(':crt_screen'), lcd=lit(':lcd_screen'),
+        frames=r16(A_FRAMES), cut0=r16(A_CUT0), ic30=r16(A_IC30), crt=lit(':crt_screen'), lcd=lit(':lcd_screen'),
         status=ui_status()
     }}
 end
@@ -198,8 +199,8 @@ emu.register_frame_done(function()
             if not first then f:write(',') end
             first = false
             local st = (v.status or ''):gsub('"', "'")
-            f:write(string.format('"%s":{{"stage":%d,"scr":%d,"items":%d,"loaded":%d,"frames":%d,"cut0":%d,"crt":%d,"lcd":%d,"status":"%s"}}',
-                name, v.stage, v.scr, v.items, v.loaded, v.frames, v.cut0, v.crt, v.lcd, st))
+            f:write(string.format('"%s":{{"stage":%d,"scr":%d,"items":%d,"loaded":%d,"frames":%d,"cut0":%d,"ic30":%d,"crt":%d,"lcd":%d,"status":"%s"}}',
+                name, v.stage, v.scr, v.items, v.loaded, v.frames, v.cut0, v.ic30, v.crt, v.lcd, st))
         end
         f:write('}}\\n'); f:close(); m:exit(); idx = idx + 1
     end
@@ -632,3 +633,47 @@ def test_e2e_system_sysex_dump_rack(tmp_path: Path):
         extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
     )
     assert data["sysex_tx"]["scr"] == 5 and "SysEx Dump" in data["sysex_tx"]["status"]
+
+
+# =============================================================================
+# 10. IC30 (TC24SC220AF-007) Hardware 4-Bus Shelving EQ Live Register Commits
+# =============================================================================
+def test_e2e_ic30_hardware_eq_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: PERFORM P4/4 -> Edit Low Gain (dB) -> commits 12 IC30 Coeff RAM words."""
+    steps = """
+    {'click', 18, 24, 1}, -- JUMP
+    {'click', 22, 9, 1},  -- PERFORM
+    {'click', 13, 24, 1}, -- PAGE -> P2/4
+    {'click', 13, 24, 1}, -- PAGE -> P3/4
+    {'click', 13, 24, 1}, -- PAGE -> P4/4 (Output EQ)
+    {'rec', 'eq_before'},
+    {'click', 10, 10, 2}, -- Right-click Low Gain (+1 dB)
+    {'click', 10, 10, 2}, -- +2 dB
+    {'click', 10, 10, 2}, -- +3 dB -> triggers live IC30 12-slot shelf commit!
+    {'rec', 'eq_after'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "ic30_eq_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["eq_before"]["scr"] == 1
+    assert data["eq_after"]["ic30"] >= data["eq_before"]["ic30"] + 12
+
+
+def test_e2e_ic30_hardware_eq_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: MODE -> PERFORM -> F3 x3 P4/4 -> DOWN x2 Low Gain -> Value +3 -> IC30 commit."""
+    steps = """
+    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, -- PERFORM
+    {'tap', ':PANEL1', 1}, {'tap', ':PANEL1', 1}, {'tap', ':PANEL1', 1}, -- F3 x3 -> P4/4
+    {'rec', 'eq_before'},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 2 Low Gain (dB)
+    {'val', 3},                                   -- +3 dB -> arms IC30 & commits 12 shelf slots
+    {'val', 3},                                   -- +6 dB -> settles all 12+ IC30 Coeff RAM words!
+    {'rec', 'eq_after'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "ic30_eq_rack", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["eq_before"]["scr"] == 1 and data["eq_before"]["lcd"] > 50
+    assert data["eq_after"]["ic30"] >= data["eq_before"]["ic30"] + 12
