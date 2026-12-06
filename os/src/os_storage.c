@@ -263,7 +263,7 @@ int os_storage_init(os_storage_ctx *st, uint32_t wave_words) {
     memset(st, 0, sizeof(*st));
     st->next_wave_word = OS_WAVE_USER_BASE;
     st->floppy_spt = 18U;
-    st->wave_words_cap = wave_words ? wave_words : 0x200000UL;
+    st->wave_words_cap = wave_words ? wave_words : OS_WAVE_MAX_WORDS;
     int err = s760_media_open(18U, st->wave_words_cap, &st->media);
     if (err != S760_OK) {
         copy_str(st->summary, sizeof(st->summary), "Media open failed");
@@ -299,12 +299,12 @@ int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot) {
         if (s760_floppy_block(st->media, 0U, 0U, st->sector512_words, OS_IO_TICKS) != S760_OK) {
             uint8_t alt_spt = (cur_spt == 18U) ? 9U : 18U;
             (void)s760_media_close(st->media);
-            if (s760_media_open(alt_spt, st->wave_words_cap ? st->wave_words_cap : 0x200000UL, &st->media) == S760_OK) {
+            if (s760_media_open(alt_spt, st->wave_words_cap ? st->wave_words_cap : OS_WAVE_MAX_WORDS, &st->media) == S760_OK) {
                 st->floppy_spt = alt_spt;
                 cur_spt = alt_spt;
                 (void)s760_floppy_block(st->media, 0U, 0U, st->sector512_words, OS_IO_TICKS);
             } else {
-                (void)s760_media_open(cur_spt, st->wave_words_cap ? st->wave_words_cap : 0x200000UL, &st->media);
+                (void)s760_media_open(cur_spt, st->wave_words_cap ? st->wave_words_cap : OS_WAVE_MAX_WORDS, &st->media);
             }
         }
         st->total_sectors = (cur_spt == 9U) ? 1440U : 2880U;
@@ -458,8 +458,8 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
         return S760_CAPACITY;
     }
     os_loaded_sample loaded;
-    uint32_t avail = (OS_WAVE_AUDITION_BASE > st->next_wave_word)
-                   ? (OS_WAVE_AUDITION_BASE - st->next_wave_word) : 0U;
+    uint32_t cap = st->wave_words_cap ? st->wave_words_cap : OS_WAVE_MAX_WORDS;
+    uint32_t avail = (cap > st->next_wave_word) ? (cap - st->next_wave_word) : 0U;
     s_io_fail_src = 0U;
     s_io_fail_val = 0U;
     int err = load_entry_to_wave(st, item_idx, st->next_wave_word, avail, &loaded);
@@ -605,7 +605,8 @@ int os_storage_record_sample(os_storage_ctx *st, const char *name, uint16_t fram
     uint32_t dest = st->next_wave_word;
     if (dest == 0U) dest = OS_WAVE_USER_BASE;
     uint32_t right = dest + (uint32_t)frames;
-    if (dest + (uint32_t)frames * 2UL >= OS_WAVE_AUDITION_BASE) return S760_CAPACITY;
+    uint32_t cap = st->wave_words_cap ? st->wave_words_cap : OS_WAVE_MAX_WORDS;
+    if (dest + (uint32_t)frames * 2UL >= cap) return S760_CAPACITY;
 
     int err = s760_audio_capture(st->media, dest, right, frames);
     if (err != S760_OK) {

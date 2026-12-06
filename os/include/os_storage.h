@@ -14,9 +14,10 @@ extern "C" {
 /* Full BlueSCSI Toolbox collection limit (100 images x 40 bytes = 4000 bytes). */
 #define OS_MAX_BROWSE_IMAGES  100U
 #define OS_MAX_LOADED_SAMPLES 16U
-#define OS_WAVE_USER_BASE     0x001000UL
-#define OS_WAVE_AUDITION_BASE 0x180000UL
+#define OS_WAVE_MAX_WORDS     0x1000000UL /* Full 32 MB Wave RAM (16M x 16-bit words) */
+#define OS_WAVE_AUDITION_BASE 0x001000UL  /* Low 64 KB audition scratch (safe on 2MB..32MB SIMMs) */
 #define OS_WAVE_AUDITION_MAX  32768UL
+#define OS_WAVE_USER_BASE     0x010000UL  /* User sample pool: 128 KB .. 32 MB */
 
 enum os_device_slot {
     OS_DEV_HD0 = 0, /* Target 0: Fixed SCSI HDD */

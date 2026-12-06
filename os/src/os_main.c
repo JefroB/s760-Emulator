@@ -419,12 +419,12 @@ void app_run(void) {
     os_boot_stage = 3;
 
     os_storage_ctx *st = &g_storage;
-    if (os_storage_init(st, 0x200000UL) == S760_OK) {
+    if (os_storage_init(st, OS_WAVE_MAX_WORDS) == S760_OK) {
         os_storage_ready = 1;
     }
 
     os_engine_ctx *eng = os_engine_global();
-    (void)os_engine_init(eng, 0x200000UL);
+    (void)os_engine_init(eng, OS_WAVE_MAX_WORDS);
     os_part0_cutoff = eng->parts[0].tvf_cutoff;
 
     os_editor_ctx *ed = os_editor_global();

@@ -294,7 +294,7 @@ int os_engine_init(os_engine_ctx *eng, uint32_t wave_words) {
     int err = s760_midi_parser_init(&eng->parser, (uint8_t *)0, 0U);
     if (err != S760_OK) return err;
 
-    err = s760_synth_init(&eng->synth, wave_words ? wave_words : 0x200000UL,
+    err = s760_synth_init(&eng->synth, wave_words ? wave_words : OS_WAVE_MAX_WORDS,
                           S760_SYNTH_MAX_VOICES, S760_STEAL_OLDEST_RELEASING,
                           S760_MIDI_CHANNEL_OMNI, (s760_synth_dsp_sink)0, (void *)0);
     if (err != S760_OK) return err;
