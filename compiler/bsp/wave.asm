@@ -453,3 +453,219 @@ __s760_audio_voice_start:
  ST 0x42,0x10e[0]
  POPA
  RET
+
+; High-speed in-bank Wave RAM burst: same hardware-qualified IC18/IC20 word
+; sequence as __s760_wave_word, with one far call and one selector map per block.
+; int __s760_wave_words(unsigned to_wave, uint32_t address, unsigned short *p,
+;                       unsigned count, unsigned ticks)
+.section .text.__s760_wave_words,align=2
+.global __s760_wave_words
+.type __s760_wave_words,function
+__s760_wave_words:
+ LD 2[0x18],0x40
+ LD 4[0x18],0x42
+ LD 6[0x18],0x44
+ LD 8[0x18],0x46
+ LD 10[0x18],0x4a
+ LD 12[0x18],0x48
+ CMP #0,0x4a
+ JNE sdk_words_enter
+ CLR 0x20
+ RET
+sdk_words_enter:
+ PUSHA
+ LDB #0,0x14
+ PUSH 0x10e[0]
+ LD #0x400,0x56
+ ST 0x56,0x10e[0]
+ LD #1,0x56
+ ST 0x56,__s760_wave_word_active[0]
+ ST 0x56,__s760_wave_stage[0]
+ CMP #0,0x40
+ JNE sdk_words_loop
+ SUB #1,0x42
+ SUBC #0,0x44
+sdk_words_loop:
+ ST 0x42,0xc00e[0]
+ ST 0x44,0xc00c[0]
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ NOP
+ CMP #0,0x40
+ JE sdk_words_begin_read
+ LD [0x46],0x4c
+ ST 0x4c,0xc008[0]
+ SJMP sdk_words_wait
+sdk_words_begin_read:
+ LD 0xc00a[0],0x4c
+sdk_words_wait:
+ LD 0x0a,0x50
+ LD #0xffff,0x52
+sdk_words_poll:
+ CLR 0x4e
+ LDB 0xc000[0],0x4e
+ CMP #0,0x40
+ JE sdk_words_poll_read
+ JBS 0x4e,1,sdk_words_next
+ SJMP sdk_words_clock
+sdk_words_poll_read:
+ JBC 0x4e,0,sdk_words_store
+sdk_words_clock:
+ LD 0x0a,0x54
+ SUB 0x50,0x54
+ CMP 0x48,0x54
+ JC sdk_words_tmo
+ DEC 0x52
+ JNE sdk_words_poll
+sdk_words_tmo:
+ LD #7,0x20
+ SJMP sdk_words_ret
+sdk_words_store:
+ LD 0xc00a[0],0x4c
+ ST 0x4c,[0x46]
+sdk_words_next:
+ ADD #1,0x42
+ ADDC #0,0x44
+ ADD #2,0x46
+ DEC 0x4a
+ JE sdk_words_done
+ LJMP sdk_words_loop
+sdk_words_done:
+ CLR 0x20
+sdk_words_ret:
+ ST 0,__s760_wave_word_active[0]
+ POP 0x56
+ ST 0x56,0x10e[0]
+ POPA
+ RET
+
+; High-speed in-bank MB89352A SCSI data-phase PIO burst.
+; Executes the exact phase-check + byte transfer + ACK handshake in-bank
+; with zero cross-bank trampoline calls per byte.
+; int __s760_scsi_data_pio(unsigned write, unsigned char *p, unsigned bytes, unsigned ticks)
+.section .text.__s760_scsi_data_pio,align=2
+.global __s760_scsi_data_pio
+.type __s760_scsi_data_pio,function
+__s760_scsi_data_pio:
+ LD 2[0x18],0x40
+ LD 4[0x18],0x42
+ LD 6[0x18],0x44
+ LD 8[0x18],0x46
+ CMP #0,0x44
+ JNE scsi_pio_enter
+ CLR 0x20
+ RET
+scsi_pio_enter:
+ PUSHA
+ LDB #0,0x14
+ PUSH 0x10e[0]
+ LD #0x400,0x56
+ ST 0x56,0x10e[0]
+ CLR 0x4a
+ LDB #0x81,0x48
+ CMP #0,0x40
+ JE scsi_pio_loop
+ LDB #0x80,0x48
+scsi_pio_loop:
+ CMP #0,0x4a
+ JE scsi_pio_xfer
+ LDB 0xe40a[0],0x4c
+ ANDB #0x87,0x4c
+ CMPB 0x48,0x4c
+ JE scsi_pio_xfer
+ LD #32,0x52
+scsi_pio_win:
+ LD 0x0a,0x50
+scsi_pio_pwait:
+ LDB 0xe40a[0],0x4c
+ ANDB #0x87,0x4c
+ CMPB 0x48,0x4c
+ JE scsi_pio_xfer
+ LDB 0xe408[0],0x56
+ JBS 0x56,2,scsi_pio_nodev
+ CMPB #0x83,0x4c
+ JE scsi_pio_short
+ LD 0x0a,0x54
+ SUB 0x50,0x54
+ CMP 0x46,0x54
+ JNC scsi_pio_pwait
+ DEC 0x52
+ JNE scsi_pio_win
+ LJMP scsi_pio_tmo
+scsi_pio_nodev:
+ LD #11,0x20
+ LJMP scsi_pio_ret
+scsi_pio_short:
+ LD #13,0x20
+ LJMP scsi_pio_ret
+scsi_pio_xfer:
+ CMP #0,0x40
+ JNE scsi_pio_wr
+ LDB 0xe416[0],0x4c
+ STB 0x4c,[0x42]
+ SJMP scsi_pio_ack
+scsi_pio_wr:
+ LDB [0x42],0x4c
+ STB 0x4c,0xe416[0]
+scsi_pio_ack:
+ INC 0x42
+ LDB #0xe4,0x56
+ STB 0x56,0xe404[0]
+ LD 0x0a,0x50
+ LD #0xffff,0x52
+scsi_pio_ack1:
+ LDB 0xe40a[0],0x4c
+ JBC 0x4c,7,scsi_pio_ack1_ok
+ LD 0x0a,0x54
+ SUB 0x50,0x54
+ CMP 0x46,0x54
+ JC scsi_pio_ack1_tmo
+ DEC 0x52
+ JNE scsi_pio_ack1
+scsi_pio_ack1_tmo:
+ LDB #0xc4,0x56
+ STB 0x56,0xe404[0]
+ SJMP scsi_pio_tmo
+scsi_pio_ack1_ok:
+ LDB #0xc4,0x56
+ STB 0x56,0xe404[0]
+ LD 0x0a,0x50
+ LD #0xffff,0x52
+scsi_pio_ack2:
+ LDB 0xe40a[0],0x4c
+ JBC 0x4c,6,scsi_pio_ack2_ok
+ LD 0x0a,0x54
+ SUB 0x50,0x54
+ CMP 0x46,0x54
+ JC scsi_pio_tmo
+ DEC 0x52
+ JNE scsi_pio_ack2
+scsi_pio_tmo:
+ LD #7,0x20
+ SJMP scsi_pio_ret
+scsi_pio_ack2_ok:
+ INC 0x4a
+ ST 0x4a,__s760_scsi_bytes[0]
+ DEC 0x44
+ JE scsi_pio_done
+ LJMP scsi_pio_loop
+scsi_pio_done:
+ CLR 0x20
+scsi_pio_ret:
+ POP 0x56
+ ST 0x56,0x10e[0]
+ POPA
+ RET
