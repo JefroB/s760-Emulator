@@ -110,13 +110,13 @@ static const uint8_t page2_params[] = {
 };
 static const uint8_t page3_params[] = {
  FX_UI_P_FACTORY, FX_UI_P_USER_SLOT, FX_UI_P_STORAGE, FX_UI_P_LOAD, FX_UI_P_SAVE,
- FX_P_MIDI_CH, FX_P_KEYTRK, FX_UI_P_BYPASS
+ FX_P_MIDI_CH, FX_P_KEYTRK, FX_P_OUT_BUS, FX_UI_P_BYPASS, FX_P_EQ_LOW, FX_P_EQ_HIGH
 };
 
 static const uint8_t *page_param_list(uint8_t page, unsigned *count) {
  if (page == FX_PAGE_MOD) { *count = 12U; return page1_params; }
  if (page == FX_PAGE_FX)  { *count = 9U;  return page2_params; }
- if (page == FX_PAGE_SYS) { *count = 8U;  return page3_params; }
+ if (page == FX_PAGE_SYS) { *count = 11U; return page3_params; }
  *count = 6U; return page0_params;
 }
 
@@ -197,7 +197,10 @@ static int hit_test_param(uint8_t page, unsigned col, unsigned row) {
   if (row == 9U && col >= 24U) return FX_UI_P_SAVE;
   if (col < 19U && row == 13U) return FX_P_MIDI_CH;
   if (col < 19U && row == 14U) return FX_P_KEYTRK;
+  if (col < 19U && row == 15U) return FX_P_OUT_BUS;
   if (col < 19U && row == 16U) return FX_UI_P_BYPASS;
+  if (col < 19U && row == 17U) return FX_P_EQ_LOW;
+  if (col < 19U && row == 18U) return FX_P_EQ_HIGH;
  }
  return -1;
 }
@@ -260,6 +263,8 @@ UI_FN void s760_fx_ui_handle_pointer(s760_fx_ui *ui, s760_fx_engine *fx,
       ui->save_requested = 1U;
      } else if (pid == FX_UI_P_BYPASS) {
       fx->master_bypass ^= 1U;
+     } else if (pid == FX_P_OUT_BUS || pid == FX_P_EQ_LOW || pid == FX_P_EQ_HIGH) {
+      adjust_selected(ui, fx, 1);
      }
     } else {
      /* Classic Roland S-760 interaction: Left-click ticks parameter down (-1);
@@ -546,13 +551,22 @@ static UI_FN void render_page_sys(s760_fx_ui *ui, const s760_fx_engine *fx) {
  }
  fmt_u3(buf, fx->params.key_track);
  draw_param_row(ui, 14, 1, FX_P_KEYTRK, "KEYTRK:", buf);
+ {
+  static const char *buses[4] = { "1/2   ", "3/4   ", "5/6   ", "7/8   " };
+  draw_param_row(ui, 15, 1, FX_P_OUT_BUS, "OUTBUS:", buses[fx->params.out_bus & 3U]);
+ }
  draw_param_row(ui, 16, 1, FX_UI_P_BYPASS, "BYPASS:",
   fx->master_bypass ? "BYPASS" : "ACTIVE");
+ fmt_s3(buf, fx->params.eq_low_db);
+ draw_param_row(ui, 17, 1, FX_P_EQ_LOW, "LOW EQ:", buf);
+ fmt_s3(buf, fx->params.eq_high_db);
+ draw_param_row(ui, 18, 1, FX_P_EQ_HIGH, "HI  EQ:", buf);
 
  crt_put(ui, 13, 21, FX_ATTR_DIM, "CTRL :"); crt_put(ui, 13, 28, FX_ATTR_CURVE, ctrl_name);
  crt_put(ui, 14, 21, FX_ATTR_DIM, "CRT  :"); crt_put(ui, 14, 28, FX_ATTR_TEXT,  "OP-760 320X");
  crt_put(ui, 15, 21, FX_ATTR_DIM, "LCD  :"); crt_put(ui, 15, 28, FX_ATTR_TEXT,  "SED1335");
- crt_put(ui, 16, 21, FX_ATTR_DIM, "SLOTS:"); crt_put(ui, 16, 28, FX_ATTR_CURVE, "16X CRC32");
+ crt_put(ui, 16, 21, FX_ATTR_DIM, "SLOTS:"); crt_put(ui, 16, 28, FX_ATTR_CURVE, "16X+EEPROM");
+ crt_put(ui, 17, 21, FX_ATTR_DIM, "IC30 :"); crt_put(ui, 17, 28, FX_ATTR_METER, "4-BUS EQ  ");
 
  crt_put(ui, 20, 2, FX_ATTR_DIM, "FLOPPY/SCSI LBA 2053-2068 (U01-U16)");
  crt_put(ui, 21, 2, FX_ATTR_DIM, "CLICK LOAD/SAVE OR PRESS F5 TO SAVE");

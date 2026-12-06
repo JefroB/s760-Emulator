@@ -146,6 +146,9 @@ void s760_fx_adjust_param(s760_fx_engine *fx, uint8_t id, int16_t delta) {
   case FX_P_MIDI_CH:  fx->params.midi_channel = (uint8_t)((fx->params.midi_channel + (delta > 0 ? 1 : 16)) % 17); break;
   case FX_P_KEYTRK:   fx->params.key_track = (uint8_t)clamp_i32((int32_t)fx->params.key_track + delta, 0, 127); break;
   case FX_P_HW_CLK:   fx->params.hw_clock = (uint8_t)((fx->params.hw_clock + (delta > 0 ? 1 : 2)) % 3); break;
+  case FX_P_OUT_BUS:  fx->params.out_bus = (uint8_t)((fx->params.out_bus + (delta > 0 ? 1 : 3)) & 3U); break;
+  case FX_P_EQ_LOW:   fx->params.eq_low_db = (int8_t)clamp_i32((int32_t)fx->params.eq_low_db + delta, -12, 12); break;
+  case FX_P_EQ_HIGH:  fx->params.eq_high_db = (int8_t)clamp_i32((int32_t)fx->params.eq_high_db + delta, -12, 12); break;
   default: break;
  }
 }
@@ -222,6 +225,9 @@ int s760_fx_process_midi(s760_fx_engine *fx, const s760_midi_message *msg) {
    case 10: fx->params.pan = (int8_t)((int16_t)msg->data2 - 64); break;
    case 91: fx->params.delay_mix = msg->data2; break;
    case 93: fx->params.chorus_depth = (uint8_t)(msg->data2 >> 1); break;
+   case 16: fx->params.eq_low_db = (int8_t)(((int16_t)msg->data2 * 24) / 127 - 12); break;
+   case 17: fx->params.eq_high_db = (int8_t)(((int16_t)msg->data2 * 24) / 127 - 12); break;
+   case 18: fx->params.out_bus = (uint8_t)((msg->data2 >> 5) & 3U); break;
    default: break;
   }
  }

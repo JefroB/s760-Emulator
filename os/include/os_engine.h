@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-#define OS_MAX_PARTS       8U
+#define OS_MAX_PARTS       16U
 #define OS_MAX_CC_BINDINGS 6U
 #define OS_MIDI_LOG_CAP    6U
 #define OS_MAX_EQ_BUSES    4U
@@ -65,6 +65,8 @@ typedef struct {
     uint8_t vel_curve;     /* 0=Linear, 1=Soft, 2=Hard */
     int8_t  coarse_tune;   /* -24..+24 semitones */
     int8_t  fine_tune;     /* -50..+50 cents */
+    int8_t  octave_shift;  /* -2..+2 octaves */
+    uint8_t choke_group;   /* 0=OFF, 1..16 = Exc1..Exc16 */
     uint8_t bend_range;    /* 0..12 semitones */
     uint8_t key_low;       /* 0..127 key split low */
     uint8_t key_high;      /* 0..127 key split high */
@@ -95,6 +97,7 @@ typedef struct {
     int8_t  lfo_tva_depth; /* -63..+63 */
     uint8_t at_target;     /* enum os_cc_target for Aftertouch */
     uint8_t mod_depth;     /* 0..127 Mod-Wheel depth */
+    uint8_t analog_feel;   /* 0..127 subtle pitch drift */
     uint8_t clock_sync;    /* 1 = sync LFO to MIDI Clock */
 } os_part_config;
 
@@ -132,6 +135,12 @@ typedef struct {
     uint8_t  sysex_rx_enable;       /* 1 = receive SysEx/SDS */
     uint8_t  lcd_contrast;          /* 0..15 */
     uint8_t  mouse_sensitivity;     /* 1..8 */
+    uint8_t  master_freq_idx;       /* 0=44.1kHz, 1=48.0kHz, 2=32.0kHz */
+    uint8_t  digital_booster;       /* 0=-6dB, 1=0dB, 2=+6dB, 3=+12dB */
+    uint8_t  init_drive;            /* 0..5 initial boot drive */
+    uint8_t  preview_chord;         /* 0=Single, 1=Chord (3-note triad) */
+    uint8_t  output_focus;          /* 0=Perform multi-timbral, 1=Omni Solo active part */
+    uint8_t  midi_thru_en;          /* 1=Forward incoming MIDI bytes to MIDI OUT */
 
     /* CC Learn & smoothing */
     os_cc_binding bindings[OS_MAX_CC_BINDINGS];
@@ -141,15 +150,27 @@ typedef struct {
 
     /* Live telemetry & MIDI monitor */
     uint8_t active_voices;
+    uint8_t voice_choke[16];   /* Active choke group (1..16) per voice slot */
     uint16_t midi_ch_activity; /* Bitmask of channels with recent traffic */
     uint32_t midi_rx_msgs;
     uint32_t clock_pulses;
     os_midi_log_entry log[OS_MIDI_LOG_CAP];
     uint8_t log_count;
+
+    /* Roland SysEx (DT1) & MIDI Sample Dump Standard (SDS) state */
+    uint8_t sysex_buf[20];
+    uint8_t sysex_len;
+    uint8_t sysex_active;
+    uint16_t sysex_rx_count;
+    uint16_t sysex_tx_count;
 } os_engine_ctx;
+
+typedef int (*os_midi_tx_fn)(void *user, uint8_t byte);
+int os_engine_send_sysex_dump(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user);
 
 os_engine_ctx *os_engine_global(void);
 int os_engine_init(os_engine_ctx *eng, uint32_t wave_words);
+void os_engine_set_dsp_sink(os_engine_ctx *eng, s760_synth_dsp_sink sink, void *ctx);
 void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage_ctx *st);
 void os_engine_tick(os_engine_ctx *eng);
 void os_engine_panic(os_engine_ctx *eng);

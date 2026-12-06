@@ -11,12 +11,13 @@
 extern "C" {
 #endif
 
-/* Full BlueSCSI Toolbox collection limit (100 images x 40 bytes = 4000 bytes). */
-#define OS_MAX_BROWSE_IMAGES  100U
+/* BlueSCSI Toolbox collection limit (12 images x 40 bytes = 480 bytes). */
+#define OS_MAX_BROWSE_IMAGES  12U
 #define OS_MAX_LOADED_SAMPLES 16U
-#define OS_WAVE_USER_BASE     0x001000UL
-#define OS_WAVE_AUDITION_BASE 0x180000UL
+#define OS_WAVE_MAX_WORDS     0x1000000UL /* Full 32 MB Wave RAM (16M x 16-bit words) */
+#define OS_WAVE_AUDITION_BASE 0x001000UL  /* Low 64 KB audition scratch (safe on 2MB..32MB SIMMs) */
 #define OS_WAVE_AUDITION_MAX  32768UL
+#define OS_WAVE_USER_BASE     0x010000UL  /* User sample pool: 128 KB .. 32 MB */
 
 enum os_device_slot {
     OS_DEV_HD0 = 0, /* Target 0: Fixed SCSI HDD */
@@ -51,12 +52,17 @@ typedef struct {
 typedef struct {
     char name[17];
     uint32_t wave_word_addr;
+    uint32_t sample_start; /* Direct trim start offset in frames */
     uint32_t frame_count;
     uint32_t loop_start;
     uint32_t loop_end;
     uint32_t sample_rate_hz;
-    uint8_t  loop_mode;
+    uint8_t  loop_mode;    /* 0=FWD,1=FWD+R,2=1SH,3=FWD+1,4=ALT,5=REV1,6=REV */
     uint8_t  root_key;
+    uint8_t  low_key;
+    uint8_t  high_key;
+    uint8_t  zone_group;   /* 0 = single sample, >0 = multisample program group */
+    uint8_t  is_stereo;    /* 0 = Mono, 1 = Stereo */
     uint8_t  source_fs;
     uint8_t  in_use;
 } os_loaded_sample;
@@ -85,7 +91,6 @@ typedef struct {
 
     /* Aligned sector scratch buffers */
     uint16_t sector512_words[256];
-    uint16_t cd_scratch_words[1024];
 
     /* Total items at current browse_level (paginated on demand, no 16-item cap!) */
     uint16_t item_count;
@@ -104,6 +109,18 @@ typedef struct {
     int16_t  last_io_err;
     uint8_t  write_protect;   /* 1 = block destructive writes/saves */
     uint16_t rec_threshold;   /* Auto-trigger recording threshold (0 = immediate) */
+    uint8_t  rec_rate_idx;    /* 0=44.1k, 1=48k, 2=32k, 3=22.05k, 4=24k */
+    uint8_t  rec_stereo;      /* 0=Mono, 1=Stereo */
+    uint8_t  rec_len_idx;     /* 0=4K, 1=16K, 2=64K, 3=128K frames */
+    uint8_t  rec_thresh_7bit; /* 0..127 trigger threshold */
+    uint8_t  rec_peak_level;  /* Live 0..127 ADC peak VU level */
+    /* Parsed Roland on-disk Patch/Partial parameters from last Volume load */
+    uint8_t  roland_patch_valid;
+    int8_t   roland_coarse_tune;
+    uint8_t  roland_tvf_mode;
+    uint8_t  roland_tvf_cutoff;
+    uint8_t  roland_tvf_reso;
+    int8_t   roland_tvf_env;
     uint32_t cached_cd_lba;
     uint8_t  cached_cd_target;
     uint8_t  cached_cd_valid;
@@ -114,6 +131,7 @@ typedef struct {
 } os_storage_ctx;
 
 extern os_storage_ctx g_storage;
+extern uint16_t os_cd_scratch_words[1024];
 int os_storage_init(os_storage_ctx *st, uint32_t wave_words);
 void os_storage_close(os_storage_ctx *st);
 
@@ -133,8 +151,13 @@ int os_storage_back(os_storage_ctx *st);
 int os_storage_audition_item(os_storage_ctx *st, uint16_t item_idx);
 void os_storage_stop_audition(os_storage_ctx *st);
 
-/* Save a loaded workspace sample back to a writable Roland OS 2.24 floppy/HDD. */
+/* Save a loaded workspace sample back to a writable Roland OS 2.24 floppy/HDD or FAT16 .WAV. */
 int os_storage_save_roland_sample(os_storage_ctx *st, uint8_t loaded_idx, uint16_t target_sample_idx);
+int os_storage_save_roland_partial(os_storage_ctx *st, uint16_t partial_idx,
+                                   int8_t coarse_tune, uint8_t tvf_mode, uint8_t tvf_cutoff,
+                                   uint8_t tvf_reso, int8_t tvf_env);
+int os_storage_delete_roland_sample(os_storage_ctx *st, uint16_t sample_idx);
+int os_storage_save_wav(os_storage_ctx *st, uint8_t loaded_idx);
 
 /* Capture external audio into a new workspace sample slot in Wave RAM. */
 int os_storage_record_sample(os_storage_ctx *st, const char *name, uint16_t frames);

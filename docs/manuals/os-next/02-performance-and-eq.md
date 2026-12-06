@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-The `PERFORM` screen manages 8 multi-timbral parts (`P1` to `P8`), performance parameters, MIDI filters, and 4 stereo output bus equalizers. Press `F3` (`PAGE`) to cycle through subpages `P1/4`, `P2/4`, `P3/4`, and `P4/4`.
+The `PERFORM` screen manages 16 multi-timbral parts (`Bank 1–8`: `P1`–`P8`, `Bank 9–16`: `P9`–`P16` via the `BNK:1-8`/`BNK:9-16` bank toggle on row 3), performance parameters, MIDI filters, and 4 stereo output bus equalizers. Press `F3` (`PAGE`) to cycle through subpages `P1/4`, `P2/4`, `P3/4`, and `P4/4`.
 
 ---
 
@@ -18,15 +18,15 @@ Subpage `P1/4` shows all 8 parts with their live level bars, active status (`ACT
 | :---: | :---: |
 | ![OS Next Perform P1 CRT](../screenshots/osnext-perform-crt.png) | ![OS Next Perform P1 LCD](../screenshots/osnext-perform-lcd.png) |
 
-### Edit a Part on Subpage P1/4
+### Edit a Part and Assign Samples on Subpage P1/4
 
-1. Press `UP` or `DOWN` to highlight a part (`P1:Lead` to `P8`).
-2. Turn the `VALUE` encoder to adjust the part output level (`0..127`).
-3. Press `F1` (`OK`) to mute or unmute the selected part.
+1. Press `UP` or `DOWN` to highlight a part (`P1` to `P8`). Each row shows the currently assigned sample name (for example `P1:PNO:A/D`).
+2. **Assign a Sample:** Left-click the sample name column on a part row (or press `F1` when samples are loaded) to cycle through all samples loaded in Wave RAM and assign any sound directly to that part.
+3. **Adjust Level, Mute, and MIDI Channel:** Turn the `VALUE` encoder to adjust part output level (`0..127`), or click/Right-click the level bar, `ACTV`/`MUTE` badge, or `CH01`–`CH16` column directly on CRT.
 
 ### Output Assignments, Pan, Level, and Pitch
 
-- **Stereo Output Buses:** Route each part on `P2/4` to `Out 1/2`, `Out 3/4`, `Out 5/6`, or `Out 7/8`. Each stereo pair feeds its own `P4/4` EQ bus.
+- **IC30 Hardware Stereo Output Buses:** Route each part on `P2/4` (or `MIXER` `BUS` row) to `Out 1/2` (`B1`), `Out 3/4` (`B2`), `Out 5/6` (`B3`), or `Out 7/8` (`B4`). OS Next dynamically rewrites the voice's IC30 (`TC24SC220AF-007`) Program RAM routing words and stereo pan Coefficient RAM gains in real time, and each stereo pair feeds its own hardware `P4/4` shelving EQ bus.
 - **Pan and Level:** Set per-part pan (`-64` Left to `+63` Right) on `P2/4` and level (`0..127`) on `P1/4`. Master Output Level is set on `SYSTEM P1/2`.
 - **Pitch Hierarchy:** Combine Master Tune (`SYSTEM P1/2`), Part Transpose (`PERFORM P3/4`), and Patch Coarse Tune (`PATCH P2/3`).
 
@@ -60,7 +60,7 @@ Subpage `P3/4` toggles incoming MIDI message filters for the selected part: Prog
 
 ## 5. Subpage P4/4 — 4-Bus Semi-Parametric EQ
 
-Subpage `P4/4` configures a 2-band semi-parametric EQ for each stereo output bus (`Out 1/2`, `Out 3/4`, `Out 5/6`, `Out 7/8`).
+Subpage `P4/4` configures a real-time **IC30 (`TC24SC220AF-007`) hardware 2-band shelving EQ** for each stereo output bus (`Out 1/2`, `Out 3/4`, `Out 5/6`, `Out 7/8`). Adjusting Low Gain, High Gain, or EQ Bypass commits all 12 IC30 Coefficient RAM filter words (Left + Right High/Low shelves) live to hardware silicon.
 
 ![OS Next Perform P4 CRT](../screenshots/osnext-perform-p4-crt.png)
 

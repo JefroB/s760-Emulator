@@ -150,10 +150,6 @@ void os_gfx_init(os_gfx_ctx *gfx, uint16_t height, uint8_t bg_color,
     gfx->in_band = 0;
     gfx->flushes_total = 0;
     gfx->words_total = 0;
-    for (uint16_t y = 0; y < OS_GFX_HEIGHT; ++y) {
-        gfx->row_hash[y] = 0;
-        gfx->row_valid[y] = 0;
-    }
 }
 
 void os_gfx_invalidate_all(os_gfx_ctx *gfx) {
@@ -234,34 +230,14 @@ OS_GFX_HOT static int flush_rect(os_gfx_ctx *gfx, const os_rect *r, os_gfx_draw_
         }
         draw_fn(gfx, user);
         if (gfx->flush) {
-            uint8_t skip = 0U;
-            uint16_t h = 0x5A3CU;
-            if (cell0 == 0U && ncells == OS_GFX_CELLS_X) {
-                const uint16_t *hp = gfx->row_words;
-                for (uint16_t i = nwords; i; --i) {
-                    uint16_t w = *hp++;
-                    h = (uint16_t)((h + w) ^ (h << 3));
-                }
-                if (gfx->row_valid[y] && gfx->row_hash[y] == h) {
-                    skip = 1U;
-                }
-            } else {
-                gfx->row_valid[y] = 0U;
+            uint16_t addr = (uint16_t)(OS_GFX_BASE_WORD + y * OS_GFX_WORDS_ROW + cell0 * 2U);
+            int err = gfx->flush(gfx->flush_user, addr, gfx->row_words, nwords);
+            if (err) {
+                gfx->in_band = 0;
+                return err;
             }
-            if (!skip) {
-                uint16_t addr = (uint16_t)(OS_GFX_BASE_WORD + y * OS_GFX_WORDS_ROW + cell0 * 2U);
-                int err = gfx->flush(gfx->flush_user, addr, gfx->row_words, nwords);
-                if (err) {
-                    gfx->in_band = 0;
-                    return err;
-                }
-                if (cell0 == 0U && ncells == OS_GFX_CELLS_X) {
-                    gfx->row_hash[y] = h;
-                    gfx->row_valid[y] = 1U;
-                }
-                gfx->flushes_total++;
-                gfx->words_total += nwords;
-            }
+            gfx->flushes_total++;
+            gfx->words_total += nwords;
         }
     }
 

@@ -1,72 +1,136 @@
-# S760Studio — Roland S-760 emulator
+# Roland S-760 — Emulator, Custom Operating Systems, and MCS-96 Compiler SDK
 
-S760Studio emulates the Roland S-760 sampler on Windows, using the original boot ROM and operating system. Load sample disks, play sounds over MIDI, and operate the sampler through its original screen and front-panel controls. It can also run as a VST3 instrument with a matching plugin build.
+A complete open-source hardware preservation, emulation, and bare-metal software development ecosystem for the **Roland S-760 Digital Sampler** (Intel S80C196KB @ 16 MHz, IC18/IC19/IC29 synth & ADC, IC30 `TC24SC220AF-007` multi-out/EQ DSP, OP-760 RF5C16A CRT, SED1335 160x64 graphical LCD, MB89352A SCSI / BlueSCSI, and 93C46 EEPROM).
 
-![S760Studio emulator with its original sampler display and on-screen keyboard](docs/images/standalone-keyboard.png)
+This repository contains:
+- **Two clean-room, IC15-bootable Operating Systems** (`S-760 OS Next` and `S-760FX`) that run on **real S-760 hardware** (floppy / Gotek) and in emulation.
+- **An Intel MCS-96 (`80C196KB`) C11/C++17 Compiler, Banked Linker & Hardware BSP SDK** for building bare-metal `.IMG` OS disks and `.BIN` ROMs.
+- **S760Studio** — a hardware-accurate Windows standalone emulator, native MAME driver (`mames760`), and matching **VST3 instrument plugin**.
+- **Five Complete Illustrated Manuals** backed by live 16 MHz MAME CRT & graphical LCD screenshots and automated dual-control (Mouse/GB-6 + Rack Panel-Only) E2E test suites.
 
-You must supply your own IC15 boot ROM, S-760 OS disk image and sample media. These are not included in the download.
+| S760Studio Emulator | S-760 OS Next (CRT) | S-760FX Processor (CRT) |
+| :---: | :---: | :---: |
+| ![S760Studio Emulator](docs/images/standalone-keyboard.png) | ![S-760 OS Next Patch CRT](docs/manuals/screenshots/osnext-patch-crt.png) | ![S-760FX Filter CRT](docs/manuals/screenshots/s760fx-page1-flt-crt.png) |
+| **Simultaneous 160x64 Graphical LCD** | ![S-760 OS Next Sample LCD](docs/manuals/screenshots/osnext-sample-lcd.png) | ![S-760FX Filter LCD](docs/manuals/screenshots/s760fx-page1-flt-lcd.png) |
 
-## Downloads
+---
 
+## Documentation & Owner's Manuals
+
+All manuals live in [docs/manuals/README.md](docs/manuals/README.md) with a deduplicated archive of 75 live CRT, graphical LCD, and UI screenshots:
+
+| Manual | Entry Point | Highlights |
+| :--- | :--- | :--- |
+| **S-760 OS Next Owner's Manual** | [docs/manuals/os-next/README.md](docs/manuals/os-next/README.md) | 6 chapters covering all 6 screens, all 16 subpages, Browser, 16-Part Performance & 4-Bus EQ, Patch/TVF/SMT/Env/Mod, Sample Recording & DSP, Mixer, System/EEPROM/SysEx, and the 1:1 Original Owner's Manual Parity Matrix. |
+| **S-760FX Owner's Manual** | [docs/manuals/s760fx/README.md](docs/manuals/s760fx/README.md) | 4 chapters covering realtime TVF filter topologies, 250 Hz LFO & ADSR modulation, Stereo Delay / Chorus / Granular Freeze / Lo-Fi Crusher, IC30 2-Band EQ & 4-Bus Multi-Out, 93C46 EEPROM auto-recall, User Bank `U01–U16`, and MIDI CC map. |
+| **MCS-96 Compiler & SDK Manual** | [docs/manuals/compiler/README.md](docs/manuals/compiler/README.md) | 3 chapters covering the C11/C++17 + MCS-96 assembly toolchain, 16 KB banking architecture, build commands, hardware BSP APIs (`ic30.h`, `eeprom.h`, `synth.h`, `media.h`, `roland_fs.h`, `akai_fs.h`, `midi.h`), and 16 MHz optimization. |
+| **MAME Emulator & Standalone Manual** | [docs/manuals/mame-emulator/README.md](docs/manuals/mame-emulator/README.md) | 3 chapters covering `S760Studio.exe` installation, firmware setup, BlueSCSI & floppy workflows, and native `mames760.exe` CLI usage. |
+| **VST3 Plugin Manual** | [docs/manuals/vst3-plugin/README.md](docs/manuals/vst3-plugin/README.md) | 2 chapters covering `Roland_S760.vst3` installation, persistent DAW configuration, audio/MIDI routing, and diagnostics. |
+
+---
+
+## Custom Operating Systems (Real Hardware, Gotek & MAME)
+
+Both custom operating systems boot directly from the stock Roland **IC15 Boot EPROM** with no hardware modifications and drive both the **OP-760 CRT** and the front-panel **160x64 graphical LCD** simultaneously (units without an OP-760 video board get full graphical LCD operation on every screen).
+
+### 1. S-760 OS Next — Full Replacement Sampler OS
+- **Bootable Image:** [releases/os-images/S760NEXT.IMG](releases/os-images/S760NEXT.IMG) (`1,474,560` bytes, standard 1.44 MB HD floppy / Gotek image)
+- **Full Original Owner's Manual Parity + Modern Enhancements:**
+  - **16-Part / 16-Voice Hardware Synth Engine:** Drives the real IC18/IC19 DSP across 16 multi-timbral parts (`Bank 1–8` / `9–16`), 4-layer SMT velocity switching, `Exc1..16` drum choke groups, 8-waveform LFOs, Factory Patch Templates (`A`–`J`), and deep `PATCH P4/4` editing (`TVA Sustain`, `TVF KeyFollow`, `TVF Attack`, `Analog Feel`, `Bend Range`, `Aftertouch Tgt`, `LFO Pitch Dep`, `Vel Crossfade`).
+  - **Live IC30 (`TC24SC220AF-007`) Multi-Out, 4-Bus EQ & Digital Booster:** Real-time hardware per-voice routing to `Mix 1/2`, `Multi 3/4`, `5/6`, and `7/8`, 4-bus bilinear shelving EQ (`-12..+12 dB`, controllable via MIDI `CC 16`/`17`), and 8-slot IC30 Digital Booster (`-6` / `0` / `+6` / `+12 dB`).
+  - **Hardware Clock, MIDI & 93C46 EEPROM Persistence:** Live `44.1` / `48.0` / `32.0 kHz` Master Frequency switching, Output Focus (`PERFORM` / `OMNI SOLO`), MIDI Thru, Roland DT1 & MIDI SDS SysEx TX/RX, and automatic 93C46 EEPROM save/recall (`0x30`–`0x37`, leaving IC15 Boot ROM words untouched).
+  - **Multi-Format Disk Browser & Sample/DSP Studio:** Reads Roland S-760/S-770 Volumes, Akai S1000 `.PRG` multisample keygroups, FAT16 `.WAV`, ISO9660 CD-ROM, and BlueSCSI drives; exports Roland samples/partials and FAT16 `.WAV` files; includes stereo ADC sampling with Trigger Gate & live VU meter, on-screen `RENAME:`, direct `KEY:` / 7-mode `LOOP:` / `LP:` / `LE:` editing, Zero-Snap, Auto-Slice, Normalize, Crossfade, Truncate, 8-Bit, Rate Convert, Time Stretch, Compress, Splice Cut, Reverse, Mix, Live Loop Scrub, and Wave RAM Defrag.
+  - **Dual Control & Themes:** Seamless Mouse / GB-6 pointer editing (`Left = -1`, `Right = +1`, `Left-drag = sweep`, `L+R = Quick Jump`) and full Rack Panel-Only navigation, plus Dark & Light CRT themes (`Shift + F3`).
+
+### 2. S-760FX — Standalone Realtime Hardware Effects Processor
+- **Bootable Image:** [releases/os-images/S760FX.IMG](releases/os-images/S760FX.IMG) (`1,474,560` bytes, 1.44 MB HD floppy / Gotek image)
+- **Signal Path:** `AUDIO IN (ADC) -> [LO-FI BIT/RATE/DRIVE] -> [IC29 TVF FILTER + TVA GATE] -> [STEREO DELAY / CHORUS / GRANULAR FREEZE] -> [IC30 2-BAND EQ + 4-BUS OUT 1/2..7/8]`
+- **Key Features:**
+  - **250 Hz DSP Modulation & Duplex Wave-RAM Ring:** Continuous real-time audio processing over a 2,048-frame stereo Wave-RAM ring buffer with assembly burst transfers.
+  - **Live IC30 2-Band Shelving EQ & 4-Bus Multi-Out:** Routes stereo TVF and Delay/Chorus pairs to `Out 1/2`, `3/4`, `5/6`, or `7/8` with `-12..+12 dB` Low/High hardware EQ (MIDI `CC 16`/`17`/`18`).
+  - **93C46 EEPROM Auto-Recall & 16-Slot User Bank:** Automatically recalls active preset, MIDI channel, Output Bus, and EQ from onboard 93C46 EEPROM (`0x28`–`0x2C`) alongside 16 CRC32 floppy/SCSI User Slots (`U01–U16`).
+  - **Hardware Converter Clock:** Switches physical sample rate between `44.1`, `48.0`, and `32.0 kHz`.
+
+---
+
+## MCS-96 C11/C++17 Compiler & Hardware SDK
+
+The custom toolchain in [compiler/](compiler/) compiles C11, C++17, and Intel MCS-96 (`80C196KB`) assembly into bootable Roland S-760 `.IMG` floppy disks and `.BIN` boot ROMs with automatic 16 KB fetch/data bank planning, relocating linker maps, and a freestanding hardware Board Support Package (`compiler/sysroot/include/s760/`):
+
+| BSP Header | Subsystem |
+| :--- | :--- |
+| `<s760/bsp.h>`, `<s760/console.h>` | Controller detection (`GB-6`/`Mouse`/`Panel`), batched OP-760 VDP CRT, SED1335 graphical LCD, timers |
+| `<s760/ic30.h>` | IC30 (`TC24SC220AF-007`) Program/Coefficient RAM, per-voice 4-bus routing, and 4-bus bilinear shelving EQ |
+| `<s760/eeprom.h>` | IC15-safe onboard 93C46 Microwire EEPROM read/write/erase (`0x20`–`0x3F`) |
+| `<s760/synth.h>`, `<s760/media.h>` | 24-voice IC18/IC19/IC29 synth, Wave RAM DMA, stereo ADC/DAC duplex, FDC, SCSI & BlueSCSI Toolbox |
+| `<s760/roland_fs.h>`, `<s760/akai_fs.h>` | Native Roland S-760/S-770 (read/write/delete/format) and Akai S1000/S3000 filesystem drivers |
+| `<s760/midi.h>` | 31,250-baud MIDI UART RX/TX and running-status / SysEx parser |
+
+### Build Commands (from repository root, Python 3.10+)
+
+```powershell
+# Build S-760 OS Next (S760NEXT.IMG)
+python os/build_os.py --output temp/work/os-next --runtime temp/work/os-next/rt
+
+# Build S-760FX (S760FX.IMG)
+python -m compiler.s760_fx_build --work temp/work/s760fx-build --output temp/work/s760fx/S760FX.IMG
+
+# Build a minimal assembly OS disk
+python -m compiler.s760_os_build --project examples/minimal_os --target os_disk --output temp/work/compiler/minimal.IMG
+```
+
+See the [MCS-96 Compiler & SDK Manual](docs/manuals/compiler/README.md) for architecture details, banking layouts, and 16 MHz optimization guides.
+
+---
+
+## S760Studio Emulator & VST3 Plugin
+
+S760Studio emulates the Roland S-760 on Windows 10/11 (x64) using the cycle-accurate native MAME core (`mames760`). It runs **Original Roland OS 2.24**, **S-760 OS Next**, and **S-760FX** over MIDI with full CRT, front-panel LCD, Mouse/GB-6, floppy/Gotek, and SCSI/BlueSCSI support.
+
+> **Firmware Notice:** You must supply your own **IC15 Boot ROM v1.11** (raw 32 KB binary). Original Roland OS 2.24 and commercial sample disks are not included. Both clean-room custom OS images (`S760NEXT.IMG` and `S760FX.IMG`) are included under [releases/os-images/](releases/os-images/).
+
+### Standalone Windows Downloads
 - **[Download the Windows standalone ZIP](https://github.com/JefroB/s760-Emulator/releases/download/standalone-acceptance-2026-10-17-v4/s760-standalone-acceptance-2026-10-17-v4.zip)**
 - **[Download the PowerShell installer helper](https://github.com/JefroB/s760-Emulator/releases/download/standalone-acceptance-2026-10-17-v4/install-acceptance-v4.ps1)**
 - [Release page and checksums](https://github.com/JefroB/s760-Emulator/releases/tag/standalone-acceptance-2026-10-17-v4)
 
-The current download is a development prerelease. You do not need the source code, Python or Node to run it. The ZIP contains the standalone application; it does not include the VST3 plugin.
+Requires Windows 10/11 x64 with [Visual C++ Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist), [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/), and [.NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48).
 
-## Install the standalone
+### Firmware & Media Paths (relative to `S760Studio.exe`)
 
-Use Windows 10 or 11, 64-bit, with the [Microsoft Visual C++ v14 Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) and [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) installed. The desktop host also uses [.NET Framework](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48).
+| File | Path |
+| :--- | :--- |
+| **IC15 Boot ROM v1.11** (user-supplied, raw 32 KB binary) | `roms/BOOT/Roland_S-760_v1.11.BIN` |
+| **System OS Disk** (OS 2.24 `S760224.IMG`, `S760NEXT.IMG`, or `S760FX.IMG`) | `roms/System/` |
+| **Sample Floppy Images** (720 KB or 1.44 MB `.IMG` / `.DSK`) | `roms/FDD/` |
+| **SCSI Hard Disk / CD-ROM** (512B `.IMG` / 2048B `.ISO`) | `roms/SCSI/HD0.img`, `roms/SCSI/CD1.iso` |
 
-1. Download the ZIP above. In File Explorer, right-click it, choose **Properties → Unblock → Apply**, then extract it into a writable folder.
-2. Find the `S760Studio` folder inside the extraction. Keep all its files and subfolders together.
-3. Add your firmware and media as described below, then run **`S760Studio.exe`**.
+For full standalone setup, Gotek/SCSI workflows, `mames760.exe` CLI options, and `Roland_S760.vst3` DAW configuration, see the [MAME Emulator & Standalone Manual](docs/manuals/mame-emulator/README.md) and [VST3 Plugin Manual](docs/manuals/vst3-plugin/README.md).
 
-Alternatively, download the ZIP and installer helper into the same folder. Open PowerShell there and run:
+---
+
+## Verification & Automated MAME E2E Tests
+
+Every OS feature is qualified in live 16 MHz MAME across both **Mouse/GB-6 + CRT** and **Rack Panel-Only + LCD** profiles:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-acceptance-v4.ps1 -Destination "$env:USERPROFILE\S760"
+# S-760 OS Next granular UI + 22 dual Mouse/Rack native MAME E2E tests
+python -m pytest tests/test_os_next_gap_closure_ui.py tests/test_e2e_os_next_gap_closure.py -v
+
+# 1:1 Original OS 2.24 vs S-760 OS Next manual parity suite (54 native MAME tests)
+python -m pytest tests/test_original_os_manual_ui_coverage.py tests/test_os_next_manual_ui_coverage.py -v
+
+# S-760FX unit + IC30/EEPROM/MIDI native MAME E2E suite
+python -m pytest tests/test_s760fx_unit.py tests/test_e2e_s760fx.py -v
 ```
 
-Choose a new destination folder. The helper verifies the download, unblocks it and extracts the application; it does not install Windows prerequisites or firmware. It prints the path to `S760Studio.exe` when finished.
+---
 
-## Add your boot ROM, OS and sample disks
+## Repository Map
 
-The following paths are relative to the folder containing **`S760Studio.exe`**. The download includes empty `roms` folders ready for your files.
-
-| What you supply | Where to put it |
-| --- | --- |
-| **IC15 boot ROM v1.11**, raw 32 KB binary (32,768 bytes) | `roms/BOOT/Roland_S-760_v1.11.BIN` |
-| **S-760 OS 2.24 system disk**, raw 1.44 MB image (1,474,560 bytes) | `roms/System/S760224.IMG` |
-| Sample floppy images, raw 720 KB or 1.44 MB `.IMG` / `.DSK` files | `roms/FDD/` — keep your own filenames |
-| SCSI hard-disk image, raw `.IMG` with 512-byte sectors, at SCSI ID 0 | `roms/SCSI/HD0.img` |
-| SCSI CD-ROM image, `.ISO` with 2,048-byte sectors, at SCSI ID 1 | `roms/SCSI/CD1.iso` |
-
-The boot ROM must be a raw binary, not an Intel HEX file. The OS can also be named `S760224.OUT`; a raw Roland `.OUT` system disk needs no conversion. The boot ROM and OS disk are both required to start the sampler.
-
-You can keep your firmware elsewhere and select its paths using the **Configuration gear → Firmware & media**. Saved settings take precedence over automatic folder discovery.
-
-For SCSI media, use the filenames above and add the images **before starting the application**. Load their contents through the sampler's **Disk → Load** screen, selecting the appropriate SCSI device. Images must contain media the S-760 understands; renaming an arbitrary file to `.IMG` or `.ISO` does not convert it. Existing profiles retain private SCSI copies, so replacing a library image does not overwrite a profile's existing disk.
-
-## Load a sound and play
-
-1. Run `S760Studio.exe` and wait for the sampler to boot. If Configuration opens, select your boot ROM and system disk, then apply the settings.
-2. Open the **Configuration gear**, enable audio output, choose your output device and select your MIDI input. You can also enable the on-screen keyboard.
-3. For a sample floppy, use the **Gotek Up/Down** controls to choose an image and **Select** to insert it.
-4. On the sampler screen, open **Disk → Load**, select a volume or performance and execute **Load**. Wait for loading to finish.
-5. Return to **Perform → Perform Play**, then play your MIDI keyboard or the on-screen keys. Disk and Sampling screens can mute playback.
-
-Use the mouse on the CRT and the rack buttons to operate the original menus. The **VALUE** control changes the selected field; **OUTPUT LEVEL** controls playback volume.
-
-Use the sampler's **Disk → Save** to save edits to its private disk, then **Export disk** in Configuration to create an image you can keep. **Save session** saves a machine checkpoint separately. Export disks before updating the application; session checkpoints require the same build. Settings, recovery and private runtime files normally live under `%LOCALAPPDATA%\S760Studio\default`.
-
-## Install and use the VST3
-
-There is **no prebuilt VST3 download in the current release**. These instructions apply if you have a matching Windows VST3 development build.
-
-1. Place **`Roland_S760.vst3`** and its matching runtime/editor files in `C:\Program Files\Common Files\VST3\S760\`. Keep the `mame-source`, `scripts` and `google-ui` folders beside the plugin, with their original contents. The `.vst3` file alone is not a complete installation.
-2. Restart or rescan plugins in your 64-bit DAW, then add the S-760 instrument to a track.
-3. Open the plugin editor's **Configuration gear**. Select the installation folder, a writable runtime-state folder, your IC15 boot ROM, OS disk and sample-media folder. Choose **Save plugin settings**, then remove and reload the plugin to apply them. A new, unconfigured instance opens this setup screen automatically.
-4. Route MIDI to the instrument track and enable its stereo audio output. Audio and MIDI device selection is handled by your DAW.
-
-The plugin needs the same user-supplied firmware as the standalone. Its settings are stored separately in `%LOCALAPPDATA%\S760\plugin-settings.json`.
+- `os/` — **S-760 OS Next** C/ASM source tree and `build_os.py` builder
+- `compiler/` — **MCS-96 C11/C++17 Compiler, Linker, Banking Engine, BSP SDK**, and `s760_fx_build.py` (S-760FX)
+- `releases/os-images/` — Ready-to-boot `S760NEXT.IMG` and `S760FX.IMG` floppy/Gotek images
+- `docs/manuals/` — Complete Owner's Manuals and live MAME screenshot archive
+- `docs/hardware/`, `docs/firmware/` — Reverse-engineered Roland S-760 hardware memory maps, IC30/IC18/IC19/IC20 specs, and bank-aware firmware analysis
+- `tests/` — Granular UI unit tests and native 16 MHz MAME E2E test suites

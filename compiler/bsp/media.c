@@ -64,6 +64,8 @@ int __s760_wave_init(void);
 void __s760_wave_gate_begin(void);
 void __s760_wave_gate_end(void);
 int __s760_wave_word(unsigned,uint32_t,unsigned short *,unsigned);
+int __s760_wave_words(unsigned,uint32_t,unsigned short *,unsigned,unsigned);
+int __s760_scsi_data_pio(unsigned,unsigned char *,unsigned,unsigned);
 int __s760_wave_dma(unsigned,uint32_t,unsigned,unsigned,unsigned,unsigned);
 /* Read-only diagnostic telemetry; captured before failure cleanup resets FDC. */
 volatile unsigned __s760_fdc_stage,__s760_fdc_msr,__s760_fdc_dma,__s760_fdc_status,__s760_fdc_initial_count,__s760_fdc_seek,__s760_fdc_recal;
@@ -319,15 +321,10 @@ static int scsi_command_locked(s760_media h,unsigned write,unsigned target,const
   if((e=scsi_target_phase(expected_phase,ticks))){if(e==S760_SHORT)goto status_phase;goto fail;}
   wr(0xe410,data_phase);
   __s760_scsi_stage=4;
-  for(unsigned i=0;i<bytes;++i){
-   if(i && (e=scsi_target_phase(expected_phase,ticks))){
-    if(e==S760_SHORT)goto status_phase;
-    goto fail;
-   }
-   if(write)wr(0xe416,((const uint8_t *)p)[i]);
-   else ((uint8_t *)p)[i]=rd(0xe416);
-   if((e=ack_byte(ticks)))goto fail;
-   __s760_scsi_bytes=i+1;
+  e=__s760_scsi_data_pio(write,(unsigned char *)p,bytes,ticks);
+  if(e){
+   if(e==S760_SHORT)goto status_phase;
+   goto fail;
   }
  }
  __s760_scsi_stage=5;
@@ -484,7 +481,7 @@ int s760_wave_transfer(s760_media h,unsigned to_wave,uint32_t address,void *p,un
   * active playback/capture must never reset the voice/parameter engine. */
  if(!wave_ready){e=__s760_wave_init();if(e)return leave(e);wave_ready=1;}
  __s760_wave_gate_begin();
- for(unsigned i=0;i<bytes/2;++i){e=__s760_wave_word(to_wave,address+i,(unsigned short *)p+i,ticks);if(e)break;}
+ e=__s760_wave_words(to_wave,address,(unsigned short *)p,bytes/2,ticks);
  /* Release PA3 on success AND timeout. Partial writes are never retried. */
  __s760_wave_gate_end();return leave(e);
 }

@@ -119,7 +119,8 @@ int s760_akai_read_entry(s760_akai_fs *fs, const s760_akai_volume *vol, uint16_t
  if (ftype == 0U) return S760_NOT_READY; /* empty slot */
  s760_akai_decode_name(raw, out->name);
  out->index = entry_index;
- out->type = ftype;
+ /* Real Akai S1000/S3000 CD-ROMs set bit 7 on file types (0xF3='s'|0x80, 0xF0='p'|0x80). */
+ out->type = (uint8_t)(ftype & 0x7FU);
  out->size_bytes = rd24(raw + 17U);
  out->start_block = rd16(raw + 20U);
  if (out->start_block < 3U || out->start_block >= fs->partition_blocks) return S760_IO;
@@ -179,9 +180,13 @@ int s760_akai_read_sample(s760_akai_fs *fs, const s760_akai_entry *entry, s760_a
  out->loop_length_frac = rd16(h + 42U);
  out->loop_length = rd32(h + 44U);
  out->sample_rate_hz = rd16(h + 138U);
+ if (out->sample_rate_hz == 0U) out->sample_rate_hz = (h[1U] == 0U) ? 22050U : 44100U;
  out->start_block = entry->start_block;
  out->file_size_bytes = entry->size_bytes;
- if (150UL + out->sample_count * 2UL > entry->size_bytes) return S760_IO;
+ uint32_t max_frames = (entry->size_bytes - 150UL) / 2UL;
+ if (out->sample_count == 0UL || out->sample_count > max_frames) {
+  out->sample_count = max_frames;
+ }
  return S760_OK;
 }
 
@@ -237,25 +242,41 @@ int s760_akai_stream_sample_pcm(s760_akai_fs *fs, const s760_akai_sample *sample
 
  /* Pass 1: validate FAT chain (bounds + Brent cycle detection). */
  uint16_t cur = sample->start_block, tort = cur, steps = 0;
+ uint32_t file_blocks = (sample->file_size_bytes + S760_AKAI_BLOCK_BYTES - 1UL) / S760_AKAI_BLOCK_BYTES;
+ if (file_blocks < need_blocks) file_blocks = need_blocks;
  for (uint32_t i = 0; i < need_blocks; ++i) {
   if (cur < 3U || cur >= fs->partition_blocks) return S760_IO;
   uint16_t nxt = 0;
   int e = read_akai_fat(fs, cur, &nxt);
   if (e) return e;
   if (i + 1UL < need_blocks) {
-   if (nxt >= 0x8000U || nxt == tort) return S760_IO;
+   if (nxt >= 0x8000U || nxt == 0x4000U || nxt == 0U || nxt == tort) return S760_IO;
    ++steps;
    if ((steps & (steps - 1U)) == 0U) tort = nxt;
+  } else if (nxt < 0x8000U && nxt != 0x4000U && nxt != 0U) {
+   /* Trailing blocks beyond sample_count: ensure the remainder terminates without cycling. */
+   uint16_t tail = nxt;
+   for (uint32_t j = need_blocks; j <= file_blocks + 4UL; ++j) {
+    if (tail == tort || tail == sample->start_block) return S760_IO;
+    if (tail < 3U || tail >= fs->partition_blocks) return S760_IO;
+    uint16_t tnext = 0;
+    e = read_akai_fat(fs, tail, &tnext);
+    if (e) return e;
+    if (tnext >= 0x8000U || tnext == 0x4000U || tnext == 0U) { nxt = tnext; break; }
+    ++steps;
+    if ((steps & (steps - 1U)) == 0U) tort = tail;
+    tail = tnext;
+   }
+   if (nxt < 0x8000U && nxt != 0x4000U && nxt != 0U) return S760_IO;
   }
   cur = nxt;
  }
- if (cur < 0x8000U) return S760_IO; /* chain must terminate with >= 0x8000 */
 
  /* Pass 2: stream 16-bit LE PCM frames starting at file byte offset 150. */
  uint32_t remaining = sample->sample_count;
  uint32_t emitted = 0;
  uint32_t skip = 150UL;
- int16_t chunk[256];
+ _Alignas(2) int16_t chunk[64];
  cur = sample->start_block;
  while (remaining > 0UL) {
   uint32_t blk_sec = fs->partition_base_sector + (uint32_t)cur * S760_AKAI_BLOCK_SECTORS;
@@ -270,13 +291,27 @@ int s760_akai_stream_sample_pcm(s760_akai_fs *fs, const s760_akai_sample *sample
    }
    uint16_t avail = (uint16_t)((512U - off) / 2U);
    if ((uint32_t)avail > remaining) avail = (uint16_t)remaining;
-   for (uint16_t i = 0; i < avail; ++i) {
-    chunk[i] = (int16_t)rd16(fs->scratch512 + off + i * 2U);
+   if (((uintptr_t)(fs->scratch512 + off) & 1U) == 0U) {
+    /* Zero-copy 2-byte-aligned 512B transfer (4x fewer wave_transfer calls!) */
+    e = sink(sink_context, (const int16_t *)(const void *)(fs->scratch512 + off), avail);
+    if (e) return e;
+    emitted += avail;
+    remaining -= avail;
+   } else {
+    uint16_t pos = 0;
+    while (pos < avail) {
+     uint16_t batch = (uint16_t)(avail - pos);
+     if (batch > 64U) batch = 64U;
+     for (uint16_t i = 0; i < batch; ++i) {
+      chunk[i] = (int16_t)rd16(fs->scratch512 + off + (pos + i) * 2U);
+     }
+     e = sink(sink_context, chunk, batch);
+     if (e) return e;
+     pos = (uint16_t)(pos + batch);
+     emitted += batch;
+     remaining -= batch;
+    }
    }
-   e = sink(sink_context, chunk, avail);
-   if (e) return e;
-   emitted += avail;
-   remaining -= avail;
   }
   if (remaining > 0UL) {
    int e = read_akai_fat(fs, cur, &cur);

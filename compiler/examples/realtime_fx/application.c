@@ -7,6 +7,8 @@
  */
 #include <s760/bsp.h>
 #include <s760/console.h>
+#include <s760/eeprom.h>
+#include <s760/ic30.h>
 #include <s760/media.h>
 #include <s760/midi.h>
 #include "fx_engine.h"
@@ -24,6 +26,7 @@ void __s760_audio_clock(unsigned);
 /* Observable telemetry for native MAME verification */
 volatile unsigned fx_ready, fx_error, fx_ticks, fx_crt, fx_page;
 volatile unsigned fx_cutoff_15, fx_reso_7, fx_mode, fx_preset, fx_midi_rx_count;
+volatile unsigned fx_ic30_commits, fx_eeprom_saves;
 
 static s760_fx_engine g_fx;
 static s760_fx_ui g_ui;
@@ -82,6 +85,38 @@ static uint8_t g_persist_sec[512];
 
 #define FX_PERSIST_LBA0  2053U
 #define FX_PERSIST_MAGIC 0x58463637UL /* "76FX" LE */
+#define FX_EEPROM_BASE   0x28U        /* Upper 93C46 words 0x28..0x2C (IC15/OS Next safe) */
+#define FX_EEPROM_MAGIC  0x4658U      /* "FX" */
+
+static uint8_t g_active_out_bus = 0xFFU;
+static uint16_t g_active_eq_sig = 0xFFFFU;
+
+static void fx_eeprom_save_cfg(void) {
+ uint16_t w[5];
+ w[0] = FX_EEPROM_MAGIC;
+ w[1] = (uint16_t)(((uint16_t)g_fx.preset_index << 8) | g_fx.params.midi_channel);
+ w[2] = (uint16_t)(((uint16_t)g_fx.params.out_bus << 8) | (uint8_t)(g_fx.params.eq_low_db + 16));
+ w[3] = (uint16_t)(((uint16_t)(uint8_t)(g_fx.params.eq_high_db + 16) << 8) | g_fx.params.hw_clock);
+ w[4] = (uint16_t)(w[0] ^ w[1] ^ w[2] ^ w[3] ^ 0x5A3CU);
+ for (uint8_t i = 0U; i < 5U; ++i) {
+  (void)s760_eeprom_write_word((uint8_t)(FX_EEPROM_BASE + i), w[i]);
+ }
+ fx_eeprom_saves++;
+}
+
+static void fx_eeprom_load_cfg(void) {
+ uint16_t w[5];
+ for (uint8_t i = 0U; i < 5U; ++i) {
+  w[i] = s760_eeprom_read_word((uint8_t)(FX_EEPROM_BASE + i));
+ }
+ if (w[0] != FX_EEPROM_MAGIC || w[4] != (uint16_t)(w[0] ^ w[1] ^ w[2] ^ w[3] ^ 0x5A3CU)) return;
+ s760_fx_load_preset(&g_fx, (uint8_t)((w[1] >> 8) % S760_FX_FACTORY_COUNT));
+ g_fx.params.midi_channel = (uint8_t)((w[1] & 0xFFU) % 17U);
+ g_fx.params.out_bus      = (uint8_t)((w[2] >> 8) & 3U);
+ g_fx.params.eq_low_db    = (int8_t)((int)(w[2] & 0xFFU) - 16);
+ g_fx.params.eq_high_db   = (int8_t)((int)(w[3] >> 8) - 16);
+ g_fx.params.hw_clock     = (uint8_t)((w[3] & 0xFFU) % 3U);
+}
 
 static uint32_t fx_crc32(const uint8_t *p, unsigned n) {
  uint32_t crc = 0xFFFFFFFFUL;
@@ -357,7 +392,8 @@ void app_run(void) {
  }
 
  if (s760_media_open(18U, 0x1000000UL, &g_media) == S760_OK) {
-  /* Auto-load User Slot U01 from floppy if a valid CRC32 preset exists */
+  /* Auto-load 93C46 EEPROM studio config first, then Floppy User Slot U01 if present */
+  fx_eeprom_load_cfg();
   fx_load_user_slot(S760_FX_STORE_FLOPPY, 0U);
   g_fx.load_blink = 0U;
   if (s760_audio_duplex(g_media, 0x3000UL, 0x4000UL, FX_RING_FRAMES,
@@ -433,6 +469,7 @@ void app_run(void) {
     }
     if (g_ui.save_requested) {
      g_ui.save_requested = 0U;
+     fx_eeprom_save_cfg();
      fx_save_user_slot(g_fx.storage_dest, g_fx.user_slot);
     }
    }
@@ -457,6 +494,27 @@ void app_run(void) {
    hw_slew_delay_pitch(hw.delay_lag_frames, hw.chorus_pitch_delta, hw.ic20_base_pitch);
    hw_apply_tvf_channel(2U, hw.tvf_mode, hw.tvf_cutoff_15, hw.tvf_resonance_15, hw.delay_atten_15);
    hw_apply_tvf_channel(14U, hw.tvf_mode, hw.tvf_cutoff_15, hw.tvf_resonance_15, hw.delay_atten_15);
+
+   /* Live IC30 (TC24SC220AF-007) 4-Bus Multi-Out Routing & 2-Band Hardware Shelving EQ */
+   {
+    uint8_t bus = g_fx.params.out_bus & 3U;
+    uint16_t eq_sig = (uint16_t)(((uint16_t)bus << 12) |
+                                 ((uint16_t)(uint8_t)(g_fx.params.eq_low_db + 16) << 6) |
+                                 ((uint16_t)(uint8_t)(g_fx.params.eq_high_db + 16) << 1) |
+                                 (g_fx.master_bypass & 1U));
+    if (bus != g_active_out_bus) {
+     g_active_out_bus = bus;
+     s760_ic30_set_voice_bus(1U, bus);
+     s760_ic30_set_voice_bus(13U, bus);
+     s760_ic30_set_voice_bus(2U, bus);
+     s760_ic30_set_voice_bus(14U, bus);
+    }
+    if (eq_sig != g_active_eq_sig) {
+     g_active_eq_sig = eq_sig;
+     s760_ic30_set_bus_eq(bus, g_fx.params.eq_low_db, g_fx.params.eq_high_db, g_fx.master_bypass);
+    }
+    fx_ic30_commits = s760_ic30_commit_count;
+   }
 
    fx_cutoff_15 = hw.tvf_cutoff_15;
    fx_reso_7 = hw.tvf_resonance_7;

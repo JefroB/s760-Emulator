@@ -42,9 +42,14 @@ Include headers from `compiler/sysroot/include/s760/`:
 | `<s760/roland_fs.h>` | Roland S-760/S-770 Filesystem | `s760_roland_fs_open`, `s760_roland_fs_read_sample_pcm`, `s760_roland_fs_save_sample`, `s760_roland_fs_format` |
 | `<s760/akai_fs.h>` | Akai S1000 Filesystem | `s760_akai_fs_open`, `s760_akai_fs_volume_info`, `s760_akai_fs_read_sample_pcm` |
 | `<s760/synth.h>` | 24-Voice IC29 Synth + TVF/TVA/LFO | `s760_synth_init`, `s760_synth_note_on`, `s760_synth_note_off`, `s760_synth_set_channel_tvf`, `s760_synth_tick` |
+| `<s760/ic30.h>` | IC30 (`TC24SC220AF-007`) Multi-Out & 4-Bus EQ | `s760_ic30_write`, `s760_ic30_set_voice_bus`, `s760_ic30_set_bus_eq`, `s760_ic30_commit_count` |
+| `<s760/eeprom.h>` | Onboard 93C46 Microwire EEPROM | `s760_eeprom_read_word`, `s760_eeprom_write_word` (IC15 `0x00..0x1F` write-protected; user words `0x20..0x3F`) |
 
-### Audio DMA Safety Rules
+### Audio DMA, IC30 & Memory Layout Safety Rules
 
 - Keep Left and Right Wave RAM buffers non-overlapping when calling `s760_audio_capture` or `s760_audio_play`.
 - Keep single capture or playback transfer length at or below `2,048` frames per call.
 - Align stack buffers passed to SCSI or DMA APIs with `_Alignas(2)`.
+- **Assembly Burst PIO (`wave.asm` / `media.c`):** Bulk Wave RAM transfers and SCSI DATA-IN reads use in-bank assembly burst routines (`__s760_wave_words`, `__s760_scsi_data_pio`) for ~15x faster throughput over byte-at-a-time C loops.
+- **93C46 EEPROM Partitioning:** `s760_eeprom_write_word` rejects addresses `< 0x20` (`S760_READ_ONLY`) so user OSes can never overwrite IC15 Boot ROM configuration (`0x00..0x1F`). S-760FX uses `0x28..0x2C`; S-760 OS Next uses `0x30..0x37`.
+- **Banked `run` Context Layout (`0x8000..0xBFE0`):** In `cxx_layout`, `data_regions` (`.bss`) and `load_start..load_limit` (`.rodata`/`.data`) share the resident `0x8000..0xBFE0` window; never raise `load_limit` past `0xBFE0` (above `0xC000` is the fetch-banked window).

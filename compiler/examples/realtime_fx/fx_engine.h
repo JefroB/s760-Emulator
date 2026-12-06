@@ -11,7 +11,7 @@ extern "C" {
 #define S760_FX_USER_SLOTS    16U
 #define S760_FX_TOTAL_SLOTS   (S760_FX_FACTORY_COUNT + S760_FX_USER_SLOTS)
 #define S760_FX_PRESET_COUNT  S760_FX_FACTORY_COUNT
-#define S760_FX_PARAM_COUNT   29U
+#define S760_FX_PARAM_COUNT   32U
 
 enum s760_fx_page_id {
  FX_PAGE_FILTER = 0,
@@ -80,7 +80,11 @@ enum s760_fx_param_id {
  FX_P_MIDI_CH  = 26, /* 0..15, 16=OMNI */
  FX_P_KEYTRK   = 27, /* 0..127 */
  /* Page 3 hardware converter clock */
- FX_P_HW_CLK   = 28  /* 0=44.1K, 1=48.0K, 2=32.0K */
+ FX_P_HW_CLK   = 28, /* 0=44.1K, 1=48.0K, 2=32.0K */
+ /* Page 4 IC30 hardware 2-band shelving EQ & 4-Bus Multi-Out */
+ FX_P_OUT_BUS  = 29, /* 0=1/2, 1=3/4, 2=5/6, 3=7/8 */
+ FX_P_EQ_LOW   = 30, /* -12..+12 dB */
+ FX_P_EQ_HIGH  = 31  /* -12..+12 dB */
 };
 
 typedef struct {
@@ -112,6 +116,9 @@ typedef struct {
  uint8_t bit_depth;     /* 4..16 bits continuous Wave-RAM quantizer */
  uint8_t drive;         /* 0..127 */
  uint8_t hw_clock;      /* enum s760_fx_hw_clock (0=44.1K, 1=48K, 2=32K) */
+ uint8_t out_bus;       /* 0=Mix 1/2, 1=Multi 3/4, 2=Multi 5/6, 3=Multi 7/8 */
+ int8_t  eq_low_db;     /* -12..+12 dB IC30 low shelf */
+ int8_t  eq_high_db;    /* -12..+12 dB IC30 high shelf */
 } s760_fx_preset;
 
 /* Hardware control snapshot emitted on every 250 Hz tick. */

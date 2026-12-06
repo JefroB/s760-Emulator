@@ -24,7 +24,7 @@ OS_NEXT_HARNESS_C = r"""
 #include "os_ui.h"
 
 /* ---- In-memory hardware & media mocks ---- */
-#define MOCK_WAVE_WORDS 65536U
+#define MOCK_WAVE_WORDS 131072U
 static int16_t g_wave_ram[MOCK_WAVE_WORDS];
 static uint8_t g_mock_fat[256 * 512];
 static uint8_t g_mock_rol[64 * 512];
