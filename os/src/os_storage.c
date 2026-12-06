@@ -31,17 +31,16 @@ static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out51
     if (st->active_dev == OS_DEV_FDD) {
         return s760_floppy_block(st->media, 0U, (unsigned)sector, out512, OS_IO_TICKS);
     }
-    if (st->bluescsi_active) {
-        return s760_scsi_browser_sector512(&st->scsi_browser, sector, out512,
-                                           os_cd_scratch_words, OS_IO_TICKS);
-    }
     uint8_t target = dev_to_scsi_target(st->active_dev);
     if (st->scsi_block_is_cd) {
         uint32_t cd_lba = sector >> 2;
         unsigned quarter = (unsigned)(sector & 3U);
         if (!st->cached_cd_valid || st->cached_cd_target != target || st->cached_cd_lba != cd_lba) {
-            int err = s760_scsi_block(st->media, 0U, target, cd_lba,
-                                      os_cd_scratch_words, 2048U, OS_IO_TICKS);
+            int err = st->bluescsi_active
+                ? s760_scsi_browser_block(&st->scsi_browser, 0U, cd_lba,
+                                          os_cd_scratch_words, 2048U, OS_IO_TICKS)
+                : s760_scsi_block(st->media, 0U, target, cd_lba,
+                                  os_cd_scratch_words, 2048U, OS_IO_TICKS);
             if (err != S760_OK) {
                 st->cached_cd_valid = 0U;
                 return err;
@@ -52,6 +51,10 @@ static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out51
         }
         memcpy(out512, ((const uint8_t *)os_cd_scratch_words) + quarter * 512U, 512U);
         return S760_OK;
+    }
+    if (st->bluescsi_active) {
+        return s760_scsi_browser_sector512(&st->scsi_browser, sector, out512,
+                                           os_cd_scratch_words, OS_IO_TICKS);
     }
     return s760_scsi_block(st->media, 0U, target, sector, out512, 512U, OS_IO_TICKS);
 }
@@ -414,6 +417,7 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
             copy_str(st->summary, sizeof(st->summary), "BlueSCSI image mount failed");
             return err;
         }
+        st->cached_cd_valid = 0U;
         st->total_sectors = 1048576U; /* 512 MiB logical bound; validated per-FS */
         return mount_current_volume(st);
     }

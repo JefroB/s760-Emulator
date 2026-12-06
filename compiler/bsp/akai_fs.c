@@ -291,18 +291,26 @@ int s760_akai_stream_sample_pcm(s760_akai_fs *fs, const s760_akai_sample *sample
    }
    uint16_t avail = (uint16_t)((512U - off) / 2U);
    if ((uint32_t)avail > remaining) avail = (uint16_t)remaining;
-   uint16_t pos = 0;
-   while (pos < avail) {
-    uint16_t batch = (uint16_t)(avail - pos);
-    if (batch > 64U) batch = 64U;
-    for (uint16_t i = 0; i < batch; ++i) {
-     chunk[i] = (int16_t)rd16(fs->scratch512 + off + (pos + i) * 2U);
-    }
-    e = sink(sink_context, chunk, batch);
+   if (((uintptr_t)(fs->scratch512 + off) & 1U) == 0U) {
+    /* Zero-copy 2-byte-aligned 512B transfer (4x fewer wave_transfer calls!) */
+    e = sink(sink_context, (const int16_t *)(const void *)(fs->scratch512 + off), avail);
     if (e) return e;
-    pos = (uint16_t)(pos + batch);
-    emitted += batch;
-    remaining -= batch;
+    emitted += avail;
+    remaining -= avail;
+   } else {
+    uint16_t pos = 0;
+    while (pos < avail) {
+     uint16_t batch = (uint16_t)(avail - pos);
+     if (batch > 64U) batch = 64U;
+     for (uint16_t i = 0; i < batch; ++i) {
+      chunk[i] = (int16_t)rd16(fs->scratch512 + off + (pos + i) * 2U);
+     }
+     e = sink(sink_context, chunk, batch);
+     if (e) return e;
+     pos = (uint16_t)(pos + batch);
+     emitted += batch;
+     remaining -= batch;
+    }
    }
   }
   if (remaining > 0UL) {
