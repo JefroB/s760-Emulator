@@ -18,11 +18,12 @@ Subpage `P1/3` shows the live TVF frequency response curve and TVA envelope summ
 | :---: | :---: |
 | ![OS Next Patch P1 CRT](../screenshots/osnext-patch-crt.png) | ![OS Next Patch P1 LCD](../screenshots/osnext-patch-lcd.png) |
 
-### Edit the TVF Filter
+### Select Active Part, Assigned Sample, TVF Parameters, and Factory Templates
 
-1. Press `UP` or `DOWN` to focus `MODE`, `CUT`, `RES`, `ENV`, `ATK`, or `REL`.
-2. Turn `VALUE` or press `F1` to change the filter mode (`OFF`, `LPF`, `BPF`, `HPF`) or numeric value (`0..127`).
-3. Send MIDI `CC 74` for live Cutoff sweeps and `CC 71` for live Resonance control.
+1. **Row 3 Part & Sample Selector:** Row 3 shows the active Part (`P1`–`P8`) and its currently assigned sample name (for example `P1` `PNO:A/D A2`). Click `P1` to step to the next/previous Part without leaving `PATCH`, or click the sample pill to cycle through all samples loaded in Wave RAM.
+2. **Exact 1-Step TVF/TVA Editing:** Focus `MODE`, `CUT`, `RES`, `ENV`, `ATK`, or `REL` with `UP`/`DOWN` (or click a parameter box). Turn `VALUE` — or use classic Roland pointer editing: **Left-click = `-1`**, **Right-click = `+1`**, **Left-drag = continuous sweep** — across the full `0..127` range. The live TVF frequency curve and TVA ADSR envelope redraw cleanly as you finish sweeping.
+3. **Factory Patch Templates (`TMPL:A-J`):** Click `TMPL:A-J` on row 20 (or press `DOWN` to focus `TMPL` and turn `VALUE`) to apply the 10 Roland Factory Patch Templates (`A: Piano`, `B: Brass`, `C: Strings`, `D: Bass`, `E: Lead`, `F: Pad`, `G: Pluck`, `H: Drums`, `I: Synth`, `J: FX` — matching Original Owner's Manual `7-21`).
+4. **Live Hardware DSP Playback & MIDI CC:** Every voice triggered on `PATCH` drives the real IC18/IC19 S-760 hardware DSP (including Akai `PRG` key-zone lookup). Send MIDI `CC 74` for live Cutoff sweeps and `CC 71` for live Resonance control.
 
 ### Band-Pass (`BPF`) and High-Pass (`HPF`) Filter Views
 

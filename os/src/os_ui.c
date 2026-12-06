@@ -135,12 +135,18 @@ static inline int current_max_focus(const os_ui_state *ui) {
         return 6; /* subpage 3: EQ */
     }
     if (ui->screen == OS_SCR_PATCH) {
-        if (ui->subpage == 0U) return 5;
+        if (ui->subpage == 0U) return 6; /* 0..5 TVF/TVA + 6 Template A-J */
         return 6;
     }
-    if (ui->screen == OS_SCR_SAMPLE) return 5;
-    if (ui->screen == OS_SCR_MIXER) return (int)(OS_MAX_PARTS * 2U - 1U);
-    if (ui->screen == OS_SCR_SYSTEM) return 7;
+    if (ui->screen == OS_SCR_SAMPLE) {
+        if (ui->subpage == 0U) return 7; /* 0..5 Actions + 6 RootKey + 7 LoopMode */
+        return 5;
+    }
+    if (ui->screen == OS_SCR_MIXER) return (int)(OS_MAX_PARTS * 3U - 1U); /* LVL, PAN, BUS */
+    if (ui->screen == OS_SCR_SYSTEM) {
+        if (ui->subpage == 0U) return 9; /* 0..7 Settings + 8 Save EEPROM + 9 Reload */
+        return 7;
+    }
     return 4;
 }
 
@@ -153,7 +159,10 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
     if (ui->screen == OS_SCR_MIXER && eng) {
         uint8_t p = (uint8_t)(f % OS_MAX_PARTS);
         eng->selected_part = p;
-        if (f >= OS_MAX_PARTS) {
+        if (f >= OS_MAX_PARTS * 2U) {
+            eng->parts[p].out_bus = (uint8_t)((eng->parts[p].out_bus + 4 + delta) & 3U);
+            copy_str(ui->status_msg, sizeof(ui->status_msg), "Mixer bus updated");
+        } else if (f >= OS_MAX_PARTS) {
             eng->parts[p].pan = (int8_t)clamp_int((int)eng->parts[p].pan + delta, -64, 63);
             copy_str(ui->status_msg, sizeof(ui->status_msg), "Mixer pan updated");
         } else {
@@ -203,6 +212,23 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
             else if (f == 3U) pt->tvf_env_depth = (int8_t)clamp_int((int)pt->tvf_env_depth + delta, -63, 63);
             else if (f == 4U) pt->tva_attack = (uint8_t)clamp_int((int)pt->tva_attack + delta, 0, 127);
             else if (f == 5U) pt->tva_release = (uint8_t)clamp_int((int)pt->tva_release + delta, 0, 127);
+            else if (f == 6U) {
+                /* Roland S-760 Manual 7-21 Factory Templates A..J */
+                static uint8_t s_tmpl = 0U;
+                static const uint8_t t_mode[10] = { 255,255,255,255,255,255,255,255,0,0 };
+                static const uint8_t t_cut[10]  = { 110,100,90,115,120,127,85,105,64,72 };
+                static const uint8_t t_res[10]  = { 16,16,24,16,16,16,20,24,40,48 };
+                static const uint8_t t_atk[10]  = { 0,0,12,0,0,0,40,15,48,0 };
+                static const uint8_t t_rel[10]  = { 8,16,20,12,64,24,40,32,40,40 };
+                s_tmpl = (uint8_t)((s_tmpl + 10 + delta) % 10);
+                pt->tvf_mode = t_mode[s_tmpl];
+                pt->tvf_cutoff = t_cut[s_tmpl];
+                pt->tvf_resonance = t_res[s_tmpl];
+                pt->tva_attack = t_atk[s_tmpl];
+                pt->tva_release = t_rel[s_tmpl];
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "Applied Template");
+                return;
+            }
             copy_str(ui->status_msg, sizeof(ui->status_msg), "TVF/TVA updated");
         } else if (ui->subpage == 1U) {
             if (f == 0U) pt->key_low = (uint8_t)clamp_int((int)pt->key_low + delta, 0, pt->key_high);
@@ -224,6 +250,22 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
             copy_str(ui->status_msg, sizeof(ui->status_msg), "SMT/LFO updated");
         }
         return;
+    }
+    if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U && st && ui->editor) {
+        uint8_t sidx = ui->editor->active_sample;
+        if (sidx < st->loaded_count && st->loaded[sidx].in_use) {
+            os_loaded_sample *ls = &st->loaded[sidx];
+            if (f == 6U) {
+                ls->root_key = (uint8_t)clamp_int((int)ls->root_key + delta, 21, 108);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "Root Key updated");
+                return;
+            }
+            if (f == 7U) {
+                ls->loop_mode = (uint8_t)((ls->loop_mode + 3 + delta) % 3);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "Loop Mode updated");
+                return;
+            }
+        }
     }
     if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 2U && f == 4U && eng && st && ui->editor) {
         uint8_t sidx = ui->editor->active_sample;
@@ -274,6 +316,14 @@ static OS_NOINLINE void handle_confirm_action(os_ui_state *ui, os_gfx_ctx *gfx) 
             } else if (f == 1U && eng) {
                 os_engine_start_cc_learn(eng, OS_CC_TGT_CUTOFF);
                 copy_str(ui->status_msg, sizeof(ui->status_msg), "CC Learn: Move CC");
+            } else if (f == 8U && ui->on_sys_eeprom) {
+                int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 1U);
+                copy_str(ui->status_msg, sizeof(ui->status_msg),
+                         r == S760_OK ? "Saved to EEPROM!" : "EEPROM save fail");
+            } else if (f == 9U && ui->on_sys_eeprom) {
+                int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 0U);
+                copy_str(ui->status_msg, sizeof(ui->status_msg),
+                         r == S760_OK ? "Loaded EEPROM!" : "No saved settings");
             } else {
                 adjust_focused_param(ui, 1);
             }
@@ -620,6 +670,9 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                 os_ui_sync_lcd(ui, lcd);
                 return;
             }
+        } else if (ui->screen == OS_SCR_PATCH && ui->subpage == 0U && row == 20U && col >= 23U && col <= 34U) {
+            ui->focus_idx = 6U;
+            local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
         } else if (ui->screen == OS_SCR_PATCH && ui->subpage == 0U && row >= 16U && row <= 19U && col >= 2U) {
             uint8_t t = (uint8_t)((col - 2U) / 6U);
             if (t < 6U) ui->focus_idx = t;
@@ -631,6 +684,9 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->loaded[ui->editor->active_sample].name);
             os_ui_sync_lcd(ui, lcd);
             return;
+        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U && row == 19U && col >= 2U && col < 22U) {
+            ui->focus_idx = (col < 11U) ? 6U : 7U;
+            local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
         } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U && row >= 16U && row <= 17U && col >= 2U) {
             uint8_t a = (uint8_t)((col - 2U) / 6U);
             if (a < 6U) { ui->focus_idx = a; local_ev.actions |= OS_ACT_CONFIRM; }

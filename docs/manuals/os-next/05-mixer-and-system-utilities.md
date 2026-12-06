@@ -4,9 +4,9 @@
 
 ---
 
-## 1. Eight-Channel Mixer (`MIXER`)
+## 1. Eight-Channel Numeric Mixer (`MIXER`)
 
-The `MIXER` screen shows all 8 parts as vertical faders with Mute (`M`) and Solo (`S`) badges on CRT and LCD.
+The `MIXER` screen presents a fast 8-channel numeric console table (`P1`–`P8`) with **Level (`LVL` `0..127`)**, **Pan (`PAN` `L64..C..R63`)**, **Stereo Output Bus (`BUS` `B1`–`B4`)**, and **Output Mute (`OUT` `ON`/`MUTE`)** on CRT, alongside 8-channel vertical faders with Mute (`M`) and Solo (`S`) badges on the 160x64 LCD.
 
 | CRT Display — 8-Channel Mixer | Graphical LCD — 8-Channel Mixer |
 | :---: | :---: |
@@ -14,10 +14,9 @@ The `MIXER` screen shows all 8 parts as vertical faders with Mute (`M`) and Solo
 
 ### Mix Parts Live
 
-1. Press `UP` or `DOWN` to focus channel `1` to `8`.
-2. Turn the `VALUE` encoder to set channel level (`0..127`).
-3. Press `F1` to toggle Mute (`M`) on the focused channel.
-4. Press `F3` to toggle Solo (`S`) on the focused channel.
+1. **Mouse / GB-6:** Click any cell in the `LVL` or `PAN` rows (`Left = -1`, `Right = +1`, `Left-drag = sweep`), click any `BUS` cell to cycle `B1`–`B4`, or click any `OUT` cell to toggle `ON`/`MUTE`.
+2. **Rack Panel:** Press `UP` or `DOWN` to step across `LVL` (`P1..P8`), `PAN` (`P1..P8`), and `BUS` (`P1..P8`), then turn `VALUE` to edit.
+3. Press `F1` to toggle Mute (`M`) and `F3` to toggle Solo (`S`) on the focused channel.
 
 ---
 
@@ -41,7 +40,9 @@ Subpage `P1/2` configures global sampler parameters and shows a live 31,250 baud
 | `Control Ch` | Sets the MIDI Control Channel (`1..16`) for remote EQ and CC messages. |
 | `SysEx Device ID` | Sets the Roland SysEx Device ID (`17..32`) for MIDI Volume and Sample Dump. |
 | `LCD Contrast` | Adjusts the 160x64 SED1335 graphical LCD contrast (`0..15`). |
-| `Live MIDI Monitor` | Logs incoming Note, CC, Program, Pitch Bend, and SysEx events in real time. |
+| `SAVE EEPROM` | Writes all global System settings and Dark/Light CRT Theme to the onboard 93C46 Microwire EEPROM (upper words `0x30`–`0x37`, leaving IC15 Boot ROM words `0x00`–`0x1F` untouched). |
+| `RELOAD` | Restores saved settings immediately from the 93C46 EEPROM. Settings are also auto-loaded automatically at power-on boot. |
+| `MIDI:` Counter | Shows incoming 31,250-baud MIDI message count in real time (`MIDI:0`..). |
 
 ---
 
@@ -66,10 +67,10 @@ Subpage `P2/2` holds disk formatting, memory defragmentation, Mark/Jump rapid na
    - `6: Service Self-Test` (runs CPU, RAM, SCSI, and synth diagnostic checks).
 3. Press `F1` to run the highlighted command.
 
-### System Parameters and Disk Persistence
+### System Parameters and 93C46 EEPROM Persistence
 
-- **Save and Load System Parameters:** Controller mode (`GB-6`, `Mouse`, `Panel-Only`) persists in IC15 EEPROM. Save performance and sample edits to disk with `SAMPLE P1/3` `SAVE`.
-- **MIDI System, Volume, and Sample Dump:** Set `SysEx Device ID` (`17..32`) on `SYSTEM P1/2` to match your sequencer before sending SysEx dumps.
+- **Non-Volatile 93C46 EEPROM Persistence:** Click `SAVE EEPROM` (or press `DOWN` to `SAVE EEPROM` and press `F1`) on `SYSTEM P1/2` to persist Master Tune, Master Out Level, Preamp Gain, Control MIDI Ch, SysEx Device ID, LCD Contrast, Mouse Sensitivity, SysEx RX Enable, and Dark/Light CRT Theme across power cycles. Click `RELOAD` to restore saved values at any time. IC15 Boot ROM settings (`GB-6`, `Mouse`, `Panel-Only`) remain untouched in lower EEPROM words.
+- **MIDI System, Volume, and Sample Dump:** Set `SysEx Device ID` (`17..32`) on `SYSTEM P1/2` to match your sequencer before sending SysEx dumps. Save performance and sample edits to disk with `SAMPLE P1/3` `SAVE`.
 
 ---
 

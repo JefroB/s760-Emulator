@@ -258,7 +258,8 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
                 txt_put_fit(txt, 18U, col, 4U, OS_TA_CYAN, num);
             }
         }
-        txt_put(txt, 20U, 2U, OS_TA_CYAN, "L-Click=-1  R-Click=+1  Drag=Sweep");
+        txt_put(txt, 20U, 2U, OS_TA_CYAN, "L=-1 R=+1 Drag=Sweep");
+        txt_put(txt, 20U, 24U, (ui->focus_idx == 6U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, " TMPL:A-J ");
     } else if (ui->subpage == 1U) {
         fmt_u(num, pt->key_low);  txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "Key Split Low", num);
         fmt_u(num, pt->key_high); txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "Key Split High", num);
@@ -302,10 +303,25 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
         txt_window_transparent(txt, 6U, 14U, 1U, 38U);
         static const char *const acts[6] = { "SNAP ", "SLICE", "NORM ", "REC  ", "SAVE ", "UNDO " };
         for (uint8_t a = 0; a < 6U; ++a) {
-            uint8_t sel = (a == (ui->focus_idx % 6U));
+            uint8_t sel = (a == ui->focus_idx);
             txt_put(txt, 16U, (uint8_t)(2U + a * 6U), sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE, acts[a]);
         }
-        txt_put(txt, 19U, 2U, OS_TA_CYAN, "OK=Execute  AUD=Audition  PAGE=DSP");
+        if (st && st->loaded_count > 0U && sidx < st->loaded_count) {
+            const os_loaded_sample *ls = &st->loaded[sidx];
+            char kb[6];
+            fmt_u(kb, ls->root_key);
+            txt_put(txt, 19U, 2U, (ui->focus_idx == 6U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "KEY:");
+            txt_put_fit(txt, 19U, 6U, 4U, OS_TA_WHITE, kb);
+            const char *lm = (ls->loop_mode == 0U) ? "FWD" : (ls->loop_mode == 1U) ? "ALT" : "1SH";
+            txt_put(txt, 19U, 12U, (ui->focus_idx == 7U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "LOOP:");
+            txt_put(txt, 19U, 17U, OS_TA_WHITE, lm);
+            fmt_u(kb, (uint16_t)(ls->frame_count >> 10));
+            txt_put(txt, 19U, 23U, OS_TA_CYAN, "LEN:");
+            txt_put_fit(txt, 19U, 27U, 4U, OS_TA_WHITE, kb);
+            txt_put(txt, 19U, 31U, OS_TA_CYAN, "KW");
+        } else {
+            txt_put(txt, 19U, 2U, OS_TA_CYAN, "OK=Execute  AUD=Audition  PAGE=DSP");
+        }
     } else if (ui->subpage == 1U) {
         static const char *const dsp[6] = { "Crossfade Loop", "Auto Trim", "Bit Reduce (8b)", "Rate Convert /2", "Time Stretch", "Compress 4:1" };
         for (uint8_t i = 0; i < 6U; ++i) txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, dsp[i], "[OK]");
@@ -386,8 +402,13 @@ static OS_TXT_NOINLINE void render_system(os_text_ctx *txt, const os_ui_state *u
             fmt_u(num, eng->sysex_device_id);   txt_kv_row(txt, 18U, ui->focus_idx == 6U, "SysEx Device ID", num);
             fmt_u(num, eng->lcd_contrast);      txt_kv_row(txt, 20U, ui->focus_idx == 7U, "LCD Contrast", num);
         }
-        txt_put(txt, 22U, 2U,  OS_TA_GREEN | OS_TA_INV, " SAVE EEPROM ");
-        txt_put(txt, 22U, 17U, OS_TA_CYAN  | OS_TA_INV, " RELOAD ");
+        txt_put(txt, 22U, 2U,  (ui->focus_idx == 8U) ? (OS_TA_YELLOW | OS_TA_INV) : (OS_TA_GREEN | OS_TA_INV), " SAVE EEPROM ");
+        txt_put(txt, 22U, 16U, (ui->focus_idx == 9U) ? (OS_TA_YELLOW | OS_TA_INV) : (OS_TA_CYAN  | OS_TA_INV), " RELOAD ");
+        if (eng) {
+            txt_put(txt, 22U, 26U, OS_TA_CYAN, "MIDI:");
+            fmt_u(num, (uint16_t)eng->midi_rx_msgs);
+            txt_put_fit(txt, 22U, 31U, 6U, OS_TA_YELLOW, num);
+        }
     } else {
         static const char *const ut[8] = {
             "Bookmark Mark", "Bookmark Jump", "Init Performance", "Defrag Wave RAM",

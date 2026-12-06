@@ -21,19 +21,19 @@ This chapter maps every workflow in the original Roland S-760 Owner's Manual (`S
 | `OM-05` | Ch.3 (`3-7`) Module Monitor and Live MIDI Monitor | `MIXER` (8-ch meters) and `SYSTEM P1/2` (Live MIDI Monitor) | [Chapter 5 — Mixer and System](05-mixer-and-system-utilities.md) |
 | `OM-06` | Ch.3 (`3-8`..`3-11`, `6-2`) Quick Load, Quick Edit, Setlists | `PERFORM P2/4` (Setlist Slots `1..4`) and `BROWSER` | [Chapter 2 — Setlists](02-performance-and-eq.md) |
 | `OM-07` | Ch.3 (`3-10`, `3-21`, `3-41`) Quick Sampling | `Shift + F1` from any screen (`QSAMP` capture + auto-slice) | [Chapter 3 — Quick Sampling](03-patch-and-partial-editing.md) |
-| `OM-08` | Ch.3 (`3-13`, `3-18`) Patch Common and Control | `PATCH P2/3` (`Key Assign`, `Coarse Tune`, `Bend Range`) | [Chapter 3 — Patch Control](03-patch-and-partial-editing.md) |
+| `OM-08` | Ch.3 (`3-13`, `3-18`, `7-21`) Patch Common, Control, and Templates `A`–`J` | `PATCH P1/3` (`P1`+Sample selector, `TMPL:A-J`) & `P2/3` (`Key Assign`, `Coarse Tune`, `Bend Range`) | [Chapter 3 — Patch Control](03-patch-and-partial-editing.md) |
 | `OM-09` | Ch.3 (`3-16`, `6-21`, `6-24`) Key/Velocity Splits and Crossfade | `PATCH P2/3` (`Key Low/High`, `Vel Low/High`, splits) | [Chapter 3 — Splits and Crossfade](03-patch-and-partial-editing.md) |
 | `OM-10` | Ch.3 (`3-24`, `6-15`) Partial 4-Layer SMT | `PATCH P3/3` (SMT velocity layers sample slot map) | [Chapter 3 — 4-Layer SMT](03-patch-and-partial-editing.md) |
 | `OM-11` | Ch.3 (`3-28`) Partial TVF (LPF/BPF/HPF/OFF, Cutoff, Reso, Env) | `PATCH P1/3` (live CRT/LCD curve, `CC 74` / `CC 71`) | [Chapter 3 — TVF](03-patch-and-partial-editing.md) |
 | `OM-12` | Ch.3 (`3-34`) Partial TVA (ADSR Envelope, Vel Sensitivity) | `PATCH P1/3` (`ATK`/`REL`) and live ADSR curve on CRT/LCD | [Chapter 3 — TVA](03-patch-and-partial-editing.md) |
 | `OM-13` | Ch.3 (`3-39`) Partial LFO (Wave, Rate, Pitch/TVF/TVA Depths) | `PATCH P3/3` (LFO Wave, Rate, TVF Depth, Aftertouch Target) | [Chapter 3 — LFO](03-patch-and-partial-editing.md) |
 | `OM-14` | Ch.3 (`3-42`..`3-47`) Sample Mode: ADC Stereo Sampling | `SAMPLE P1/3` (`REC` + `F1`, IC29 16-bit stereo capture) | [Chapter 4 — Recording](04-sample-recording-and-dsp.md) |
-| `OM-15` | Ch.3 (`3-48`..`3-50`, `3-68`) Loop, Smoothing, Crossfade | `SAMPLE P1/3` (`Zero-Snap`), `P2/3` (`Crossfade`), `P3/3` (`Scrub`) | [Chapter 4 — Loop and Scrub](04-sample-recording-and-dsp.md) |
+| `OM-15` | Ch.3 (`3-48`..`3-50`, `3-68`) Root Key, Loop Mode, Smoothing, Crossfade | `SAMPLE P1/3` (`KEY:`, `LOOP:`, `Zero-Snap`), `P2/3` (`Crossfade`), `P3/3` (`Scrub`) | [Chapter 4 — Loop and Scrub](04-sample-recording-and-dsp.md) |
 | `OM-16` | Ch.3 (`3-50`, `3-57`, `3-66`) Auto-Truncate, Normalize, Wave | `SAMPLE P1/3` (`NORM`, `SLICE`) and `P2/3` (`Auto-Trim / Truncate`) | [Chapter 4 — Waveform Tools](04-sample-recording-and-dsp.md) |
 | `OM-17` | Ch.3 (`3-51`..`3-56`) Time Stretch, Digital Filter, Compress/Expand, Rate, Bit Convert | `SAMPLE P2/3` (`Bit`, `Rate`, `Stretch`, `Compress`) and `PATCH P1/3` (TVF) | [Chapter 4 — DSP Suite](04-sample-recording-and-dsp.md) |
 | `OM-18` | Ch.3 (`3-58`..`3-64`) Cut/Splice, Area Erase, Insert, Combine, Reverse, Mixing | `SAMPLE P3/3` (`Splice Cut`, `Area Erase`, `Reverse`, `Mix`, `Defrag`) | [Chapter 4 — Sample Editing](04-sample-recording-and-dsp.md) |
-| `OM-19` | Ch.3 (`3-70`, `3-88`) Disk Load and Convert Load | `BROWSER` (`HD0`–`FDD`, BlueSCSI, Roland, Akai S1000, WAV) | [Chapter 1 — Disk Browser](01-disk-browser-and-media.md) |
-| `OM-20` | Ch.3 (`3-72`..`3-86`, `3-104`) Save, Copy, Delete, Format, Save System, Defrag | `SAMPLE P1/3` (`SAVE`) and `SYSTEM P2/2` (`Format`, `Defrag`, `Delete`) | [Chapter 5 — Utilities](05-mixer-and-system-utilities.md) |
+| `OM-19` | Ch.3 (`3-70`, `3-88`) Disk Load and Convert Load (Akai `PRG`/WAV) | `BROWSER` (`HD0`–`FDD`, `PG-`/`PG+`, BlueSCSI, Roland, Akai S1000 `PRG` keygroups, WAV) | [Chapter 1 — Disk Browser](01-disk-browser-and-media.md) |
+| `OM-20` | Ch.3 (`3-72`..`3-86`, `3-104`) Save, Copy, Delete, Format, Save System, Defrag | `SAMPLE P1/3` (`SAVE`), `SYSTEM P1/2` (`SAVE EEPROM`/`RELOAD`), `SYSTEM P2/2` (`Format`, `Defrag`, `Delete`) | [Chapter 5 — Utilities](05-mixer-and-system-utilities.md) |
 | `OM-21` | Ch.3 (`3-91`..`3-95`, `3-103`) System Parameter and SCSI Scan | `SYSTEM P1/2` (`Tune`, `OutLvl`, `Preamp Gain`, `LCD Contrast`) | [Chapter 5 — System](05-mixer-and-system-utilities.md) |
 | `OM-22` | Ch.3 (`3-96`..`3-99`, `6-6`..`6-13`) MIDI Control, CC Learn, System/Vol/Sample Dump | `SYSTEM P1/2` (`CC Learn`, `Control Ch`, `SysEx Device ID`) | [Chapter 5 — MIDI Control](05-mixer-and-system-utilities.md) |
 | `OM-23` | Ch.5 (`5-2`..`5-15`, `6-26`) Commands, List Displays, Drive Scan, Stereo/Mono, Preview | `BROWSER` (`F3` Audition, Drive Scan) and `SYSTEM P2/2` (`Init`, `Delete Last`) | [Chapter 1 — Audition](01-disk-browser-and-media.md) |
@@ -44,15 +44,15 @@ This chapter maps every workflow in the original Roland S-760 Owner's Manual (`S
 
 ---
 
-## 3. Run the Parity Test Suites
+## 3. Run the Parity and Gap-Closure Test Suites
 
-Run both native MAME UI test suites together from the repository root:
+Run the native MAME parity suites, granular UI tests, and dual Mouse/GB-6 + Rack Panel-Only gap-closure E2E tests from the repository root:
 
 ```powershell
-python -m pytest tests/test_original_os_manual_ui_coverage.py tests/test_os_next_manual_ui_coverage.py -v
+python -m pytest tests/test_original_os_manual_ui_coverage.py tests/test_os_next_manual_ui_coverage.py tests/test_os_next_gap_closure_ui.py tests/test_e2e_os_next_gap_closure.py -v
 ```
 
-All 54 tests (`27` Original OS 2.24 and `27` S-760 OS Next) run in live 16 MHz MAME with CRT and graphical LCD active.
+This runs all 54 manual parity tests (`27` Original OS 2.24 and `27` S-760 OS Next), the granular UI feature suite, and all 10 dual Mouse/GB-6 + Rack Panel-Only E2E tests in live 16 MHz MAME.
 
 ---
 

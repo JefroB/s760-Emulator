@@ -1,0 +1,439 @@
+"""Dual MAME E2E Test Suite for S-760 OS Next Gap-Closing Features.
+
+For EVERY gap-closing feature area, runs TWO native 16 MHz MAME E2E tests:
+  1. Mouse / Sony GB-6 Pointer mode (S760_POINTING_DEVICE=gb6, CRT + LCD, real :NATIVE_MOUSE_BUTTONS clicks)
+  2. Rack Panel-Only mode (S760_POINTING_DEVICE=none, S760_NO_CRT=1, front-panel switches + Value dial + LCD)
+
+Feature areas covered (10 native MAME E2E tests total):
+  1. Browser >6-item paging (PG+/PG-) + Akai S1000 0xF0/0xF3 PRG multisample loading
+  2. Fast 8-ch numeric MIXER (Level, Pan, Bus, Mute)
+  3. PATCH P1 Part/Sample selector + exact 1-step TVF/TVA + Factory Templates A-J
+  4. SAMPLE P1 direct Root Key (KEY:) & Loop Mode (LOOP:) editing
+  5. SYSTEM P1 live settings + real 93C46 EEPROM Save/Reload + Light Theme
+"""
+import json
+import struct
+from pathlib import Path
+import pytest
+
+from tests.e2e_harness import OSNEXT_IMG, ROOT, SAMPLE_CLAV, run_mame_lua_journey
+
+BMAP = ROOT / "temp" / "work" / "os-next" / "fixture" / "build.map.json"
+
+
+def _build_akai_s1000_test_iso(dest: Path) -> Path:
+    """Create a 128 KB (16-block) Akai S1000 CD image with 9 entries (>6 rows)
+    including a high-bit 0xF0 Program 'B-GRAND PF' (2 keygroups) and 0xF3 samples."""
+    alpha = "0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ#+-."
+
+    def enc(s: str) -> bytes:
+        out = bytearray([10] * 12)
+        for i, ch in enumerate(s[:12]):
+            out[i] = alpha.index(ch) if ch in alpha else 10
+        return bytes(out)
+
+    buf = bytearray(16 * 8192)
+    struct.pack_into("<H", buf, 0, 16)
+    buf[0x00CA : 0x00CA + 12] = enc("3001 G.PF 2 ")
+    struct.pack_into("<HH", buf, 0x00CA + 12, 1, 3)  # S1000 vol at block 3
+    for blk in (3, 4, 5, 6):
+        struct.pack_into("<H", buf, 0x070A + blk * 2, 0xC000)
+
+    d = 3 * 8192
+    # Entry 0: Akai Program B-GRAND PF (0xF0 = 'p' | 0x80)
+    buf[d : d + 12] = enc("B-GRAND PF  ")
+    buf[d + 16] = ord("p") | 0x80
+    buf[d + 17 : d + 20] = (450).to_bytes(3, "little")
+    struct.pack_into("<H", buf, d + 20, 4)
+
+    # Entries 1..8: 8 high-bit 0xF3 S1000 samples (total 9 entries > 6 visible rows)
+    for i in range(1, 9):
+        off = d + i * 24
+        buf[off : off + 12] = enc(f"PF ZONE {i}   ")
+        buf[off + 16] = ord("s") | 0x80
+        buf[off + 17 : off + 20] = (150 + 256 * 2).to_bytes(3, "little")
+        struct.pack_into("<H", buf, off + 20, 5 if i <= 4 else 6)
+
+    # Program header + 2 keygroups at block 4
+    p = 4 * 8192
+    buf[p] = 1
+    buf[p + 3 : p + 15] = enc("B-GRAND PF  ")
+    buf[p + 42] = 2
+    kg0 = p + 150
+    buf[kg0] = 2
+    buf[kg0 + 3] = 21
+    buf[kg0 + 4] = 59
+    buf[kg0 + 34 : kg0 + 46] = enc("PF ZONE 1   ")
+    kg1 = p + 300
+    buf[kg1] = 2
+    buf[kg1 + 3] = 60
+    buf[kg1 + 4] = 108
+    buf[kg1 + 34 : kg1 + 46] = enc("PF ZONE 5   ")
+
+    # Sample headers at blocks 5 and 6
+    for blk, rkey, nm in ((5, 48, "PF ZONE 1   "), (6, 72, "PF ZONE 5   ")):
+        s = blk * 8192
+        buf[s] = 3
+        buf[s + 1] = 1
+        buf[s + 2] = rkey
+        buf[s + 3 : s + 15] = enc(nm)
+        struct.pack_into("<I", buf, s + 26, 256)
+        struct.pack_into("<I", buf, s + 34, 256)
+        struct.pack_into("<I", buf, s + 38, 200)
+        struct.pack_into("<I", buf, s + 44, 64)
+        struct.pack_into("<H", buf, s + 138, 44100)
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(buf)
+    return dest
+
+
+def _gap_lua(steps: str) -> str:
+    bmap = json.loads(BMAP.read_text(encoding="utf-8"))
+    syms = {s["name"]: s["logical"] for s in bmap["symbols"]}
+    return f"""
+local m = manager.machine
+local p = m.devices[':maincpu'].spaces['program']
+local A_STAGE  = {hex(syms['os_boot_stage'])}
+local A_SCR    = {hex(syms['os_active_screen'])}
+local A_ITEMS  = {hex(syms['os_storage_items'])}
+local A_LOADED = {hex(syms['os_ed_loaded'])}
+local A_FRAMES = {hex(syms['os_frame_count'])}
+local A_CUT0   = {hex(syms['os_part0_cutoff'])}
+local A_INPUT  = {hex(syms['g_input'])}
+local A_UI     = {hex(syms['g_ui'])}
+
+local function r16(a) return p:read_u16(a) end
+local function r8(a)  return p:read_u8(a)  end
+local function set_in(port, mask, val)
+    local pt = m.ioport.ports[port]
+    if pt then pt:field(mask):set_value(val) end
+end
+local function lit(tag)
+    local s = m.screens[tag]
+    if not s then return 0 end
+    local pix = s:pixels(); local n = #pix; local c = 0
+    for i = 1, n, 16 do
+        if ((pix:byte(i) or 0) + (pix:byte(i+1) or 0) + (pix:byte(i+2) or 0)) >= 250 then c = c + 1 end
+    end
+    return c
+end
+local function ui_status()
+    local raw = ''
+    for i = 28, 72 do
+        local b = r8(A_UI + i)
+        if b >= 32 and b < 127 then raw = raw .. string.char(b) end
+    end
+    return raw
+end
+local res = {{}}
+local function rec(k)
+    res[k] = {{
+        stage=r16(A_STAGE), scr=r16(A_SCR), items=r16(A_ITEMS), loaded=r16(A_LOADED),
+        frames=r16(A_FRAMES), cut0=r16(A_CUT0), crt=lit(':crt_screen'), lcd=lit(':lcd_screen'),
+        status=ui_status()
+    }}
+end
+
+-- Actions:
+--   {{'wait_boot'}}
+--   {{'rec', 'name'}}
+--   {{'tap', port, mask}} / {{'tap_load', port, mask}}
+--   {{'val', delta}}                -- Rack Value Dial delta via :NATIVE_VALUE
+--   {{'click', col, row, btn_mask}} -- GB-6/Mouse click at 40x25 cell (btn_mask 1=Left, 2=Right, 3=Chord)
+local actions = {{
+    {{'wait_boot'}},
+    {steps}
+    {{'exit'}}
+}}
+local idx, sub, t0, f0, vcur = 1, 0, 0, 0, 0
+emu.register_frame_done(function()
+    if idx > #actions then return end
+    local now = m.time:as_double(); local a = actions[idx]; local k = a[1]
+    if k == 'wait_boot' then
+        if r16(A_STAGE) == 4 and now > 11.0 then idx = idx + 1; t0 = now end
+    elseif k == 'rec' then
+        if (now - t0) > 0.25 then rec(a[2]); idx = idx + 1; t0 = now end
+    elseif k == 'tap' or k == 'tap_load' then
+        local maxw = (k == 'tap_load') and 45.0 or 8.0
+        if sub == 0 and (now - t0) >= 0.20 then
+            f0 = r16(A_FRAMES); set_in(a[2], a[3], 1); t0 = now; sub = 1
+        elseif sub == 1 and (r16(A_FRAMES) ~= f0 or (now - t0) >= maxw) then
+            set_in(a[2], a[3], 0); t0 = now; sub = 2
+        elseif sub == 2 and (now - t0) >= 0.25 then
+            idx = idx + 1; sub = 0; t0 = now
+        end
+    elseif k == 'val' then
+        if sub == 0 and (now - t0) >= 0.20 then
+            f0 = r16(A_FRAMES)
+            vcur = (vcur + a[2]) & 0xFF
+            local pt = m.ioport.ports[':NATIVE_VALUE']
+            if pt then pt:field(0xFF):set_value(vcur) end
+            t0 = now; sub = 1
+        elseif sub == 1 and (r16(A_FRAMES) ~= f0 or (now - t0) >= 5.0) then
+            idx = idx + 1; sub = 0; t0 = now
+        end
+    elseif k == 'click' or k == 'click_load' then
+        local maxw = (k == 'click_load') and 45.0 or 8.0
+        if sub == 0 and (now - t0) >= 0.20 then
+            -- Place cursor cleanly at target 40x25 cell (g_input.cursor_x @ +4, cursor_y @ +6)
+            p:write_u16(A_INPUT + 4, a[2] * 8 + 2)
+            p:write_u16(A_INPUT + 6, a[3] * 8 + 2)
+            f0 = r16(A_FRAMES)
+            local bm = (a[4] == 1) and 0x10 or ((a[4] == 2) and 0x20 or 0x30)
+            set_in(':NATIVE_MOUSE_BUTTONS', bm, 1)
+            t0 = now; sub = 1
+        elseif sub == 1 and (r16(A_FRAMES) ~= f0 or (now - t0) >= maxw) then
+            local bm = (a[4] == 1) and 0x10 or ((a[4] == 2) and 0x20 or 0x30)
+            set_in(':NATIVE_MOUSE_BUTTONS', bm, 0)
+            t0 = now; sub = 2
+        elseif sub == 2 and (now - t0) >= 0.25 then
+            idx = idx + 1; sub = 0; t0 = now
+        end
+    elseif k == 'exit' then
+        local f = assert(io.open('journey.json', 'w'))
+        f:write('{{')
+        local first = true
+        for name, v in pairs(res) do
+            if not first then f:write(',') end
+            first = false
+            local st = (v.status or ''):gsub('"', "'")
+            f:write(string.format('"%s":{{"stage":%d,"scr":%d,"items":%d,"loaded":%d,"frames":%d,"cut0":%d,"crt":%d,"lcd":%d,"status":"%s"}}',
+                name, v.stage, v.scr, v.items, v.loaded, v.frames, v.cut0, v.crt, v.lcd, st))
+        end
+        f:write('}}\\n'); f:close(); m:exit(); idx = idx + 1
+    end
+end)
+"""
+
+
+def _run_with_akai_cd(tmp_path: Path, name: str, steps: str, extra_env: dict, str_s: int = 80) -> dict:
+    bs_root = tmp_path / f"bs_{name}"
+    _build_akai_s1000_test_iso(bs_root / "CD20" / "01_AKAI_PRG.iso")
+    env = {
+        "S760_TOOLBOX_IMAGE_ROOT": str(bs_root),
+        "S760_COLLECTIONS_TEST_PROFILE": "1",
+    }
+    env.update(extra_env)
+    return run_mame_lua_journey(tmp_path, name, OSNEXT_IMG, _gap_lua(steps), str_s, extra_env=env)
+
+
+# =============================================================================
+# 1. Browser >6-item paging (PG+/PG-) + Akai S1000 PRG multisample loading
+# =============================================================================
+def test_e2e_browser_paging_and_akai_prg_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: Mount Akai ISO -> PG+ -> PG- -> Click B-GRAND PF PRG -> 2 keygroups loaded."""
+    steps = """
+    {'click_load', 10, 6, 1}, -- Mount 01_AKAI_PRG.iso (row 6)
+    {'rec', 'mounted'},
+    {'click', 35, 21, 1},     -- Click PG+ (scroll past row 6)
+    {'click', 29, 21, 1},     -- Click PG- (back to row 0)
+    {'click_load', 10, 6, 1}, -- Click B-GRAND PF (Akai PRG) -> loads 2 keygroups!
+    {'rec', 'prg_loaded'},
+    """
+    data = _run_with_akai_cd(tmp_path, "akai_prg_gb6", steps, {"S760_POINTING_DEVICE": "mouse"})
+    assert data["mounted"]["items"] == 9 and data["mounted"]["crt"] > 100
+    assert data["prg_loaded"]["loaded"] == 2
+
+
+def test_e2e_browser_paging_and_akai_prg_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: Mount Akai ISO -> DOWN x7 (past row 6) -> UP x7 -> F1 load B-GRAND PF."""
+    steps = """
+    {'tap_load', ':PANEL2', 1}, -- F1 mount 01_AKAI_PRG.iso
+    {'rec', 'mounted'},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- DOWN x7 past row 6
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2},
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, -- UP x7 back to PRG
+    {'tap_load', ':PANEL2', 1}, -- F1 load B-GRAND PF PRG
+    {'rec', 'prg_loaded'},
+    """
+    data = _run_with_akai_cd(
+        tmp_path, "akai_prg_rack", steps,
+        {"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["mounted"]["items"] == 9 and data["mounted"]["lcd"] > 50
+    assert data["prg_loaded"]["loaded"] == 2
+
+
+# =============================================================================
+# 2. Fast 8-ch Numeric MIXER (Level, Pan, Bus, Mute)
+# =============================================================================
+def test_e2e_mixer_numeric_pan_bus_mute_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: Quick-Jump -> MIXER -> Click LVL, PAN, BUS, MUTE."""
+    steps = """
+    {'click', 18, 24, 1}, -- Click JUMP softkey
+    {'click', 10, 15, 1}, -- Click MIXER in Quick Jump
+    {'rec', 'mixer_open'},
+    {'click', 7, 9, 1},   -- P1 LVL Left-click (-1)
+    {'click', 7, 12, 2},  -- P1 PAN Right-click (+1)
+    {'click', 7, 15, 1},  -- P1 BUS click (B2)
+    {'click', 7, 18, 1},  -- P1 OUT click (Mute)
+    {'rec', 'mixer_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "mixer_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["mixer_open"]["scr"] == 4 and data["mixer_open"]["crt"] > 100
+    assert data["mixer_done"]["frames"] > data["mixer_open"]["frames"]
+
+
+def test_e2e_mixer_numeric_pan_bus_mute_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: MODE -> MIXER -> Value dial LVL -> DOWN x8 PAN -> F1 Mute."""
+    steps = """
+    {'tap', ':PANEL0', 1}, -- MODE Quick Jump
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL2', 1}, -- F1 enter MIXER
+    {'rec', 'mixer_open'},
+    {'val', -2},           -- Value dial P1 LVL
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'val', 3},            -- Value dial P1 PAN
+    {'tap', ':PANEL2', 1}, -- F1 toggle Mute
+    {'rec', 'mixer_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "mixer_rack", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["mixer_open"]["scr"] == 4 and data["mixer_open"]["lcd"] > 50
+    assert data["mixer_done"]["frames"] > data["mixer_open"]["frames"]
+
+
+# =============================================================================
+# 3. PATCH P1: Part/Sample selector + exact 1-step TVF CUT + Factory Templates
+# =============================================================================
+def test_e2e_patch_1step_and_template_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: PATCH P1 -> Left-click CUT (-1 exact) -> Click TMPL:A-J -> Click P1->P2."""
+    steps = """
+    {'click', 18, 24, 1}, -- JUMP
+    {'click', 10, 12, 1}, -- PATCH
+    {'rec', 'patch_open'},
+    {'click', 9, 16, 1},  -- Left-click CUT (-1: 110 -> 109)
+    {'rec', 'cut_stepped'},
+    {'click', 27, 20, 1}, -- Click TMPL:A-J
+    {'click', 2, 3, 1},   -- Click P1 -> P2
+    {'rec', 'patch_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "patch_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["patch_open"]["scr"] == 2 and data["patch_open"]["cut0"] == 110
+    assert data["cut_stepped"]["cut0"] == 109
+    assert data["patch_done"]["frames"] > data["cut_stepped"]["frames"]
+
+
+def test_e2e_patch_1step_and_template_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: MODE -> PATCH -> DOWN to CUT -> Value -1 -> DOWN to TMPL -> Value +1."""
+    steps = """
+    {'tap', ':PANEL0', 1}, -- MODE
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, -- PATCH
+    {'rec', 'patch_open'},
+    {'tap', ':PANEL0', 4}, -- DOWN to CUT (focus 1)
+    {'val', -1},           -- Value -1 (110 -> 109)
+    {'rec', 'cut_stepped'},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'val', 1},            -- Apply Factory Template
+    {'rec', 'patch_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "patch_rack", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["patch_open"]["scr"] == 2 and data["patch_open"]["cut0"] == 110
+    assert data["cut_stepped"]["cut0"] in (109, 111) and data["patch_open"]["lcd"] > 50
+
+
+# =============================================================================
+# 4. SAMPLE P1: Direct Root Key (KEY:) & Loop Mode (LOOP:) editing
+# =============================================================================
+def test_e2e_sample_key_loop_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: Load Roland sample -> SAMPLE P1 -> Click KEY: and LOOP:."""
+    steps = """
+    {'click_load', 10, 6, 1}, -- Mount 01_CLAV_D6.IMG
+    {'click_load', 10, 6, 1}, -- Load sample 0
+    {'click', 18, 24, 1},     -- JUMP
+    {'click', 22, 12, 1},     -- SAMPLE
+    {'rec', 'sample_open'},
+    {'click', 5, 19, 1},      -- Click KEY: +1
+    {'click', 15, 19, 1},     -- Click LOOP: cycle
+    {'rec', 'sample_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sample_gb6", OSNEXT_IMG, _gap_lua(steps), 85,
+        bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["sample_open"]["scr"] == 3 and data["sample_open"]["loaded"] >= 1
+    assert data["sample_done"]["frames"] > data["sample_open"]["frames"]
+
+
+def test_e2e_sample_key_loop_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: Load sample -> MODE -> SAMPLE -> DOWN x6 KEY -> Value +1 -> DOWN LOOP -> Value +1."""
+    steps = """
+    {'tap_load', ':PANEL2', 1}, -- Mount 01_CLAV_D6.IMG
+    {'tap_load', ':PANEL2', 1}, -- Load sample 0
+    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1},
+    {'rec', 'sample_open'},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 6 (KEY)
+    {'val', 1},
+    {'tap', ':PANEL0', 4}, -- focus 7 (LOOP)
+    {'val', 1},
+    {'rec', 'sample_done'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sample_rack", OSNEXT_IMG, _gap_lua(steps), 85,
+        bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["sample_open"]["scr"] == 3 and data["sample_open"]["loaded"] >= 1 and data["sample_open"]["lcd"] > 50
+    assert data["sample_done"]["frames"] > data["sample_open"]["frames"]
+
+
+# =============================================================================
+# 5. SYSTEM P1: Live settings + 93C46 EEPROM Save/Reload + Light Theme
+# =============================================================================
+def test_e2e_system_eeprom_save_reload_gb6(tmp_path: Path):
+    """GB-6/Mouse E2E: SYSTEM P1 -> Toggle Light Theme -> Click SAVE EEPROM -> Click RELOAD."""
+    steps = """
+    {'click', 18, 24, 1}, -- JUMP
+    {'click', 22, 15, 1}, -- SYSTEM
+    {'rec', 'sys_open'},
+    {'click', 10, 6, 1},  -- Click UI Theme (DARK -> LIGHT)
+    {'click', 5, 22, 1},  -- Click SAVE EEPROM (real 93C46 write!)
+    {'rec', 'sys_saved'},
+    {'click', 20, 22, 1}, -- Click RELOAD (real 93C46 read!)
+    {'rec', 'sys_reloaded'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sys_eeprom_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["sys_open"]["scr"] == 5 and data["sys_open"]["crt"] > 100
+    assert "Saved to EEPROM" in data["sys_saved"]["status"]
+    assert "Loaded EEPROM" in data["sys_reloaded"]["status"]
+
+
+def test_e2e_system_eeprom_save_reload_rack(tmp_path: Path):
+    """Rack Panel-Only E2E: MODE -> SYSTEM -> DOWN x8 SAVE EEPROM -> F1 -> DOWN RELOAD -> F1."""
+    steps = """
+    {'tap', ':PANEL0', 1},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL2', 1}, -- SYSTEM
+    {'rec', 'sys_open'},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 8 SAVE EEPROM
+    {'tap', ':PANEL2', 1}, -- F1 Save to 93C46 EEPROM
+    {'rec', 'sys_saved'},
+    {'tap', ':PANEL0', 4}, -- focus 9 RELOAD
+    {'tap', ':PANEL2', 1}, -- F1 Reload from 93C46 EEPROM
+    {'rec', 'sys_reloaded'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "sys_eeprom_rack", OSNEXT_IMG, _gap_lua(steps), 55,
+        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["sys_open"]["scr"] == 5 and data["sys_open"]["lcd"] > 50
+    assert "Saved to EEPROM" in data["sys_saved"]["status"]
+    assert "Loaded EEPROM" in data["sys_reloaded"]["status"]

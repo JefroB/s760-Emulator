@@ -23,6 +23,12 @@ The `SAMPLE` screen edits audio samples in Wave RAM. The CRT shows the waveform 
 3. Press `F1` to capture stereo 16-bit PCM audio through the IC29 ADC into Wave RAM.
 4. Review the captured waveform on the CRT and LCD screens.
 
+### Select Sample Slot, Root Key (`KEY:`), and Loop Mode (`LOOP:`)
+
+1. **Row 3 Sample Slot Selector:** Row 3 displays the active sample slot and name (for example `S01/ PNO:A/D A2`). Click the slot or sample name to cycle through all loaded samples in Wave RAM directly on `SAMPLE`.
+2. **Direct Root Key (`KEY:`):** Click `KEY:` on row 19 (or press `DOWN` to focus `KEY:` and turn `VALUE`) to set the sample's original MIDI Root Key (`21..108`, e.g. `45` = `A2`, `60` = `C4`).
+3. **Direct Loop Mode (`LOOP:`):** Click `LOOP:` on row 19 (or focus `LOOP:` and turn `VALUE` / press `F1`) to cycle between `FWD` (Forward Loop), `ALT` (Alternating Ping-Pong Loop), and `1SH` (One-Shot).
+
 ### Zero-Snap, Auto-Slice, Normalize, Save, and Undo
 
 1. Focus `SNAP` and press `F1` to snap Loop Start and Loop End to rising zero-crossings.

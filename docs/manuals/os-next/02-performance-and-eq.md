@@ -18,11 +18,11 @@ Subpage `P1/4` shows all 8 parts with their live level bars, active status (`ACT
 | :---: | :---: |
 | ![OS Next Perform P1 CRT](../screenshots/osnext-perform-crt.png) | ![OS Next Perform P1 LCD](../screenshots/osnext-perform-lcd.png) |
 
-### Edit a Part on Subpage P1/4
+### Edit a Part and Assign Samples on Subpage P1/4
 
-1. Press `UP` or `DOWN` to highlight a part (`P1:Lead` to `P8`).
-2. Turn the `VALUE` encoder to adjust the part output level (`0..127`).
-3. Press `F1` (`OK`) to mute or unmute the selected part.
+1. Press `UP` or `DOWN` to highlight a part (`P1` to `P8`). Each row shows the currently assigned sample name (for example `P1:PNO:A/D`).
+2. **Assign a Sample:** Left-click the sample name column on a part row (or press `F1` when samples are loaded) to cycle through all samples loaded in Wave RAM and assign any sound directly to that part.
+3. **Adjust Level, Mute, and MIDI Channel:** Turn the `VALUE` encoder to adjust part output level (`0..127`), or click/Right-click the level bar, `ACTV`/`MUTE` badge, or `CH01`–`CH16` column directly on CRT.
 
 ### Output Assignments, Pan, Level, and Pitch
 
