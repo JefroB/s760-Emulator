@@ -19,10 +19,10 @@ The `BROWSER` screen mounts SCSI hard drives, BlueSCSI Toolbox folders, CD-ROMs,
 
 ### Sound Data Compatibility and Drive Scan
 
-- **Roland Compatibility & Volume Multisample Load:** Reads S-760, S-770, S-750, and SP-700 volumes and samples. Multi-sample Roland volumes expose a `[LOAD ALL VOLUME]` (`VOL`) entry at the end of the list that batch-loads all samples into Wave RAM (up to 24 slots), builds midpoint keyboard split zones from each sample's Root Key, and parses on-disk Roland Partial TVF/Coarse-Tune parameters onto the active Part.
-- **Akai S1000 Multisample Programs (`PRG`):** Selecting an Akai `PRG` entry automatically parses its keygroups, streams each referenced S1000 sample into Wave RAM, and populates the active part's key-zone map (`low_key`..`high_key`) so MIDI notes trigger the right sample across the keyboard.
+- **Roland Compatibility & Volume Load:** Reads S-760, S-770, S-750, and SP-700 volumes. `[LOAD ALL VOLUME]` (`VOL`) loads all samples, builds key split zones, and reads Partial TVF/Tune values onto the active Part.
+- **Akai S1000 Programs (`PRG`):** Selecting an Akai `PRG` parses its keygroups and loads each referenced sample into Wave RAM. It fills the active part key-zone map (`low_key`..`high_key`) so MIDI notes trigger each zone.
 - **Full 32 MB Wave RAM and Sample Rates:** Uncapped 32 MB (`16M` 16-bit words) Wave RAM addressing. Supported rates are 44.1, 48, 32, 22.05, and 24 kHz.
-- **SCSI Drive Rescan:** Press `LEFT` or `RIGHT` (or click a drive pill `HD0`–`FDD` on CRT) to switch drives and rescan the selected target bus.
+- **SCSI Drive Rescan:** Press `LEFT` or `RIGHT` (or click `HD0`–`FDD` on CRT) to switch drives and rescan the bus.
 
 ---
 
@@ -52,10 +52,10 @@ After you mount a Roland disk image, `BROWSER` shows each sample entry with a `R
 
 ### Audition, Page, Convert Load, and Auto-Assign to Active Part
 
-1. Press `UP` or `DOWN` — or click the `PG-` / `PG+` buttons on row 21 for volumes with more than 6 entries — to highlight a sample (for example `PNO:A/D A2`, an Akai S1000 `PRG` program, or a `.WAV` file).
+1. Press `UP` or `DOWN` (or click `PG-` / `PG+` on row 21) to highlight a sample, Akai `PRG`, or `.WAV` file.
 2. Press `F3` (`AUD`) to preview the sample before loading.
-3. Single-click a row with a Mouse/GB-6 (or press `F1` `OK`) to append the sample into the next free Wave RAM slot. A yellow `>>> LOADING... <<<` banner appears immediately during burst PIO transfer, and OS Next converts Akai S1000 and FAT16 `.WAV` files during load.
-4. Newly loaded samples are **automatically assigned** to the active Part so you can play them immediately over MIDI and edit them on `PATCH` and `SAMPLE`.
+3. Click a row with a Mouse/GB-6 (or press `F1` `OK`) to load the sample into Wave RAM. A yellow `>>> LOADING... <<<` banner shows during PIO transfer. OS Next converts Akai and `.WAV` files during load.
+4. OS Next assigns each loaded sample to the active Part at load time. You can play it over MIDI and edit it on `PATCH` and `SAMPLE`.
 5. Press `F2` (`BACK`) or Right-click to return to the parent BlueSCSI image list.
 6. To remove the last loaded sample after audition, open `SYSTEM` (`P2/2`) and run `5: Delete Last Sample`.
 

@@ -6,7 +6,7 @@
 
 ## 1. Page 4 Overview (`4:SYS`)
 
-Page 4 loads factory presets, manages 16 CRC32 User Preset Slots (`U01–U16`) on Floppy or SCSI ID 1, persists studio config in onboard **93C46 EEPROM (`0x28..0x2C`)**, configures **IC30 4-Bus Multi-Out (`OUTBUS: 1/2..7/8`)** and **IC30 Hardware 2-Band Shelving EQ (`LOW EQ:` / `HI EQ:` `-12..+12 dB`)**, sets the MIDI channel, and toggles Master Bypass (`[BYP]`). On the 160x64 graphical LCD, the right box shows a 4x4 grid of all 16 user slots with the active slot highlighted.
+Page 4 loads factory presets and manages 16 CRC32 User Preset Slots (`U01–U16`) on Floppy or SCSI ID 1. It also sets **IC30 4-Bus Multi-Out (`OUTBUS:`)**, **IC30 2-Band EQ (`LOW EQ:` / `HI EQ:`)**, MIDI channel, and Master Bypass (`[BYP]`), saved in **93C46 EEPROM (`0x28..0x2C`)**. On the 160x64 graphical LCD, the right box shows a 4x4 grid of all 16 user slots with the active slot highlighted.
 
 | CRT Display — Page 4 SYS (Floppy U01) | Graphical LCD — Page 4 SYS (Slot Grid) |
 | :---: | :---: |

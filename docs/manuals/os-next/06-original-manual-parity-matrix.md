@@ -52,7 +52,7 @@ Run the native MAME parity suites, granular UI tests, and dual Mouse/GB-6 + Rack
 python -m pytest tests/test_original_os_manual_ui_coverage.py tests/test_os_next_manual_ui_coverage.py tests/test_os_next_gap_closure_ui.py tests/test_e2e_os_next_gap_closure.py -v
 ```
 
-This runs all 54 manual parity tests (`27` Original OS 2.24 and `27` S-760 OS Next), the granular UI feature suite, and all 22 dual Mouse/GB-6 + Rack Panel-Only E2E tests (including live IC30 hardware 4-Bus EQ, Master Clock, IC30 Digital Booster, and `PATCH P4/4`) in live 16 MHz MAME.
+This runs all 54 manual parity tests (`27` Original OS 2.24 and `27` S-760 OS Next) in live 16 MHz MAME. It also runs the granular UI suite and all 22 dual Mouse/GB-6 and Rack Panel-Only E2E tests.
 
 ---
 
