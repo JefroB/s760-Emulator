@@ -527,6 +527,19 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     ui->focus_idx = (uint16_t)(ui->storage->window_start + r);
                     local_ev.actions |= OS_ACT_CONFIRM;
                 }
+            } else if (row >= 20U && row <= 22U && ui->storage->item_count > 6U && col >= 26U) {
+                uint16_t ws = ui->storage->window_start;
+                if (col < 33U) {
+                    ws = (ws >= 6U) ? (uint16_t)(ws - 6U) : 0U;
+                } else {
+                    uint16_t max_ws = (uint16_t)(ui->storage->item_count - 6U);
+                    ws = (uint16_t)(ws + 6U);
+                    if (ws > max_ws) ws = max_ws;
+                }
+                os_storage_load_window(ui->storage, ws);
+                ui->focus_idx = ws;
+                os_ui_sync_lcd(ui, lcd);
+                return;
             }
         } else if (ui->screen == OS_SCR_PERFORM && ui->subpage == 0U && ui->engine &&
                    row >= 6U && row <= 17U) {

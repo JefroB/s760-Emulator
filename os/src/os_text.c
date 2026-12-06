@@ -132,7 +132,7 @@ static OS_TXT_NOINLINE void render_browser(os_text_ctx *txt, const os_ui_state *
         txt_put(txt, 9U, 2U, OS_TA_CYAN, "Click HD0..FDD or press L/R arrows");
     }
 
-    txt_put_fit(txt, 20U, 2U, 26U, OS_TA_CYAN,
+    txt_put_fit(txt, 20U, 2U, 36U, OS_TA_CYAN,
                 (st && st->summary[0]) ? st->summary : "Roland/Akai/WAV [F3 Audition]");
     if (st && st->item_count > 0U) {
         char cur[6], tot[6], ctr[13];
@@ -143,7 +143,11 @@ static OS_TXT_NOINLINE void render_browser(os_text_ctx *txt, const os_ui_state *
         ctr[p++] = '/';
         for (unsigned i = 0; tot[i] && p < 12U; ++i) ctr[p++] = tot[i];
         ctr[p] = '\0';
-        txt_put_fit(txt, 20U, 29U, 10U, OS_TA_YELLOW, ctr);
+        txt_put_fit(txt, 21U, 2U, 12U, OS_TA_YELLOW, ctr);
+        if (st->item_count > 6U) {
+            txt_put(txt, 21U, 27U, OS_TA_CYAN | OS_TA_INV, " PG- ");
+            txt_put(txt, 21U, 33U, OS_TA_CYAN | OS_TA_INV, " PG+ ");
+        }
     }
 }
 

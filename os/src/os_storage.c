@@ -23,6 +23,18 @@ static uint8_t dev_to_scsi_target(uint8_t dev) {
 
 _Alignas(2) uint16_t os_cd_scratch_words[1024]; /* 2048B CD-ROM sector cache & DSP scratch */
 
+static uint8_t  s_io_fail_src = 0U; /* 1=SCSI, 2=WaveRAM */
+static uint32_t s_io_fail_val = 0U; /* LBA for SCSI, words_written for WaveRAM */
+
+static void fmt_u32_str(char *dst, uint32_t v) {
+    char tmp[11];
+    unsigned n = 0;
+    if (v == 0U) { dst[0] = '0'; dst[1] = '\0'; return; }
+    while (v > 0U && n < 10U) { tmp[n++] = (char)('0' + (v % 10U)); v /= 10U; }
+    for (unsigned i = 0; i < n; ++i) dst[i] = tmp[n - 1U - i];
+    dst[n] = '\0';
+}
+
 /* Unified 512-byte sector reader callback for Roland / Akai / FAT16 parsers. */
 static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out512) {
     os_storage_ctx *st = (os_storage_ctx *)context;
@@ -43,6 +55,8 @@ static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out51
                                   os_cd_scratch_words, 2048U, OS_IO_TICKS);
             if (err != S760_OK) {
                 st->cached_cd_valid = 0U;
+                s_io_fail_src = 1U;
+                s_io_fail_val = cd_lba;
                 return err;
             }
             st->cached_cd_lba = cd_lba;
@@ -92,7 +106,11 @@ static int pcm_to_wave_sink(void *context, const int16_t *samples, uint16_t coun
     if (take > w->words_left) take = w->words_left;
     int err = s760_wave_transfer(w->media, 1U, w->wave_cursor,
                                  (void *)samples, (unsigned)(take * 2U), OS_IO_TICKS);
-    if (err != S760_OK) return err;
+    if (err != S760_OK) {
+        s_io_fail_src = 2U;
+        s_io_fail_val = w->words_written;
+        return err;
+    }
     w->wave_cursor += take;
     w->words_left -= take;
     w->words_written += take;
@@ -442,11 +460,21 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
     os_loaded_sample loaded;
     uint32_t avail = (OS_WAVE_AUDITION_BASE > st->next_wave_word)
                    ? (OS_WAVE_AUDITION_BASE - st->next_wave_word) : 0U;
+    s_io_fail_src = 0U;
+    s_io_fail_val = 0U;
     int err = load_entry_to_wave(st, item_idx, st->next_wave_word, avail, &loaded);
     if (err != S760_OK) {
         st->last_io_err = (int16_t)err;
         if (err == S760_CAPACITY) copy_str(st->summary, sizeof(st->summary), "Append fail: Wave RAM full");
-        else if (err == S760_TIMEOUT) copy_str(st->summary, sizeof(st->summary), "Append fail: SCSI timeout");
+        else if (err == S760_TIMEOUT) {
+            char num[12];
+            fmt_u32_str(num, s_io_fail_val);
+            const char *pfx = (s_io_fail_src == 2U) ? "Wave TMO W=" : "SCSI TMO L=";
+            unsigned k = 0;
+            for (; pfx[k] && k < 15U; ++k) st->summary[k] = pfx[k];
+            for (unsigned j = 0; num[j] && k + 1U < sizeof(st->summary); ++j) st->summary[k++] = num[j];
+            st->summary[k] = '\0';
+        }
         else if (err == S760_IO) copy_str(st->summary, sizeof(st->summary), "Append fail: Read/FAT err");
         else if (err == S760_UNSUPPORTED) copy_str(st->summary, sizeof(st->summary), "Akai PRG: select AKA sample");
         else copy_str(st->summary, sizeof(st->summary), "Sample append failed");
