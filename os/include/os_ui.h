@@ -27,6 +27,7 @@ typedef struct {
 } os_palette;
 
 typedef void (*os_ui_busy_fn)(void *user, const char *msg);
+typedef int  (*os_ui_sys_io_fn)(void *user, uint8_t is_save);
 
 typedef struct {
     uint8_t screen;          /* enum os_screen_id */
@@ -51,6 +52,8 @@ typedef struct {
     char status_msg[36];
     os_ui_busy_fn on_busy;
     void *busy_user;
+    os_ui_sys_io_fn on_sys_eeprom;
+    void *sys_eeprom_user;
 } os_ui_state;
 
 void os_ui_init(os_ui_state *ui, uint8_t controller_mode,

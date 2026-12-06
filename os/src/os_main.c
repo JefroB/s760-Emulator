@@ -46,7 +46,213 @@ static os_ui_state g_ui;
 
 extern unsigned __s760_bsp_read(unsigned port);
 extern void __s760_bsp_write(unsigned port, unsigned value);
+extern void __s760_bsp_write16(unsigned port, unsigned value);
 extern int __s760_console_batch(unsigned cmd, unsigned word_addr, const uint16_t *words, unsigned count);
+extern int __s760_wave_init(void);
+extern void __s760_audio_parameter(unsigned reg, unsigned value);
+extern void __s760_audio_voice_start(unsigned slot);
+extern void __s760_audio_position_set(unsigned slot, uint32_t position);
+
+/* Real-hardware IC18/IC19/IC30 polyphonic synth voice sink (up to 16 voices).
+ * Maps synth slot 0..15 -> IC18 voice slot 4..19 and IC19 TVF channel 0..15. */
+static uint8_t  s_hw_audio_armed = 0U;
+static uint16_t s_hw_voice_mask = 0U;
+static uint16_t s_hw_voice_handles[S760_SYNTH_MAX_VOICES];
+
+static void hw_audio_arm_once(void) {
+    if (s_hw_audio_armed) return;
+    if (__s760_wave_init() != S760_OK) return;
+    /* Enable board audio outputs (PORT1.4 + IC20 PA.2) & IC18 playback clocks */
+    __s760_bsp_write(15U, __s760_bsp_read(15U) | 0x10U);
+    __s760_bsp_write(0xF000U, __s760_bsp_read(0xF000U) | 0x04U);
+    __s760_bsp_write16(0xC002U, 0x10U);
+    __s760_bsp_write16(0xC000U, 0x10U);
+    s_hw_audio_armed = 1U;
+}
+
+static void hw_apply_tvf_voice(unsigned ch, uint8_t mode, uint16_t cut15, uint16_t res15, uint16_t atten15) {
+    uint16_t cut_word = (mode == S760_TVF_BYPASS) ? 0xBFFFU : (cut15 & 0x7FFFU);
+    uint16_t mode_hi = (mode == S760_TVF_BYPASS) ? 0U : (uint16_t)((mode + 1U) << 8);
+    __s760_bsp_write16(0xD040U, ch);
+    __s760_bsp_write16(0xD00AU, mode_hi);
+    __s760_bsp_write16(0xD008U, 0x0FFFU);
+    __s760_bsp_write16(0xD02EU, 0U);
+    __s760_bsp_write16(0xD02CU, res15 & 0x7FFFU);
+    __s760_bsp_write16(0xD032U, 0U);
+    __s760_bsp_write16(0xD030U, cut_word);
+    __s760_bsp_write16(0xD036U, 0U);
+    __s760_bsp_write16(0xD034U, atten15 & 0x7FFFU);
+}
+
+static void hw_voice_dsp_sink(void *ctx, const s760_voice_dsp_frame *f) {
+    os_engine_ctx *eng = (os_engine_ctx *)ctx;
+    if (!eng || !f || f->slot >= S760_SYNTH_MAX_VOICES) return;
+    unsigned ch = f->slot;
+    unsigned hw_slot = 4U + ch;
+    uint16_t bit = (uint16_t)(1U << ch);
+
+    if (!f->active) {
+        if (s_hw_voice_mask & bit) {
+            s_hw_voice_mask &= (uint16_t)(~bit);
+            s_hw_voice_handles[ch] = 0U;
+            hw_apply_tvf_voice(ch, S760_TVF_BYPASS, 0x7FFFU, 0U, 0x7FFFU);
+            __s760_bsp_write16(0xD012U, s_hw_voice_mask);
+            __s760_bsp_write16(0xD010U, 0U);
+        }
+        return;
+    }
+
+    hw_audio_arm_once();
+    if (!s_hw_audio_armed) return;
+
+    const s760_voice *v = &eng->synth.voices[ch];
+    /* Apply Master Tune offset (4400 = 440.0 Hz) to Q12 pitch ratio -> IC18 Q14 pitch */
+    int32_t pitch14 = (int32_t)f->pitch_ratio_q12 << 2;
+    int32_t tune_d = (int32_t)eng->master_tune_tenths_hz - 4400L;
+    if (tune_d != 0L) {
+        pitch14 += (pitch14 * tune_d) / 4400L;
+    }
+    if (pitch14 < 0x0400L) pitch14 = 0x0400L;
+    if (pitch14 > 0xFFFFL) pitch14 = 0xFFFFL;
+
+    /* Rising edge or stolen voice: program IC18 wave bounds & start voice */
+    if (!(s_hw_voice_mask & bit) || s_hw_voice_handles[ch] != v->handle) {
+        uint32_t start = v->patch.wave_start + v->patch.start_frame;
+        uint32_t loop_s = v->patch.wave_start + v->patch.loop_start_frame;
+        uint32_t end = v->patch.wave_start + (v->patch.loop_end_frame ? v->patch.loop_end_frame : 256UL);
+        if (end <= start) end = start + 256UL;
+        if (loop_s >= end) loop_s = start;
+        uint32_t last = end - 1UL;
+        uint32_t pos = (start << 3) | (4UL << 28);
+        unsigned vals[8] = {
+            (unsigned)last, (unsigned)(last >> 16), (unsigned)pitch14,
+            (unsigned)(loop_s << 8), (unsigned)(loop_s >> 8),
+            (unsigned)(end << 8), (unsigned)(end >> 8), 0U
+        };
+        unsigned base = 0xC400U + hw_slot * 16U;
+        for (unsigned i = 0; i < 8U; ++i) __s760_audio_parameter(base + i * 2U, vals[i]);
+        __s760_audio_position_set(hw_slot, pos);
+        __s760_audio_voice_start(hw_slot);
+        s_hw_voice_handles[ch] = v->handle;
+        s_hw_voice_mask |= bit;
+        __s760_bsp_write16(0xD012U, s_hw_voice_mask);
+        __s760_bsp_write16(0xD010U, 0U);
+    } else {
+        /* Continuous pitch update (bend / LFO / master tune) */
+        __s760_audio_parameter(0xC400U + hw_slot * 16U + 4U, (unsigned)pitch14);
+    }
+
+    /* Scale TVA gain by Master Out Level (0..127) and update IC19 TVF + attenuation */
+    uint32_t peak_g = (f->gain_left > f->gain_right) ? f->gain_left : f->gain_right;
+    peak_g = (peak_g * (uint32_t)eng->master_out_level) / 127UL;
+    if (peak_g > 0x7FFUL) peak_g = 0x7FFUL;
+    uint16_t atten15 = (uint16_t)(0x7FFFU - (uint16_t)(peak_g << 4));
+    uint16_t res15 = (uint16_t)((uint16_t)f->tvf_resonance << 8);
+    hw_apply_tvf_voice(ch, f->tvf_mode, f->tvf_cutoff_15, res15, atten15);
+}
+
+/* 93C46 Microwire EEPROM driver (PORT1.0=CS, PORT1.1=CLK, PORT1.2=DI, PORT2.7=DO).
+ * Stores OS Next System Settings in upper reserved words 0x30..0x37 so IC15's
+ * boot configuration (0x00..0x1F) is 100% untouched! */
+#define OS_EEPROM_BASE_ADDR 0x30U
+#define OS_EEPROM_MAGIC     0x4E37U /* "7N" */
+
+static void eep_delay(void) {
+    for (volatile unsigned d = 0; d < 8U; ++d) {}
+}
+
+static void eep_send_bits(unsigned base_p1, uint16_t val, uint8_t nbits) {
+    for (int8_t b = (int8_t)(nbits - 1); b >= 0; --b) {
+        unsigned di = ((val >> (uint8_t)b) & 1U) ? 0x04U : 0x00U;
+        __s760_bsp_write(15U, base_p1 | 0x01U | di);
+        eep_delay();
+        __s760_bsp_write(15U, base_p1 | 0x01U | 0x02U | di);
+        eep_delay();
+        __s760_bsp_write(15U, base_p1 | 0x01U | di);
+    }
+}
+
+static uint16_t hw_eeprom_read_word(uint8_t addr) {
+    unsigned base = __s760_bsp_read(15U) & ~0x07U;
+    __s760_bsp_write(15U, base); eep_delay();
+    __s760_bsp_write(15U, base | 0x01U); eep_delay();
+    eep_send_bits(base, (uint16_t)(0x180U | (addr & 0x3FU)), 9U);
+    uint16_t out = 0U;
+    for (uint8_t i = 0; i < 16U; ++i) {
+        __s760_bsp_write(15U, base | 0x01U | 0x02U);
+        eep_delay();
+        out = (uint16_t)((out << 1) | ((__s760_bsp_read(16U) & 0x80U) ? 1U : 0U));
+        __s760_bsp_write(15U, base | 0x01U);
+        eep_delay();
+    }
+    __s760_bsp_write(15U, base);
+    return out;
+}
+
+static int hw_eeprom_write_word(uint8_t addr, uint16_t val) {
+    unsigned base = __s760_bsp_read(15U) & ~0x07U;
+    /* EWEN */
+    __s760_bsp_write(15U, base); eep_delay();
+    __s760_bsp_write(15U, base | 0x01U); eep_delay();
+    eep_send_bits(base, 0x130U, 9U);
+    __s760_bsp_write(15U, base); eep_delay();
+    /* WRITE */
+    __s760_bsp_write(15U, base | 0x01U); eep_delay();
+    eep_send_bits(base, (uint16_t)(0x140U | (addr & 0x3FU)), 9U);
+    eep_send_bits(base, val, 16U);
+    __s760_bsp_write(15U, base); eep_delay();
+    /* Ready/Busy poll (up to 15ms) */
+    __s760_bsp_write(15U, base | 0x01U); eep_delay();
+    uint16_t t0 = s760_timer_now();
+    int ok = S760_TIMEOUT;
+    while ((uint16_t)(s760_timer_now() - t0) < 15000U) {
+        if (__s760_bsp_read(16U) & 0x80U) { ok = S760_OK; break; }
+    }
+    __s760_bsp_write(15U, base); eep_delay();
+    /* EWDS */
+    __s760_bsp_write(15U, base | 0x01U); eep_delay();
+    eep_send_bits(base, 0x100U, 9U);
+    __s760_bsp_write(15U, base);
+    return ok;
+}
+
+static int hw_sys_eeprom_io(void *user, uint8_t is_save) {
+    (void)user;
+    os_engine_ctx *eng = os_engine_global();
+    if (!eng) return S760_INVALID;
+    uint16_t w[8];
+    if (is_save) {
+        w[0] = OS_EEPROM_MAGIC;
+        w[1] = eng->master_tune_tenths_hz;
+        w[2] = (uint16_t)(((uint16_t)eng->master_out_level << 8) | eng->input_preamp_gain);
+        w[3] = (uint16_t)(((uint16_t)eng->control_ch << 8) | eng->sysex_device_id);
+        w[4] = (uint16_t)(((uint16_t)eng->lcd_contrast << 8) | g_ui.theme);
+        w[5] = (uint16_t)(((uint16_t)eng->mouse_sensitivity << 8) | eng->sysex_rx_enable);
+        w[6] = 0U;
+        w[7] = (uint16_t)(w[0] ^ w[1] ^ w[2] ^ w[3] ^ w[4] ^ w[5] ^ w[6] ^ 0xA55AU);
+        for (uint8_t i = 0; i < 8U; ++i) {
+            int e = hw_eeprom_write_word((uint8_t)(OS_EEPROM_BASE_ADDR + i), w[i]);
+            if (e != S760_OK) return e;
+        }
+        return S760_OK;
+    }
+    for (uint8_t i = 0; i < 8U; ++i) {
+        w[i] = hw_eeprom_read_word((uint8_t)(OS_EEPROM_BASE_ADDR + i));
+    }
+    uint16_t chk = (uint16_t)(w[0] ^ w[1] ^ w[2] ^ w[3] ^ w[4] ^ w[5] ^ w[6] ^ 0xA55AU);
+    if (w[0] != OS_EEPROM_MAGIC || w[7] != chk) return S760_NOT_READY;
+    if (w[1] >= 4153U && w[1] <= 4662U) eng->master_tune_tenths_hz = w[1];
+    eng->master_out_level  = (uint8_t)((w[2] >> 8) & 0x7FU);
+    eng->input_preamp_gain = (uint8_t)(w[2] & 0x7FU);
+    eng->control_ch        = (uint8_t)((w[3] >> 8) & 0x0FU);
+    uint8_t sid            = (uint8_t)(w[3] & 0xFFU);
+    if (sid >= 17U && sid <= 32U) eng->sysex_device_id = sid;
+    eng->lcd_contrast      = (uint8_t)((w[4] >> 8) & 0x0FU);
+    g_ui.theme             = (uint8_t)((w[4] & 0xFFU) % OS_THEME_COUNT);
+    eng->mouse_sensitivity = (uint8_t)((w[5] >> 8) & 0x0FU);
+    eng->sysex_rx_enable   = (uint8_t)(w[5] & 1U);
+    return S760_OK;
+}
 
 /* Hardware-qualified SED1335 busy-bit protocol (bit 6 = BUSY, 0 = ready).
  * Matches compiler/bsp/console.c and S-760FX on real S-760 silicon & MAME. */
@@ -90,11 +296,12 @@ static int hw_lcd_init(void) {
     return e;
 }
 
+static uint16_t s_gfx_row[80];
+
 static int hw_fill_gfx_rows(unsigned y0, unsigned y1, uint16_t w0, uint16_t w1) {
-    static uint16_t pkt[80];
-    for (unsigned i = 0; i < 80U; i += 2U) { pkt[i] = w0; pkt[i + 1U] = w1; }
+    for (unsigned i = 0; i < 80U; i += 2U) { s_gfx_row[i] = w0; s_gfx_row[i + 1U] = w1; }
     for (unsigned y = y0; y <= y1 && y < 200U; ++y) {
-        int e = __s760_console_batch(8U, (uint16_t)(0x0C00U + y * 80U), pkt, 80U);
+        int e = __s760_console_batch(8U, (uint16_t)(0x0C00U + y * 80U), s_gfx_row, 80U);
         if (e != S760_OK) return e;
     }
     return S760_OK;
@@ -106,7 +313,6 @@ static int hw_crt_init(void) {
      * Graphics plane 0x0C00..0x4A80: royal-blue header/footer bars (y=0..7, 192..199),
      * crisp 1px cyan pixel hairlines (y=8, y=35, y=191), and deep-black body (y=9..190).
      * Foreground 40x25 text plane 0x0800..0x0BFF cleared to transparent (0x0020). */
-    static uint16_t clear_pkt[64];
     int e;
     if ((e = hw_fill_gfx_rows(0U, 7U,     0x0000U, 0xFFFFU)) != S760_OK) return e; /* Royal blue header */
     if ((e = hw_fill_gfx_rows(8U, 8U,     0xFF00U, 0xFFFFU)) != S760_OK) return e; /* 1px cyan divider */
@@ -117,9 +323,9 @@ static int hw_crt_init(void) {
     if ((e = hw_fill_gfx_rows(156U, 190U, 0x0000U, 0xFF00U)) != S760_OK) return e; /* Deep black summary */
     if ((e = hw_fill_gfx_rows(191U, 191U, 0xFF00U, 0xFFFFU)) != S760_OK) return e; /* 1px cyan divider */
     if ((e = hw_fill_gfx_rows(192U, 199U, 0x0000U, 0xFFFFU)) != S760_OK) return e; /* Royal blue footer */
-    for (unsigned i = 0; i < 64U; ++i) clear_pkt[i] = 0x0020U;
+    for (unsigned i = 0; i < 64U; ++i) s_gfx_row[i] = 0x0020U;
     for (unsigned a = 0x0800U; a < 0x0C00U; a += 64U) {
-        if ((e = __s760_console_batch(8U, a, clear_pkt, 64U)) != S760_OK) return e;
+        if ((e = __s760_console_batch(8U, a, s_gfx_row, 64U)) != S760_OK) return e;
     }
     __s760_bsp_write(0xE812U, 0x08U);
     __s760_bsp_write(0xE816U, 0x0CU);
@@ -171,6 +377,7 @@ static int crt_text_row_cb(void *user, uint8_t row, const uint16_t cells[OS_TXT_
 static uint8_t s_chrome_screen = 0xFFU;
 static uint8_t s_chrome_subpage = 0xFFU;
 static uint8_t s_chrome_jump = 0U;
+static uint8_t s_chrome_theme = 0xFFU;
 
 static void chrome_set_px(uint16_t row[80], unsigned x, uint8_t c_bits) {
     if (x >= 320U) return;
@@ -191,10 +398,11 @@ static void chrome_hline(uint16_t row[80], unsigned x0, unsigned x1, uint8_t c_b
  * Gives BROWSER, PERFORM, and SYSTEM crisp beveled cyan card borders, device pill boxes,
  * and table column dividers behind the instant 40x25 hardware text plane. */
 static void hw_draw_screen_chrome(uint8_t screen, uint8_t subpage) {
-    static uint16_t row[80];
+    uint16_t *row = s_gfx_row;
     if (!os_has_crt) return;
+    uint16_t bg_w1 = (g_ui.theme == OS_THEME_LIGHT) ? 0xFFFFU : 0xFF00U;
     for (unsigned y = 16U; y <= 188U; ++y) {
-        for (unsigned i = 0; i < 80U; i += 2U) { row[i] = 0x0000U; row[i + 1U] = 0xFF00U; }
+        for (unsigned i = 0; i < 80U; i += 2U) { row[i] = 0x0000U; row[i + 1U] = bg_w1; }
         if (y == 35U) {
             chrome_hline(row, 0U, 319U, 6U); /* 1px cyan sub-header hairline */
         } else if (screen == OS_SCR_BROWSER) {
@@ -295,7 +503,7 @@ static void crt_show_busy_cb(void *user, const char *msg) {
 }
 
 static void hw_draw_jump_chrome(void) {
-    static uint16_t row[80];
+    uint16_t *row = s_gfx_row;
     if (!os_has_crt) return;
     /* Solid royal-blue dialog box (x=48..271, y=48..151) with crisp 1px cyan border */
     for (unsigned y = 48U; y <= 151U; ++y) {
@@ -320,11 +528,13 @@ static uint8_t s_gfx_defer_ticks = 0U;
 
 static void present_hybrid_crt(uint8_t defer_gfx) {
     if (!os_has_crt) return;
-    uint8_t screen_changed = (g_ui.screen != s_chrome_screen || g_ui.subpage != s_chrome_subpage) ? 1U : 0U;
+    uint8_t screen_changed = (g_ui.screen != s_chrome_screen || g_ui.subpage != s_chrome_subpage ||
+                              g_ui.theme != s_chrome_theme) ? 1U : 0U;
     uint8_t jump_closed = (s_chrome_jump && !g_ui.jump_open) ? 1U : 0U;
     uint8_t jump_opened = (!s_chrome_jump && g_ui.jump_open) ? 1U : 0U;
     if (screen_changed || jump_closed) {
         hw_draw_screen_chrome(g_ui.screen, g_ui.subpage);
+        s_chrome_theme = g_ui.theme;
     }
     if (jump_opened) {
         hw_draw_jump_chrome();
@@ -425,6 +635,7 @@ void app_run(void) {
 
     os_engine_ctx *eng = os_engine_global();
     (void)os_engine_init(eng, OS_WAVE_MAX_WORDS);
+    os_engine_set_dsp_sink(eng, hw_voice_dsp_sink, eng);
     os_part0_cutoff = eng->parts[0].tvf_cutoff;
 
     os_editor_ctx *ed = os_editor_global();
@@ -433,6 +644,9 @@ void app_run(void) {
     os_ui_init(&g_ui, (uint8_t)ctrl, os_storage_ready ? st : (os_storage_ctx *)0, eng, ed);
     g_ui.on_busy = crt_show_busy_cb;
     g_ui.busy_user = (void *)0;
+    g_ui.on_sys_eeprom = hw_sys_eeprom_io;
+    g_ui.sys_eeprom_user = (void *)0;
+    (void)hw_sys_eeprom_io((void *)0, 0U); /* Auto-load saved System Settings from 93C46 EEPROM */
     os_input_init(&g_input, (uint8_t)ctrl, OS_GFX_HEIGHT);
     os_lcd_init(&g_lcd, lcd_write_cb, (void *)0);
     os_gfx_init(&g_gfx, OS_GFX_HEIGHT, os_ui_palette(g_ui.theme)->bg,

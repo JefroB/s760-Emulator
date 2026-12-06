@@ -85,7 +85,7 @@ static uint8_t shape_velocity(uint8_t vel, uint8_t curve) {
 }
 
 static void build_voice_patch(const os_part_config *part, const os_storage_ctx *st,
-                              uint8_t velocity, s760_voice_patch *out) {
+                              uint8_t note, uint8_t velocity, s760_voice_patch *out) {
     memset(out, 0, sizeof(*out));
     out->wave_start = OS_WAVE_USER_BASE;
     out->start_frame = 0;
@@ -95,6 +95,17 @@ static void build_voice_patch(const os_part_config *part, const os_storage_ctx *
     out->root_key = 60U;
 
     uint8_t slot = select_smt_sample_slot(part, velocity);
+    /* Multisample key-zone lookup when the assigned slot belongs to a Program zone_group */
+    if (st && slot < st->loaded_count && st->loaded[slot].in_use && st->loaded[slot].zone_group > 0U) {
+        uint8_t grp = st->loaded[slot].zone_group;
+        for (uint8_t i = 0; i < st->loaded_count; ++i) {
+            if (st->loaded[i].in_use && st->loaded[i].zone_group == grp &&
+                note >= st->loaded[i].low_key && note <= st->loaded[i].high_key) {
+                slot = i;
+                break;
+            }
+        }
+    }
     if (st && slot < st->loaded_count && st->loaded[slot].in_use) {
         const os_loaded_sample *s = &st->loaded[slot];
         out->wave_start = s->wave_word_addr;
@@ -300,8 +311,14 @@ int os_engine_init(os_engine_ctx *eng, uint32_t wave_words) {
     if (err != S760_OK) return err;
 
     s760_voice_patch def;
-    build_voice_patch(&eng->parts[0], (const os_storage_ctx *)0, 100U, &def);
+    build_voice_patch(&eng->parts[0], (const os_storage_ctx *)0, 60U, 100U, &def);
     return s760_synth_set_patch(&eng->synth, &def);
+}
+
+void os_engine_set_dsp_sink(os_engine_ctx *eng, s760_synth_dsp_sink sink, void *ctx) {
+    if (!eng) return;
+    eng->synth.dsp_sink = sink;
+    eng->synth.dsp_context = ctx;
 }
 
 void os_engine_start_cc_learn(os_engine_ctx *eng, uint8_t target_param) {
@@ -410,7 +427,7 @@ void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage
                 }
 
                 s760_voice_patch vp;
-                build_voice_patch(pt, st, vel, &vp);
+                build_voice_patch(pt, st, (uint8_t)note, vel, &vp);
                 s760_voice_handle vh = 0;
                 if (s760_synth_note_on(&eng->synth, msg.channel, (uint8_t)note, vel, &vp, &vh) == S760_OK) {
                     uint8_t slot = select_smt_sample_slot(pt, vel);

@@ -169,7 +169,14 @@ static OS_TXT_NOINLINE void render_perform(os_text_ctx *txt, const os_ui_state *
             uint8_t sel = (p == (ui->focus_idx % OS_MAX_PARTS));
             uint8_t attr = sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE;
             txt_fill_row(txt, ry, 1U, 38U, attr, ' ');
-            txt_put_fit(txt, ry, 2U, 9U, attr, rp->name);
+            char pname[11];
+            pname[0] = 'P'; pname[1] = (char)('1' + p); pname[2] = ':';
+            const char *sn = (ui->storage && ui->storage->loaded_count > 0U && rp->sample_slot < ui->storage->loaded_count)
+                           ? ui->storage->loaded[rp->sample_slot].name : "(Empty)";
+            unsigned k = 0;
+            for (; k < 7U && sn[k]; ++k) pname[3U + k] = sn[k];
+            pname[3U + k] = '\0';
+            txt_put_fit(txt, ry, 2U, 10U, attr, pname);
             /* Solid colored block level meter (no ASCII brackets/equals) */
             uint8_t filled = (uint8_t)(((uint16_t)rp->level * 12U) / 127U);
             uint8_t battr = rp->mute ? (OS_TA_RED | OS_TA_INV) : (OS_TA_GREEN | OS_TA_INV);
@@ -274,11 +281,21 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
 }
 
 static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *ui) {
-    txt_put(txt, 3U, 2U, OS_TA_YELLOW,
-            ui->subpage == 0U ? "SAMPLE P1/3: WAVEFORM & CORE" :
-            ui->subpage == 1U ? "SAMPLE P2/3: DSP SUITE" :
-                                "SAMPLE P3/3: SPLICE / MIX / DEFRAG");
-    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
+    const os_storage_ctx *st = ui->storage;
+    uint8_t sidx = ui->editor ? ui->editor->active_sample : 0U;
+    if (st && st->loaded_count > 0U && sidx < st->loaded_count) {
+        char tag[6];
+        tag[0] = 'S'; fmt_u2(tag + 1, (uint8_t)(sidx + 1U)); tag[3] = '/';
+        tag[4] = '\0';
+        txt_put(txt, 3U, 1U, OS_TA_YELLOW | OS_TA_INV, tag);
+        txt_put_fit(txt, 3U, 6U, 18U, OS_TA_CYAN | OS_TA_INV, st->loaded[sidx].name);
+    } else {
+        txt_put(txt, 3U, 1U, OS_TA_CYAN, "No Loaded Samples");
+    }
+    txt_put(txt, 3U, 26U, OS_TA_YELLOW,
+            ui->subpage == 0U ? "P1/3 WAVE/CORE" :
+            ui->subpage == 1U ? "P2/3 DSP SUITE" :
+                                "P3/3 EDIT/RAM ");
 
     if (ui->subpage == 0U) {
         /* Transparent window (rows 6..14) exposes real 320x200 Sample Waveform! */
@@ -369,6 +386,8 @@ static OS_TXT_NOINLINE void render_system(os_text_ctx *txt, const os_ui_state *u
             fmt_u(num, eng->sysex_device_id);   txt_kv_row(txt, 18U, ui->focus_idx == 6U, "SysEx Device ID", num);
             fmt_u(num, eng->lcd_contrast);      txt_kv_row(txt, 20U, ui->focus_idx == 7U, "LCD Contrast", num);
         }
+        txt_put(txt, 22U, 2U,  OS_TA_GREEN | OS_TA_INV, " SAVE EEPROM ");
+        txt_put(txt, 22U, 17U, OS_TA_CYAN  | OS_TA_INV, " RELOAD ");
     } else {
         static const char *const ut[8] = {
             "Bookmark Mark", "Bookmark Jump", "Init Performance", "Defrag Wave RAM",

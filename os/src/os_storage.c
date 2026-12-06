@@ -365,6 +365,9 @@ static int load_entry_to_wave(os_storage_ctx *st, uint16_t item_idx, uint32_t de
     memset(&meta, 0, sizeof(meta));
     copy_str(meta.name, sizeof(meta.name), it.name);
     meta.wave_word_addr = dest_wave;
+    meta.low_key = 0U;
+    meta.high_key = 127U;
+    meta.zone_group = 0U;
     meta.source_fs = st->mounted_fs;
     meta.in_use = 1;
 
@@ -450,6 +453,52 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
         os_storage_load_window(st, 0U);
         copy_str(st->summary, sizeof(st->summary), st->akai_vol.name);
         return S760_OK;
+    }
+
+    /* 3a. Akai S1000/S3000 Program ('p'/'P'): load all keygroups + referenced samples! */
+    if (st->mounted_fs == OS_FS_AKAI) {
+        s760_akai_entry pent;
+        if (s760_akai_read_entry(&st->akai_fs, &st->akai_vol, item_idx, &pent) == S760_OK &&
+            (pent.type == 'p' || pent.type == 'P')) {
+            s760_akai_program prg;
+            int perr = s760_akai_read_program(&st->akai_fs, &pent, &prg);
+            if (perr != S760_OK) {
+                copy_str(st->summary, sizeof(st->summary), "Akai PRG header error");
+                return perr;
+            }
+            uint8_t loaded_kgs = 0U;
+            uint8_t group_id = (uint8_t)(st->loaded_count + 1U);
+            for (uint8_t k = 0; k < prg.num_keygroups && st->loaded_count < OS_MAX_LOADED_SAMPLES; ++k) {
+                s760_akai_keygroup kg;
+                if (s760_akai_read_keygroup(&st->akai_fs, &prg, k, &kg) != S760_OK) continue;
+                if (!kg.zone1_sample[0]) continue;
+                /* Find sample entry in current Akai volume matching kg.zone1_sample */
+                for (uint16_t ei = 0; ei < st->akai_entry_count; ++ei) {
+                    s760_akai_entry se;
+                    if (s760_akai_read_entry(&st->akai_fs, &st->akai_vol, ei, &se) != S760_OK) break;
+                    if ((se.type == 's' || se.type == 'S') && strcmp(se.name, kg.zone1_sample) == 0) {
+                        uint32_t cap = st->wave_words_cap ? st->wave_words_cap : OS_WAVE_MAX_WORDS;
+                        uint32_t avail = (cap > st->next_wave_word) ? (cap - st->next_wave_word) : 0U;
+                        os_loaded_sample ls;
+                        if (load_entry_to_wave(st, ei, st->next_wave_word, avail, &ls) == S760_OK) {
+                            ls.low_key = kg.low_key;
+                            ls.high_key = kg.high_key ? kg.high_key : 127U;
+                            ls.zone_group = group_id;
+                            st->loaded[st->loaded_count++] = ls;
+                            st->next_wave_word += (ls.frame_count + 255U) & ~255UL;
+                            loaded_kgs++;
+                        }
+                        break;
+                    }
+                }
+            }
+            if (loaded_kgs > 0U) {
+                copy_str(st->summary, sizeof(st->summary), "Loaded Akai PRG multisample");
+                return S760_OK;
+            }
+            copy_str(st->summary, sizeof(st->summary), "Akai PRG: no samples found");
+            return S760_NOT_READY;
+        }
     }
 
     /* 3. Non-destructive Append/Merge sample load into Wave RAM */

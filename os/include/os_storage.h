@@ -58,6 +58,9 @@ typedef struct {
     uint32_t sample_rate_hz;
     uint8_t  loop_mode;
     uint8_t  root_key;
+    uint8_t  low_key;
+    uint8_t  high_key;
+    uint8_t  zone_group; /* 0 = single sample, >0 = multisample program group */
     uint8_t  source_fs;
     uint8_t  in_use;
 } os_loaded_sample;

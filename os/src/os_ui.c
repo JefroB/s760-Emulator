@@ -497,7 +497,21 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     if (ch < OS_MAX_PARTS) {
                         ui->focus_idx = (row >= 11U && row <= 13U) ? (uint16_t)(OS_MAX_PARTS + ch) : ch;
                     }
-                } else if (row >= 6U && row <= 20U &&
+                } else if (ui->screen == OS_SCR_SYSTEM && ui->subpage == 0U && row == 22U && ui->on_sys_eeprom) {
+            if (col >= 2U && col <= 15U) {
+                int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 1U);
+                copy_str(ui->status_msg, sizeof(ui->status_msg),
+                         r == S760_OK ? "Saved to EEPROM!" : "EEPROM save fail");
+                os_ui_sync_lcd(ui, lcd);
+                return;
+            } else if (col >= 17U && col <= 25U) {
+                int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 0U);
+                copy_str(ui->status_msg, sizeof(ui->status_msg),
+                         r == S760_OK ? "Loaded EEPROM!" : "No saved settings");
+                os_ui_sync_lcd(ui, lcd);
+                return;
+            }
+        } else if (row >= 6U && row <= 20U &&
                            ((ui->screen == OS_SCR_PERFORM && ui->subpage > 0U) ||
                             (ui->screen == OS_SCR_PATCH && ui->subpage > 0U) ||
                             ui->screen == OS_SCR_SYSTEM)) {
@@ -584,8 +598,11 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     rp->midi_ch = (uint8_t)((rp->midi_ch + 15U) % 16U);
                     copy_str(ui->status_msg, sizeof(ui->status_msg), "MIDI Ch -1");
                 } else if (col >= 12U && col < 29U) {
-                    rp->level = (uint8_t)clamp_int((int)rp->level - 4, 0, 127);
+                    rp->level = (uint8_t)clamp_int((int)rp->level - 1, 0, 127);
                     copy_str(ui->status_msg, sizeof(ui->status_msg), "Part level -");
+                } else if (col < 12U && ui->storage && ui->storage->loaded_count > 0U) {
+                    rp->sample_slot = (uint8_t)((rp->sample_slot + 1U) % ui->storage->loaded_count);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->loaded[rp->sample_slot].name);
                 }
                 os_ui_sync_lcd(ui, lcd);
                 return;
@@ -607,6 +624,13 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             uint8_t t = (uint8_t)((col - 2U) / 6U);
             if (t < 6U) ui->focus_idx = t;
             local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
+        } else if (ui->screen == OS_SCR_SAMPLE && row == 3U && col >= 1U && col < 25U &&
+                   ui->editor && ui->storage && ui->storage->loaded_count > 0U) {
+            ui->editor->active_sample = (uint8_t)((ui->editor->active_sample + 1U) % ui->storage->loaded_count);
+            (void)os_editor_build_waveform(ui->editor, ui->storage, ui->editor->active_sample);
+            copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->loaded[ui->editor->active_sample].name);
+            os_ui_sync_lcd(ui, lcd);
+            return;
         } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U && row >= 16U && row <= 17U && col >= 2U) {
             uint8_t a = (uint8_t)((col - 2U) / 6U);
             if (a < 6U) { ui->focus_idx = a; local_ev.actions |= OS_ACT_CONFIRM; }
@@ -630,6 +654,20 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     ui->focus_idx = ch; /* LEVEL */
                     local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
                 }
+            }
+        } else if (ui->screen == OS_SCR_SYSTEM && ui->subpage == 0U && row == 22U && ui->on_sys_eeprom) {
+            if (col >= 2U && col <= 15U) {
+                int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 1U);
+                copy_str(ui->status_msg, sizeof(ui->status_msg),
+                         r == S760_OK ? "Saved to EEPROM!" : "EEPROM save fail");
+                os_ui_sync_lcd(ui, lcd);
+                return;
+            } else if (col >= 17U && col <= 25U) {
+                int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 0U);
+                copy_str(ui->status_msg, sizeof(ui->status_msg),
+                         r == S760_OK ? "Loaded EEPROM!" : "No saved settings");
+                os_ui_sync_lcd(ui, lcd);
+                return;
             }
         } else if (row >= 6U && row <= 20U &&
                    ((ui->screen == OS_SCR_PERFORM && ui->subpage > 0U) ||
@@ -833,10 +871,16 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                 ui->focus_idx = 0;
             }
             ui->ram_used_kb = (uint16_t)((ui->storage->next_wave_word - OS_WAVE_USER_BASE) >> 9);
-            if (ui->editor && ui->storage->loaded_count > prev_loaded) {
+            if (ui->storage->loaded_count > prev_loaded) {
                 uint8_t sidx = (uint8_t)(ui->storage->loaded_count - 1U);
-                (void)os_editor_build_waveform(ui->editor, ui->storage, sidx);
-                (void)os_editor_auto_slice(ui->editor, ui->storage, sidx);
+                if (ui->engine) {
+                    ui->engine->parts[ui->engine->selected_part].sample_slot = sidx;
+                }
+                if (ui->editor) {
+                    ui->editor->active_sample = sidx;
+                    (void)os_editor_build_waveform(ui->editor, ui->storage, sidx);
+                    (void)os_editor_auto_slice(ui->editor, ui->storage, sidx);
+                }
             }
             copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->summary);
             os_gfx_invalidate(gfx, 0, 0, OS_GFX_WIDTH, h);

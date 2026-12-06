@@ -150,6 +150,7 @@ typedef struct {
 
 os_engine_ctx *os_engine_global(void);
 int os_engine_init(os_engine_ctx *eng, uint32_t wave_words);
+void os_engine_set_dsp_sink(os_engine_ctx *eng, s760_synth_dsp_sink sink, void *ctx);
 void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage_ctx *st);
 void os_engine_tick(os_engine_ctx *eng);
 void os_engine_panic(os_engine_ctx *eng);
