@@ -226,9 +226,34 @@ static void hw_draw_screen_chrome(uint8_t screen, uint8_t subpage) {
                 chrome_set_px(row, 266U, 4U);
                 chrome_set_px(row, 315U, 6U);
             }
-        } else if (!(screen == OS_SCR_PATCH && subpage == 0U) &&
-                   !(screen == OS_SCR_SAMPLE && subpage == 0U) &&
-                   screen != OS_SCR_MIXER) {
+        } else if (screen == OS_SCR_PATCH && subpage == 0U) {
+            /* 6 beveled parameter boxes for MODE / CUT / RES / ENV / ATK / REL (y=124..156) */
+            if (y == 124U || y == 138U || y == 156U) {
+                for (unsigned t = 0; t < 6U; ++t) chrome_hline(row, 12U + t * 48U, 54U + t * 48U, 6U);
+            } else if (y > 124U && y < 138U) {
+                for (unsigned t = 0; t < 6U; ++t) {
+                    chrome_hline(row, 13U + t * 48U, 53U + t * 48U, 4U); /* royal-blue header strip */
+                    chrome_set_px(row, 12U + t * 48U, 6U);
+                    chrome_set_px(row, 54U + t * 48U, 6U);
+                }
+            } else if (y > 138U && y < 156U) {
+                for (unsigned t = 0; t < 6U; ++t) {
+                    chrome_set_px(row, 12U + t * 48U, 6U);
+                    chrome_set_px(row, 54U + t * 48U, 6U);
+                }
+            }
+        } else if (screen == OS_SCR_SAMPLE && subpage == 0U) {
+            /* 6 beveled action button boxes for SNAP / SLICE / NORM / REC / SAVE / UNDO */
+            if (y == 124U || y == 139U) {
+                for (unsigned t = 0; t < 6U; ++t) chrome_hline(row, 12U + t * 48U, 56U + t * 48U, 6U);
+            } else if (y > 124U && y < 139U) {
+                for (unsigned t = 0; t < 6U; ++t) {
+                    chrome_hline(row, 13U + t * 48U, 55U + t * 48U, 4U);
+                    chrome_set_px(row, 12U + t * 48U, 6U);
+                    chrome_set_px(row, 56U + t * 48U, 6U);
+                }
+            }
+        } else if (screen != OS_SCR_MIXER) {
             /* Key/Value parameter card frame for PERFORM P2-4, PATCH P2-3, SAMPLE P2-3, SYSTEM */
             if (y == 44U || y == 176U) chrome_hline(row, 4U, 315U, 6U);
             else if (y > 44U && y < 176U) {

@@ -1073,6 +1073,9 @@ static OS_NOINLINE void draw_patch_body(os_gfx_ctx *gfx, const os_ui_state *ui, 
             uint16_t res_h = (uint16_t)(4U + (pt->tvf_resonance >> 3));
             uint16_t peak_y = (pass_y > res_h + 66U) ? (uint16_t)(pass_y - res_h) : 66U;
             uint16_t cut_x = (uint16_t)(34U + (((uint32_t)pt->tvf_cutoff * 96U) / 127U));
+            if (ay == 66U || ay == 84U || ay == 98U) {
+                for (uint16_t gx = x_min; gx < x_max; gx += 6U) os_gfx_hline(gfx, gx, ay, 2U, pal->surface);
+            }
             if (ay == bot) {
                 os_gfx_hline(gfx, x_min, bot, (uint16_t)(x_max - x_min), pal->border);
             }
@@ -1289,18 +1292,19 @@ static void draw_system_body(os_gfx_ctx *gfx, const os_ui_state *ui, const os_pa
 
 static OS_NOINLINE void draw_generic_screen(os_gfx_ctx *gfx, const os_ui_state *ui, const os_palette *pal) {
     uint16_t card_h = (uint16_t)(gfx->height - 48U);
-    os_gfx_card(gfx, 4U, 22U, 312U, card_h, pal->surface, pal->border);
-    os_gfx_text_fit(gfx, 12U, 29U, 200U, os_ui_screen_name(ui->screen), pal->accent);
-    if (screen_subpages[ui->screen] > 1U) {
-        char ptag[12];
-        ptag[0] = 'P'; ptag[1] = (char)('1' + ui->subpage);
-        ptag[2] = '/'; ptag[3] = (char)('0' + screen_subpages[ui->screen]);
-        ptag[4] = ' '; ptag[5] = '['; ptag[6] = 'F'; ptag[7] = '3'; ptag[8] = ']'; ptag[9] = '\0';
-        os_gfx_pill(gfx, 240U, 25U, 70U, 14U, pal->bg, ptag, pal->accent);
+    if (gfx->active_y < 48U) {
+        os_gfx_card(gfx, 4U, 22U, 312U, card_h, pal->surface, pal->border);
+        os_gfx_text_fit(gfx, 12U, 29U, 200U, os_ui_screen_name(ui->screen), pal->accent);
+        if (screen_subpages[ui->screen] > 1U) {
+            char ptag[12];
+            ptag[0] = 'P'; ptag[1] = (char)('1' + ui->subpage);
+            ptag[2] = '/'; ptag[3] = (char)('0' + screen_subpages[ui->screen]);
+            ptag[4] = ' '; ptag[5] = '['; ptag[6] = 'F'; ptag[7] = '3'; ptag[8] = ']'; ptag[9] = '\0';
+            os_gfx_pill(gfx, 240U, 25U, 70U, 14U, pal->bg, ptag, pal->accent);
+        }
+        os_gfx_hline(gfx, 10U, 42U, 300U, pal->border);
+        return;
     }
-    os_gfx_hline(gfx, 10U, 42U, 300U, pal->border);
-
-    if (gfx->active_y < 48U) return;
 
     if (ui->screen == OS_SCR_PERFORM && ui->engine) {
         draw_perform_body(gfx, ui, pal);

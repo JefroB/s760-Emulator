@@ -365,7 +365,7 @@ static void render_active_row(os_text_ctx *txt, const os_ui_state *ui) {
         txt_put(txt, 0U, 1U, OS_TA_YELLOW | OS_TA_INV, os_ui_screen_name(ui->screen));
         txt_put(txt, 0U, 10U, OS_TA_WHITE, "S760 NEXT");
         static const char *const dl[OS_DEV_COUNT] = { "HD0", "HD1", "CD2", "CD3", "CD4", "FDD" };
-        if (ui->storage) txt_put(txt, 0U, 21U, OS_TA_CYAN, dl[ui->storage->active_dev % OS_DEV_COUNT]);
+        if (ui->storage) txt_put(txt, 0U, 21U, OS_TA_WHITE, dl[ui->storage->active_dev % OS_DEV_COUNT]);
         txt_put(txt, 0U, 26U, OS_TA_GREEN,
                 ui->controller_mode == S760_GB6 ? "GB6" :
                 ui->controller_mode == S760_MOUSE ? "MSE" : "PNL");
@@ -386,7 +386,8 @@ static void render_active_row(os_text_ctx *txt, const os_ui_state *ui) {
         txt_put(txt, 24U, 6U,  OS_TA_WHITE  | OS_TA_INV, "BACK");
         txt_put(txt, 24U, 11U, OS_TA_CYAN   | OS_TA_INV, f3_lbl);
         txt_put(txt, 24U, 16U, OS_TA_WHITE  | OS_TA_INV, "JUMP");
-        txt_put_fit(txt, 24U, 21U, 19U, OS_TA_WHITE, ui->status_msg);
+        txt_put(txt, 24U, 21U, OS_TA_CYAN, "|");
+        txt_put_fit(txt, 24U, 23U, 17U, OS_TA_WHITE, ui->status_msg);
         return;
     }
 
