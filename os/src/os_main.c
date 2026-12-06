@@ -283,9 +283,12 @@ static void crt_show_busy_cb(void *user, const char *msg) {
     g_text.row_hash[20U] ^= 0xFFFFU; /* force clean restore on next present */
 }
 
-static void present_hybrid_crt(void) {
+static uint8_t s_gfx_defer_ticks = 0U;
+
+static void present_hybrid_crt(uint8_t defer_gfx) {
     if (!os_has_crt) return;
-    if (g_ui.screen != s_chrome_screen || g_ui.subpage != s_chrome_subpage) {
+    uint8_t screen_changed = (g_ui.screen != s_chrome_screen || g_ui.subpage != s_chrome_subpage) ? 1U : 0U;
+    if (screen_changed) {
         hw_draw_screen_chrome(g_ui.screen, g_ui.subpage);
     }
     (void)os_text_present(&g_text, &g_ui);
@@ -295,9 +298,17 @@ static void present_hybrid_crt(void) {
     g_gfx.dirty_count = 0U;
     g_gfx.full_dirty = 0U;
     if (has_gfx) {
-        uint16_t band_h = (g_ui.screen == OS_SCR_MIXER) ? 88U : 72U;
-        os_gfx_invalidate(&g_gfx, 0U, 48U, OS_GFX_WIDTH, band_h);
-        (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+        if (defer_gfx && !screen_changed) {
+            /* Defer 320x200 curve/fader repaint (~80ms) so rapid clicks & drags are instant! */
+            s_gfx_defer_ticks = 10U;
+        } else {
+            s_gfx_defer_ticks = 0U;
+            uint16_t band_h = (g_ui.screen == OS_SCR_MIXER) ? 88U : 72U;
+            os_gfx_invalidate(&g_gfx, 0U, 48U, OS_GFX_WIDTH, band_h);
+            (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+        }
+    } else {
+        s_gfx_defer_ticks = 0U;
     }
     os_flushes_count = g_text.flushes_total + g_gfx.flushes_total;
 }
@@ -394,7 +405,7 @@ void app_run(void) {
     hw_set_cursor(g_input.cursor_x, g_input.cursor_y);
     os_ui_sync_lcd(&g_ui, &g_lcd);
     (void)os_lcd_flush(&g_lcd);
-    present_hybrid_crt();
+    present_hybrid_crt(0U);
 
     /* Auto-probe HD0 first; if absent/unformatted, auto-probe BlueSCSI CD2 (CD20/) then HD1 (HD10/) */
     if (os_storage_ready) {
@@ -409,7 +420,7 @@ void app_run(void) {
         if (st->mounted_fs != OS_FS_NONE || st->item_count > 0U) {
             os_ui_sync_lcd(&g_ui, &g_lcd);
             (void)os_lcd_flush(&g_lcd);
-            present_hybrid_crt();
+            present_hybrid_crt(0U);
         }
     }
 
@@ -471,7 +482,9 @@ void app_run(void) {
 
             (void)s760_panel_read(dev_panel, &panel);
             if (dev_pointer && s760_pointer_read(dev_pointer, &ptr) == S760_OK) {
-                if (ptr.x || ptr.y) {
+                uint8_t dragging = ((ptr.buttons & 1U) && !(ptr.buttons & 2U) &&
+                                    g_ui.screen != OS_SCR_BROWSER && !g_ui.jump_open) ? 1U : 0U;
+                if (!dragging && (ptr.x || ptr.y)) {
                     int16_t gain = (ctrl == S760_GB6) ? 4 : 2;
                     int32_t nx = (int32_t)g_input.cursor_x + (int32_t)ptr.x * gain;
                     int32_t ny = (int32_t)g_input.cursor_y + (int32_t)ptr.y * gain;
@@ -510,9 +523,8 @@ void app_run(void) {
             if ((ptr.buttons & 1U) && !(ptr.buttons & 2U) && g_ui.screen != OS_SCR_BROWSER && !g_ui.jump_open) {
                 int16_t move = (int16_t)(ptr.x - ptr.y);
                 if (move != 0) {
-                    drag_accum = (int16_t)(drag_accum + move);
-                    while (drag_accum >= 2) { drag_accum -= 2; ev.value_delta++; }
-                    while (drag_accum <= -2) { drag_accum += 2; ev.value_delta--; }
+                    int16_t dgain = (ctrl == S760_GB6) ? 2 : 1;
+                    ev.value_delta = (int16_t)(ev.value_delta + move * dgain);
                 }
             } else {
                 drag_accum = 0;
@@ -541,13 +553,15 @@ void app_run(void) {
             }
             if (ui_dirty) {
                 if (os_has_crt) {
-                    present_hybrid_crt();
+                    present_hybrid_crt(1U);
                 } else {
                     (void)os_lcd_flush(&g_lcd);
                 }
                 os_frame_count++;
-            } else if (os_has_crt && lcd_defer_ticks > 0U) {
-                if (--lcd_defer_ticks == 0U) {
+            } else if (os_has_crt) {
+                if (s_gfx_defer_ticks > 0U && --s_gfx_defer_ticks == 0U) {
+                    present_hybrid_crt(0U);
+                } else if (lcd_defer_ticks > 0U && --lcd_defer_ticks == 0U) {
                     os_ui_sync_lcd(&g_ui, &g_lcd);
                     (void)os_lcd_flush(&g_lcd);
                 }
