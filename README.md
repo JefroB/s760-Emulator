@@ -3,15 +3,16 @@
 A complete open-source hardware preservation, emulation, and bare-metal software development ecosystem for the **Roland S-760 Digital Sampler** (Intel S80C196KB @ 16 MHz, IC18/IC19/IC29 synth & ADC, IC30 `TC24SC220AF-007` multi-out/EQ DSP, OP-760 RF5C16A CRT, SED1335 160x64 graphical LCD, MB89352A SCSI / BlueSCSI, and 93C46 EEPROM).
 
 This repository contains:
+- **A 100% Clean-Room 32 KB IC15 Boot ROM (`S760BOOT.BIN`)** that boots **S-760 OS Next**, **S-760FX**, and **Original Roland OS 2.24** from floppy or SCSI — with power-on `MODE` Setup Menu, 93C46 EEPROM persistence, OP-760 CRT font upload, and 160x64 graphical LCD support.
 - **Two clean-room, IC15-bootable Operating Systems** (`S-760 OS Next` and `S-760FX`) that run on **real S-760 hardware** (floppy / Gotek) and in emulation.
 - **An Intel MCS-96 (`80C196KB`) C11/C++17 Compiler, Banked Linker & Hardware BSP SDK** for building bare-metal `.IMG` OS disks and `.BIN` ROMs.
 - **S760Studio** — a hardware-accurate Windows standalone emulator, native MAME driver (`mames760`), and matching **VST3 instrument plugin**.
 - **Five Complete Illustrated Manuals** backed by live 16 MHz MAME CRT & graphical LCD screenshots and automated dual-control (Mouse/GB-6 + Rack Panel-Only) E2E test suites.
 
-| S760Studio Emulator | S-760 OS Next (CRT) | S-760FX Processor (CRT) |
+| S-760 Clean-Room Boot ROM (CRT) | S-760 OS Next (CRT) | S-760FX Processor (CRT) |
 | :---: | :---: | :---: |
-| ![S760Studio Emulator](docs/images/standalone-keyboard.png) | ![S-760 OS Next Patch CRT](docs/manuals/screenshots/osnext-patch-crt.png) | ![S-760FX Filter CRT](docs/manuals/screenshots/s760fx-page1-flt-crt.png) |
-| **Simultaneous 160x64 Graphical LCD** | ![S-760 OS Next Sample LCD](docs/manuals/screenshots/osnext-sample-lcd.png) | ![S-760FX Filter LCD](docs/manuals/screenshots/s760fx-page1-flt-lcd.png) |
+| ![Clean-Room Boot ROM Setup CRT](docs/manuals/screenshots/bootrom-setup-crt.png) | ![S-760 OS Next Patch CRT](docs/manuals/screenshots/osnext-patch-crt.png) | ![S-760FX Filter CRT](docs/manuals/screenshots/s760fx-page1-flt-crt.png) |
+| ![Clean-Room Boot ROM Setup LCD](docs/manuals/screenshots/bootrom-setup-lcd.png) | ![S-760 OS Next Sample LCD](docs/manuals/screenshots/osnext-sample-lcd.png) | ![S-760FX Filter LCD](docs/manuals/screenshots/s760fx-page1-flt-lcd.png) |
 
 ---
 
@@ -51,6 +52,11 @@ Both custom operating systems boot directly from the stock Roland **IC15 Boot EP
   - **93C46 EEPROM Auto-Recall & 16-Slot User Bank:** Automatically recalls active preset, MIDI channel, Output Bus, and EQ from onboard 93C46 EEPROM (`0x28`–`0x2C`) alongside 16 CRC32 floppy/SCSI User Slots (`U01–U16`).
   - **Hardware Converter Clock:** Switches physical sample rate between `44.1`, `48.0`, and `32.0 kHz`.
 
+### 3. Clean-Room 32 KB IC15 Boot ROM (`S760BOOT.BIN`)
+- **EPROM Image:** [releases/os-images/S760BOOT.BIN](releases/os-images/S760BOOT.BIN) (exact `32,768` bytes, AM27C256 EPROM / MAME `S760_ROM_BOOT`)
+- **Zero Proprietary Code:** Written in clean-room C + MCS-96 assembly ([bootrom/](bootrom/)) and compiled with our own MCS-96 SDK (`python bootrom/build_bootrom.py`).
+- **Full Compatibility & Enhancements:** Boots **S-760 OS Next** (`S760NEXT.IMG`), **S-760FX** (`S760FX.IMG`), and **Original Roland OS 2.24** (`S760224.IMG`) from 1.44 MB HD Floppy (112-track IC4 DMA loader with 3-attempt retry + head recalibration) or MB89352A SCSI (`0..6`, accepting both `0x40` SCSI and `0x50` `.IMG` OS headers for BlueSCSI). Uploads a clean-room 8x8 ASCII font to OP-760 VDP VRAM (`0x0000..0x07FF`), provides a full power-on **`MODE` Setup Menu** (Controller Mode `PANEL`/`MOUSE`/`RC-100`/`GB-6`, Boot Drive, Self SCSI ID, LCD Contrast, TV System, and EEPROM Factory Reset — preserving OS Next & S-760FX upper EEPROM words), and includes a built-in **`[F3]` Hardware Diagnostics** screen (1,008 KB System RAM test, live SCSI bus scan `ID 0–6`, OP-760 CRT detection, and 93C46 EEPROM verification).
+
 ---
 
 ## MCS-96 C11/C++17 Compiler & Hardware SDK
@@ -69,6 +75,9 @@ The custom toolchain in [compiler/](compiler/) compiles C11, C++17, and Intel MC
 ### Build Commands (from repository root, Python 3.10+)
 
 ```powershell
+# Build the clean-room 32 KB IC15 Boot ROM (S760BOOT.BIN)
+python bootrom/build_bootrom.py
+
 # Build S-760 OS Next (S760NEXT.IMG)
 python os/build_os.py --output temp/work/os-next --runtime temp/work/os-next/rt
 
@@ -87,7 +96,7 @@ See the [MCS-96 Compiler & SDK Manual](docs/manuals/compiler/README.md) for arch
 
 S760Studio emulates the Roland S-760 on Windows 10/11 (x64) using the cycle-accurate native MAME core (`mames760`). It runs **Original Roland OS 2.24**, **S-760 OS Next**, and **S-760FX** over MIDI with full CRT, front-panel LCD, Mouse/GB-6, floppy/Gotek, and SCSI/BlueSCSI support.
 
-> **Firmware Notice:** You must supply your own **IC15 Boot ROM v1.11** (raw 32 KB binary). Original Roland OS 2.24 and commercial sample disks are not included. Both clean-room custom OS images (`S760NEXT.IMG` and `S760FX.IMG`) are included under [releases/os-images/](releases/os-images/).
+> **Firmware Notice:** All three clean-room images — [S760BOOT.BIN](releases/os-images/S760BOOT.BIN) (32 KB IC15 Boot ROM), [S760NEXT.IMG](releases/os-images/S760NEXT.IMG) (S-760 OS Next), and [S760FX.IMG](releases/os-images/S760FX.IMG) (S-760FX) — are included under [releases/os-images/](releases/os-images/) so you can run a 100% open-source S-760 stack out of the box. Original Roland OS 2.24, stock IC15 v1.11, and commercial sample disks are not included.
 
 ### Standalone Windows Downloads
 - **[Download the Windows standalone ZIP](https://github.com/JefroB/s760-Emulator/releases/download/standalone-acceptance-2026-10-17-v4/s760-standalone-acceptance-2026-10-17-v4.zip)**
@@ -114,6 +123,9 @@ For full standalone setup, Gotek/SCSI workflows, `mames760.exe` CLI options, and
 Every OS feature is qualified in live 16 MHz MAME across both **Mouse/GB-6 + CRT** and **Rack Panel-Only + LCD** profiles:
 
 ```powershell
+# Clean-room 32 KB IC15 Boot ROM E2E suite (boots OS Next, S-760FX, OS 2.24, MODE setup + Rack LCD)
+python -m pytest tests/test_e2e_cleanroom_bootrom.py -v
+
 # S-760 OS Next granular UI + 22 dual Mouse/Rack native MAME E2E tests
 python -m pytest tests/test_os_next_gap_closure_ui.py tests/test_e2e_os_next_gap_closure.py -v
 
@@ -128,9 +140,10 @@ python -m pytest tests/test_s760fx_unit.py tests/test_e2e_s760fx.py -v
 
 ## Repository Map
 
+- `bootrom/` — **Clean-Room 32 KB IC15 Boot ROM** (`S760BOOT.BIN`) C/ASM source tree and `build_bootrom.py` builder
 - `os/` — **S-760 OS Next** C/ASM source tree and `build_os.py` builder
 - `compiler/` — **MCS-96 C11/C++17 Compiler, Linker, Banking Engine, BSP SDK**, and `s760_fx_build.py` (S-760FX)
-- `releases/os-images/` — Ready-to-boot `S760NEXT.IMG` and `S760FX.IMG` floppy/Gotek images
+- `releases/os-images/` — Ready-to-boot `S760BOOT.BIN`, `S760NEXT.IMG`, and `S760FX.IMG` images
 - `docs/manuals/` — Complete Owner's Manuals and live MAME screenshot archive
 - `docs/hardware/`, `docs/firmware/` — Reverse-engineered Roland S-760 hardware memory maps, IC30/IC18/IC19/IC20 specs, and bank-aware firmware analysis
 - `tests/` — Granular UI unit tests and native 16 MHz MAME E2E test suites
