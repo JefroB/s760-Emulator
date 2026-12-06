@@ -202,6 +202,41 @@ def test_s760fx_mame_journey_p4_user_slot_save_and_crt_change(tmp_path: Path):
     assert data["p1"]["lh"] != data["p4_saved"]["lh"], "LCD pixels did not change between Page 1 and Page 4"
 
 
+def test_s760fx_mame_journey_ic30_eq_bus_and_eeprom_crt(tmp_path: Path):
+    """MAME Journey 8 (CRT): Page 4 -> navigate to OUTBUS, LOW EQ, HI EQ, F5 Save EEPROM -> verify live CRT/LCD."""
+    steps = """
+    {'tap', ':PANEL3', 2}, {'rec', 'p4_init'},
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2},
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2},
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 8}, -- OUTBUS -> 3/4
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 8}, -- LOW EQ -> +1 dB
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 8}, -- HI EQ -> +1 dB
+    {'tap', ':PANEL2', 4}, {'rec', 'p4_ic30_saved'},
+    """
+    data = run_mame_lua_journey(tmp_path, "fx_ic30_crt", S760FX_IMG, S760FX_LUA_TEMPLATE.replace("__STEPS__", steps), 45)
+    assert data["handoff"] is True and data["vdp"] > 1000
+    assert data["p4_init"]["crt"] > 100 and data["p4_ic30_saved"]["crt"] > 100
+    assert data["p4_init"]["ch"] != data["p4_ic30_saved"]["ch"]
+
+
+def test_s760fx_mame_journey_ic30_eq_bus_and_eeprom_rack(tmp_path: Path):
+    """MAME Journey 9 (Rack Panel-Only): Page 4 -> OUTBUS / LOW EQ / HI EQ + F5 Save EEPROM on LCD only."""
+    steps = """
+    {'tap', ':PANEL3', 2}, {'rec', 'p4_init'},
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2},
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2},
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 8}, -- OUTBUS -> 3/4
+    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 8}, -- LOW EQ -> +1 dB
+    {'tap', ':PANEL2', 4}, {'rec', 'p4_ic30_saved'},
+    """
+    data = run_mame_lua_journey(
+        tmp_path, "fx_ic30_rack", S760FX_IMG, S760FX_LUA_TEMPLATE.replace("__STEPS__", steps), 45,
+        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    )
+    assert data["handoff"] is True
+    assert data["p4_init"]["lcd"] > 50 and data["p4_ic30_saved"]["lcd"] > 50
+
+
 def test_s760fx_vst3_journey_corrupt_state_recovery(tmp_path: Path, s760fx_vst3_host):
     """VST3 Journey 11: Reject corrupt/truncated state cleanly, then restore valid state & resume PCM."""
     exe, env = s760fx_vst3_host

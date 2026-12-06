@@ -217,6 +217,8 @@
     "include/s760/bank.h": "bde9e35e24eb555dbe04800093f41236ddcc76ca629e32c858556d9f9f42989b",
     "include/s760/bsp.h": "efb12f63e885731439ec4564eba29790f8c77df52e1a5fbd6d8bc9752b900a7d",
     "include/s760/console.h": "2647a06fa2316f9e45ea65d0a07523ad5d3a82bfb42f7a2da3fccb8108da7e9a",
+    "include/s760/eeprom.h": "ba3cdcbb12e2c8490cd975865874a538740aaa839bc3f283fb71afa1552ce457",
+    "include/s760/ic30.h": "6fe360797f77b3c2fcdba736d3038f08a1b4b7e3cf78f18d4a0b8854ddadcca5",
     "include/s760/media.h": "a6de4ca70cecfb1390100695663c942b5e105fcf47657a4e6a83e065bddd8fbf",
     "include/s760/midi.h": "072a68463cd5ae3ff4ee739a76bfe936280200cdd5c6781056c0baeee6f182e0",
     "include/s760/profile.h": "112bb69595ae0bb98cc974c0a9df1aea7e20bcf56fe66138d64903ab80f4176b",

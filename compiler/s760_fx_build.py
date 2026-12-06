@@ -35,6 +35,8 @@ def build_s760fx(work: Path, runtime: Path | None = None, output_img: Path | Non
         "basic.c",
         "console.c",
         "console_io.asm",
+        "eeprom.c",
+        "ic30.c",
         "io.asm",
         "media.c",
         "midi.c",
@@ -59,8 +61,11 @@ def build_s760fx(work: Path, runtime: Path | None = None, output_img: Path | Non
     inputs["runtime.json"] = digest(runtime / "runtime.json")
     identity = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).digest()[:16]
 
+    fixture_dir = work / "fixture"
+    if fixture_dir.exists():
+        shutil.rmtree(fixture_dir)
     image, symbols = build_fixture(
-        work / "fixture",
+        fixture_dir,
         runtime,
         optimization="Os",
         application=src,
@@ -73,6 +78,8 @@ def build_s760fx(work: Path, runtime: Path | None = None, output_img: Path | Non
     )
     dest = Path(output_img).resolve() if output_img else (work / "S760FX.IMG")
     dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists():
+        dest.unlink()
     out_path = prepare(image, work / "fixture/build.map.json", dest, identity)
     manifest = {
         "name": "S760FX",

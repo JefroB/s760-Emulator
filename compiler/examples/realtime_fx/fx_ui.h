@@ -62,12 +62,12 @@ extern "C" {
 #define FX_BTN_F5     0x0100U /* Audition Trigger (P1-3) / Save User Slot (P4) */
 
 /* Virtual UI-only parameter IDs on Page 4 (PRESETS / SYS) */
-#define FX_UI_P_FACTORY   29U
-#define FX_UI_P_USER_SLOT 30U
-#define FX_UI_P_STORAGE   31U
-#define FX_UI_P_LOAD      32U
-#define FX_UI_P_SAVE      33U
-#define FX_UI_P_BYPASS    34U
+#define FX_UI_P_FACTORY   32U
+#define FX_UI_P_USER_SLOT 33U
+#define FX_UI_P_STORAGE   34U
+#define FX_UI_P_LOAD      35U
+#define FX_UI_P_SAVE      36U
+#define FX_UI_P_BYPASS    37U
 
 typedef int (*fx_crt_row_fn)(void *ctx, unsigned row, const uint16_t cells[FX_CRT_COLS]);
 typedef int (*fx_gfx_span_fn)(void *ctx, unsigned vram_addr, const uint16_t *words, unsigned count);

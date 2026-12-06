@@ -6,7 +6,7 @@
 
 ## 1. Page 4 Overview (`4:SYS`)
 
-Page 4 loads factory presets and manages 16 CRC32 User Preset Slots (`U01–U16`) on Floppy or SCSI ID 1. It also sets the MIDI channel and toggles Master Bypass (`[BYP]`). On the 160x64 graphical LCD, the right box shows a 4x4 grid of all 16 user slots with the active slot highlighted.
+Page 4 loads factory presets, manages 16 CRC32 User Preset Slots (`U01–U16`) on Floppy or SCSI ID 1, persists studio config in onboard **93C46 EEPROM (`0x28..0x2C`)**, configures **IC30 4-Bus Multi-Out (`OUTBUS: 1/2..7/8`)** and **IC30 Hardware 2-Band Shelving EQ (`LOW EQ:` / `HI EQ:` `-12..+12 dB`)**, sets the MIDI channel, and toggles Master Bypass (`[BYP]`). On the 160x64 graphical LCD, the right box shows a 4x4 grid of all 16 user slots with the active slot highlighted.
 
 | CRT Display — Page 4 SYS (Floppy U01) | Graphical LCD — Page 4 SYS (Slot Grid) |
 | :---: | :---: |
@@ -50,4 +50,6 @@ S-760FX responds on the configured `MIDI CH` (`1..16` or `OMNI`) and locks LFO s
 | `CC 71` (Resonance) | TVF `RESO` | `0..127`. |
 | `CC 74` (Brightness) | TVF `CUTOFF` | `0..127`. |
 | `CC 91` / `CC 93` | `DLYMX` / `CHORUS` depth | Realtime wet FX mix. |
+| `CC 16` / `CC 17` | IC30 `LOW EQ` / `HI EQ` | `-12..+12 dB` hardware shelving EQ on active output bus. |
+| `CC 18` | IC30 `OUTBUS` | Routes stereo FX pair to `1/2`, `3/4`, `5/6`, or `7/8`. |
 | `MIDI Clock (0xF8)` | LFO Tempo PLL | Active when `SYNC` is `1/1` to `1/16`. |
