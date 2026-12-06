@@ -343,14 +343,14 @@ static OS_TXT_NOINLINE void render_jump_overlay(os_text_ctx *txt, const os_ui_st
     static const char *const snames[OS_SCR_COUNT] = {
         " BROWSER ", " PERFORM ", "  PATCH  ", " SAMPLE  ", "  MIXER  ", " SYSTEM  "
     };
-    txt_fill_row(txt, 5U, 6U, 33U, OS_TA_BLUE | OS_TA_INV, ' ');
-    txt_put(txt, 5U, 15U, OS_TA_YELLOW | OS_TA_INV, "QUICK JUMP");
-    for (uint8_t r = 6U; r <= 16U; ++r) {
+    txt_fill_row(txt, 6U, 6U, 33U, OS_TA_BLUE | OS_TA_INV, ' ');
+    txt_put(txt, 6U, 15U, OS_TA_YELLOW | OS_TA_INV, "QUICK JUMP");
+    for (uint8_t r = 7U; r <= 17U; ++r) {
         txt_fill_row(txt, r, 6U, 33U, OS_TA_BLACK | OS_TA_INV, ' ');
     }
-    txt_fill_row(txt, 17U, 6U, 33U, OS_TA_BLUE | OS_TA_INV, ' ');
+    txt_fill_row(txt, 18U, 6U, 33U, OS_TA_BLUE | OS_TA_INV, ' ');
     for (uint8_t row = 0; row < 3U; ++row) {
-        uint8_t ry = (uint8_t)(8U + row * 3U);
+        uint8_t ry = (uint8_t)(9U + row * 3U);
         for (uint8_t col = 0; col < 2U; ++col) {
             uint8_t i = (uint8_t)(row * 2U + col);
             uint8_t cx = (uint8_t)(9U + col * 12U);
@@ -397,7 +397,7 @@ static void render_active_row(os_text_ctx *txt, const os_ui_state *ui) {
     else if (ui->screen == OS_SCR_MIXER)   render_mixer(txt, ui);
     else                                   render_system(txt, ui);
 
-    if (ui->jump_open && s_active_row >= 5U && s_active_row <= 17U) {
+    if (ui->jump_open && s_active_row >= 6U && s_active_row <= 18U) {
         render_jump_overlay(txt, ui);
     }
 }

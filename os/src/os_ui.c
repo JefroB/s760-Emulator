@@ -152,7 +152,7 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
 
     if (ui->screen == OS_SCR_MIXER && eng) {
         uint8_t p = (uint8_t)(f % OS_MAX_PARTS);
-        eng->parts[p].level = (uint8_t)clamp_int((int)eng->parts[p].level + delta * 4, 0, 127);
+        eng->parts[p].level = (uint8_t)clamp_int((int)eng->parts[p].level + delta, 0, 127);
         copy_str(ui->status_msg, sizeof(ui->status_msg), "Mixer level updated");
         return;
     }
@@ -161,11 +161,11 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
         if (ui->subpage == 0U) {
             uint8_t p = (uint8_t)(f % OS_MAX_PARTS);
             eng->selected_part = p;
-            eng->parts[p].level = (uint8_t)clamp_int((int)eng->parts[p].level + delta * 4, 0, 127);
+            eng->parts[p].level = (uint8_t)clamp_int((int)eng->parts[p].level + delta, 0, 127);
             copy_str(ui->status_msg, sizeof(ui->status_msg), "Part level updated");
         } else if (ui->subpage == 1U) {
             if (f == 0U) pt->midi_ch = (uint8_t)((pt->midi_ch + 16 + delta) % 16);
-            else if (f == 1U) pt->pan = (int8_t)clamp_int((int)pt->pan + delta * 4, -64, 63);
+            else if (f == 1U) pt->pan = (int8_t)clamp_int((int)pt->pan + delta, -64, 63);
             else if (f == 2U) pt->out_bus = (uint8_t)((pt->out_bus + 4 + delta) % 4);
             copy_str(ui->status_msg, sizeof(ui->status_msg), "Part setup updated");
         } else if (ui->subpage == 2U) {
@@ -192,17 +192,17 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
                 int cur = 0;
                 for (int i = 0; i < 4; ++i) if (modes[i] == pt->tvf_mode) cur = i;
                 pt->tvf_mode = modes[(cur + 4 + delta) % 4];
-            } else if (f == 1U) pt->tvf_cutoff = (uint8_t)clamp_int((int)pt->tvf_cutoff + delta * 4, 0, 127);
-            else if (f == 2U) pt->tvf_resonance = (uint8_t)clamp_int((int)pt->tvf_resonance + delta * 4, 0, 127);
-            else if (f == 3U) pt->tvf_env_depth = (int8_t)clamp_int((int)pt->tvf_env_depth + delta * 2, -63, 63);
-            else if (f == 4U) pt->tva_attack = (uint8_t)clamp_int((int)pt->tva_attack + delta * 4, 0, 127);
-            else if (f == 5U) pt->tva_release = (uint8_t)clamp_int((int)pt->tva_release + delta * 4, 0, 127);
+            } else if (f == 1U) pt->tvf_cutoff = (uint8_t)clamp_int((int)pt->tvf_cutoff + delta, 0, 127);
+            else if (f == 2U) pt->tvf_resonance = (uint8_t)clamp_int((int)pt->tvf_resonance + delta, 0, 127);
+            else if (f == 3U) pt->tvf_env_depth = (int8_t)clamp_int((int)pt->tvf_env_depth + delta, -63, 63);
+            else if (f == 4U) pt->tva_attack = (uint8_t)clamp_int((int)pt->tva_attack + delta, 0, 127);
+            else if (f == 5U) pt->tva_release = (uint8_t)clamp_int((int)pt->tva_release + delta, 0, 127);
             copy_str(ui->status_msg, sizeof(ui->status_msg), "TVF/TVA updated");
         } else if (ui->subpage == 1U) {
             if (f == 0U) pt->key_low = (uint8_t)clamp_int((int)pt->key_low + delta, 0, pt->key_high);
             else if (f == 1U) pt->key_high = (uint8_t)clamp_int((int)pt->key_high + delta, pt->key_low, 127);
-            else if (f == 2U) pt->vel_low = (uint8_t)clamp_int((int)pt->vel_low + delta * 2, 1, pt->vel_high);
-            else if (f == 3U) pt->vel_high = (uint8_t)clamp_int((int)pt->vel_high + delta * 2, pt->vel_low, 127);
+            else if (f == 2U) pt->vel_low = (uint8_t)clamp_int((int)pt->vel_low + delta, 1, pt->vel_high);
+            else if (f == 3U) pt->vel_high = (uint8_t)clamp_int((int)pt->vel_high + delta, pt->vel_low, 127);
             else if (f == 4U) pt->key_assign = (uint8_t)((pt->key_assign + 3 + delta) % 3);
             else if (f == 5U) pt->coarse_tune = (int8_t)clamp_int((int)pt->coarse_tune + delta, -24, 24);
             else if (f == 6U) pt->bend_range = (uint8_t)clamp_int((int)pt->bend_range + delta, 0, 12);
@@ -211,8 +211,8 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
             if (f == 0U) { pt->smt_slots[0] = (uint8_t)clamp_int((int)pt->smt_slots[0] + delta, 0, 15); pt->smt_vel_hi[0] = 63U; }
             else if (f == 1U) { pt->smt_slots[1] = (uint8_t)clamp_int((int)pt->smt_slots[1] + delta, 0, 15); pt->smt_vel_hi[1] = 127U; }
             else if (f == 2U) pt->lfo_waveform = (uint8_t)((pt->lfo_waveform + 5 + delta) % 5);
-            else if (f == 3U) pt->lfo_rate = (uint8_t)clamp_int((int)pt->lfo_rate + delta * 4, 1, 127);
-            else if (f == 4U) pt->lfo_tvf_depth = (int8_t)clamp_int((int)pt->lfo_tvf_depth + delta * 2, -63, 63);
+            else if (f == 3U) pt->lfo_rate = (uint8_t)clamp_int((int)pt->lfo_rate + delta, 1, 127);
+            else if (f == 4U) pt->lfo_tvf_depth = (int8_t)clamp_int((int)pt->lfo_tvf_depth + delta, -63, 63);
             else if (f == 5U) pt->at_target = (uint8_t)((pt->at_target + 4 + delta) % 4);
             else if (f == 6U) ui->audition_note = (uint8_t)clamp_int((int)ui->audition_note + delta, 21, 108);
             copy_str(ui->status_msg, sizeof(ui->status_msg), "SMT/LFO updated");
@@ -236,8 +236,8 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
     if (ui->screen == OS_SCR_SYSTEM && eng) {
         if (ui->subpage == 0U) {
             if (f == 2U) eng->master_tune_tenths_hz = (uint16_t)clamp_int((int)eng->master_tune_tenths_hz + delta * 5, 4153, 4662);
-            else if (f == 3U) eng->master_out_level = (uint8_t)clamp_int((int)eng->master_out_level + delta * 4, 0, 127);
-            else if (f == 4U) eng->input_preamp_gain = (uint8_t)clamp_int((int)eng->input_preamp_gain + delta * 4, 0, 127);
+            else if (f == 3U) eng->master_out_level = (uint8_t)clamp_int((int)eng->master_out_level + delta, 0, 127);
+            else if (f == 4U) eng->input_preamp_gain = (uint8_t)clamp_int((int)eng->input_preamp_gain + delta, 0, 127);
             else if (f == 5U) eng->control_ch = (uint8_t)((eng->control_ch + 16 + delta) % 16);
             else if (f == 6U) eng->sysex_device_id = (uint8_t)clamp_int((int)eng->sysex_device_id + delta, 17, 32);
             else if (f == 7U) eng->lcd_contrast = (uint8_t)clamp_int((int)eng->lcd_contrast + delta, 0, 15);
@@ -485,9 +485,9 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                 local_ev.actions |= OS_ACT_CANCEL;
             }
         } else if (ui->jump_open) {
-            if (col >= 6U && col <= 33U && row >= 5U && row <= 17U) {
-                if (row >= 8U && row <= 16U) {
-                    uint8_t r = (uint8_t)((row - 8U) / 3U);
+            if (col >= 6U && col <= 33U && row >= 6U && row <= 18U) {
+                if (row >= 9U && row <= 17U) {
+                    uint8_t r = (uint8_t)((row - 9U) / 3U);
                     uint8_t c = (col >= 20U) ? 1U : 0U;
                     uint8_t idx = (uint8_t)(r * 2U + c);
                     if (r < 3U && idx < OS_SCR_COUNT) {
