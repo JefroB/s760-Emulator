@@ -170,6 +170,7 @@ static int crt_text_row_cb(void *user, uint8_t row, const uint16_t cells[OS_TXT_
 
 static uint8_t s_chrome_screen = 0xFFU;
 static uint8_t s_chrome_subpage = 0xFFU;
+static uint8_t s_chrome_jump = 0U;
 
 static void chrome_set_px(uint16_t row[80], unsigned x, uint8_t c_bits) {
     if (x >= 320U) return;
@@ -283,14 +284,42 @@ static void crt_show_busy_cb(void *user, const char *msg) {
     g_text.row_hash[20U] ^= 0xFFFFU; /* force clean restore on next present */
 }
 
+static void hw_draw_jump_chrome(void) {
+    static uint16_t row[80];
+    if (!os_has_crt) return;
+    /* Solid royal-blue dialog box (x=48..271, y=48..151) with crisp 1px cyan border */
+    for (unsigned y = 48U; y <= 151U; ++y) {
+        /* Only update cells 6..33 (28 cells = 56 words) so surrounding screen is untouched! */
+        for (unsigned i = 0; i < 56U; i += 2U) {
+            if (y == 48U || y == 56U || y == 151U) {
+                row[i] = 0xFF00U; row[i + 1U] = 0xFFFFU; /* 1px cyan border/divider */
+            } else {
+                row[i] = 0x0000U; row[i + 1U] = 0xFFFFU; /* solid royal blue */
+            }
+        }
+        if (y > 48U && y < 151U) {
+            /* Left cyan pixel at x=48 (cell 0 bit 7) and right cyan pixel at x=271 (cell 27 bit 0) */
+            row[0] |= 0x8000U;
+            row[54] |= 0x0100U;
+        }
+        (void)__s760_console_batch(8U, (uint16_t)(0x0C00U + y * 80U + 12U), row, 56U);
+    }
+}
+
 static uint8_t s_gfx_defer_ticks = 0U;
 
 static void present_hybrid_crt(uint8_t defer_gfx) {
     if (!os_has_crt) return;
     uint8_t screen_changed = (g_ui.screen != s_chrome_screen || g_ui.subpage != s_chrome_subpage) ? 1U : 0U;
-    if (screen_changed) {
+    uint8_t jump_closed = (s_chrome_jump && !g_ui.jump_open) ? 1U : 0U;
+    uint8_t jump_opened = (!s_chrome_jump && g_ui.jump_open) ? 1U : 0U;
+    if (screen_changed || jump_closed) {
         hw_draw_screen_chrome(g_ui.screen, g_ui.subpage);
     }
+    if (jump_opened) {
+        hw_draw_jump_chrome();
+    }
+    s_chrome_jump = g_ui.jump_open;
     (void)os_text_present(&g_text, &g_ui);
     uint8_t has_gfx = os_text_screen_has_gfx(&g_ui);
     /* Discard any legacy full-screen os_gfx_invalidate_all() rects so os_ui_draw
@@ -298,7 +327,7 @@ static void present_hybrid_crt(uint8_t defer_gfx) {
     g_gfx.dirty_count = 0U;
     g_gfx.full_dirty = 0U;
     if (has_gfx) {
-        if (defer_gfx && !screen_changed) {
+        if (defer_gfx && !screen_changed && !jump_closed) {
             /* Defer 320x200 curve/fader repaint (~80ms) so rapid clicks & drags are instant! */
             s_gfx_defer_ticks = 10U;
         } else {
