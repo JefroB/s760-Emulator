@@ -355,7 +355,7 @@ s760_irq_witness: .zero 48
         (work/'derived-cxx-banking.json').write_text(json.dumps(bank_config,indent=2)+'\n')
     regions=(cxx_layout or {}).get('data_regions',[(0x3000,0x4000)])
     if not regions or any(not 0x3000<=a<b<=0xc000 or a//0x4000!=(b-1)//0x4000 for a,b in regions):raise ValueError('invalid C++ data regions')
-    region=0;code=0x5100;resident=0xe080 if cxx_lifecycle else 0xce00;ram=regions[0][0];load=0x800 if application is not None else (0xf000 if rom else 0xa000)
+    region=0;code=0x5100;resident=0xe080 if cxx_lifecycle else 0xce00;ram_cursors=[r[0] for r in regions];load=0x800 if application is not None else (0xf000 if rom else 0xa000)
     load=(cxx_layout or {}).get('load_start',load)
     load_limit=(cxx_layout or {}).get('load_limit',0x1000 if application is not None else (0x10000 if rom else 0xc000))
     if not 0x200<=load<load_limit<=0x10000:raise ValueError('invalid startup load region')
@@ -402,11 +402,12 @@ s760_irq_witness: .zero 48
             load=(load+align-1)&-align;address=load;load+=size
             if load>load_limit:raise ValueError('startup load capacity exceeded')
         else:
-            ram=(ram+align-1)&-align
-            if ram+size>regions[region][1] and region+1<len(regions):
-                region+=1;ram=(regions[region][0]+align-1)&-align
-            address=ram;ram+=size
-            if ram>regions[region][1]:raise ValueError('startup near-data capacity exceeded')
+            address=None
+            for ri,(_,r1) in enumerate(regions):
+                cand=(ram_cursors[ri]+align-1)&-align
+                if cand+size<=r1:
+                    address=cand;ram_cursors[ri]=cand+size;break
+            if address is None:raise ValueError(f'startup near-data capacity exceeded for {name} ({size}B), cursors={[hex(c) for c in ram_cursors]}')
         decl=dict(name=name,runtime_addr=address,bank_context=context,kind='code' if kind=='code' else 'data')
         if name in ['.text.__s760_probe_begin','.text.__s760_probe_finish','.text.__s760_probe_quick','.text.s760_irq_3','.text.s760_irq_5','.text.s760_lifecycle','.text.c_bridges'] or (application is not None and name in callable_sections and context=='run'):decl['callable_entry']=True
         layout['sections'].append(decl)

@@ -21,6 +21,8 @@ static uint8_t dev_to_scsi_target(uint8_t dev) {
     return 0U;
 }
 
+_Alignas(2) uint16_t os_cd_scratch_words[1024]; /* 2048B CD-ROM sector cache & DSP scratch */
+
 /* Unified 512-byte sector reader callback for Roland / Akai / FAT16 parsers. */
 static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out512) {
     os_storage_ctx *st = (os_storage_ctx *)context;
@@ -31,7 +33,7 @@ static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out51
     }
     if (st->bluescsi_active) {
         return s760_scsi_browser_sector512(&st->scsi_browser, sector, out512,
-                                           st->cd_scratch_words, OS_IO_TICKS);
+                                           os_cd_scratch_words, OS_IO_TICKS);
     }
     uint8_t target = dev_to_scsi_target(st->active_dev);
     if (st->scsi_block_is_cd) {
@@ -39,7 +41,7 @@ static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out51
         unsigned quarter = (unsigned)(sector & 3U);
         if (!st->cached_cd_valid || st->cached_cd_target != target || st->cached_cd_lba != cd_lba) {
             int err = s760_scsi_block(st->media, 0U, target, cd_lba,
-                                      st->cd_scratch_words, 2048U, OS_IO_TICKS);
+                                      os_cd_scratch_words, 2048U, OS_IO_TICKS);
             if (err != S760_OK) {
                 st->cached_cd_valid = 0U;
                 return err;
@@ -48,7 +50,7 @@ static int storage_read_sector512(void *context, uint32_t sector, uint8_t *out51
             st->cached_cd_target = target;
             st->cached_cd_valid = 1U;
         }
-        memcpy(out512, ((const uint8_t *)st->cd_scratch_words) + quarter * 512U, 512U);
+        memcpy(out512, ((const uint8_t *)os_cd_scratch_words) + quarter * 512U, 512U);
         return S760_OK;
     }
     return s760_scsi_block(st->media, 0U, target, sector, out512, 512U, OS_IO_TICKS);
@@ -442,6 +444,7 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
         if (err == S760_CAPACITY) copy_str(st->summary, sizeof(st->summary), "Append fail: Wave RAM full");
         else if (err == S760_TIMEOUT) copy_str(st->summary, sizeof(st->summary), "Append fail: SCSI timeout");
         else if (err == S760_IO) copy_str(st->summary, sizeof(st->summary), "Append fail: Read/FAT err");
+        else if (err == S760_UNSUPPORTED) copy_str(st->summary, sizeof(st->summary), "Akai PRG: select AKA sample");
         else copy_str(st->summary, sizeof(st->summary), "Sample append failed");
         return err;
     }

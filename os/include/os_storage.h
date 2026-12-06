@@ -85,7 +85,6 @@ typedef struct {
 
     /* Aligned sector scratch buffers */
     uint16_t sector512_words[256];
-    uint16_t cd_scratch_words[1024];
 
     /* Total items at current browse_level (paginated on demand, no 16-item cap!) */
     uint16_t item_count;
@@ -114,6 +113,7 @@ typedef struct {
 } os_storage_ctx;
 
 extern os_storage_ctx g_storage;
+extern uint16_t os_cd_scratch_words[1024];
 int os_storage_init(os_storage_ctx *st, uint32_t wave_words);
 void os_storage_close(os_storage_ctx *st);
 

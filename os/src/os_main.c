@@ -7,6 +7,7 @@
 #include "os_input.h"
 #include "os_lcd.h"
 #include "os_storage.h"
+#include "os_text.h"
 #include "os_ui.h"
 
 /* Observable cold-boot & runtime telemetry for emulator/hardware verification. */
@@ -38,6 +39,7 @@ static s760_device dev_pointer = 0;
 static s760_device dev_midi = 0;
 
 static os_gfx_ctx g_gfx;
+static os_text_ctx g_text;
 static os_lcd_ctx g_lcd;
 static os_input_state g_input;
 static os_ui_state g_ui;
@@ -91,17 +93,17 @@ static int hw_lcd_init(void) {
 static int hw_crt_init(void) {
     /* Hardware-qualified RF5C16A init (matches compiler/bsp/console.c):
      * Preserve inherited IC15 8x8 font at 0x0000..0x07FF and write-only timing
-     * control; clear graphics plane 0x0C00..0x4A80 and text plane 0x0800..0x0BFF
-     * using paced __s760_console_batch before programming display base regs. */
-    static uint16_t clear_pkt[128];
+     * control; fill graphics plane 0x0C00..0x4A80 with Roland studio blue (0x0C)
+     * and clear 40x25 foreground text plane 0x0800..0x0BFF. */
+    static uint16_t clear_pkt[64];
     int e;
-    for (unsigned i = 0; i < 128U; ++i) clear_pkt[i] = (i & 1U) ? 0xFF00U : 0x0000U;
-    for (unsigned a = 0x0C00U; a < 0x4A80U; a += 128U) {
-        if ((e = __s760_console_batch(8U, a, clear_pkt, 128U)) != S760_OK) return e;
+    for (unsigned i = 0; i < 64U; ++i) clear_pkt[i] = (i & 1U) ? 0xFFFFU : 0x0000U;
+    for (unsigned a = 0x0C00U; a < 0x4A80U; a += 64U) {
+        if ((e = __s760_console_batch(8U, a, clear_pkt, 64U)) != S760_OK) return e;
     }
-    for (unsigned i = 0; i < 128U; ++i) clear_pkt[i] = 0xF020U;
-    for (unsigned a = 0x0800U; a < 0x0C00U; a += 128U) {
-        if ((e = __s760_console_batch(8U, a, clear_pkt, 128U)) != S760_OK) return e;
+    for (unsigned i = 0; i < 64U; ++i) clear_pkt[i] = 0xF020U;
+    for (unsigned a = 0x0800U; a < 0x0C00U; a += 64U) {
+        if ((e = __s760_console_batch(8U, a, clear_pkt, 64U)) != S760_OK) return e;
     }
     __s760_bsp_write(0xE812U, 0x08U);
     __s760_bsp_write(0xE816U, 0x0CU);
@@ -143,6 +145,22 @@ static void hw_service_cursor_live(void) {
 }
 
 static uint8_t s_flush_div = 0;
+
+static int crt_text_row_cb(void *user, uint8_t row, const uint16_t cells[OS_TXT_COLS]) {
+    (void)user;
+    if (!dev_crt) return 0;
+    return __s760_console_batch(8U, (uint16_t)(OS_TXT_BASE_WORD + (uint16_t)row * OS_TXT_COLS), cells, OS_TXT_COLS);
+}
+
+static void present_hybrid_crt(void) {
+    if (!os_has_crt) return;
+    (void)os_text_present(&g_text, &g_ui);
+    if (os_text_screen_has_gfx(&g_ui)) {
+        os_gfx_invalidate(&g_gfx, 0U, 48U, OS_GFX_WIDTH, 88U);
+        (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+    }
+    os_flushes_count = g_text.flushes_total + g_gfx.flushes_total;
+}
 
 static int crt_flush_cb(void *user, uint16_t word_addr, const uint16_t *words, uint16_t count) {
     (void)user;
@@ -227,16 +245,14 @@ void app_run(void) {
     os_lcd_init(&g_lcd, lcd_write_cb, (void *)0);
     os_gfx_init(&g_gfx, OS_GFX_HEIGHT, os_ui_palette(g_ui.theme)->bg,
                 os_has_crt ? crt_flush_cb : (os_gfx_flush_fn)0, (void *)0);
+    os_text_init(&g_text, os_has_crt ? crt_text_row_cb : (os_text_row_fn)0, (void *)0);
 
-    /* Present the initial OS Next UI immediately so real hardware switches off
-     * the IC15 boot screen right away before any SCSI auto-probe runs. */
+    /* Present the initial OS Next UI immediately on the 40x25 hardware text plane
+     * before any SCSI auto-probe runs. */
     hw_set_cursor(g_input.cursor_x, g_input.cursor_y);
     os_ui_sync_lcd(&g_ui, &g_lcd);
     (void)os_lcd_flush(&g_lcd);
-    if (os_has_crt) {
-        err = os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
-        if (err != S760_OK) os_last_error = (uint16_t)err;
-    }
+    present_hybrid_crt();
 
     /* Auto-probe HD0 first; if absent/unformatted, auto-probe BlueSCSI CD2 (CD20/) then HD1 (HD10/) */
     if (os_storage_ready) {
@@ -251,14 +267,11 @@ void app_run(void) {
         if (st->mounted_fs != OS_FS_NONE || st->item_count > 0U) {
             os_ui_sync_lcd(&g_ui, &g_lcd);
             (void)os_lcd_flush(&g_lcd);
-            if (os_has_crt) {
-                os_gfx_invalidate(&g_gfx, 0U, 22U, OS_GFX_WIDTH, (uint16_t)(OS_GFX_HEIGHT - 22U));
-                (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
-            }
+            present_hybrid_crt();
         }
     }
 
-    os_flushes_count = g_gfx.flushes_total;
+    os_flushes_count = g_text.flushes_total + g_gfx.flushes_total;
     os_active_screen = g_ui.screen;
     os_frame_count = 1;
     os_boot_stage = 4;
@@ -386,8 +399,7 @@ void app_run(void) {
             }
             if (ui_dirty) {
                 if (os_has_crt) {
-                    (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
-                    os_flushes_count = g_gfx.flushes_total;
+                    present_hybrid_crt();
                 } else {
                     (void)os_lcd_flush(&g_lcd);
                 }

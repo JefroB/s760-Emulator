@@ -429,51 +429,64 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
     uint16_t work_y = 18U;
     uint16_t work_h = (h > 38U) ? (uint16_t)(h - 38U) : 100U;
 
-    /* Pointer (Mouse / GB-6) spatial hit-testing:
+    /* Pointer (Mouse / GB-6) spatial hit-testing on the 40x25 hardware text grid:
+     * col = cursor_x >> 3 (0..39), row = cursor_y >> 3 (0..24).
      * - Top/bottom bars, Quick-Jump, Browser pills/rows: direct click actions
      * - Parameter screens: classic Roland S-760 Left-click = -1, Right-click = +1 */
     os_input_event local_ev = *ev;
     if (local_ev.actions & (OS_ACT_PTR_CLICK | OS_ACT_PTR_RCLICK)) {
         uint8_t is_rclick = (local_ev.actions & OS_ACT_PTR_RCLICK) ? 1U : 0U;
-        int16_t cx = local_ev.cursor_x;
-        int16_t cy = local_ev.cursor_y;
-        uint16_t bot_y = (uint16_t)(h - 20U);
+        uint8_t col = (uint8_t)((local_ev.cursor_x < 0 ? 0 : local_ev.cursor_x) >> 3);
+        uint8_t row = (uint8_t)((local_ev.cursor_y < 0 ? 0 : local_ev.cursor_y) >> 3);
         local_ev.actions &= (uint16_t)(~(OS_ACT_CONFIRM | OS_ACT_CANCEL | OS_ACT_PTR_CLICK | OS_ACT_PTR_RCLICK));
 
         if (is_rclick) {
             if (!ui->jump_open && ui->screen == OS_SCR_PERFORM && ui->subpage == 0U && ui->engine &&
-                cy >= 48 && cy < (int16_t)(48 + 6 * 19)) {
-                uint8_t p = (uint8_t)((cy - 48) / 19);
-                os_part_config *rp = &ui->engine->parts[p];
-                ui->focus_idx = p;
-                ui->engine->selected_part = p;
-                if (cx >= 266 && cx < 306) {
-                    rp->midi_ch = (uint8_t)((rp->midi_ch + 1U) % 16U);
-                    copy_str(ui->status_msg, sizeof(ui->status_msg), "MIDI Ch +1");
-                } else if (cx >= 224 && cx < 260) {
-                    rp->mute = rp->mute ? 0U : 1U;
-                    copy_str(ui->status_msg, sizeof(ui->status_msg), rp->mute ? "Part Muted" : "Part Active");
-                } else {
-                    rp->level = (uint8_t)clamp_int((int)rp->level + 4, 0, 127);
-                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Part level +");
+                row >= 6U && row <= 17U) {
+                uint8_t p = (uint8_t)((row - 6U) >> 1);
+                if (p < 6U) {
+                    os_part_config *rp = &ui->engine->parts[p];
+                    ui->focus_idx = p;
+                    ui->engine->selected_part = p;
+                    if (col >= 34U) {
+                        rp->midi_ch = (uint8_t)((rp->midi_ch + 1U) % 16U);
+                        copy_str(ui->status_msg, sizeof(ui->status_msg), "MIDI Ch +1");
+                    } else if (col >= 29U) {
+                        rp->mute = rp->mute ? 0U : 1U;
+                        copy_str(ui->status_msg, sizeof(ui->status_msg), rp->mute ? "Part Muted" : "Part Active");
+                    } else {
+                        rp->level = (uint8_t)clamp_int((int)rp->level + 4, 0, 127);
+                        copy_str(ui->status_msg, sizeof(ui->status_msg), "Part level +");
+                    }
+                    os_ui_sync_lcd(ui, lcd);
+                    return;
                 }
-                os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + p * 19U), 304U, 15U);
-                os_gfx_invalidate(gfx, 184U, (uint16_t)(h - 15U), 136U, 9U);
-                os_ui_sync_lcd(ui, lcd);
-                return;
             }
-            if (!ui->jump_open && ui->screen != OS_SCR_BROWSER && cy >= 18 && cy < (int16_t)bot_y) {
+            if (!ui->jump_open && ui->screen != OS_SCR_BROWSER && row >= 2U && row < 23U) {
+                if (ui->screen == OS_SCR_PATCH && ui->subpage == 0U && row >= 16U && row <= 19U && col >= 2U) {
+                    uint8_t t = (uint8_t)((col - 2U) / 6U);
+                    if (t < 6U) ui->focus_idx = t;
+                } else if (ui->screen == OS_SCR_MIXER && col >= 2U) {
+                    uint8_t ch = (uint8_t)((col - 2U) / 4U);
+                    if (ch < OS_MAX_PARTS) ui->focus_idx = ch;
+                } else if (row >= 6U && row <= 20U &&
+                           ((ui->screen == OS_SCR_PERFORM && ui->subpage > 0U) ||
+                            (ui->screen == OS_SCR_PATCH && ui->subpage > 0U) ||
+                            ui->screen == OS_SCR_SYSTEM)) {
+                    uint8_t r = (uint8_t)((row - 6U) >> 1);
+                    if ((int)r <= current_max_focus(ui)) ui->focus_idx = r;
+                }
                 local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
             } else {
                 local_ev.actions |= OS_ACT_CANCEL;
             }
         } else if (ui->jump_open) {
-            if (cx >= 44 && cx < 276 && cy >= 34 && cy < 160) {
-                if (cy >= 62 && cy < 146) {
-                    uint8_t row = (uint8_t)((cy - 62) / 28);
-                    uint8_t col = (cx >= 160) ? 1U : 0U;
-                    uint8_t idx = (uint8_t)(row * 2U + col);
-                    if (row < 3U && idx < OS_SCR_COUNT) {
+            if (col >= 6U && col <= 33U && row >= 5U && row <= 17U) {
+                if (row >= 9U && row <= 16U) {
+                    uint8_t r = (uint8_t)((row - 9U) / 3U);
+                    uint8_t c = (col >= 20U) ? 1U : 0U;
+                    uint8_t idx = (uint8_t)(r * 2U + c);
+                    if (r < 3U && idx < OS_SCR_COUNT) {
                         ui->jump_sel = idx;
                         local_ev.actions |= OS_ACT_CONFIRM;
                     }
@@ -481,11 +494,10 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             } else {
                 local_ev.actions |= OS_ACT_CANCEL;
             }
-        } else if (cy < 18) {
-            /* Top bar: clicking BROWSER / S760 NEXT opens Quick-Jump screen switcher */
-            if (cx < 160) {
+        } else if (row <= 1U) {
+            if (col < 20U) {
                 local_ev.actions |= OS_ACT_JUMP;
-            } else if (cx >= 240) {
+            } else if (col >= 30U) {
                 ui->screen = OS_SCR_SYSTEM;
                 ui->subpage = 0U;
                 ui->focus_idx = 0U;
@@ -493,70 +505,83 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                 os_ui_sync_lcd(ui, lcd);
                 return;
             }
-        } else if (cy >= (int16_t)bot_y) {
-            /* Bottom softkeys: OK (4..46), BACK (50..92), AUD/PAGE (96..138), JUMP (142..184) */
-            if (cx >= 4 && cx < 46) local_ev.actions |= OS_ACT_CONFIRM;
-            else if (cx >= 50 && cx < 92) local_ev.actions |= OS_ACT_CANCEL;
-            else if (cx >= 96 && cx < 138) local_ev.actions |= OS_ACT_AUDITION;
-            else if (cx >= 142 && cx < 184) local_ev.actions |= OS_ACT_JUMP;
+        } else if (row >= 23U) {
+            /* Bottom softkeys: OK (0..5), BACK (6..10), AUD/PAGE/SOLO (11..15), JUMP (16..20) */
+            if (col <= 5U) local_ev.actions |= OS_ACT_CONFIRM;
+            else if (col <= 10U) local_ev.actions |= OS_ACT_CANCEL;
+            else if (col <= 15U) local_ev.actions |= OS_ACT_AUDITION;
+            else if (col <= 20U) local_ev.actions |= OS_ACT_JUMP;
         } else if (ui->screen == OS_SCR_BROWSER && ui->storage) {
-            if (cy >= 22 && cy < 42) {
-                /* Device selector pills: HD0..FDD at x = 8 + d * 34, width 31 */
-                for (uint8_t d = 0; d < OS_DEV_COUNT; ++d) {
-                    int16_t px = (int16_t)(8 + d * 34);
-                    if (cx >= px && cx < px + 31) {
-                        (void)os_storage_select_device(ui->storage, d);
-                        ui->focus_idx = 0U;
-                        copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->summary);
-                        os_gfx_invalidate_all(gfx);
-                        os_ui_sync_lcd(ui, lcd);
-                        return;
-                    }
+            if (row == 3U && col >= 1U && col < 25U) {
+                uint8_t d = (uint8_t)((col - 1U) / 4U);
+                if (d < OS_DEV_COUNT) {
+                    (void)os_storage_select_device(ui->storage, d);
+                    ui->focus_idx = 0U;
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->summary);
+                    os_ui_sync_lcd(ui, lcd);
+                    return;
                 }
-            } else if (cy >= 52 && cy < (int16_t)(h - 50U) && ui->storage->window_count > 0U) {
-                uint8_t row = (uint8_t)((cy - 52) / 15);
-                if (row < ui->storage->window_count) {
-                    uint16_t clicked_idx = (uint16_t)(ui->storage->window_start + row);
+            } else if (row >= 6U && row <= 17U && ui->storage->window_count > 0U) {
+                uint8_t r = (uint8_t)((row - 6U) >> 1);
+                if (r < ui->storage->window_count) {
+                    uint16_t clicked_idx = (uint16_t)(ui->storage->window_start + r);
                     if (clicked_idx == ui->focus_idx) {
                         local_ev.actions |= OS_ACT_CONFIRM; /* Second click loads/opens */
                     } else {
-                        uint16_t old_idx = ui->focus_idx;
                         ui->focus_idx = clicked_idx;
-                        /* Only redraw the two affected list rows (26 scanlines vs 162!) */
-                        uint16_t r_old = (old_idx >= ui->storage->window_start)
-                            ? (uint16_t)(old_idx - ui->storage->window_start) : 6U;
-                        if (r_old < 6U) os_gfx_invalidate(gfx, 8U, (uint16_t)(52U + r_old * 15U), 304U, 13U);
-                        os_gfx_invalidate(gfx, 8U, (uint16_t)(52U + row * 15U), 304U, 13U);
-                        os_gfx_invalidate(gfx, 240U, (uint16_t)(h - 46U), 76U, 22U);
                         os_ui_sync_lcd(ui, lcd);
                         return;
                     }
                 }
             }
         } else if (ui->screen == OS_SCR_PERFORM && ui->subpage == 0U && ui->engine &&
-                   cy >= 48 && cy < (int16_t)(48 + 6 * 19)) {
-            uint8_t old_p = (uint8_t)(ui->focus_idx % OS_MAX_PARTS);
-            uint8_t p = (uint8_t)((cy - 48) / 19);
-            os_part_config *rp = &ui->engine->parts[p];
-            ui->focus_idx = p;
-            ui->engine->selected_part = p;
-            if (cx >= 224 && cx < 260) {
-                rp->mute = rp->mute ? 0U : 1U;
-                copy_str(ui->status_msg, sizeof(ui->status_msg), rp->mute ? "Part Muted" : "Part Active");
-            } else if (cx >= 266 && cx < 306) {
-                rp->midi_ch = (uint8_t)((rp->midi_ch + 15U) % 16U);
-                copy_str(ui->status_msg, sizeof(ui->status_msg), "MIDI Ch -1");
-            } else if (cx >= 104 && cx < 220) {
-                rp->level = (uint8_t)clamp_int((int)rp->level - 4, 0, 127);
-                copy_str(ui->status_msg, sizeof(ui->status_msg), "Part level -");
+                   row >= 6U && row <= 17U) {
+            uint8_t p = (uint8_t)((row - 6U) >> 1);
+            if (p < 6U) {
+                os_part_config *rp = &ui->engine->parts[p];
+                ui->focus_idx = p;
+                ui->engine->selected_part = p;
+                if (col >= 29U && col < 34U) {
+                    rp->mute = rp->mute ? 0U : 1U;
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), rp->mute ? "Part Muted" : "Part Active");
+                } else if (col >= 34U) {
+                    rp->midi_ch = (uint8_t)((rp->midi_ch + 15U) % 16U);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "MIDI Ch -1");
+                } else if (col >= 12U && col < 29U) {
+                    rp->level = (uint8_t)clamp_int((int)rp->level - 4, 0, 127);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Part level -");
+                }
+                os_ui_sync_lcd(ui, lcd);
+                return;
             }
-            if (old_p < 6U && old_p != p) os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + old_p * 19U), 304U, 15U);
-            os_gfx_invalidate(gfx, 8U, (uint16_t)(48U + p * 19U), 304U, 15U);
-            os_gfx_invalidate(gfx, 184U, (uint16_t)(h - 15U), 136U, 9U);
-            os_ui_sync_lcd(ui, lcd);
-            return;
+        } else if (ui->screen == OS_SCR_PATCH && ui->subpage == 0U && row >= 16U && row <= 19U && col >= 2U) {
+            uint8_t t = (uint8_t)((col - 2U) / 6U);
+            if (t < 6U) ui->focus_idx = t;
+            local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
+        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U && row >= 16U && row <= 17U && col >= 2U) {
+            uint8_t a = (uint8_t)((col - 2U) / 6U);
+            if (a < 6U) { ui->focus_idx = a; local_ev.actions |= OS_ACT_CONFIRM; }
+        } else if (ui->screen == OS_SCR_MIXER && col >= 2U) {
+            uint8_t ch = (uint8_t)((col - 2U) / 4U);
+            if (ch < OS_MAX_PARTS) {
+                ui->focus_idx = ch;
+                if (row >= 18U) local_ev.actions |= OS_ACT_CONFIRM;
+                else local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
+            }
+        } else if (row >= 6U && row <= 20U &&
+                   ((ui->screen == OS_SCR_PERFORM && ui->subpage > 0U) ||
+                    (ui->screen == OS_SCR_PATCH && ui->subpage > 0U) ||
+                    ui->screen == OS_SCR_SAMPLE || ui->screen == OS_SCR_SYSTEM)) {
+            uint8_t r = (uint8_t)((row - 6U) >> 1);
+            if ((int)r <= current_max_focus(ui)) {
+                ui->focus_idx = r;
+                if (ui->screen == OS_SCR_SAMPLE || (ui->screen == OS_SCR_SYSTEM && ui->subpage == 1U)) {
+                    local_ev.actions |= OS_ACT_CONFIRM;
+                } else {
+                    local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
+                }
+            }
         } else {
-            /* Parameter screens: classic Roland S-760 Left-click ticks down (-1) */
             local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
         }
         ev = &local_ev;

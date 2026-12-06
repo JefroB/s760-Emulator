@@ -343,7 +343,7 @@ int os_editor_rate_convert(os_editor_ctx *ed, os_storage_ctx *st, uint8_t sample
 
     push_undo(ed, s);
     int16_t *in_buf = (int16_t *)st->sector512_words;
-    int16_t *out_buf = (int16_t *)st->cd_scratch_words;
+    int16_t *out_buf = (int16_t *)os_cd_scratch_words;
     uint32_t out_pos = 0;
     for (uint32_t pos = 0; pos < s->frame_count; pos += 256U) {
         uint32_t chunk = s->frame_count - pos;
@@ -382,7 +382,7 @@ int os_editor_time_stretch(os_editor_ctx *ed, os_storage_ctx *st, uint8_t sample
     if (max_len > 1024U) max_len = 1024U;
     if (new_len > 1024U) new_len = 1024U;
 
-    int16_t *src = (int16_t *)st->cd_scratch_words;
+    int16_t *src = (int16_t *)os_cd_scratch_words;
     uint32_t src_len = (s->frame_count > 1024U) ? 1024U : s->frame_count;
     int err = s760_wave_transfer(st->media, 0U, s->wave_word_addr, src, (unsigned)(src_len * 2U), OS_ED_TICKS);
     if (err != S760_OK) return err;

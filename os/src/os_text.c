@@ -1,0 +1,433 @@
+#include "os_text.h"
+#include <string.h>
+
+#if defined(__clang__) || defined(__GNUC__)
+#define OS_TXT_NOINLINE __attribute__((noinline))
+#else
+#define OS_TXT_NOINLINE
+#endif
+
+/* Ultra-compact 80-byte single-row staging buffer (saves 1,920 B of near RAM). */
+static uint16_t s_row_buf[OS_TXT_COLS];
+static uint8_t  s_active_row;
+
+static void txt_window_transparent(os_text_ctx *txt, uint8_t r0, uint8_t r1, uint8_t c0, uint8_t c1) {
+    (void)txt;
+    if (s_active_row < r0 || s_active_row > r1) return;
+    for (uint8_t c = c0; c <= c1 && c < OS_TXT_COLS; ++c) {
+        s_row_buf[c] = 0x0020U; /* transparent: shows 320x200 graphics behind */
+    }
+}
+
+static OS_TXT_NOINLINE void txt_put(os_text_ctx *txt, uint8_t row, uint8_t col, uint8_t attr, const char *s) {
+    (void)txt;
+    if (!s || row != s_active_row) return;
+    uint16_t hi = (uint16_t)attr << 8;
+    while (*s && col < OS_TXT_COLS) {
+        uint8_t ch = (uint8_t)*s++;
+        if (ch < 0x20U || ch > 0x7EU) ch = '?';
+        s_row_buf[col++] = hi | ch;
+    }
+}
+
+static OS_TXT_NOINLINE void txt_put_fit(os_text_ctx *txt, uint8_t row, uint8_t col, uint8_t max_w, uint8_t attr, const char *s) {
+    (void)txt;
+    if (!s || row != s_active_row || !max_w) return;
+    uint16_t hi = (uint16_t)attr << 8;
+    for (uint8_t i = 0; i < max_w && s[i] && (uint8_t)(col + i) < OS_TXT_COLS; ++i) {
+        uint8_t ch = (uint8_t)s[i];
+        if (ch < 0x20U || ch > 0x7EU) ch = '?';
+        s_row_buf[col + i] = hi | ch;
+    }
+}
+
+static OS_TXT_NOINLINE void txt_fill_row(os_text_ctx *txt, uint8_t row, uint8_t c0, uint8_t c1, uint8_t attr, char ch) {
+    (void)txt;
+    if (row != s_active_row) return;
+    uint16_t cell = ((uint16_t)attr << 8) | (uint8_t)ch;
+    for (uint8_t c = c0; c <= c1 && c < OS_TXT_COLS; ++c) {
+        s_row_buf[c] = cell;
+    }
+}
+
+static void fmt_u(char *dst, uint16_t val) {
+    char tmp[6];
+    unsigned n = 0;
+    if (val == 0U) { dst[0] = '0'; dst[1] = '\0'; return; }
+    while (val > 0U && n < 5U) { tmp[n++] = (char)('0' + (val % 10U)); val /= 10U; }
+    for (unsigned i = 0; i < n; ++i) dst[i] = tmp[n - 1U - i];
+    dst[n] = '\0';
+}
+
+static void fmt_i(char *dst, int16_t val) {
+    if (val < 0) { *dst++ = '-'; fmt_u(dst, (uint16_t)(-val)); }
+    else { fmt_u(dst, (uint16_t)val); }
+}
+
+static void fmt_u2(char *dst, uint8_t v) {
+    dst[0] = (char)('0' + ((v / 10U) % 10U));
+    dst[1] = (char)('0' + (v % 10U));
+    dst[2] = '\0';
+}
+
+static OS_TXT_NOINLINE void txt_kv_row(os_text_ctx *txt, uint8_t row, uint8_t sel, const char *k, const char *v) {
+    uint8_t a = sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE;
+    uint8_t va = sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN;
+    txt_fill_row(txt, row, 1U, 38U, a, ' ');
+    txt_put(txt, row, 2U, a, sel ? ">" : " ");
+    txt_put_fit(txt, row, 4U, 20U, a, k);
+    txt_put(txt, row, 24U, a, ":");
+    txt_put_fit(txt, row, 26U, 12U, va, v);
+}
+
+void os_text_init(os_text_ctx *txt, os_text_row_fn flush_row, void *flush_user) {
+    if (!txt) return;
+    memset(txt, 0, sizeof(*txt));
+    txt->flush_row = flush_row;
+    txt->flush_user = flush_user;
+}
+
+uint8_t os_text_screen_has_gfx(const os_ui_state *ui) {
+    if (!ui || ui->jump_open) return 0U;
+    if (ui->screen == OS_SCR_PATCH && ui->subpage == 0U) return 1U;
+    if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U) return 1U;
+    if (ui->screen == OS_SCR_MIXER) return 1U;
+    return 0U;
+}
+
+static OS_TXT_NOINLINE void render_browser(os_text_ctx *txt, const os_ui_state *ui) {
+    static const char *const devs[OS_DEV_COUNT] = { "HD0", "HD1", "CD2", "CD3", "CD4", "FDD" };
+    const os_storage_ctx *st = ui->storage;
+    uint8_t active_dev = st ? st->active_dev : 0U;
+
+    /* Row 3: Device pills HD0..FDD + volume badge */
+    for (uint8_t d = 0; d < OS_DEV_COUNT; ++d) {
+        uint8_t col = (uint8_t)(1U + d * 4U);
+        uint8_t attr = (d == active_dev) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN;
+        txt_put(txt, 3U, col, attr, devs[d]);
+    }
+    const char *badge = "No Media";
+    uint8_t bcol = OS_TA_CYAN;
+    if (st && st->bluescsi_active && st->browse_level == OS_BROWSE_IMAGES) { badge = "BlueSCSI"; bcol = OS_TA_GREEN; }
+    else if (st && st->mounted_fs == OS_FS_ROLAND) { badge = "Roland Vol"; bcol = OS_TA_GREEN; }
+    else if (st && st->mounted_fs == OS_FS_AKAI) { badge = (st->browse_level == OS_BROWSE_VOLUMES) ? "Akai Vols" : "Akai S1000"; bcol = OS_TA_YELLOW; }
+    else if (st && st->mounted_fs == OS_FS_FAT16) { badge = "FAT16 WAV"; bcol = OS_TA_YELLOW; }
+    txt_put_fit(txt, 3U, 27U, 12U, bcol, badge);
+    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
+
+    /* Rows 6..17: 6 visible items (2 rows apart for easy click/readability) */
+    if (st && st->window_count > 0U) {
+        for (uint8_t row = 0; row < st->window_count && row < 6U; ++row) {
+            uint8_t ry = (uint8_t)(6U + row * 2U);
+            uint16_t abs_idx = (uint16_t)(st->window_start + row);
+            const os_browse_item *it = &st->window_items[row];
+            uint8_t sel = (abs_idx == ui->focus_idx);
+            uint8_t attr = sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE;
+            uint8_t tattr = sel ? (OS_TA_CYAN | OS_TA_INV) : OS_TA_CYAN;
+            txt_fill_row(txt, ry, 1U, 38U, attr, ' ');
+            txt_put(txt, ry, 2U, tattr, it->tag);
+            txt_put_fit(txt, ry, 7U, 31U, attr, it->name);
+        }
+    } else {
+        txt_put(txt, 7U, 2U, OS_TA_CYAN, "Insert Roland/Akai/WAV or BlueSCSI");
+        txt_put(txt, 9U, 2U, OS_TA_CYAN, "Click HD0..FDD or press L/R arrows");
+    }
+
+    txt_fill_row(txt, 19U, 1U, 38U, OS_TA_CYAN, '-');
+    txt_put_fit(txt, 20U, 2U, 26U, OS_TA_CYAN,
+                (st && st->summary[0]) ? st->summary : "Roland/Akai/WAV [F3 Audition]");
+    if (st && st->item_count > 0U) {
+        char cur[6], tot[6], ctr[13];
+        fmt_u(cur, (uint16_t)(ui->focus_idx + 1U));
+        fmt_u(tot, st->item_count);
+        unsigned p = 0;
+        for (unsigned i = 0; cur[i] && p < 5U; ++i) ctr[p++] = cur[i];
+        ctr[p++] = '/';
+        for (unsigned i = 0; tot[i] && p < 12U; ++i) ctr[p++] = tot[i];
+        ctr[p] = '\0';
+        txt_put_fit(txt, 20U, 29U, 10U, OS_TA_YELLOW, ctr);
+    }
+}
+
+static OS_TXT_NOINLINE void render_perform(os_text_ctx *txt, const os_ui_state *ui) {
+    char num[8];
+    const os_engine_ctx *eng = ui->engine;
+    if (!eng) return;
+    const os_part_config *pt = &eng->parts[eng->selected_part];
+    txt_put(txt, 3U, 2U, OS_TA_YELLOW,
+            ui->subpage == 0U ? "PERFORM P1/4: PARTS & MIDI CH" :
+            ui->subpage == 1U ? "PERFORM P2/4: PART SETUP & SETLIST" :
+            ui->subpage == 2U ? "PERFORM P3/4: MIDI RX FILTERS" :
+                                "PERFORM P4/4: OUTPUT EQ");
+    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
+
+    if (ui->subpage == 0U) {
+        for (uint8_t p = 0; p < 6U; ++p) {
+            uint8_t ry = (uint8_t)(6U + p * 2U);
+            const os_part_config *rp = &eng->parts[p];
+            uint8_t sel = (p == (ui->focus_idx % OS_MAX_PARTS));
+            uint8_t attr = sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE;
+            txt_fill_row(txt, ry, 1U, 38U, attr, ' ');
+            txt_put_fit(txt, ry, 2U, 9U, attr, rp->name);
+            /* Crisp 12-char text level meter [========    ] */
+            uint8_t filled = (uint8_t)(((uint16_t)rp->level * 10U) / 127U);
+            char bar[13];
+            bar[0] = '[';
+            for (uint8_t b = 0; b < 10U; ++b) bar[1U + b] = (b < filled) ? '=' : ' ';
+            bar[11] = ']'; bar[12] = '\0';
+            txt_put(txt, ry, 12U, rp->mute ? OS_TA_RED : OS_TA_GREEN, bar);
+            fmt_u(num, rp->level);
+            txt_put_fit(txt, ry, 25U, 3U, attr, num);
+            txt_put(txt, ry, 29U, rp->mute ? (OS_TA_RED | OS_TA_INV) : OS_TA_GREEN,
+                    rp->mute ? "MUTE" : "ACTV");
+            char ch_lbl[5];
+            ch_lbl[0] = 'C'; ch_lbl[1] = 'H';
+            fmt_u2(ch_lbl + 2, (uint8_t)(rp->midi_ch + 1U));
+            txt_put(txt, ry, 34U, rp->solo ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN,
+                    rp->solo ? "SOLO" : ch_lbl);
+        }
+    } else if (ui->subpage == 1U) {
+        fmt_u(num, (uint16_t)(pt->midi_ch + 1U)); txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "MIDI Channel", num);
+        fmt_i(num, pt->pan);                      txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "Stereo Pan", num);
+        fmt_u(num, (uint16_t)(pt->out_bus + 1U)); txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Output Bus", num);
+        txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Solo Mode", pt->solo ? "ON" : "OFF");
+        txt_kv_row(txt, 14U, ui->focus_idx == 4U, "Init Performance", "[OK]");
+        txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Delete Part", "[OK]");
+        txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Save Setlist 1", "[OK]");
+        txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Recall Setlist 1", "[OK]");
+    } else if (ui->subpage == 2U) {
+        static const char *const rxn[6] = { "RX Prog Chg", "RX Pitch Bend", "RX Mod Wheel", "RX Aftertouch", "RX Hold Pedal", "RX Volume" };
+        for (uint8_t i = 0; i < 6U; ++i) {
+            txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, rxn[i], (pt->rx_flags & (1U << i)) ? "ON" : "OFF");
+        }
+        fmt_i(num, pt->transpose); txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Transpose", num);
+        static const char *const cv[3] = { "LINEAR", "SOFT", "HARD" };
+        txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Vel Curve", cv[pt->vel_curve % 3U]);
+    } else {
+        const os_eq_band *eq = &eng->out_eq[ui->eq_bus % OS_MAX_EQ_BUSES];
+        fmt_u(num, (uint16_t)(ui->eq_bus + 1U)); txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "EQ Output Bus", num);
+        fmt_u(num, eq->low_freq_hz);             txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "Low Freq (Hz)", num);
+        fmt_i(num, eq->low_gain_db);             txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Low Gain (dB)", num);
+        fmt_u(num, eq->high_freq_hz);            txt_kv_row(txt, 12U, ui->focus_idx == 3U, "High Freq (Hz)", num);
+        fmt_i(num, eq->high_gain_db);            txt_kv_row(txt, 14U, ui->focus_idx == 4U, "High Gain (dB)", num);
+        fmt_u(num, eq->q_factor);                txt_kv_row(txt, 16U, ui->focus_idx == 5U, "EQ Q Factor", num);
+        txt_kv_row(txt, 18U, ui->focus_idx == 6U, "EQ Bypass", eq->bypass ? "BYPASS" : "ACTIVE");
+    }
+}
+
+static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui) {
+    char num[8];
+    const os_engine_ctx *eng = ui->engine;
+    if (!eng) return;
+    const os_part_config *pt = &eng->parts[eng->selected_part];
+    txt_put(txt, 3U, 2U, OS_TA_YELLOW,
+            ui->subpage == 0U ? "PATCH P1/3: TVF & TVA ENVELOPE" :
+            ui->subpage == 1U ? "PATCH P2/3: SPLITS & TUNING" :
+                                "PATCH P3/3: LFO & VELOCITY SMT");
+    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
+
+    if (ui->subpage == 0U) {
+        /* Transparent window (rows 6..14) exposes real 320x200 TVF & TVA curves! */
+        txt_window_transparent(txt, 6U, 14U, 1U, 38U);
+        static const char *const pnames[6] = { "MODE", "CUT ", "RES ", "ENV ", "ATK ", "REL " };
+        const char *mstr = (pt->tvf_mode == S760_TVF_HPF) ? "HPF" :
+                           (pt->tvf_mode == S760_TVF_BPF) ? "BPF" :
+                           (pt->tvf_mode == S760_TVF_BYPASS) ? "BYP" : "LPF";
+        for (uint8_t t = 0; t < 6U; ++t) {
+            uint8_t col = (uint8_t)(2U + t * 6U);
+            uint8_t sel = (t == (ui->focus_idx % 6U));
+            txt_put(txt, 16U, col, sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE, pnames[t]);
+            if (t == 0U) txt_put(txt, 18U, col, OS_TA_CYAN, mstr);
+            else {
+                uint16_t v = (t == 1U) ? pt->tvf_cutoff : (t == 2U) ? pt->tvf_resonance :
+                             (t == 3U) ? (uint16_t)(pt->tvf_env_depth + 64) :
+                             (t == 4U) ? pt->tva_attack : pt->tva_release;
+                fmt_u(num, v);
+                txt_put_fit(txt, 18U, col, 4U, OS_TA_CYAN, num);
+            }
+        }
+        txt_put(txt, 20U, 2U, OS_TA_CYAN, "L-Click=-1  R-Click=+1  Drag=Sweep");
+    } else if (ui->subpage == 1U) {
+        fmt_u(num, pt->key_low);  txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "Key Split Low", num);
+        fmt_u(num, pt->key_high); txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "Key Split High", num);
+        fmt_u(num, pt->vel_low);  txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Vel Split Low", num);
+        fmt_u(num, pt->vel_high); txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Vel Split High", num);
+        static const char *const km[3] = { "POLY", "MONO", "LEGATO" };
+        txt_kv_row(txt, 14U, ui->focus_idx == 4U, "Key Assign", km[pt->key_assign % 3U]);
+        fmt_i(num, pt->coarse_tune); txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Coarse Tune", num);
+        fmt_u(num, pt->bend_range);  txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Bend Range", num);
+    } else {
+        static const char *const lwf[4] = { "SIN", "TRI", "SAW", "SQR" };
+        txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "LFO Waveform", lwf[pt->lfo_waveform % 4U]);
+        fmt_u(num, pt->lfo_rate);        txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "LFO Rate", num);
+        fmt_i(num, pt->lfo_pitch_depth); txt_kv_row(txt, 10U, ui->focus_idx == 2U, "LFO Pitch Depth", num);
+        fmt_i(num, pt->lfo_tvf_depth);   txt_kv_row(txt, 12U, ui->focus_idx == 3U, "LFO TVF Depth", num);
+        fmt_i(num, pt->lfo_tva_depth);   txt_kv_row(txt, 14U, ui->focus_idx == 4U, "LFO TVA Depth", num);
+        fmt_u(num, pt->vel_xfade);       txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Vel X-Fade", num);
+        fmt_u(num, pt->mod_depth);       txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Mod Wheel Depth", num);
+    }
+}
+
+static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *ui) {
+    txt_put(txt, 3U, 2U, OS_TA_YELLOW,
+            ui->subpage == 0U ? "SAMPLE P1/3: WAVEFORM & CORE" :
+            ui->subpage == 1U ? "SAMPLE P2/3: DSP SUITE" :
+                                "SAMPLE P3/3: SPLICE / MIX / DEFRAG");
+    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
+
+    if (ui->subpage == 0U) {
+        /* Transparent window (rows 6..14) exposes real 320x200 Sample Waveform! */
+        txt_window_transparent(txt, 6U, 14U, 1U, 38U);
+        static const char *const acts[6] = { "SNAP ", "SLICE", "NORM ", "REC  ", "SAVE ", "UNDO " };
+        for (uint8_t a = 0; a < 6U; ++a) {
+            uint8_t sel = (a == (ui->focus_idx % 6U));
+            txt_put(txt, 16U, (uint8_t)(2U + a * 6U), sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE, acts[a]);
+        }
+        txt_put(txt, 19U, 2U, OS_TA_CYAN, "OK=Execute  AUD=Audition  PAGE=DSP");
+    } else if (ui->subpage == 1U) {
+        static const char *const dsp[6] = { "Crossfade Loop", "Auto Trim", "Bit Reduce (8b)", "Rate Convert /2", "Time Stretch", "Compress 4:1" };
+        for (uint8_t i = 0; i < 6U; ++i) txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, dsp[i], "[OK]");
+    } else {
+        static const char *const sp[6] = { "Splice Cut 16f", "Splice Erase", "Reverse Sample", "Mix 2 Samples", "Active Sample", "Defrag Wave RAM" };
+        for (uint8_t i = 0; i < 6U; ++i) txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, sp[i], "[OK]");
+    }
+}
+
+static OS_TXT_NOINLINE void render_mixer(os_text_ctx *txt, const os_ui_state *ui) {
+    txt_put(txt, 3U, 2U, OS_TA_YELLOW, "MIXER: 8-PART STEREO BUS & FADER VIEW");
+    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
+    /* Transparent window (rows 6..16) exposes real 320x200 vertical faders! */
+    txt_window_transparent(txt, 6U, 16U, 1U, 38U);
+    if (ui->engine) {
+        for (uint8_t ch = 0; ch < OS_MAX_PARTS; ++ch) {
+            uint8_t col = (uint8_t)(2U + ch * 4U);
+            const os_part_config *pt = &ui->engine->parts[ch];
+            uint8_t sel = (ch == (ui->focus_idx % OS_MAX_PARTS));
+            char lbl[3] = { 'P', (char)('1' + ch), '\0' };
+            txt_put(txt, 18U, col, sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE, lbl);
+            txt_put(txt, 19U, col, pt->mute ? OS_TA_RED : (pt->solo ? OS_TA_YELLOW : OS_TA_GREEN),
+                    pt->mute ? "MT" : (pt->solo ? "SL" : "ON"));
+        }
+    }
+}
+
+static OS_TXT_NOINLINE void render_system(os_text_ctx *txt, const os_ui_state *ui) {
+    char num[8];
+    txt_put(txt, 3U, 2U, OS_TA_YELLOW,
+            ui->subpage == 0U ? "SYSTEM P1/2: CONFIG & MIDI MONITOR" :
+                                "SYSTEM P2/2: UTILITY & DIAGNOSTICS");
+    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
+    if (ui->subpage == 0U) {
+        txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "UI Theme", ui->theme == OS_THEME_DARK ? "DARK" : "LIGHT");
+        txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "MIDI CC Learn", "[OK]");
+        fmt_u(num, ui->ram_used_kb); txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Wave RAM (KB)", num);
+        txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Controller",
+                   ui->controller_mode == S760_GB6 ? "SONY GB-6" :
+                   ui->controller_mode == S760_MOUSE ? "MOUSE+CRT" : "PANEL+LCD");
+        if (ui->engine) {
+            fmt_u(num, (uint16_t)ui->engine->midi_rx_msgs);
+            txt_kv_row(txt, 14U, ui->focus_idx == 4U, "MIDI RX Msgs", num);
+        }
+    } else {
+        static const char *const ut[8] = {
+            "Bookmark Mark", "Bookmark Jump", "Init Performance", "Defrag Wave RAM",
+            "Format Roland", "Write Protect", "Delete Last Sample", "Service Diag"
+        };
+        for (uint8_t i = 0; i < 8U; ++i) {
+            txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, ut[i], "[OK]");
+        }
+    }
+}
+
+static OS_TXT_NOINLINE void render_jump_overlay(os_text_ctx *txt, const os_ui_state *ui) {
+    static const char *const snames[OS_SCR_COUNT] = {
+        " BROWSER ", " PERFORM ", "  PATCH  ", " SAMPLE  ", "  MIXER  ", " SYSTEM  "
+    };
+    txt_fill_row(txt, 5U, 6U, 33U, OS_TA_YELLOW, '=');
+    for (uint8_t r = 6U; r <= 16U; ++r) {
+        txt_fill_row(txt, r, 6U, 33U, OS_TA_WHITE, ' ');
+        txt_put(txt, r, 6U, OS_TA_YELLOW, "|");
+        txt_put(txt, r, 33U, OS_TA_YELLOW, "|");
+    }
+    txt_fill_row(txt, 17U, 6U, 33U, OS_TA_YELLOW, '=');
+    txt_put(txt, 6U, 15U, OS_TA_YELLOW, "QUICK JUMP");
+    txt_fill_row(txt, 7U, 7U, 32U, OS_TA_CYAN, '-');
+    for (uint8_t row = 0; row < 3U; ++row) {
+        uint8_t ry = (uint8_t)(9U + row * 3U);
+        for (uint8_t col = 0; col < 2U; ++col) {
+            uint8_t i = (uint8_t)(row * 2U + col);
+            uint8_t cx = (uint8_t)(9U + col * 12U);
+            uint8_t attr = (i == ui->jump_sel) ? (OS_TA_YELLOW | OS_TA_INV) : (OS_TA_CYAN | OS_TA_INV);
+            txt_put(txt, ry, cx, attr, snames[i]);
+        }
+    }
+}
+
+static void render_active_row(os_text_ctx *txt, const os_ui_state *ui) {
+    if (s_active_row == 0U) {
+        txt_fill_row(txt, 0U, 0U, 39U, OS_TA_CYAN, ' ');
+        txt_put(txt, 0U, 1U, OS_TA_YELLOW | OS_TA_INV, os_ui_screen_name(ui->screen));
+        txt_put(txt, 0U, 10U, OS_TA_WHITE, "S760 NEXT");
+        static const char *const dl[OS_DEV_COUNT] = { "HD0", "HD1", "CD2", "CD3", "CD4", "FDD" };
+        if (ui->storage) txt_put(txt, 0U, 21U, OS_TA_CYAN, dl[ui->storage->active_dev % OS_DEV_COUNT]);
+        txt_put(txt, 0U, 26U, OS_TA_GREEN,
+                ui->controller_mode == S760_GB6 ? "GB6" :
+                ui->controller_mode == S760_MOUSE ? "MSE" : "PNL");
+        char sc[6];
+        uint8_t lc = ui->storage ? ui->storage->loaded_count : 0U;
+        fmt_u2(sc, lc); sc[2] = '/'; sc[3] = '1'; sc[4] = '6'; sc[5] = '\0';
+        txt_put(txt, 0U, 34U, OS_TA_YELLOW, sc);
+        return;
+    }
+    if (s_active_row == 1U) {
+        txt_fill_row(txt, 1U, 0U, 39U, OS_TA_CYAN, '=');
+        return;
+    }
+    if (s_active_row == 23U) {
+        txt_fill_row(txt, 23U, 0U, 39U, OS_TA_CYAN, '=');
+        return;
+    }
+    if (s_active_row == 24U) {
+        const char *f3_lbl = (ui->screen == OS_SCR_BROWSER || ui->screen == OS_SCR_SAMPLE) ? "AUD" :
+                             (ui->screen == OS_SCR_MIXER) ? "SOLO" : "PAGE";
+        txt_put(txt, 24U, 1U,  OS_TA_YELLOW | OS_TA_INV, " OK ");
+        txt_put(txt, 24U, 6U,  OS_TA_WHITE  | OS_TA_INV, "BACK");
+        txt_put(txt, 24U, 11U, OS_TA_CYAN   | OS_TA_INV, f3_lbl);
+        txt_put(txt, 24U, 16U, OS_TA_WHITE  | OS_TA_INV, "JUMP");
+        txt_put_fit(txt, 24U, 21U, 19U, OS_TA_WHITE, ui->status_msg);
+        return;
+    }
+
+    if (ui->screen == OS_SCR_BROWSER)      render_browser(txt, ui);
+    else if (ui->screen == OS_SCR_PERFORM) render_perform(txt, ui);
+    else if (ui->screen == OS_SCR_PATCH)   render_patch(txt, ui);
+    else if (ui->screen == OS_SCR_SAMPLE)  render_sample(txt, ui);
+    else if (ui->screen == OS_SCR_MIXER)   render_mixer(txt, ui);
+    else                                   render_system(txt, ui);
+
+    if (ui->jump_open && s_active_row >= 5U && s_active_row <= 17U) {
+        render_jump_overlay(txt, ui);
+    }
+}
+
+int os_text_present(os_text_ctx *txt, const os_ui_state *ui) {
+    if (!txt || !ui || !txt->flush_row) return 0;
+    for (uint8_t r = 0; r < OS_TXT_ROWS; ++r) {
+        s_active_row = r;
+        for (uint8_t c = 0; c < OS_TXT_COLS; ++c) s_row_buf[c] = 0xF020U;
+        render_active_row(txt, ui);
+        uint16_t h = 0x5A3CU;
+        for (uint8_t c = 0; c < OS_TXT_COLS; ++c) {
+            uint16_t w = s_row_buf[c];
+            h = (uint16_t)((h + w) ^ (h << 3));
+        }
+        if (!txt->prev_valid || txt->row_hash[r] != h) {
+            int err = txt->flush_row(txt->flush_user, r, s_row_buf);
+            if (err) return err;
+            txt->row_hash[r] = h;
+            txt->flushes_total++;
+        }
+    }
+    txt->prev_valid = 1U;
+    return 0;
+}

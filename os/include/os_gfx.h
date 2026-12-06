@@ -38,8 +38,6 @@ typedef struct {
 
     /* Active scanline band state (160-byte staging buffer in fixed-near RAM) */
     uint16_t row_words[OS_GFX_WORDS_ROW];
-    uint16_t row_hash[OS_GFX_HEIGHT];
-    uint8_t  row_valid[OS_GFX_HEIGHT];
     uint16_t active_y;
     uint16_t clip_x0;
     uint16_t clip_x1;
