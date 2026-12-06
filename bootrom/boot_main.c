@@ -10,6 +10,7 @@ volatile uint16_t boot_has_crt = 0;
 volatile uint16_t boot_loaded_src = 0; /* 0=none, 8=floppy, 1..7=scsi+1 */
 
 static uint8_t s_has_crt;
+static uint8_t s_logo_drawn;
 
 static void fmt_int(char *dst, int16_t v) {
     char tmp[8];
@@ -47,23 +48,33 @@ static const char *drive_name(uint8_t d) {
 
 static void show_progress(uint8_t pct) {
     boot_lcd_progress(6U, pct);
-    if (s_has_crt) boot_crt_progress(14U, pct);
+    if (s_has_crt) boot_crt_progress(20U, pct);
 }
 
 static void draw_splash(const char *status_line, const char *sub_line) {
-    boot_lcd_clear();
-    boot_lcd_text(0U, 0U, " S-760 BOOT ROM 1.0 ", 1U);
-    boot_lcd_text(2U, 0U, status_line, 0U);
-    if (sub_line) boot_lcd_text(4U, 0U, sub_line, 0U);
-    boot_lcd_text(7U, 0U, "[MODE] Setup Menu   ", 0U);
+    if (!s_logo_drawn) {
+        boot_lcd_clear();
+        boot_lcd_text(0U, 0U, " TH3RDWAVE.com S760 ", 1U);
+        boot_lcd_logo(0U, 8U);
+        boot_lcd_text(7U, 0U, "[MODE] Setup Menu   ", 0U);
+        if (s_has_crt) {
+            boot_crt_clear();
+            boot_crt_logo(14U, 14U, 0U);
+            boot_crt_text(15U, 7U, "TH3RDWAVE.com  -  S-760", 0xE0U);
+            boot_crt_text(23U, 3U, "Hold [MODE] at power-on for Setup", 0xF0U);
+        }
+        s_logo_drawn = 1U;
+    }
+    boot_lcd_text(2U, 7U, "             ", 0U);
+    boot_lcd_text(2U, 7U, status_line, 0U);
+    boot_lcd_text(4U, 7U, "             ", 0U);
+    if (sub_line) boot_lcd_text(4U, 7U, sub_line, 0U);
 
     if (s_has_crt) {
-        boot_crt_clear();
-        boot_crt_text(2U, 4U, "  ROLAND S-760 CLEAN-ROOM BOOT  ", 0xF1U);
-        boot_crt_text(4U, 4U, "  IC15 Open-Source EPROM  v1.0  ", 0xE0U);
-        boot_crt_text(8U, 4U, status_line, 0xF0U);
-        if (sub_line) boot_crt_text(10U, 4U, sub_line, 0xB0U);
-        boot_crt_text(22U, 4U, "Hold [MODE] at power-on for Setup", 0xE0U);
+        boot_crt_text(17U, 4U, "                                ", 0x80U);
+        boot_crt_text(17U, 4U, status_line, 0xF0U);
+        boot_crt_text(18U, 4U, "                                ", 0x80U);
+        if (sub_line) boot_crt_text(18U, 4U, sub_line, 0xB0U);
     }
 }
 
@@ -200,6 +211,8 @@ static void run_setup_menu(void) {
     uint16_t prev_btn = boot_panel_poll(0);
 
     boot_stage = 2U;
+    if (s_logo_drawn && s_has_crt) boot_crt_logo(14U, 14U, 1U);
+    s_logo_drawn = 0U;
     draw_setup_menu(sel, 1U);
     boot_in_setup = 1U;
 

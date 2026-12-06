@@ -11,8 +11,8 @@ This repository has:
 
 | S-760 Clean-Room Boot ROM (CRT) | S-760 OS Next (CRT) | S-760FX Processor (CRT) |
 | :---: | :---: | :---: |
-| ![Clean-Room Boot ROM Setup CRT](docs/manuals/screenshots/bootrom-setup-crt.png) | ![S-760 OS Next Patch CRT](docs/manuals/screenshots/osnext-patch-crt.png) | ![S-760FX Filter CRT](docs/manuals/screenshots/s760fx-page1-flt-crt.png) |
-| ![Clean-Room Boot ROM Setup LCD](docs/manuals/screenshots/bootrom-setup-lcd.png) | ![S-760 OS Next Sample LCD](docs/manuals/screenshots/osnext-sample-lcd.png) | ![S-760FX Filter LCD](docs/manuals/screenshots/s760fx-page1-flt-lcd.png) |
+| ![TH3RDWAVE Boot ROM Splash CRT](docs/manuals/screenshots/bootrom-splash-crt.png) | ![S-760 OS Next Patch CRT](docs/manuals/screenshots/osnext-patch-crt.png) | ![S-760FX Filter CRT](docs/manuals/screenshots/s760fx-page1-flt-crt.png) |
+| ![TH3RDWAVE Boot ROM Splash LCD](docs/manuals/screenshots/bootrom-splash-lcd.png) | ![S-760 OS Next Sample LCD](docs/manuals/screenshots/osnext-sample-lcd.png) | ![S-760FX Filter LCD](docs/manuals/screenshots/s760fx-page1-flt-lcd.png) |
 
 ---
 

@@ -1,6 +1,6 @@
 # Roland S-760 Project Manuals
 
-**Screenshot Archive:** [screenshots/](screenshots/) (`79` deduplicated CRT, graphical LCD, Boot ROM, and full UI captures)
+**Screenshot Archive:** [screenshots/](screenshots/) (`81` deduplicated CRT, graphical LCD, Boot ROM, and full UI captures)
 
 ---
 
