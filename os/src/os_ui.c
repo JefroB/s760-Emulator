@@ -139,7 +139,7 @@ static inline int current_max_focus(const os_ui_state *ui) {
         return 6;
     }
     if (ui->screen == OS_SCR_SAMPLE) return 5;
-    if (ui->screen == OS_SCR_MIXER) return (int)OS_MAX_PARTS - 1;
+    if (ui->screen == OS_SCR_MIXER) return (int)(OS_MAX_PARTS * 2U - 1U);
     if (ui->screen == OS_SCR_SYSTEM) return 7;
     return 4;
 }
@@ -152,8 +152,14 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
 
     if (ui->screen == OS_SCR_MIXER && eng) {
         uint8_t p = (uint8_t)(f % OS_MAX_PARTS);
-        eng->parts[p].level = (uint8_t)clamp_int((int)eng->parts[p].level + delta, 0, 127);
-        copy_str(ui->status_msg, sizeof(ui->status_msg), "Mixer level updated");
+        eng->selected_part = p;
+        if (f >= OS_MAX_PARTS) {
+            eng->parts[p].pan = (int8_t)clamp_int((int)eng->parts[p].pan + delta, -64, 63);
+            copy_str(ui->status_msg, sizeof(ui->status_msg), "Mixer pan updated");
+        } else {
+            eng->parts[p].level = (uint8_t)clamp_int((int)eng->parts[p].level + delta, 0, 127);
+            copy_str(ui->status_msg, sizeof(ui->status_msg), "Mixer level updated");
+        }
         return;
     }
     if (ui->screen == OS_SCR_PERFORM && eng) {
@@ -235,7 +241,9 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
     }
     if (ui->screen == OS_SCR_SYSTEM && eng) {
         if (ui->subpage == 0U) {
-            if (f == 2U) eng->master_tune_tenths_hz = (uint16_t)clamp_int((int)eng->master_tune_tenths_hz + delta * 5, 4153, 4662);
+            if (f == 0U) { ui->theme = (uint8_t)((ui->theme + 1U) % OS_THEME_COUNT); }
+            else if (f == 1U) { eng->learn_armed = eng->learn_armed ? 0U : 1U; }
+            else if (f == 2U) eng->master_tune_tenths_hz = (uint16_t)clamp_int((int)eng->master_tune_tenths_hz + delta, 4153, 4662);
             else if (f == 3U) eng->master_out_level = (uint8_t)clamp_int((int)eng->master_out_level + delta, 0, 127);
             else if (f == 4U) eng->input_preamp_gain = (uint8_t)clamp_int((int)eng->input_preamp_gain + delta, 0, 127);
             else if (f == 5U) eng->control_ch = (uint8_t)((eng->control_ch + 16 + delta) % 16);
@@ -466,13 +474,29 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                     return;
                 }
             }
+            if (!ui->jump_open && ui->screen == OS_SCR_PATCH && ui->engine && row == 3U) {
+                if (col >= 1U && col < 6U) {
+                    ui->engine->selected_part = (uint8_t)((ui->engine->selected_part + 1U) % OS_MAX_PARTS);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Selected next Part");
+                    os_ui_sync_lcd(ui, lcd);
+                    return;
+                } else if (col >= 6U && col < 25U && ui->storage && ui->storage->loaded_count > 0U) {
+                    os_part_config *pt = &ui->engine->parts[ui->engine->selected_part];
+                    pt->sample_slot = (uint8_t)((pt->sample_slot + 1U) % ui->storage->loaded_count);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->loaded[pt->sample_slot].name);
+                    os_ui_sync_lcd(ui, lcd);
+                    return;
+                }
+            }
             if (!ui->jump_open && ui->screen != OS_SCR_BROWSER && row >= 2U && row < 23U) {
                 if (ui->screen == OS_SCR_PATCH && ui->subpage == 0U && row >= 16U && row <= 19U && col >= 2U) {
                     uint8_t t = (uint8_t)((col - 2U) / 6U);
                     if (t < 6U) ui->focus_idx = t;
-                } else if (ui->screen == OS_SCR_MIXER && col >= 2U) {
-                    uint8_t ch = (uint8_t)((col - 2U) / 4U);
-                    if (ch < OS_MAX_PARTS) ui->focus_idx = ch;
+                } else if (ui->screen == OS_SCR_MIXER && col >= 6U && col < 38U) {
+                    uint8_t ch = (uint8_t)((col - 6U) / 4U);
+                    if (ch < OS_MAX_PARTS) {
+                        ui->focus_idx = (row >= 11U && row <= 13U) ? (uint16_t)(OS_MAX_PARTS + ch) : ch;
+                    }
                 } else if (row >= 6U && row <= 20U &&
                            ((ui->screen == OS_SCR_PERFORM && ui->subpage > 0U) ||
                             (ui->screen == OS_SCR_PATCH && ui->subpage > 0U) ||
@@ -566,6 +590,19 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                 os_ui_sync_lcd(ui, lcd);
                 return;
             }
+        } else if (ui->screen == OS_SCR_PATCH && ui->engine && row == 3U) {
+            if (col >= 1U && col < 6U) {
+                ui->engine->selected_part = (uint8_t)((ui->engine->selected_part + 1U) % OS_MAX_PARTS);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "Selected next Part");
+                os_ui_sync_lcd(ui, lcd);
+                return;
+            } else if (col >= 6U && col < 25U && ui->storage && ui->storage->loaded_count > 0U) {
+                os_part_config *pt = &ui->engine->parts[ui->engine->selected_part];
+                pt->sample_slot = (uint8_t)((pt->sample_slot + 1U) % ui->storage->loaded_count);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->loaded[pt->sample_slot].name);
+                os_ui_sync_lcd(ui, lcd);
+                return;
+            }
         } else if (ui->screen == OS_SCR_PATCH && ui->subpage == 0U && row >= 16U && row <= 19U && col >= 2U) {
             uint8_t t = (uint8_t)((col - 2U) / 6U);
             if (t < 6U) ui->focus_idx = t;
@@ -573,12 +610,26 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
         } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U && row >= 16U && row <= 17U && col >= 2U) {
             uint8_t a = (uint8_t)((col - 2U) / 6U);
             if (a < 6U) { ui->focus_idx = a; local_ev.actions |= OS_ACT_CONFIRM; }
-        } else if (ui->screen == OS_SCR_MIXER && col >= 2U) {
-            uint8_t ch = (uint8_t)((col - 2U) / 4U);
-            if (ch < OS_MAX_PARTS) {
-                ui->focus_idx = ch;
-                if (row >= 18U) local_ev.actions |= OS_ACT_CONFIRM;
-                else local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
+        } else if (ui->screen == OS_SCR_MIXER && col >= 6U && col < 38U) {
+            uint8_t ch = (uint8_t)((col - 6U) / 4U);
+            if (ch < OS_MAX_PARTS && ui->engine) {
+                ui->engine->selected_part = ch;
+                if (row >= 17U && row <= 19U) {
+                    ui->focus_idx = ch;
+                    local_ev.actions |= OS_ACT_CONFIRM; /* Toggle Mute */
+                } else if (row >= 14U && row <= 16U) {
+                    ui->focus_idx = ch;
+                    ui->engine->parts[ch].out_bus = (uint8_t)((ui->engine->parts[ch].out_bus + 1U) & 3U);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Output Bus updated");
+                    os_ui_sync_lcd(ui, lcd);
+                    return;
+                } else if (row >= 11U && row <= 13U) {
+                    ui->focus_idx = (uint16_t)(OS_MAX_PARTS + ch); /* PAN */
+                    local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
+                } else {
+                    ui->focus_idx = ch; /* LEVEL */
+                    local_ev.value_delta = (int16_t)(local_ev.value_delta - 1);
+                }
             }
         } else if (row >= 6U && row <= 20U &&
                    ((ui->screen == OS_SCR_PERFORM && ui->subpage > 0U) ||

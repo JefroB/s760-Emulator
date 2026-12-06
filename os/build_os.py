@@ -65,8 +65,8 @@ def build_os_image(output_dir: Path, optimization: str = "O2", runtime_dir: Path
         cxx_layout={
             "code_limit": 0x5A00,
             "bank_code_capacity": 0x1100,
-            "data_regions": [(0x3180, 0x4000), (0x5A00, 0x8000), (0x8000, 0x9DC0)],
-            "load_start": 0x9DC0,
+            "data_regions": [(0x3180, 0x4000), (0x5A00, 0x8000), (0x8000, 0x99C0)],
+            "load_start": 0x99C0,
             "load_limit": 0xBFE0,
             "contexts": {
                 "gfx_hot": {"fetch": [0, 16, 48, 0], "data": [0, 16, 32, 1024]},

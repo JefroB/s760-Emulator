@@ -91,7 +91,6 @@ uint8_t os_text_screen_has_gfx(const os_ui_state *ui) {
     if (!ui || ui->jump_open) return 0U;
     if (ui->screen == OS_SCR_PATCH && ui->subpage == 0U) return 1U;
     if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 0U) return 1U;
-    if (ui->screen == OS_SCR_MIXER) return 1U;
     return 0U;
 }
 
@@ -220,11 +219,17 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
     const os_engine_ctx *eng = ui->engine;
     if (!eng) return;
     const os_part_config *pt = &eng->parts[eng->selected_part];
-    txt_put(txt, 3U, 2U, OS_TA_YELLOW,
-            ui->subpage == 0U ? "PATCH P1/3: TVF & TVA ENVELOPE" :
-            ui->subpage == 1U ? "PATCH P2/3: SPLITS & TUNING" :
-                                "PATCH P3/3: LFO & VELOCITY SMT");
-    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
+    char plbl[5] = { ' ', 'P', (char)('1' + (eng->selected_part & 7U)), ' ', '\0' };
+    txt_put(txt, 3U, 1U, OS_TA_YELLOW | OS_TA_INV, plbl);
+    const char *sname = "(No Sample)";
+    if (ui->storage && ui->storage->loaded_count > 0U && pt->sample_slot < ui->storage->loaded_count) {
+        sname = ui->storage->loaded[pt->sample_slot].name;
+    }
+    txt_put_fit(txt, 3U, 6U, 18U, OS_TA_CYAN | OS_TA_INV, sname);
+    txt_put(txt, 3U, 26U, OS_TA_YELLOW,
+            ui->subpage == 0U ? "P1/3 TVF/TVA" :
+            ui->subpage == 1U ? "P2/3 SPLITS " :
+                                "P3/3 LFO/SMT");
 
     if (ui->subpage == 0U) {
         /* Transparent window (rows 6..14) exposes real 320x200 TVF & TVA curves! */
@@ -293,40 +298,76 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
     }
 }
 
+static void fmt_u3(char *dst, uint8_t v) {
+    dst[0] = (v >= 100U) ? (char)('0' + (v / 100U) % 10U) : ' ';
+    dst[1] = (v >= 10U)  ? (char)('0' + (v / 10U) % 10U)  : ' ';
+    dst[2] = (char)('0' + (v % 10U));
+    dst[3] = '\0';
+}
+
+static void fmt_pan3(char *dst, int8_t pan) {
+    if (pan == 0) {
+        dst[0] = ' '; dst[1] = 'C'; dst[2] = ' '; dst[3] = '\0';
+        return;
+    }
+    uint8_t mag = (pan < 0) ? (uint8_t)(-pan) : (uint8_t)pan;
+    if (mag > 64U) mag = 64U;
+    dst[0] = (pan < 0) ? 'L' : 'R';
+    dst[1] = (char)('0' + ((mag / 10U) % 10U));
+    dst[2] = (char)('0' + (mag % 10U));
+    dst[3] = '\0';
+}
+
 static OS_TXT_NOINLINE void render_mixer(os_text_ctx *txt, const os_ui_state *ui) {
-    txt_put(txt, 3U, 2U, OS_TA_YELLOW, "MIXER: 8-PART STEREO BUS & FADER VIEW");
-    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
-    /* Transparent window (rows 6..16) exposes real 320x200 vertical faders! */
-    txt_window_transparent(txt, 6U, 16U, 1U, 38U);
+    txt_put(txt, 3U, 2U, OS_TA_YELLOW, "MIXER: 8-CH LEVEL / PAN / BUS / MUTE");
+    txt_put(txt, 6U,  1U, OS_TA_CYAN, "CH");
+    txt_put(txt, 9U,  1U, OS_TA_CYAN, "LVL");
+    txt_put(txt, 12U, 1U, OS_TA_CYAN, "PAN");
+    txt_put(txt, 15U, 1U, OS_TA_CYAN, "BUS");
+    txt_put(txt, 18U, 1U, OS_TA_CYAN, "OUT");
     if (ui->engine) {
+        char buf[4];
         for (uint8_t ch = 0; ch < OS_MAX_PARTS; ++ch) {
-            uint8_t col = (uint8_t)(2U + ch * 4U);
+            uint8_t col = (uint8_t)(6U + ch * 4U);
             const os_part_config *pt = &ui->engine->parts[ch];
-            uint8_t sel = (ch == (ui->focus_idx % OS_MAX_PARTS));
-            char lbl[3] = { 'P', (char)('1' + ch), '\0' };
-            txt_put(txt, 18U, col, sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE, lbl);
-            txt_put(txt, 19U, col, pt->mute ? OS_TA_RED : (pt->solo ? OS_TA_YELLOW : OS_TA_GREEN),
-                    pt->mute ? "MT" : (pt->solo ? "SL" : "ON"));
+            uint8_t sel_lvl = (ui->focus_idx == ch);
+            uint8_t sel_pan = (ui->focus_idx == (uint16_t)(OS_MAX_PARTS + ch));
+            char lbl[4] = { 'P', (char)('1' + ch), ' ', '\0' };
+            txt_put(txt, 6U, col, (sel_lvl || sel_pan) ? OS_TA_YELLOW : OS_TA_WHITE, lbl);
+            fmt_u3(buf, pt->level);
+            txt_put(txt, 9U, col, sel_lvl ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE, buf);
+            fmt_pan3(buf, pt->pan);
+            txt_put(txt, 12U, col, sel_pan ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, buf);
+            char bstr[4] = { 'B', (char)('1' + (pt->out_bus & 3U)), ' ', '\0' };
+            txt_put(txt, 15U, col, OS_TA_WHITE, bstr);
+            txt_put(txt, 18U, col, pt->mute ? (OS_TA_RED | OS_TA_INV)
+                                            : (pt->solo ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_GREEN),
+                    pt->mute ? "MT " : (pt->solo ? "SL " : "ON "));
         }
     }
+    txt_put(txt, 21U, 1U, OS_TA_CYAN, "L=-1 R=+1 Drag=Sweep Click OUT=Mute");
 }
 
 static OS_TXT_NOINLINE void render_system(os_text_ctx *txt, const os_ui_state *ui) {
     char num[8];
+    const os_engine_ctx *eng = ui->engine;
     txt_put(txt, 3U, 2U, OS_TA_YELLOW,
-            ui->subpage == 0U ? "SYSTEM P1/2: CONFIG & MIDI MONITOR" :
+            ui->subpage == 0U ? "SYSTEM P1/2: GLOBAL SETTINGS" :
                                 "SYSTEM P2/2: UTILITY & DIAGNOSTICS");
-    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
     if (ui->subpage == 0U) {
         txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "UI Theme", ui->theme == OS_THEME_DARK ? "DARK" : "LIGHT");
-        txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "MIDI CC Learn", "[OK]");
-        fmt_u(num, ui->ram_used_kb); txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Wave RAM (KB)", num);
-        txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Controller",
-                   ui->controller_mode == S760_GB6 ? "SONY GB-6" :
-                   ui->controller_mode == S760_MOUSE ? "MOUSE+CRT" : "PANEL+LCD");
-        if (ui->engine) {
-            fmt_u(num, (uint16_t)ui->engine->midi_rx_msgs);
-            txt_kv_row(txt, 14U, ui->focus_idx == 4U, "MIDI RX Msgs", num);
+        txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "MIDI CC Learn", (eng && eng->learn_armed) ? "ARMED" : "OFF");
+        if (eng) {
+            uint16_t hz = eng->master_tune_tenths_hz;
+            fmt_u(num, (uint16_t)(hz / 10U));
+            unsigned len = 0; while (num[len]) ++len;
+            num[len++] = '.'; num[len++] = (char)('0' + (hz % 10U)); num[len] = '\0';
+            txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Master Tune Hz", num);
+            fmt_u(num, eng->master_out_level);  txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Master Out Lvl", num);
+            fmt_u(num, eng->input_preamp_gain); txt_kv_row(txt, 14U, ui->focus_idx == 4U, "Preamp Gain", num);
+            fmt_u(num, (uint16_t)(eng->control_ch + 1U)); txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Control MIDI Ch", num);
+            fmt_u(num, eng->sysex_device_id);   txt_kv_row(txt, 18U, ui->focus_idx == 6U, "SysEx Device ID", num);
+            fmt_u(num, eng->lcd_contrast);      txt_kv_row(txt, 20U, ui->focus_idx == 7U, "LCD Contrast", num);
         }
     } else {
         static const char *const ut[8] = {

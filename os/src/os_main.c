@@ -254,7 +254,17 @@ static void hw_draw_screen_chrome(uint8_t screen, uint8_t subpage) {
                     chrome_set_px(row, 56U + t * 48U, 6U);
                 }
             }
-        } else if (screen != OS_SCR_MIXER) {
+        } else if (screen == OS_SCR_MIXER) {
+            /* 8-channel numeric mixer console grid (y=44..158, x=4..311) */
+            if (y == 44U || y == 64U || y == 88U || y == 112U || y == 136U || y == 158U) {
+                chrome_hline(row, 4U, 311U, (y == 44U || y == 158U) ? 6U : 4U);
+            } else if (y > 44U && y < 158U) {
+                chrome_set_px(row, 4U, 6U);
+                chrome_set_px(row, 44U, 6U);
+                for (unsigned ch = 1U; ch < 8U; ++ch) chrome_set_px(row, 44U + ch * 32U, 4U);
+                chrome_set_px(row, 311U, 6U);
+            }
+        } else {
             /* Key/Value parameter card frame for PERFORM P2-4, PATCH P2-3, SAMPLE P2-3, SYSTEM */
             if (y == 44U || y == 176U) chrome_hline(row, 4U, 315U, 6U);
             else if (y > 44U && y < 176U) {
