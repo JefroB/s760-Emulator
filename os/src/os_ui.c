@@ -482,8 +482,8 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             }
         } else if (ui->jump_open) {
             if (col >= 6U && col <= 33U && row >= 5U && row <= 17U) {
-                if (row >= 9U && row <= 16U) {
-                    uint8_t r = (uint8_t)((row - 9U) / 3U);
+                if (row >= 8U && row <= 16U) {
+                    uint8_t r = (uint8_t)((row - 8U) / 3U);
                     uint8_t c = (col >= 20U) ? 1U : 0U;
                     uint8_t idx = (uint8_t)(r * 2U + c);
                     if (r < 3U && idx < OS_SCR_COUNT) {
@@ -524,14 +524,8 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             } else if (row >= 6U && row <= 17U && ui->storage->window_count > 0U) {
                 uint8_t r = (uint8_t)((row - 6U) >> 1);
                 if (r < ui->storage->window_count) {
-                    uint16_t clicked_idx = (uint16_t)(ui->storage->window_start + r);
-                    if (clicked_idx == ui->focus_idx) {
-                        local_ev.actions |= OS_ACT_CONFIRM; /* Second click loads/opens */
-                    } else {
-                        ui->focus_idx = clicked_idx;
-                        os_ui_sync_lcd(ui, lcd);
-                        return;
-                    }
+                    ui->focus_idx = (uint16_t)(ui->storage->window_start + r);
+                    local_ev.actions |= OS_ACT_CONFIRM;
                 }
             }
         } else if (ui->screen == OS_SCR_PERFORM && ui->subpage == 0U && ui->engine &&
@@ -757,8 +751,11 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
         }
         if (ev->actions & OS_ACT_CONFIRM) {
             uint8_t prev_loaded = ui->storage->loaded_count;
+            uint8_t prev_level = ui->storage->browse_level;
             (void)os_storage_open_item(ui->storage, ui->focus_idx);
-            ui->focus_idx = 0;
+            if (ui->storage->browse_level != prev_level) {
+                ui->focus_idx = 0;
+            }
             ui->ram_used_kb = (uint16_t)((ui->storage->next_wave_word - OS_WAVE_USER_BASE) >> 9);
             if (ui->editor && ui->storage->loaded_count > prev_loaded) {
                 uint8_t sidx = (uint8_t)(ui->storage->loaded_count - 1U);

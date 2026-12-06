@@ -90,18 +90,34 @@ static int hw_lcd_init(void) {
     return e;
 }
 
+static int hw_fill_gfx_rows(unsigned y0, unsigned y1, uint16_t w0, uint16_t w1) {
+    static uint16_t pkt[80];
+    for (unsigned i = 0; i < 80U; i += 2U) { pkt[i] = w0; pkt[i + 1U] = w1; }
+    for (unsigned y = y0; y <= y1 && y < 200U; ++y) {
+        int e = __s760_console_batch(8U, (uint16_t)(0x0C00U + y * 80U), pkt, 80U);
+        if (e != S760_OK) return e;
+    }
+    return S760_OK;
+}
+
 static int hw_crt_init(void) {
-    /* Hardware-qualified RF5C16A init (matches compiler/bsp/console.c):
-     * Preserve inherited IC15 8x8 font at 0x0000..0x07FF and write-only timing
-     * control; fill graphics plane 0x0C00..0x4A80 with Roland studio blue (0x0C)
-     * and clear 40x25 foreground text plane 0x0800..0x0BFF. */
+    /* Hardware-qualified RF5C16A Studio Chrome (matches S-760FX):
+     * Preserve inherited IC15 8x8 font at 0x0000..0x07FF.
+     * Graphics plane 0x0C00..0x4A80: royal-blue header/footer bars (y=0..7, 192..199),
+     * crisp 1px cyan pixel hairlines (y=8, y=35, y=191), and deep-black body (y=9..190).
+     * Foreground 40x25 text plane 0x0800..0x0BFF cleared to transparent (0x0020). */
     static uint16_t clear_pkt[64];
     int e;
-    for (unsigned i = 0; i < 64U; ++i) clear_pkt[i] = (i & 1U) ? 0xFFFFU : 0x0000U;
-    for (unsigned a = 0x0C00U; a < 0x4A80U; a += 64U) {
-        if ((e = __s760_console_batch(8U, a, clear_pkt, 64U)) != S760_OK) return e;
-    }
-    for (unsigned i = 0; i < 64U; ++i) clear_pkt[i] = 0xF020U;
+    if ((e = hw_fill_gfx_rows(0U, 7U,     0x0000U, 0xFFFFU)) != S760_OK) return e; /* Royal blue header */
+    if ((e = hw_fill_gfx_rows(8U, 8U,     0xFF00U, 0xFFFFU)) != S760_OK) return e; /* 1px cyan divider */
+    if ((e = hw_fill_gfx_rows(9U, 34U,    0x0000U, 0xFF00U)) != S760_OK) return e; /* Deep black */
+    if ((e = hw_fill_gfx_rows(35U, 35U,   0xFF00U, 0xFFFFU)) != S760_OK) return e; /* 1px cyan divider */
+    if ((e = hw_fill_gfx_rows(36U, 154U,  0x0000U, 0xFF00U)) != S760_OK) return e; /* Deep black body */
+    if ((e = hw_fill_gfx_rows(155U, 155U, 0xFF00U, 0xFFFFU)) != S760_OK) return e; /* 1px cyan footer hairline */
+    if ((e = hw_fill_gfx_rows(156U, 190U, 0x0000U, 0xFF00U)) != S760_OK) return e; /* Deep black summary */
+    if ((e = hw_fill_gfx_rows(191U, 191U, 0xFF00U, 0xFFFFU)) != S760_OK) return e; /* 1px cyan divider */
+    if ((e = hw_fill_gfx_rows(192U, 199U, 0x0000U, 0xFFFFU)) != S760_OK) return e; /* Royal blue footer */
+    for (unsigned i = 0; i < 64U; ++i) clear_pkt[i] = 0x0020U;
     for (unsigned a = 0x0800U; a < 0x0C00U; a += 64U) {
         if ((e = __s760_console_batch(8U, a, clear_pkt, 64U)) != S760_OK) return e;
     }
@@ -152,13 +168,21 @@ static int crt_text_row_cb(void *user, uint8_t row, const uint16_t cells[OS_TXT_
     return __s760_console_batch(8U, (uint16_t)(OS_TXT_BASE_WORD + (uint16_t)row * OS_TXT_COLS), cells, OS_TXT_COLS);
 }
 
+static uint8_t s_prev_had_gfx = 0;
+
 static void present_hybrid_crt(void) {
     if (!os_has_crt) return;
     (void)os_text_present(&g_text, &g_ui);
-    if (os_text_screen_has_gfx(&g_ui)) {
-        os_gfx_invalidate(&g_gfx, 0U, 48U, OS_GFX_WIDTH, 88U);
+    uint8_t has_gfx = os_text_screen_has_gfx(&g_ui);
+    if (has_gfx) {
+        uint16_t band_h = (g_ui.screen == OS_SCR_MIXER) ? 88U : 72U;
+        os_gfx_invalidate(&g_gfx, 0U, 48U, OS_GFX_WIDTH, band_h);
         (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+    } else if (s_prev_had_gfx) {
+        /* Leaving a graphics screen: restore clean deep-black studio body */
+        (void)hw_fill_gfx_rows(48U, 136U, 0x0000U, 0xFF00U);
     }
+    s_prev_had_gfx = has_gfx;
     os_flushes_count = g_text.flushes_total + g_gfx.flushes_total;
 }
 

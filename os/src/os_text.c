@@ -113,7 +113,6 @@ static OS_TXT_NOINLINE void render_browser(os_text_ctx *txt, const os_ui_state *
     else if (st && st->mounted_fs == OS_FS_AKAI) { badge = (st->browse_level == OS_BROWSE_VOLUMES) ? "Akai Vols" : "Akai S1000"; bcol = OS_TA_YELLOW; }
     else if (st && st->mounted_fs == OS_FS_FAT16) { badge = "FAT16 WAV"; bcol = OS_TA_YELLOW; }
     txt_put_fit(txt, 3U, 27U, 12U, bcol, badge);
-    txt_fill_row(txt, 4U, 1U, 38U, OS_TA_CYAN, '-');
 
     /* Rows 6..17: 6 visible items (2 rows apart for easy click/readability) */
     if (st && st->window_count > 0U) {
@@ -133,7 +132,6 @@ static OS_TXT_NOINLINE void render_browser(os_text_ctx *txt, const os_ui_state *
         txt_put(txt, 9U, 2U, OS_TA_CYAN, "Click HD0..FDD or press L/R arrows");
     }
 
-    txt_fill_row(txt, 19U, 1U, 38U, OS_TA_CYAN, '-');
     txt_put_fit(txt, 20U, 2U, 26U, OS_TA_CYAN,
                 (st && st->summary[0]) ? st->summary : "Roland/Akai/WAV [F3 Audition]");
     if (st && st->item_count > 0U) {
@@ -169,13 +167,11 @@ static OS_TXT_NOINLINE void render_perform(os_text_ctx *txt, const os_ui_state *
             uint8_t attr = sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE;
             txt_fill_row(txt, ry, 1U, 38U, attr, ' ');
             txt_put_fit(txt, ry, 2U, 9U, attr, rp->name);
-            /* Crisp 12-char text level meter [========    ] */
-            uint8_t filled = (uint8_t)(((uint16_t)rp->level * 10U) / 127U);
-            char bar[13];
-            bar[0] = '[';
-            for (uint8_t b = 0; b < 10U; ++b) bar[1U + b] = (b < filled) ? '=' : ' ';
-            bar[11] = ']'; bar[12] = '\0';
-            txt_put(txt, ry, 12U, rp->mute ? OS_TA_RED : OS_TA_GREEN, bar);
+            /* Solid colored block level meter (no ASCII brackets/equals) */
+            uint8_t filled = (uint8_t)(((uint16_t)rp->level * 12U) / 127U);
+            uint8_t battr = rp->mute ? (OS_TA_RED | OS_TA_INV) : (OS_TA_GREEN | OS_TA_INV);
+            if (filled > 0U) txt_fill_row(txt, ry, 12U, (uint8_t)(11U + filled), battr, ' ');
+            if (filled < 12U) txt_fill_row(txt, ry, (uint8_t)(12U + filled), 23U, OS_TA_BLUE | OS_TA_INV, ' ');
             fmt_u(num, rp->level);
             txt_put_fit(txt, ry, 25U, 3U, attr, num);
             txt_put(txt, ry, 29U, rp->mute ? (OS_TA_RED | OS_TA_INV) : OS_TA_GREEN,
@@ -343,17 +339,14 @@ static OS_TXT_NOINLINE void render_jump_overlay(os_text_ctx *txt, const os_ui_st
     static const char *const snames[OS_SCR_COUNT] = {
         " BROWSER ", " PERFORM ", "  PATCH  ", " SAMPLE  ", "  MIXER  ", " SYSTEM  "
     };
-    txt_fill_row(txt, 5U, 6U, 33U, OS_TA_YELLOW, '=');
+    txt_fill_row(txt, 5U, 6U, 33U, OS_TA_BLUE | OS_TA_INV, ' ');
+    txt_put(txt, 5U, 15U, OS_TA_YELLOW | OS_TA_INV, "QUICK JUMP");
     for (uint8_t r = 6U; r <= 16U; ++r) {
-        txt_fill_row(txt, r, 6U, 33U, OS_TA_WHITE, ' ');
-        txt_put(txt, r, 6U, OS_TA_YELLOW, "|");
-        txt_put(txt, r, 33U, OS_TA_YELLOW, "|");
+        txt_fill_row(txt, r, 6U, 33U, OS_TA_BLACK | OS_TA_INV, ' ');
     }
-    txt_fill_row(txt, 17U, 6U, 33U, OS_TA_YELLOW, '=');
-    txt_put(txt, 6U, 15U, OS_TA_YELLOW, "QUICK JUMP");
-    txt_fill_row(txt, 7U, 7U, 32U, OS_TA_CYAN, '-');
+    txt_fill_row(txt, 17U, 6U, 33U, OS_TA_BLUE | OS_TA_INV, ' ');
     for (uint8_t row = 0; row < 3U; ++row) {
-        uint8_t ry = (uint8_t)(9U + row * 3U);
+        uint8_t ry = (uint8_t)(8U + row * 3U);
         for (uint8_t col = 0; col < 2U; ++col) {
             uint8_t i = (uint8_t)(row * 2U + col);
             uint8_t cx = (uint8_t)(9U + col * 12U);
@@ -365,7 +358,6 @@ static OS_TXT_NOINLINE void render_jump_overlay(os_text_ctx *txt, const os_ui_st
 
 static void render_active_row(os_text_ctx *txt, const os_ui_state *ui) {
     if (s_active_row == 0U) {
-        txt_fill_row(txt, 0U, 0U, 39U, OS_TA_CYAN, ' ');
         txt_put(txt, 0U, 1U, OS_TA_YELLOW | OS_TA_INV, os_ui_screen_name(ui->screen));
         txt_put(txt, 0U, 10U, OS_TA_WHITE, "S760 NEXT");
         static const char *const dl[OS_DEV_COUNT] = { "HD0", "HD1", "CD2", "CD3", "CD4", "FDD" };
@@ -379,12 +371,8 @@ static void render_active_row(os_text_ctx *txt, const os_ui_state *ui) {
         txt_put(txt, 0U, 34U, OS_TA_YELLOW, sc);
         return;
     }
-    if (s_active_row == 1U) {
-        txt_fill_row(txt, 1U, 0U, 39U, OS_TA_CYAN, '=');
-        return;
-    }
-    if (s_active_row == 23U) {
-        txt_fill_row(txt, 23U, 0U, 39U, OS_TA_CYAN, '=');
+    if (s_active_row == 1U || s_active_row == 4U || s_active_row == 23U) {
+        /* 1px cyan pixel hairlines live in the 320x200 graphics chrome behind rows 1, 4, 23 */
         return;
     }
     if (s_active_row == 24U) {
@@ -414,7 +402,7 @@ int os_text_present(os_text_ctx *txt, const os_ui_state *ui) {
     if (!txt || !ui || !txt->flush_row) return 0;
     for (uint8_t r = 0; r < OS_TXT_ROWS; ++r) {
         s_active_row = r;
-        for (uint8_t c = 0; c < OS_TXT_COLS; ++c) s_row_buf[c] = 0xF020U;
+        for (uint8_t c = 0; c < OS_TXT_COLS; ++c) s_row_buf[c] = 0x0020U;
         render_active_row(txt, ui);
         uint16_t h = 0x5A3CU;
         for (uint8_t c = 0; c < OS_TXT_COLS; ++c) {
