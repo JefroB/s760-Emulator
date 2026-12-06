@@ -33,9 +33,9 @@ entry:
     CLRB    0x40
     STB     0x40,0x011D[0]
     ST      0,0x0118[0]
-    ; Clear Boot ROM .bss window (0x7700..0x77FF in 03F0 Work RAM)
-    LD      #0x7700,0x42
-    LD      #0x0080,0x44
+    ; Clear Boot ROM .bss window (0x7FC0..0x7FFF in 03F0 Work RAM)
+    LD      #0x7FC0,0x42
+    LD      #0x0020,0x44
 bss_zero_loop:
     ST      0,[0x42]+
     DEC     0x44
@@ -114,6 +114,41 @@ copy_loop:
     LD      #0x0780,0x40
     ST      0x40,0x010C[0]      ; restore .rodata EPROM window data2
 copy_done:
+    RET
+
+; uint16_t boot_test_ram_page(uint16_t page_sel)
+; Tests 16 KB physical RAM page (stride 64 bytes across 0x8000..0xBFFF) with 0x55AA / 0xAA55.
+; Returns 1 on PASS, 0 on FAIL. Restores data2 = 0x0780.
+.align 2
+.global boot_test_ram_page
+.type boot_test_ram_page,function
+boot_test_ram_page:
+    LD      2[0x18],0x40        ; page_sel
+    ST      0x40,0x010C[0]      ; map data2 -> target 16 KB page
+    LD      #0x8000,0x42
+    LD      #256,0x44           ; 256 x 64B = 16 KB
+    LD      #0x55AA,0x46
+    LD      #0xAA55,0x48
+ram_test_loop:
+    ST      0x46,[0x42]
+    LD      [0x42],0x4A
+    CMP     0x46,0x4A
+    JNE     ram_test_fail
+    ST      0x48,[0x42]
+    LD      [0x42],0x4A
+    CMP     0x48,0x4A
+    JNE     ram_test_fail
+    ST      0,[0x42]
+    ADD     #64,0x42
+    DEC     0x44
+    JNE     ram_test_loop
+    LD      #1,0x20
+    SJMP    ram_test_exit
+ram_test_fail:
+    CLR     0x20
+ram_test_exit:
+    LD      #0x0780,0x40
+    ST      0x40,0x010C[0]
     RET
 
 ; void boot_handoff(void)

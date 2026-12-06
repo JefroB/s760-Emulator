@@ -3,6 +3,9 @@
 /* Observable telemetry in 03F0 Work RAM (.bss) for native MAME verification */
 volatile uint16_t boot_stage = 0;      /* 1=init, 2=setup, 3=loading, 4=handoff, 5=no_media */
 volatile uint16_t boot_in_setup = 0;
+volatile uint16_t boot_in_diag = 0;
+volatile uint16_t boot_diag_ram_ok = 0;
+volatile uint16_t boot_diag_scsi_mask = 0;
 volatile uint16_t boot_has_crt = 0;
 volatile uint16_t boot_loaded_src = 0; /* 0=none, 8=floppy, 1..7=scsi+1 */
 
@@ -28,9 +31,10 @@ static void fmt_int(char *dst, int16_t v) {
 }
 
 static const char *ctrl_name(uint8_t c) {
-    if (c == 1U) return "RC-100";
-    if (c == 2U) return "GB-6  ";
-    return "MOUSE ";
+    if (c == 1U) return "MOUSE ";
+    if (c == 2U) return "RC-100";
+    if (c == 3U) return "GB-6  ";
+    return "PANEL ";
 }
 
 static const char *drive_name(uint8_t d) {
@@ -95,7 +99,11 @@ static void draw_setup_menu(uint8_t sel, uint8_t full_clear) {
     boot_lcd_text(5U, 0U, "TV  : ", sel == 4U);
     boot_lcd_text(5U, 6U, cfg[CFG_OFF_TV_SYS] ? "PAL " : "NTSC", sel == 4U);
 
-    boot_lcd_text(7U, 0U, "F1:SAVE+BOOT F2:BOOT", 1U);
+    /* Row 5: Reset Defaults */
+    boot_lcd_text(6U, 0U, "Rst : ", sel == 5U);
+    boot_lcd_text(6U, 6U, "[R] DEFAULTS  ", sel == 5U);
+
+    boot_lcd_text(7U, 0U, "F1:SAV F2:GO F3:DIAG", 1U);
 
     if (s_has_crt) {
         if (full_clear) boot_crt_clear();
@@ -119,9 +127,70 @@ static void draw_setup_menu(uint8_t sel, uint8_t full_clear) {
         boot_crt_text(14U, 6U, "TV Video System : ", sel == 4U ? 0xB1U : 0xF0U);
         boot_crt_text(14U, 24U, cfg[CFG_OFF_TV_SYS] ? "PAL " : "NTSC", sel == 4U ? 0xB1U : 0xE0U);
 
+        boot_crt_text(16U, 6U, "EEPROM Defaults : ", sel == 5U ? 0xB1U : 0xF0U);
+        boot_crt_text(16U, 24U, "[RIGHT] RESET", sel == 5U ? 0xB1U : 0xE0U);
+
         (void)line;
         boot_crt_text(19U, 4U, "[UP/DN] Select   [L/R or VAL] Edit", 0xE0U);
-        boot_crt_text(21U, 4U, "[F1] Save EEPROM & Boot  [F2] Boot", 0xA0U);
+        boot_crt_text(21U, 4U, "[F1] Save+Boot [F2] Boot [F3] Diag", 0xA0U);
+    }
+}
+
+static void run_diag_screen(void) {
+    /* Test all 63 OS System RAM pages (0x000000..0x0FBFFF = 1,008 KB) */
+    uint8_t ram_ok = 1U;
+    for (uint8_t pg = 0U; pg < 63U; ++pg) {
+        if (!boot_test_ram_page((uint16_t)pg << 4)) {
+            ram_ok = 0U;
+            break;
+        }
+    }
+    uint8_t scsi_mask = boot_scsi_probe_mask();
+    uint8_t eep_ok = boot_eep_verify();
+    boot_diag_ram_ok = ram_ok;
+    boot_diag_scsi_mask = scsi_mask;
+
+    char scsi_str[15];
+    for (uint8_t i = 0U; i < 7U; ++i) {
+        scsi_str[i * 2U]     = (scsi_mask & (uint8_t)(1U << i)) ? (char)('0' + i) : '-';
+        scsi_str[i * 2U + 1U] = ' ';
+    }
+    scsi_str[13] = '\0';
+
+    boot_lcd_clear();
+    boot_lcd_text(0U, 0U, " S-760 HW SELF-TEST ", 1U);
+    boot_lcd_text(2U, 0U, ram_ok ? "RAM : 1008KB PASS" : "RAM : FAIL       ", 0U);
+    boot_lcd_text(3U, 0U, "SCSI: ", 0U);
+    boot_lcd_text(3U, 6U, scsi_str, 0U);
+    boot_lcd_text(4U, 0U, s_has_crt ? "CRT : OP-760 OK  " : "CRT : NONE (LCD) ", 0U);
+    boot_lcd_text(5U, 0U, eep_ok ? "EEP : 93C46 PASS " : "EEP : INIT REQ   ", 0U);
+    boot_lcd_text(7U, 0U, "  [F2] BACK TO MENU ", 1U);
+
+    if (s_has_crt) {
+        boot_crt_clear();
+        boot_crt_text(2U, 4U, "   S-760 HARDWARE DIAGNOSTICS   ", 0xF1U);
+        boot_crt_text(6U, 6U, "System RAM (1008K): ", 0xF0U);
+        boot_crt_text(6U, 26U, ram_ok ? "PASS" : "FAIL", ram_ok ? 0xA0U : 0x90U);
+        boot_crt_text(8U, 6U, "SCSI Bus (ID 0-6) : ", 0xF0U);
+        boot_crt_text(8U, 26U, scsi_str, 0xE0U);
+        boot_crt_text(10U, 6U, "OP-760 CRT Board  : ", 0xF0U);
+        boot_crt_text(10U, 26U, "DETECTED", 0xA0U);
+        boot_crt_text(12U, 6U, "93C46 EEPROM      : ", 0xF0U);
+        boot_crt_text(12U, 26U, eep_ok ? "PASS" : "CHECK", eep_ok ? 0xA0U : 0xB0U);
+        boot_crt_text(21U, 4U, "Press [F2] to return to Setup Menu", 0xE0U);
+    }
+
+    boot_in_diag = 1U;
+    uint16_t prev = boot_panel_poll(0);
+    for (;;) {
+        uint16_t btn = boot_panel_poll(0);
+        uint16_t edge = (uint16_t)(btn & (uint16_t)(~prev));
+        prev = btn;
+        if (edge & (BTN_F2 | BTN_MODE)) {
+            boot_in_diag = 0U;
+            return;
+        }
+        boot_delay_ticks(120U);
     }
 }
 
@@ -157,13 +226,19 @@ static void run_setup_menu(void) {
             boot_in_setup = 0U;
             return;
         }
+        if (edge & BTN_F3) {
+            run_diag_screen();
+            draw_setup_menu(sel, 1U);
+            prev_btn = boot_panel_poll(0);
+            continue;
+        }
 
         uint8_t dirty = 0U;
         if (edge & BTN_UP) {
-            sel = (sel == 0U) ? 4U : (uint8_t)(sel - 1U);
+            sel = (sel == 0U) ? 5U : (uint8_t)(sel - 1U);
             dirty = 1U;
         } else if (edge & BTN_DOWN) {
-            sel = (sel >= 4U) ? 0U : (uint8_t)(sel + 1U);
+            sel = (sel >= 5U) ? 0U : (uint8_t)(sel + 1U);
             dirty = 1U;
         }
 
@@ -175,8 +250,8 @@ static void run_setup_menu(void) {
             if (sel == 0U) {
                 if (s_has_crt) {
                     int16_t c = (int16_t)cfg[CFG_OFF_CONTROLLER] + step;
-                    if (c < 0) c = 2;
-                    if (c > 2) c = 0;
+                    if (c < 0) c = 3;
+                    if (c > 3) c = 0;
                     cfg[CFG_OFF_CONTROLLER] = (uint8_t)c;
                 } else {
                     cfg[CFG_OFF_CONTROLLER] = 0U;
@@ -199,6 +274,9 @@ static void run_setup_menu(void) {
                 boot_apply_contrast((int8_t)k);
             } else if (sel == 4U) {
                 cfg[CFG_OFF_TV_SYS] = cfg[CFG_OFF_TV_SYS] ? 0U : 1U;
+            } else if (sel == 5U && step > 0) {
+                boot_cfg_defaults(s_has_crt);
+                boot_apply_contrast(0);
             }
             dirty = 1U;
         }

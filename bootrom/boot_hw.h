@@ -15,7 +15,7 @@
 #define CFG_OFF_DISPLAY        0x04U /* 0x4CAE: 0=no CRT, 1=CRT present */
 #define CFG_OFF_BOOT_DRIVE     0x05U /* 0x4CAF: 0=AUTO, 1=FDD, 2..9=SCSI 0..7 */
 #define CFG_OFF_CONTRAST       0x07U /* 0x4CB1: signed -50..+50 */
-#define CFG_OFF_CONTROLLER     0x08U /* 0x4CB2: 0=Mouse, 1=RC-100, 2=GB-6 */
+#define CFG_OFF_CONTROLLER     0x08U /* 0x4CB2: 0=Panel, 1=Mouse, 2=RC-100, 3=GB-6 */
 #define CFG_OFF_LAST_BOOT      0x09U /* 0x4CB3: 8=Floppy, 0..7=SCSI target */
 #define CFG_OFF_FLAG4          0x0AU /* 0x4CB4: default 1 */
 #define CFG_OFF_TV_SYS         0x0BU /* 0x4CB5: 0=NTSC, 1=PAL */
@@ -38,6 +38,7 @@ extern uint16_t boot_read16(uint16_t port);
 extern void     boot_write16(uint16_t port, uint16_t val);
 extern uint16_t boot_timer_now(void);
 extern void     boot_copy_phys(uint16_t dst_page_sel, uint16_t dst_off, const void *src, uint16_t len_bytes);
+extern uint16_t boot_test_ram_page(uint16_t page_sel);
 extern void     boot_handoff(void);
 
 /* Delay / Timer */
@@ -46,8 +47,10 @@ void boot_delay_ticks(uint16_t ticks);
 /* 93C46 Microwire EEPROM (lower 32 words 0x00..0x1F; upper 0x20..0x3F preserved for OSes) */
 uint16_t boot_eep_read_word(uint8_t word_addr);
 void     boot_eep_write_word(uint8_t word_addr, uint16_t val);
+void     boot_cfg_defaults(uint8_t has_crt);
 void     boot_cfg_load(void);
 void     boot_cfg_save(void);
+uint8_t  boot_eep_verify(void);
 void     boot_apply_contrast(int8_t contrast);
 
 /* Display detection, LCD (160x64 SED1335) & OP-760 CRT (RF5C16A) */
@@ -71,5 +74,6 @@ typedef void (*boot_progress_fn)(uint8_t pct);
 /* Media OS loaders (return 1 on success, 0 on no media / error) */
 uint8_t  boot_load_floppy(char *banner_out, boot_progress_fn on_progress);
 uint8_t  boot_load_scsi(uint8_t target, char *banner_out, boot_progress_fn on_progress);
+uint8_t  boot_scsi_probe_mask(void);
 
 #endif

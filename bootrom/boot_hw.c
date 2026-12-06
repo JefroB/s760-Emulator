@@ -166,6 +166,27 @@ void boot_eep_write_word(uint8_t addr, uint16_t val) {
     boot_write8(15U, base);
 }
 
+void boot_cfg_defaults(uint8_t has_crt) {
+    volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
+    for (uint8_t i = 0U; i < 64U; ++i) cfg[i] = 0U;
+    cfg[CFG_OFF_FORMAT]       = 2U;
+    cfg[CFG_OFF_SELF_SCSI_ID] = 7U;
+    cfg[CFG_OFF_DISPLAY]      = has_crt ? 1U : 0U;
+    cfg[CFG_OFF_BOOT_DRIVE]   = 0U; /* AUTO */
+    cfg[CFG_OFF_CONTRAST]     = 0U;
+    cfg[CFG_OFF_CONTROLLER]   = has_crt ? 1U : 0U; /* Mouse+CRT or Panel-Only */
+    cfg[CFG_OFF_LAST_BOOT]    = 8U; /* Floppy */
+    cfg[CFG_OFF_FLAG4]        = 1U;
+    cfg[CFG_OFF_TV_SYS]       = 0U; /* NTSC */
+    for (uint8_t i = 0U; i < 16U; ++i) cfg[CFG_OFF_MAGIC + i] = k_cfg_magic[i];
+    boot_cfg_save();
+}
+
+uint8_t boot_eep_verify(void) {
+    uint16_t w0 = boot_eep_read_word(0U);
+    return ((w0 & 0xFFU) == 2U && (w0 >> 8) <= 7U) ? 1U : 0U;
+}
+
 void boot_cfg_load(void) {
     volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
     /* Read all 64 words into 0x4CAA..0x4D29 (preserving OS Next / FX upper words in RAM too) */
@@ -179,7 +200,7 @@ void boot_cfg_load(void) {
         for (uint8_t i = 0U; i < 16U; ++i) {
             if (cfg[CFG_OFF_MAGIC + i] != k_cfg_magic[i]) {
                 /* Also accept pre-existing stock IC15 format-2 EEPROM if controller/drive are valid */
-                if (cfg[CFG_OFF_BOOT_DRIVE] <= 9U && cfg[CFG_OFF_CONTROLLER] <= 2U && cfg[CFG_OFF_SELF_SCSI_ID] <= 7U) {
+                if (cfg[CFG_OFF_BOOT_DRIVE] <= 9U && cfg[CFG_OFF_CONTROLLER] <= 3U && cfg[CFG_OFF_SELF_SCSI_ID] <= 7U) {
                     valid = 1U;
                 } else {
                     valid = 0U;
@@ -189,22 +210,11 @@ void boot_cfg_load(void) {
         }
     }
     if (!valid) {
-        for (uint8_t i = 0U; i < 64U; ++i) cfg[i] = 0U;
-        cfg[CFG_OFF_FORMAT]       = 2U;
-        cfg[CFG_OFF_SELF_SCSI_ID] = 7U;
-        cfg[CFG_OFF_DISPLAY]      = 0U;
-        cfg[CFG_OFF_BOOT_DRIVE]   = 0U; /* AUTO */
-        cfg[CFG_OFF_CONTRAST]     = 0U;
-        cfg[CFG_OFF_CONTROLLER]   = 0U; /* Mouse */
-        cfg[CFG_OFF_LAST_BOOT]    = 8U; /* Floppy */
-        cfg[CFG_OFF_FLAG4]        = 1U;
-        cfg[CFG_OFF_TV_SYS]       = 0U; /* NTSC */
-        for (uint8_t i = 0U; i < 16U; ++i) cfg[CFG_OFF_MAGIC + i] = k_cfg_magic[i];
-        boot_cfg_save();
+        boot_cfg_defaults(1U);
     }
     if (cfg[CFG_OFF_SELF_SCSI_ID] > 7U) cfg[CFG_OFF_SELF_SCSI_ID] = 7U;
     if (cfg[CFG_OFF_BOOT_DRIVE] > 9U)   cfg[CFG_OFF_BOOT_DRIVE] = 0U;
-    if (cfg[CFG_OFF_CONTROLLER] > 2U)   cfg[CFG_OFF_CONTROLLER] = 0U;
+    if (cfg[CFG_OFF_CONTROLLER] > 3U)   cfg[CFG_OFF_CONTROLLER] = 1U;
     if (cfg[CFG_OFF_TV_SYS] > 1U)       cfg[CFG_OFF_TV_SYS] = 0U;
 }
 
@@ -495,6 +505,18 @@ static uint8_t fdc_dma_read(uint8_t cyl, uint8_t head, uint8_t sec, uint8_t eot,
     return (boot_read16(0x0118U) == 0U) ? 1U : 0U;
 }
 
+static uint8_t fdc_recalibrate(void) {
+    return (fdc_fifo(0x07U) && fdc_fifo(0x00U) && fdc_seek_wait(0U)) ? 1U : 0U;
+}
+
+static uint8_t fdc_dma_read_retry(uint8_t cyl, uint8_t head, uint8_t sec, uint8_t eot, uint32_t phys_dst, uint16_t nbytes) {
+    for (uint8_t attempt = 0U; attempt < 3U; ++attempt) {
+        if (fdc_dma_read(cyl, head, sec, eot, phys_dst, nbytes)) return 1U;
+        if (attempt < 2U) (void)fdc_recalibrate();
+    }
+    return 0U;
+}
+
 static void fdc_motor_off(void) {
     uint8_t d = 0U;
     boot_write8(0xE000U, 0x0EU);
@@ -502,11 +524,11 @@ static void fdc_motor_off(void) {
     (void)wait_port(0xE000U, 0xD0U, 0x80U, 10000U);
 }
 
-static uint8_t check_disk_header(const volatile uint8_t *hdr, uint8_t expect_type, char *banner_out) {
+static uint8_t check_disk_header(const volatile uint8_t *hdr, uint8_t expect_type, uint8_t allow_alt_type, char *banner_out) {
     for (uint8_t i = 0U; i < 15U; ++i) {
         if (hdr[i] != k_disk_sig[i]) return 0U;
     }
-    if (hdr[15] != expect_type) return 0U;
+    if (hdr[15] != expect_type && (!allow_alt_type || hdr[15] != allow_alt_type)) return 0U;
     if (banner_out) {
         for (uint8_t i = 0U; i < 31U; ++i) {
             uint8_t c = hdr[0x20U + i];
@@ -532,10 +554,10 @@ uint8_t boot_load_floppy(char *banner_out, boot_progress_fn on_progress) {
     /* Motor on (0x1E) + Recalibrate to cylinder 0 */
     boot_write8(0xE000U, 0x1EU); if (!fdc_res(&d)) return 0U;
     if (!wait_port(0xE000U, 0xD0U, 0x80U, 20000U)) { fdc_motor_off(); return 0U; }
-    if (!fdc_fifo(0x07U) || !fdc_fifo(0x00U) || !fdc_seek_wait(0U)) { fdc_motor_off(); return 0U; }
-    /* Read Sector 0 (CHS 0/0/1, 512 bytes) into Work RAM 0x4800 (phys 0x0FC800) */
-    if (!fdc_dma_read(0U, 0U, 1U, 18U, BOOT_SECTOR_BUF_PHYS, 512U)) { fdc_motor_off(); return 0U; }
-    if (!check_disk_header((const volatile uint8_t *)BOOT_SECTOR_BUF_ADDR, 0x50U, banner_out)) {
+    if (!fdc_recalibrate()) { fdc_motor_off(); return 0U; }
+    /* Read Sector 0 (CHS 0/0/1, 512 bytes) into Work RAM 0x4800 (phys 0x0FC800) with retry */
+    if (!fdc_dma_read_retry(0U, 0U, 1U, 18U, BOOT_SECTOR_BUF_PHYS, 512U)) { fdc_motor_off(); return 0U; }
+    if (!check_disk_header((const volatile uint8_t *)BOOT_SECTOR_BUF_ADDR, 0x50U, 0U, banner_out)) {
         fdc_motor_off();
         return 0U;
     }
@@ -544,7 +566,7 @@ uint8_t boot_load_floppy(char *banner_out, boot_progress_fn on_progress) {
     uint8_t trk = 0U;
     for (uint8_t cyl = 1U; cyl <= 56U; ++cyl) {
         for (uint8_t head = 0U; head < 2U; ++head) {
-            if (!fdc_dma_read(cyl, head, 1U, 18U, dst, 0x2400U)) {
+            if (!fdc_dma_read_retry(cyl, head, 1U, 18U, dst, 0x2400U)) {
                 fdc_motor_off();
                 return 0U;
             }
@@ -629,7 +651,8 @@ static uint8_t scsi_read_sector(uint8_t target, uint32_t lba, uint8_t *buf) {
 uint8_t boot_load_scsi(uint8_t target, char *banner_out, boot_progress_fn on_progress) {
     uint8_t *sec = (uint8_t *)BOOT_SECTOR_BUF_ADDR;
     if (!scsi_read_sector(target, 0UL, sec)) return 0U;
-    if (!check_disk_header(sec, 0x40U, banner_out)) return 0U;
+    /* Accept both standard SCSI OS header (0x40) and floppy .IMG OS header (0x50) for BlueSCSI! */
+    if (!check_disk_header(sec, 0x40U, 0x50U, banner_out)) return 0U;
     /* Load 2,016 sectors (LBA 36..2051 = 1,032,192 bytes) into physical 0x000000..0x0FBFFF */
     uint32_t dst = 0x000000UL;
     for (uint16_t i = 0U; i < 2016U; ++i) {
@@ -643,4 +666,17 @@ uint8_t boot_load_scsi(uint8_t target, char *banner_out, boot_progress_fn on_pro
         }
     }
     return 1U;
+}
+
+uint8_t boot_scsi_probe_mask(void) {
+    uint8_t *sec = (uint8_t *)BOOT_SECTOR_BUF_ADDR;
+    uint8_t self_id = (*(volatile uint8_t *)(BOOT_CFG_BASE_ADDR + CFG_OFF_SELF_SCSI_ID)) & 7U;
+    uint8_t mask = 0U;
+    for (uint8_t tid = 0U; tid < 7U; ++tid) {
+        if (tid == self_id) continue;
+        if (scsi_read_sector(tid, 0UL, sec)) {
+            mask |= (uint8_t)(1U << tid);
+        }
+    }
+    return mask;
 }

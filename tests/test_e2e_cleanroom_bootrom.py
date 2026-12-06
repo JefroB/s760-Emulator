@@ -165,9 +165,13 @@ emu.register_frame_done(function()
             phase = 99
         end
     elseif phase == 1 and (now - t0) > 0.4 then
-        -- Press RIGHT once on row 0 (Controller: RC-100 1 -> GB-6 2)
+        -- Press RIGHT twice on row 0 (Controller: MOUSE 1 -> RC-100 2 -> GB-6 3)
         set_in(':PANEL0', 16, 1); t0 = now; phase = 2
     elseif phase == 2 and (now - t0) > 0.2 then
+        set_in(':PANEL0', 16, 0); t0 = now; phase = 3
+    elseif phase == 3 and (now - t0) > 0.25 then
+        set_in(':PANEL0', 16, 1); t0 = now; phase = 4
+    elseif phase == 4 and (now - t0) > 0.2 then
         set_in(':PANEL0', 16, 0); t0 = now; phase = 5
     elseif phase == 5 and (now - t0) > 0.3 then
         res.ctrl_after = p:read_u8(A_CTRL)
@@ -195,7 +199,7 @@ end)
         extra_env={"S760_ROM_BOOT": str(CLEANROOM_ROM), "S760_POINTING_DEVICE": "mouse"},
     )
     assert data["setup_crt"] > 500 and data["setup_lcd"] > 50, f"Setup menu did not render: {data}"
-    assert data["ctrl_after"] == 2, f"Expected Controller=GB-6 (2), got {data}"
+    assert data["ctrl_after"] == 3, f"Expected Controller=GB-6 (3), got {data}"
     assert data["os_stage"] == 4, f"OS Next did not boot after F1 Save+Boot: {data}"
 
 
@@ -226,3 +230,82 @@ end)
         extra_env={"S760_ROM_BOOT": str(CLEANROOM_ROM), "S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
     )
     assert data["stage"] == 4 and data["frames"] >= 1 and data["lcd"] > 50, f"Rack LCD boot failed: {data}"
+
+
+def test_cleanroom_bootrom_hw_diag_and_factory_reset(tmp_path: Path):
+    """Setup Menu -> F3 Hardware Diagnostics (1008KB RAM PASS + SCSI scan) -> F2 Back -> Factory Reset."""
+    syms = _bootrom_syms()
+    lua = f"""
+local m = manager.machine
+local p = m.devices[':maincpu'].spaces['program']
+local A_SETUP = {hex(syms['boot_in_setup'])}
+local A_DIAG  = {hex(syms['boot_in_diag'])}
+local A_RAMOK = {hex(syms['boot_diag_ram_ok'])}
+local A_CTRL  = 0x4CB2
+local A_BDRV  = 0x4CAF
+{_lit_helper()}
+local function set_in(port, mask, val)
+    local pt = m.ioport.ports[port]
+    if pt then pt:field(mask):set_value(val) end
+end
+local phase, t0 = 0, 0
+local res = {{diag_crt=0, diag_lcd=0, ram_ok=0, ctrl_before=0, ctrl_reset=0, bdrv_reset=99}}
+emu.register_frame_done(function()
+    local now = m.time:as_double()
+    if phase == 0 then
+        set_in(':PANEL0', 1, 1)
+        if p:read_u16(A_SETUP) == 1 then
+            set_in(':PANEL0', 1, 0); t0 = now; phase = 1
+        elseif now > 8.0 then phase = 99 end
+    elseif phase == 1 and (now - t0) > 0.3 then
+        -- Change Controller from 1 (MOUSE) -> 2 (RC-100) so we can prove Factory Reset restores it to 1!
+        set_in(':PANEL0', 16, 1); t0 = now; phase = 2
+    elseif phase == 2 and (now - t0) > 0.15 then
+        set_in(':PANEL0', 16, 0); t0 = now; phase = 3
+    elseif phase == 3 and (now - t0) > 0.25 then
+        res.ctrl_before = p:read_u8(A_CTRL)
+        -- Press F3 (:PANEL1 mask 1) -> Hardware Diagnostics!
+        set_in(':PANEL1', 1, 1); t0 = now; phase = 4
+    elseif phase == 4 and (now - t0) > 0.15 then
+        set_in(':PANEL1', 1, 0); t0 = now; phase = 5
+    elseif phase == 5 then
+        if p:read_u16(A_DIAG) == 1 and (now - t0) > 0.3 then
+            res.ram_ok = p:read_u16(A_RAMOK)
+            res.diag_crt = lit(':crt_screen')
+            res.diag_lcd = lit(':lcd_screen')
+            -- Press F2 (:PANEL3 mask 1) -> Return to Setup Menu
+            set_in(':PANEL3', 1, 1); t0 = now; phase = 6
+        elseif (now - t0) > 10.0 then phase = 99 end
+    elseif phase == 6 and (now - t0) > 0.15 then
+        set_in(':PANEL3', 1, 0); t0 = now; phase = 7
+    elseif phase == 7 and (now - t0) > 0.35 then
+        -- Press UP once from row 0 wraps directly to row 5 (EEPROM Defaults)!
+        set_in(':PANEL0', 2, 1); t0 = now; phase = 8
+    elseif phase == 8 and (now - t0) > 0.15 then
+        set_in(':PANEL0', 2, 0); t0 = now; phase = 9
+    elseif phase == 9 and (now - t0) > 0.25 then
+        -- Press RIGHT on row 5 -> Reset EEPROM Defaults!
+        set_in(':PANEL0', 16, 1); t0 = now; phase = 10
+    elseif phase == 10 and (now - t0) > 0.15 then
+        set_in(':PANEL0', 16, 0); t0 = now; phase = 11
+    elseif phase == 11 and (now - t0) > 0.35 then
+        res.ctrl_reset = p:read_u8(A_CTRL)
+        res.bdrv_reset = p:read_u8(A_BDRV)
+        phase = 99
+    end
+    if phase == 99 then
+        local f = assert(io.open('journey.json', 'w'))
+        f:write(string.format('{{"diag_crt":%d,"diag_lcd":%d,"ram_ok":%d,"ctrl_before":%d,"ctrl_reset":%d,"bdrv_reset":%d}}\\n',
+            res.diag_crt, res.diag_lcd, res.ram_ok, res.ctrl_before, res.ctrl_reset, res.bdrv_reset))
+        f:close(); phase = 100; m:exit()
+    end
+end)
+"""
+    data = run_mame_lua_journey(
+        tmp_path, "bootrom_diag", OSNEXT_IMG, lua, 25,
+        extra_env={"S760_ROM_BOOT": str(CLEANROOM_ROM), "S760_POINTING_DEVICE": "mouse"},
+    )
+    assert data["ram_ok"] == 1, f"1008KB System RAM test failed: {data}"
+    assert data["diag_crt"] > 500 and data["diag_lcd"] > 50, f"Diag screen did not render: {data}"
+    assert data["ctrl_before"] == 2 and data["ctrl_reset"] == 1 and data["bdrv_reset"] == 0, f"Factory reset failed: {data}"
+

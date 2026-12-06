@@ -100,8 +100,8 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
 
     zero_rom_cursor = 0x0200  # EPROM 0x0200..0x1FFF (extra code / .rodata, fetched via fetch0=0780)
     low_rom_cursor  = 0x2100  # EPROM 0x2100..0x3FFF (.text.boot_low + .rodata* + code)
-    hi_rom_cursor   = 0x4000  # EPROM 0x4000..0x76FF (main C .text*, disjoint from .bss at 0x7700)
-    bss_cursor      = 0x7700  # Work RAM 0x0FF700..0x0FF7FF (.bss*, disjoint from code logical addrs)
+    hi_rom_cursor   = 0x4000  # EPROM 0x4000..0x7FBF (main C .text*, disjoint from .bss at 0x7FC0)
+    bss_cursor      = 0x7FC0  # Work RAM 0x0FFFC0..0x0FFFFF (.bss*, 64B, disjoint from code logical addrs)
 
     for sec_name, (kind, align, size) in sorted(groups.items()):
         if sec_name == ".entry":
@@ -126,7 +126,7 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
             hi_cand = (hi_rom_cursor + align - 1) & -align
             low_cand = (low_rom_cursor + align - 1) & -align
             zero_cand = (zero_rom_cursor + align - 1) & -align
-            if hi_cand + size <= 0x7700:
+            if hi_cand + size <= 0x7FC0:
                 addr = hi_cand
                 hi_rom_cursor = hi_cand + size
             elif low_cand + size <= 0x4000:
@@ -146,7 +146,7 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
             })
         elif sec_name.startswith(".bss"):
             bss_cursor = (bss_cursor + align - 1) & -align
-            if bss_cursor + size > 0x7800:
+            if bss_cursor + size > 0x8000:
                 raise ValueError(f"Boot ROM .bss overflow at {sec_name} ({size}B), cursor={hex(bss_cursor)}")
             addr = bss_cursor
             bss_cursor += size
