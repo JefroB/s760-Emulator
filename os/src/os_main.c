@@ -168,10 +168,101 @@ static int crt_text_row_cb(void *user, uint8_t row, const uint16_t cells[OS_TXT_
     return __s760_console_batch(8U, (uint16_t)(OS_TXT_BASE_WORD + (uint16_t)row * OS_TXT_COLS), cells, OS_TXT_COLS);
 }
 
-static uint8_t s_prev_had_gfx = 0;
+static uint8_t s_chrome_screen = 0xFFU;
+static uint8_t s_chrome_subpage = 0xFFU;
+
+static void chrome_set_px(uint16_t row[80], unsigned x, uint8_t c_bits) {
+    if (x >= 320U) return;
+    unsigned cell = x >> 3;
+    uint8_t bit = (uint8_t)(0x80U >> (x & 7U));
+    uint16_t *w0 = &row[cell * 2U];
+    uint16_t *w1 = &row[cell * 2U + 1U];
+    if (c_bits & 1U) *w0 |= (uint16_t)bit; else *w0 &= (uint16_t)(~bit);
+    if (c_bits & 2U) *w0 |= (uint16_t)((uint16_t)bit << 8); else *w0 &= (uint16_t)(~((uint16_t)bit << 8));
+    if (c_bits & 4U) *w1 |= (uint16_t)bit; else *w1 &= (uint16_t)(~bit);
+}
+
+static void chrome_hline(uint16_t row[80], unsigned x0, unsigned x1, uint8_t c_bits) {
+    for (unsigned x = x0; x <= x1 && x < 320U; ++x) chrome_set_px(row, x, c_bits);
+}
+
+/* S-760FX-style per-screen 320x200 pixel chrome (drawn ONCE on screen/subpage switch!).
+ * Gives BROWSER, PERFORM, and SYSTEM crisp beveled cyan card borders, device pill boxes,
+ * and table column dividers behind the instant 40x25 hardware text plane. */
+static void hw_draw_screen_chrome(uint8_t screen, uint8_t subpage) {
+    static uint16_t row[80];
+    if (!os_has_crt) return;
+    for (unsigned y = 16U; y <= 188U; ++y) {
+        for (unsigned i = 0; i < 80U; i += 2U) { row[i] = 0x0000U; row[i + 1U] = 0xFF00U; }
+        if (y == 35U) {
+            chrome_hline(row, 0U, 319U, 6U); /* 1px cyan sub-header hairline */
+        } else if (screen == OS_SCR_BROWSER) {
+            /* 6 device pill outline boxes around HD0..FDD (y=22..33) */
+            if (y == 22U || y == 33U) {
+                for (unsigned d = 0; d < 6U; ++d) chrome_hline(row, 6U + d * 32U, 34U + d * 32U, 6U);
+            } else if (y > 22U && y < 33U) {
+                for (unsigned d = 0; d < 6U; ++d) {
+                    chrome_set_px(row, 6U + d * 32U, 6U);
+                    chrome_set_px(row, 34U + d * 32U, 6U);
+                }
+            }
+            /* Beveled file-list card frame (y=44..148) + tag|name vertical divider */
+            if (y == 44U || y == 148U) chrome_hline(row, 4U, 315U, 6U);
+            else if (y > 44U && y < 148U) {
+                chrome_set_px(row, 4U, 6U);
+                chrome_set_px(row, 48U, 4U);  /* subtle blue tag divider */
+                chrome_set_px(row, 315U, 6U);
+            } else if (y == 155U) {
+                chrome_hline(row, 0U, 319U, 6U); /* footer hairline */
+            }
+        } else if (screen == OS_SCR_PERFORM && subpage == 0U) {
+            /* 6-part performance matrix frame + column dividers */
+            if (y == 44U || y == 148U) chrome_hline(row, 4U, 315U, 6U);
+            else if (y > 44U && y < 148U) {
+                chrome_set_px(row, 4U, 6U);
+                chrome_set_px(row, 90U, 4U);
+                chrome_set_px(row, 194U, 4U);
+                chrome_set_px(row, 226U, 4U);
+                chrome_set_px(row, 266U, 4U);
+                chrome_set_px(row, 315U, 6U);
+            }
+        } else if (!(screen == OS_SCR_PATCH && subpage == 0U) &&
+                   !(screen == OS_SCR_SAMPLE && subpage == 0U) &&
+                   screen != OS_SCR_MIXER) {
+            /* Key/Value parameter card frame for PERFORM P2-4, PATCH P2-3, SAMPLE P2-3, SYSTEM */
+            if (y == 44U || y == 176U) chrome_hline(row, 4U, 315U, 6U);
+            else if (y > 44U && y < 176U) {
+                chrome_set_px(row, 4U, 6U);
+                chrome_set_px(row, 196U, 4U);
+                chrome_set_px(row, 315U, 6U);
+            }
+        }
+        (void)__s760_console_batch(8U, (uint16_t)(0x0C00U + y * 80U), row, 80U);
+    }
+    s_chrome_screen = screen;
+    s_chrome_subpage = subpage;
+}
+
+/* Instant <1ms yellow loading banner on 40x25 text row 20 before blocking SCSI/Wave I/O */
+static void crt_show_busy_cb(void *user, const char *msg) {
+    (void)user;
+    if (!os_has_crt || !dev_crt || !msg) return;
+    static uint16_t busy_row[OS_TXT_COLS];
+    uint16_t attr = ((uint16_t)(OS_TA_YELLOW | OS_TA_INV)) << 8;
+    for (unsigned c = 0; c < OS_TXT_COLS; ++c) busy_row[c] = attr | ' ';
+    unsigned len = 0;
+    while (msg[len] && len < OS_TXT_COLS) ++len;
+    unsigned x0 = (OS_TXT_COLS - len) >> 1;
+    for (unsigned i = 0; i < len; ++i) busy_row[x0 + i] = attr | (uint8_t)msg[i];
+    (void)__s760_console_batch(8U, (uint16_t)(OS_TXT_BASE_WORD + 20U * OS_TXT_COLS), busy_row, OS_TXT_COLS);
+    g_text.row_hash[20U] ^= 0xFFFFU; /* force clean restore on next present */
+}
 
 static void present_hybrid_crt(void) {
     if (!os_has_crt) return;
+    if (g_ui.screen != s_chrome_screen || g_ui.subpage != s_chrome_subpage) {
+        hw_draw_screen_chrome(g_ui.screen, g_ui.subpage);
+    }
     (void)os_text_present(&g_text, &g_ui);
     uint8_t has_gfx = os_text_screen_has_gfx(&g_ui);
     /* Discard any legacy full-screen os_gfx_invalidate_all() rects so os_ui_draw
@@ -182,11 +273,7 @@ static void present_hybrid_crt(void) {
         uint16_t band_h = (g_ui.screen == OS_SCR_MIXER) ? 88U : 72U;
         os_gfx_invalidate(&g_gfx, 0U, 48U, OS_GFX_WIDTH, band_h);
         (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
-    } else if (s_prev_had_gfx) {
-        /* Leaving a graphics screen: restore clean deep-black studio body */
-        (void)hw_fill_gfx_rows(48U, 136U, 0x0000U, 0xFF00U);
     }
-    s_prev_had_gfx = has_gfx;
     os_flushes_count = g_text.flushes_total + g_gfx.flushes_total;
 }
 
@@ -269,6 +356,8 @@ void app_run(void) {
     os_editor_init(ed);
 
     os_ui_init(&g_ui, (uint8_t)ctrl, os_storage_ready ? st : (os_storage_ctx *)0, eng, ed);
+    g_ui.on_busy = crt_show_busy_cb;
+    g_ui.busy_user = (void *)0;
     os_input_init(&g_input, (uint8_t)ctrl, OS_GFX_HEIGHT);
     os_lcd_init(&g_lcd, lcd_write_cb, (void *)0);
     os_gfx_init(&g_gfx, OS_GFX_HEIGHT, os_ui_palette(g_ui.theme)->bg,

@@ -7,6 +7,10 @@
 #define OS_NOINLINE
 #endif
 
+static void ui_notify_busy(const os_ui_state *ui, const char *msg) {
+    if (ui && ui->on_busy && msg) ui->on_busy(ui->busy_user, msg);
+}
+
 static const os_palette palettes[OS_THEME_COUNT] = {
     /* OS_THEME_DARK: hardware-qualified OP-760 RF5C16A palette (every visible color
      * sets bit 3 = 1 so cards, borders and dim labels are never masked out on silicon). */
@@ -515,6 +519,7 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             if (row == 3U && col >= 1U && col < 25U) {
                 uint8_t d = (uint8_t)((col - 1U) / 4U);
                 if (d < OS_DEV_COUNT) {
+                    ui_notify_busy(ui, " >>> SCANNING DEVICE... <<< ");
                     (void)os_storage_select_device(ui->storage, d);
                     ui->focus_idx = 0U;
                     copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->summary);
@@ -747,6 +752,7 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             uint8_t next_dev = (ev->actions & OS_ACT_RIGHT)
                 ? (uint8_t)((ui->storage->active_dev + 1U) % OS_DEV_COUNT)
                 : (uint8_t)((ui->storage->active_dev + OS_DEV_COUNT - 1U) % OS_DEV_COUNT);
+            ui_notify_busy(ui, " >>> SCANNING DEVICE... <<< ");
             (void)os_storage_select_device(ui->storage, next_dev);
             ui->focus_idx = 0;
             copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->summary);
@@ -756,6 +762,7 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             return;
         }
         if (ev->actions & OS_ACT_AUDITION) {
+            ui_notify_busy(ui, " >>> AUDITIONING SAMPLE... <<< ");
             (void)os_storage_audition_item(ui->storage, ui->focus_idx);
             copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->summary);
             os_gfx_invalidate(gfx, 0, (uint16_t)(h - 20U), OS_GFX_WIDTH, 20U);
@@ -765,6 +772,11 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
         if (ev->actions & OS_ACT_CONFIRM) {
             uint8_t prev_loaded = ui->storage->loaded_count;
             uint8_t prev_level = ui->storage->browse_level;
+            ui_notify_busy(ui, prev_level == OS_BROWSE_IMAGES
+                               ? " >>> MOUNTING IMAGE... <<< "
+                               : (prev_level == OS_BROWSE_VOLUMES
+                                  ? " >>> OPENING VOLUME... <<< "
+                                  : " >>> LOADING SAMPLE... <<< "));
             (void)os_storage_open_item(ui->storage, ui->focus_idx);
             if (ui->storage->browse_level != prev_level) {
                 ui->focus_idx = 0;
@@ -781,6 +793,7 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             return;
         }
         if (ev->actions & OS_ACT_CANCEL) {
+            ui_notify_busy(ui, " >>> READING FOLDER... <<< ");
             (void)os_storage_back(ui->storage);
             ui->focus_idx = 0;
             copy_str(ui->status_msg, sizeof(ui->status_msg), ui->storage->summary);

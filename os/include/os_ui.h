@@ -26,6 +26,8 @@ typedef struct {
     uint8_t warn;
 } os_palette;
 
+typedef void (*os_ui_busy_fn)(void *user, const char *msg);
+
 typedef struct {
     uint8_t screen;          /* enum os_screen_id */
     uint8_t subpage;         /* Active sub-page within current screen (0..3) */
@@ -47,6 +49,8 @@ typedef struct {
     os_engine_ctx  *engine;
     os_editor_ctx  *editor;
     char status_msg[36];
+    os_ui_busy_fn on_busy;
+    void *busy_user;
 } os_ui_state;
 
 void os_ui_init(os_ui_state *ui, uint8_t controller_mode,
