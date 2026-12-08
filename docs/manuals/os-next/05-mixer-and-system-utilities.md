@@ -121,3 +121,44 @@ Press `Shift + F3` to toggle between Dark and Light CRT palettes. The monochrome
 | `Shift + F3` | Toggles Dark and Light CRT themes immediately. |
 | `Shift + MODE` | Triggers the hidden Service Diagnostic self-test. |
 | `L + R` pointer buttons | Opens `QUICK JUMP` from any screen with a Mouse or GB-6. |
+
+---
+
+## 7. Full MIDI CC Control and 2-Way Roland SysEx Protocol
+
+OS Next provides complete per-part MIDI CC automation and a **2-way Roland S-760 SysEx protocol** (`F0 41 <dev> 57 <cmd> ... <csum> F7`) so DAWs and companion apps can both control and mirror the sampler in real time.
+
+### Complete Per-Part MIDI CC Map
+
+| CC | Parameter | Range / Mapping |
+| :---: | :--- | :--- |
+| `1` | Mod Wheel Depth | `0..127` (gated by `RX Mod Wheel`) |
+| `7` / `10` | Part Level / Pan | `0..127` / `0..127` (`-64..+63`) |
+| `16` / `17` | 4-Bus EQ Low / High Gain | `0..127` (`-12..+12 dB`) |
+| `18` / `19` | EQ Bus Select / EQ Bypass | `0..3` / `>=64` |
+| `70` | TVF Mode | `0..31` LPF, `32..63` BPF, `64..95` HPF, `96..127` BYP |
+| `71` / `74` | TVF Resonance / Cutoff | `0..127` |
+| `72` / `73` / `75` / `76` | TVA Release / Attack / Decay / Sustain | `0..127` |
+| `77` / `78` | LFO Rate / Waveform | `1..127` / `0..7` |
+| `79` / `80` / `81` | TVF Env Depth / Attack / Key Follow | `-63..+63` / `0..127` / `-100..+100` |
+| `82` / `83` | LFO TVF Depth / LFO Pitch Depth | `-63..+63` |
+| `84` / `85` | Analog Feel / Vel Crossfade | `0..127` / `0..64` |
+| `86` / `87` | Coarse Tune / Fine Tune | `-24..+24` / `-50..+50` |
+| `88` / `89` / `90` | Choke Group / Key Assign / Sample Slot | `0..16` / `0..2` / `0..15` |
+| `91` / `92` / `93` | Output Bus / Mute / Solo | `0..3` / `>=64` / `>=64` |
+| `102`–`105` | SMT Layer 1–4 `VelHi` | `0` = OFF, `1..127` |
+| `106`–`109` | SMT Layer 1–4 Source Slot | `0..15` |
+| `120` / `123` | All Sound Off / All Notes Off | Stops active voices on channel |
+
+### 2-Way Roland SysEx (`DT1` `0x12` & `RQ1` `0x11`) Address Map
+
+- **Frame Format:** `F0 41 <dev> 57 <cmd> <ah> <al> <data_or_len...> <csum> F7`, where `<csum> = (128 - (sum(ah..last) & 0x7F)) & 0x7F`.
+- **Live Telemetry (Sampler -> App):** Front-panel, Mouse, and GB-6 edits emit 10-byte `DT1` packets automatically (`sysex_tx_echo = 1`, toggleable via `DT1 00 09 00/01`). Incoming MIDI/SysEx writes never echo back, preventing feedback loops.
+- **Full Companion Sync (`RQ1`):** Send `F0 41 <dev> 57 11 7F 00 01 00 F7` to stream checksummed `DT1` snapshots of System state (`0x00`), the active Part (`0x01..0x10`), all 4 EQ buses (`0x20..0x23`), and every loaded Sample/Keymap slot (`0x30..0x3F`).
+
+| `ah` | Scope | `al` Offsets (7-bit `0..127`) |
+| :---: | :--- | :--- |
+| `0x00` | System & UI Telemetry | `00` Selected Part, `01` Master Out, `02/03` Tune Hi/Lo, `04` Preamp, `05` LCD Contrast, `06` HW Clock, `07` Digital Boost, `08` MIDI Thru, `09` SysEx Echo, `0A/0B` Screen/Subpage, `0C` Active Voices, `0D` Loaded Samples |
+| `0x01`–`0x10` | Part `1`–`16` (`ah - 1`) | `00` Cutoff, `01` Reso, `02` TVF Mode, `03` TVF Env, `04` TVF Atk, `05` TVF KF, `06..09` TVA ADSR, `0A` Level, `0B` Pan, `0C` Mute, `0D` Solo, `0E` Out Bus, `0F` MIDI Ch, `10/11` Key Lo/Hi, `12` Key Assign, `13..15` Coarse/Fine/Oct, `16` Choke, `17` Bend, `18..1B` LFO Wave/Rate/TVF/Pitch, `1C` Feel, `1D` Vel XFade, `1E` Vel Curve, `1F` Sample Slot, `20..23` SMT Src 1–4, `24..27` SMT VelHi 1–4 |
+| `0x20`–`0x23` | 4-Bus EQ (`ah - 0x20`) | `00` Low Gain (`+12`), `01` High Gain (`+12`), `02` Bypass, `03` Q Factor |
+| `0x30`–`0x3F` | Loaded Sample (`ah - 0x30`) | `00` Root Key, `01` Key Low, `02` Key High, `03` Set Group, `04` Loop Mode, `05` Stereo |

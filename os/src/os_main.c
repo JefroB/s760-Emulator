@@ -793,6 +793,7 @@ void app_run(void) {
     g_ui.sys_eeprom_user = (void *)0;
     g_ui.on_midi_tx = hw_midi_tx_cb;
     g_ui.midi_tx_user = (void *)0;
+    os_engine_set_midi_tx(eng, hw_midi_tx_cb, (void *)0);
     (void)hw_sys_eeprom_io((void *)0, 0U); /* Auto-load saved System Settings from 93C46 EEPROM */
     os_input_init(&g_input, (uint8_t)ctrl, OS_GFX_HEIGHT);
     os_lcd_init(&g_lcd, lcd_write_cb, (void *)0);

@@ -372,7 +372,7 @@ void os_ui_sync_lcd(const os_ui_state *ui, os_lcd_ctx *lcd) {
         static const char *const scr_short[OS_SCR_COUNT] = {
             "DISK", "PERF", "PATCH", "SAMP", "MIX", "SYS"
         };
-        static const uint8_t sub_cnt[OS_SCR_COUNT] = { 1U, 4U, 3U, 3U, 1U, 2U };
+        static const uint8_t sub_cnt[OS_SCR_COUNT] = { 1U, 4U, 5U, 4U, 1U, 3U };
         uint8_t s = (ui->screen < OS_SCR_COUNT) ? ui->screen : 0U;
         char hdr[12];
         os_lcd_text_fit(lcd, 2U, 1U, 5U, scr_short[s], 1U);
@@ -429,8 +429,23 @@ void os_ui_sync_lcd(const os_ui_state *ui, os_lcd_ctx *lcd) {
             os_lcd_text(lcd, 2U, 32U, "SUS:", 0U); lcd_fmt_u(num, pt->tva_sustain); os_lcd_text(lcd, 28U, 32U, num, 0U);
             os_lcd_text(lcd, 2U, 42U, "REL:", 0U); lcd_fmt_u(num, pt->tva_release); os_lcd_text(lcd, 28U, 42U, num, 0U);
             lcd_draw_adsr_curve(lcd, 88U, 11U, 70U, 41U, pt->tva_attack, pt->tva_decay, pt->tva_sustain, pt->tva_release);
+        } else if (ui->subpage == 4U) {
+            /* Subpage 5: 4-Layer SMT Velocity Window Bars (L1..L4 across 1..127) */
+            for (uint8_t li = 0U; li < 4U; ++li) {
+                uint16_t ry = (uint16_t)(12U + li * 10U);
+                char lb[3] = { 'L', (char)('1' + li), '\0' };
+                os_lcd_text(lcd, 2U, ry, lb, 0U);
+                os_lcd_rect(lcd, 18U, ry, 140U, 8U, 1U);
+                if (pt->smt_vel_hi[li] > 0U) {
+                    uint8_t vlo = os_engine_smt_vel_lo(pt, li);
+                    uint16_t x0 = (uint16_t)(20U + (((uint16_t)vlo * 136U) >> 7));
+                    uint16_t x1 = (uint16_t)(20U + (((uint16_t)pt->smt_vel_hi[li] * 136U) >> 7));
+                    if (x1 <= x0) x1 = (uint16_t)(x0 + 2U);
+                    os_lcd_fill_rect(lcd, x0, (uint16_t)(ry + 2U), (uint16_t)(x1 - x0), 4U, 1U);
+                }
+            }
         } else {
-            /* Subpage 3: Graphical Key-Range & Velocity Split Diagram */
+            /* Subpage 3/4: Graphical Key-Range & Velocity Split Diagram */
             os_lcd_text(lcd, 2U, 11U, "KEY RANGE", 0U);
             os_lcd_rect(lcd, 2U, 20U, 156U, 12U, 1U);
             uint16_t kx0 = (uint16_t)(4U + (((uint16_t)pt->key_low * 152U) >> 7));
@@ -443,6 +458,28 @@ void os_ui_sync_lcd(const os_ui_state *ui, os_lcd_ctx *lcd) {
             uint16_t vx1 = (uint16_t)(4U + (((uint16_t)pt->vel_high * 152U) >> 7));
             if (vx1 <= vx0) vx1 = (uint16_t)(vx0 + 2U);
             os_lcd_fill_rect(lcd, vx0, 45U, (uint16_t)(vx1 - vx0), 6U, 1U);
+        }
+    } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 3U) {
+        /* SAMPLE P4/4: 128-Key Sample Zone Bar + Root Tick + Slice Sens / Count */
+        char num[8];
+        os_lcd_text(lcd, 2U, 11U, "KEYMAP", 0U);
+        if (ui->editor) {
+            os_lcd_text(lcd, 50U, 11U, "SN:", 0U);
+            lcd_fmt_u(num, ui->editor->slice_sens); os_lcd_text(lcd, 68U, 11U, num, 0U);
+            os_lcd_text(lcd, 100U, 11U, "SL:", 0U);
+            lcd_fmt_u(num, ui->editor->slice_count); os_lcd_text(lcd, 118U, 11U, num, 0U);
+        }
+        os_lcd_rect(lcd, 2U, 21U, 156U, 14U, 1U);
+        if (ui->storage && ui->editor && ui->editor->active_sample < ui->storage->loaded_count) {
+            const os_loaded_sample *ls = &ui->storage->loaded[ui->editor->active_sample];
+            uint16_t kx0 = (uint16_t)(4U + (((uint16_t)ls->low_key * 152U) >> 7));
+            uint16_t kx1 = (uint16_t)(4U + (((uint16_t)ls->high_key * 152U) >> 7));
+            if (kx1 <= kx0) kx1 = (uint16_t)(kx0 + 2U);
+            os_lcd_fill_rect(lcd, kx0, 23U, (uint16_t)(kx1 - kx0), 10U, 1U);
+            os_lcd_text(lcd, 2U, 39U, "GRP:", 0U);
+            lcd_fmt_u(num, ls->zone_group); os_lcd_text(lcd, 28U, 39U, num, 0U);
+            os_lcd_text(lcd, 62U, 39U, "RK:", 0U);
+            lcd_fmt_u(num, ls->root_key); os_lcd_text(lcd, 82U, 39U, num, 0U);
         }
     } else if (ui->screen == OS_SCR_SAMPLE) {
         /* Full-width 156x28 Sample Waveform Display with Start/Loop/End & Slice markers */

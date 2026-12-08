@@ -50,8 +50,8 @@ static const char *const dev_labels[OS_DEV_COUNT] = {
 static const uint8_t screen_subpages[OS_SCR_COUNT] = {
     1U, /* BROWSER */
     4U, /* PERFORM: Parts, Setup/Setlist, MIDI Filters, Output EQ */
-    4U, /* PATCH:   TVF/TVA, Splits/Tuning, SMT/LFO/88-Key, Env/Mod/Drift */
-    3U, /* SAMPLE:  Waveform/Core, DSP+REC, Splice/Scrub/Rename */
+    5U, /* PATCH:   TVF/TVA, Splits/Tuning, SMT/LFO/88-Key, Env/Mod/Drift, SMT Velocity */
+    4U, /* SAMPLE:  Waveform/Core, DSP+REC, Splice/Scrub/Rename, Keymap/Slice-to-Keys */
     1U, /* MIXER */
     3U  /* SYSTEM:  Config/EEPROM, Utilities/SysEx, HW Clk/Boost/SCSI/Disk */
 };
@@ -114,6 +114,8 @@ void os_ui_init(os_ui_state *ui, uint8_t controller_mode,
     ui->theme = OS_THEME_DARK;
     ui->controller_mode = controller_mode;
     ui->audition_note = 60U;
+    ui->slice_start_key = 36U;
+    ui->slice_choke_grp = 1U;
     ui->storage = storage;
     ui->engine = engine;
     ui->editor = editor;
@@ -136,12 +138,13 @@ static inline int current_max_focus(const os_ui_state *ui) {
     }
     if (ui->screen == OS_SCR_PATCH) {
         if (ui->subpage == 0U) return 6; /* 0..5 TVF/TVA + 6 Template A-J */
-        return 7; /* P2/3: 0..7 Splits/Tune/Decay/Choke; P3/3: 0..7 4-SMT/LFO/Audition */
+        return 7; /* P2..P5: 0..7 rows each */
     }
     if (ui->screen == OS_SCR_SAMPLE) {
         if (ui->subpage == 0U) return 9; /* 0..5 Actions + 6 RootKey + 7 LoopMode + 8 LP + 9 LE */
         if (ui->subpage == 1U) return 8; /* 0..5 DSP + 6 REC Rate + 7 REC Mode/Len + 8 REC Trig */
-        return 8; /* 0..5 Edit/RAM + 6 Stereo/Mono + 7 Start Trim + 8 Rename */
+        if (ui->subpage == 2U) return 8; /* 0..5 Edit/RAM + 6 Stereo/Mono + 7 Start Trim + 8 Rename */
+        return 8; /* P4/4: 0 Slice->Keys + 1 Sens + 2 StartKey + 3..5 KeyLo/Hi/Root + 6 Grp + 7 Choke + 8 Assign */
     }
     if (ui->screen == OS_SCR_MIXER) return (int)(OS_MAX_PARTS * 3U - 1U); /* LVL, PAN, BUS */
     if (ui->screen == OS_SCR_SYSTEM) {
@@ -205,17 +208,19 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
     }
     if (ui->screen == OS_SCR_PATCH && eng) {
         os_part_config *pt = &eng->parts[eng->selected_part];
+        uint8_t pah = (uint8_t)(0x01U + eng->selected_part);
         if (ui->subpage == 0U) {
             if (f == 0U) {
                 static const uint8_t modes[4] = { S760_TVF_LPF, S760_TVF_BPF, S760_TVF_HPF, S760_TVF_BYPASS };
                 int cur = 0;
                 for (int i = 0; i < 4; ++i) if (modes[i] == pt->tvf_mode) cur = i;
                 pt->tvf_mode = modes[(cur + 4 + delta) % 4];
-            } else if (f == 1U) pt->tvf_cutoff = (uint8_t)clamp_int((int)pt->tvf_cutoff + delta, 0, 127);
-            else if (f == 2U) pt->tvf_resonance = (uint8_t)clamp_int((int)pt->tvf_resonance + delta, 0, 127);
-            else if (f == 3U) pt->tvf_env_depth = (int8_t)clamp_int((int)pt->tvf_env_depth + delta, -63, 63);
-            else if (f == 4U) pt->tva_attack = (uint8_t)clamp_int((int)pt->tva_attack + delta, 0, 127);
-            else if (f == 5U) pt->tva_release = (uint8_t)clamp_int((int)pt->tva_release + delta, 0, 127);
+                (void)os_engine_emit_sysex_param(eng, pah, 0x02U, pt->tvf_mode);
+            } else if (f == 1U) { pt->tvf_cutoff = (uint8_t)clamp_int((int)pt->tvf_cutoff + delta, 0, 127); (void)os_engine_emit_sysex_param(eng, pah, 0x00U, pt->tvf_cutoff); }
+            else if (f == 2U) { pt->tvf_resonance = (uint8_t)clamp_int((int)pt->tvf_resonance + delta, 0, 127); (void)os_engine_emit_sysex_param(eng, pah, 0x01U, pt->tvf_resonance); }
+            else if (f == 3U) { pt->tvf_env_depth = (int8_t)clamp_int((int)pt->tvf_env_depth + delta, -63, 63); (void)os_engine_emit_sysex_param(eng, pah, 0x03U, (uint8_t)(pt->tvf_env_depth + 64)); }
+            else if (f == 4U) { pt->tva_attack = (uint8_t)clamp_int((int)pt->tva_attack + delta, 0, 127); (void)os_engine_emit_sysex_param(eng, pah, 0x06U, pt->tva_attack); }
+            else if (f == 5U) { pt->tva_release = (uint8_t)clamp_int((int)pt->tva_release + delta, 0, 127); (void)os_engine_emit_sysex_param(eng, pah, 0x09U, pt->tva_release); }
             else if (f == 6U) {
                 /* Roland S-760 Manual 7-21 Factory Templates A..J */
                 static uint8_t s_tmpl = 0U;
@@ -247,8 +252,10 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
         } else if (ui->subpage == 2U) {
             if (f < 4U) {
                 pt->smt_slots[f] = (uint8_t)clamp_int((int)pt->smt_slots[f] + delta, 0, (int)OS_MAX_LOADED_SAMPLES - 1);
-                pt->smt_vel_hi[f] = (uint8_t)((f + 1U) * 32U - 1U);
-                if (f == 3U) pt->smt_vel_hi[3] = 127U;
+                if (pt->smt_vel_hi[f] == 0U) {
+                    pt->smt_vel_hi[f] = (uint8_t)((f + 1U) * 32U - 1U);
+                    if (f == 3U) pt->smt_vel_hi[3] = 127U;
+                }
             } else if (f == 4U) pt->lfo_waveform = (uint8_t)((pt->lfo_waveform + 8 + delta) % 8);
             else if (f == 5U) pt->lfo_rate = (uint8_t)clamp_int((int)pt->lfo_rate + delta, 1, 127);
             else if (f == 6U) pt->lfo_tvf_depth = (int8_t)clamp_int((int)pt->lfo_tvf_depth + delta, -63, 63);
@@ -264,6 +271,28 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
             else if (f == 6U) pt->lfo_pitch_depth = (int8_t)clamp_int((int)pt->lfo_pitch_depth + delta, -63, 63);
             else if (f == 7U) pt->vel_xfade = (uint8_t)clamp_int((int)pt->vel_xfade + delta, 0, 64);
             copy_str(ui->status_msg, sizeof(ui->status_msg), "Env/Mod updated");
+        } else if (ui->subpage == 4U) {
+            if (f < 4U) {
+                pt->smt_slots[f] = (uint8_t)clamp_int((int)pt->smt_slots[f] + delta, 0, (int)OS_MAX_LOADED_SAMPLES - 1);
+                if (pt->smt_vel_hi[f] == 0U) {
+                    pt->smt_vel_hi[f] = (uint8_t)((f == 3U) ? 127U : ((f + 1U) * 32U - 1U));
+                }
+                (void)os_engine_emit_sysex_param(eng, pah, (uint8_t)(0x20U + f), pt->smt_slots[f]);
+            } else if (f < 8U) {
+                uint8_t li = (uint8_t)(f - 4U);
+                pt->smt_vel_hi[li] = (uint8_t)clamp_int((int)pt->smt_vel_hi[li] + delta, 0, 127);
+                (void)os_engine_emit_sysex_param(eng, pah, (uint8_t)(0x24U + li), pt->smt_vel_hi[li]);
+            }
+            /* Keep enabled SMT layer upper bounds monotonically ordered */
+            uint8_t prev_hi = 0U;
+            for (uint8_t li = 0U; li < 4U; ++li) {
+                if (pt->smt_vel_hi[li] > 0U) {
+                    uint8_t lo = (uint8_t)((prev_hi < 127U) ? (prev_hi + 1U) : 127U);
+                    if (pt->smt_vel_hi[li] < lo) pt->smt_vel_hi[li] = lo;
+                    prev_hi = pt->smt_vel_hi[li];
+                }
+            }
+            copy_str(ui->status_msg, sizeof(ui->status_msg), "SMT Vel OK");
         }
         return;
     }
@@ -342,6 +371,48 @@ static void adjust_focused_param(os_ui_state *ui, int delta) {
                 ls->name[pos] = k_abc[(cur + 39 + delta) % 39];
                 copy_str(ui->status_msg, sizeof(ui->status_msg), ls->name);
                 return;
+            }
+        } else if (ui->subpage == 3U) {
+            if (f == 1U) {
+                ui->editor->slice_sens = (uint8_t)clamp_int((int)ui->editor->slice_sens + delta, 1, 100);
+                if (sidx < st->loaded_count && st->loaded[sidx].in_use) {
+                    (void)os_editor_auto_slice(ui->editor, st, sidx);
+                }
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "Keymap updated");
+                return;
+            }
+            if (f == 2U) {
+                ui->slice_start_key = (uint8_t)clamp_int((int)ui->slice_start_key + delta, 21, 108);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "Keymap updated");
+                return;
+            }
+            if (f == 7U) {
+                ui->slice_choke_grp = (uint8_t)((ui->slice_choke_grp + 17 + delta) % 17);
+                copy_str(ui->status_msg, sizeof(ui->status_msg), "Keymap updated");
+                return;
+            }
+            if (sidx < st->loaded_count && st->loaded[sidx].in_use) {
+                os_loaded_sample *ls = &st->loaded[sidx];
+                if (f == 3U) {
+                    ls->low_key = (uint8_t)clamp_int((int)ls->low_key + delta, 0, ls->high_key);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Keymap updated");
+                    return;
+                }
+                if (f == 4U) {
+                    ls->high_key = (uint8_t)clamp_int((int)ls->high_key + delta, ls->low_key, 127);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Keymap updated");
+                    return;
+                }
+                if (f == 5U) {
+                    ls->root_key = (uint8_t)clamp_int((int)ls->root_key + delta, 21, 108);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Keymap updated");
+                    return;
+                }
+                if (f == 6U) {
+                    ls->zone_group = (uint8_t)((ls->zone_group + 17 + delta) % 17);
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Keymap updated");
+                    return;
+                }
             }
         }
     }
@@ -467,6 +538,33 @@ static OS_NOINLINE void handle_confirm_action(os_ui_state *ui, os_gfx_ctx *gfx) 
             }
         }
     } else if (ui->screen == OS_SCR_SAMPLE && ed && st) {
+        if (ui->subpage == 3U) {
+            uint8_t sidx = ed->active_sample;
+            if (f == 0U) {
+                uint8_t grp = 0U;
+                if (os_editor_slice_to_keys(ed, st, sidx, ui->slice_start_key, &grp) == S760_OK) {
+                    if (eng) {
+                        eng->parts[eng->selected_part].sample_slot = sidx;
+                        if (ui->slice_choke_grp > 0U) {
+                            eng->parts[eng->selected_part].choke_group = ui->slice_choke_grp;
+                        }
+                    }
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Chops mapped to keys");
+                } else {
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Slice->Keys failed");
+                }
+                return;
+            }
+            if (f == 8U) {
+                if (eng && sidx < st->loaded_count && st->loaded[sidx].in_use) {
+                    eng->parts[eng->selected_part].sample_slot = sidx;
+                    copy_str(ui->status_msg, sizeof(ui->status_msg), "Assigned to Part");
+                }
+                return;
+            }
+            adjust_focused_param(ui, 1);
+            return;
+        }
         if (f == 8U && ui->subpage == 2U) {
             ui->rename_pos = (uint8_t)((ui->rename_pos + 1U) % 12U);
             copy_str(ui->status_msg, sizeof(ui->status_msg), "Rename cursor +1");
@@ -682,6 +780,9 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             ui->focus_idx = 8U;
             if (col <= 9U) local_ev.actions |= OS_ACT_CONFIRM;
             else local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
+        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 3U && row == 22U && col >= 2U && col <= 20U) {
+            ui->focus_idx = 8U;
+            local_ev.actions |= OS_ACT_CONFIRM;
         } else if (ui->screen == OS_SCR_SYSTEM && ui->subpage == 0U && row == 22U && ui->on_sys_eeprom) {
             if (col >= 2U && col <= 15U) {
                 int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 1U);
@@ -876,6 +977,9 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             ui->focus_idx = 8U;
             if (col <= 9U) local_ev.actions |= OS_ACT_CONFIRM;
             else local_ev.value_delta = (int16_t)(local_ev.value_delta + 1);
+        } else if (ui->screen == OS_SCR_SAMPLE && ui->subpage == 3U && row == 22U && col >= 2U && col <= 20U) {
+            ui->focus_idx = 8U;
+            local_ev.actions |= OS_ACT_CONFIRM;
         } else if (ui->screen == OS_SCR_SYSTEM && ui->subpage == 0U && row == 22U && ui->on_sys_eeprom) {
             if (col >= 2U && col <= 15U) {
                 int r = ui->on_sys_eeprom(ui->sys_eeprom_user, 1U);
@@ -897,7 +1001,8 @@ void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
             uint8_t r = (uint8_t)((row - 6U) >> 1);
             if ((int)r <= current_max_focus(ui)) {
                 ui->focus_idx = r;
-                if ((ui->screen == OS_SCR_SAMPLE && r < 6U) || (ui->screen == OS_SCR_SYSTEM && ui->subpage == 1U)) {
+                if ((ui->screen == OS_SCR_SAMPLE && ((ui->subpage < 3U && r < 6U) || (ui->subpage == 3U && r == 0U))) ||
+                    (ui->screen == OS_SCR_SYSTEM && ui->subpage == 1U)) {
                     local_ev.actions |= OS_ACT_CONFIRM;
                 } else {
                     local_ev.value_delta = (int16_t)(local_ev.value_delta + (ui->screen == OS_SCR_SAMPLE ? 1 : -1));
@@ -1335,50 +1440,9 @@ static OS_NOINLINE void draw_perform_body(os_gfx_ctx *gfx, const os_ui_state *ui
                         rp->solo ? "SOLO" : ch_lbl, rp->solo ? pal->warn : pal->accent);
             break;
         }
-    } else if (ui->subpage == 1U) {
-        fmt_u16(num, (uint16_t)(pt->midi_ch + 1U)); fmt_kv(line, sizeof(line), "MIDI Channel", num);
-        draw_row_item(gfx, pal, 0, ui->focus_idx == 0U, line);
-        fmt_i16(num, pt->pan); fmt_kv(line, sizeof(line), "Stereo Pan", num);
-        draw_row_item(gfx, pal, 1, ui->focus_idx == 1U, line);
-        fmt_u16(num, (uint16_t)(pt->out_bus + 1U)); fmt_kv(line, sizeof(line), "Output Bus", num);
-        draw_row_item(gfx, pal, 2, ui->focus_idx == 2U, line);
-        fmt_kv(line, sizeof(line), "Solo Mode", pt->solo ? "ON" : "OFF");
-        draw_row_item(gfx, pal, 3, ui->focus_idx == 3U, line);
-        draw_row_item(gfx, pal, 4, ui->focus_idx == 4U, "Init Performance [F1]");
-        draw_row_item(gfx, pal, 5, ui->focus_idx == 5U, "Delete Part [F1]");
-        draw_row_item(gfx, pal, 6, ui->focus_idx == 6U, "Save Setlist 1 [F1]");
-        draw_row_item(gfx, pal, 7, ui->focus_idx == 7U, "Recall Setlist 1 [F1]");
-    } else if (ui->subpage == 2U) {
-        static const char *const rx_names[6] = {
-            "RX Program Chg", "RX Pitch Bend", "RX Mod Wheel",
-            "RX Aftertouch", "RX Hold Pedal", "RX Volume"
-        };
-        for (uint8_t i = 0; i < 6U; ++i) {
-            fmt_kv(line, sizeof(line), rx_names[i], (pt->rx_flags & (1U << i)) ? "ON" : "OFF");
-            draw_row_item(gfx, pal, i, ui->focus_idx == i, line);
-        }
-        fmt_i16(num, pt->transpose); fmt_kv(line, sizeof(line), "Transpose", num);
-        draw_row_item(gfx, pal, 6, ui->focus_idx == 6U, line);
-        static const char *const curves[3] = { "LINEAR", "SOFT", "HARD" };
-        fmt_kv(line, sizeof(line), "Vel Curve", curves[pt->vel_curve % 3U]);
-        draw_row_item(gfx, pal, 7, ui->focus_idx == 7U, line);
-    } else {
-        const os_eq_band *eq = &ui->engine->out_eq[ui->eq_bus % OS_MAX_EQ_BUSES];
-        fmt_u16(num, (uint16_t)(ui->eq_bus + 1U)); fmt_kv(line, sizeof(line), "EQ Output Bus", num);
-        draw_row_item(gfx, pal, 0, ui->focus_idx == 0U, line);
-        fmt_u16(num, eq->low_freq_hz); fmt_kv(line, sizeof(line), "Low Freq (Hz)", num);
-        draw_row_item(gfx, pal, 1, ui->focus_idx == 1U, line);
-        fmt_i16(num, eq->low_gain_db); fmt_kv(line, sizeof(line), "Low Gain (dB)", num);
-        draw_row_item(gfx, pal, 2, ui->focus_idx == 2U, line);
-        fmt_u16(num, eq->high_freq_hz); fmt_kv(line, sizeof(line), "High Freq (Hz)", num);
-        draw_row_item(gfx, pal, 3, ui->focus_idx == 3U, line);
-        fmt_i16(num, eq->high_gain_db); fmt_kv(line, sizeof(line), "High Gain (dB)", num);
-        draw_row_item(gfx, pal, 4, ui->focus_idx == 4U, line);
-        fmt_u16(num, eq->q_factor); fmt_kv(line, sizeof(line), "EQ Q Factor", num);
-        draw_row_item(gfx, pal, 5, ui->focus_idx == 5U, line);
-        fmt_kv(line, sizeof(line), "EQ Bypass", eq->bypass ? "BYPASS" : "ACTIVE");
-        draw_row_item(gfx, pal, 6, ui->focus_idx == 6U, line);
     }
+    /* Subpages P2..P4 are rendered on the hardware 40x25 text plane (os_text.c). */
+    (void)pt; (void)line; (void)num;
 }
 
 static OS_NOINLINE void draw_patch_body(os_gfx_ctx *gfx, const os_ui_state *ui, const os_palette *pal) {
@@ -1496,39 +1560,9 @@ static OS_NOINLINE void draw_patch_body(os_gfx_ctx *gfx, const os_ui_state *ui, 
       } else if (ay >= 146U && ay < 153U) {
         os_gfx_text_fit(gfx, 14U, 146U, 294U, "CC74=Cutoff CC71=Reso [VAL/F1]", pal->text);
       }
-    } else if (ui->subpage == 1U) {
-        fmt_u16(num, pt->key_low); fmt_kv(line, sizeof(line), "Key Split Low", num);
-        draw_row_item(gfx, pal, 0, ui->focus_idx == 0U, line);
-        fmt_u16(num, pt->key_high); fmt_kv(line, sizeof(line), "Key Split High", num);
-        draw_row_item(gfx, pal, 1, ui->focus_idx == 1U, line);
-        fmt_u16(num, pt->vel_low); fmt_kv(line, sizeof(line), "Vel Split Low", num);
-        draw_row_item(gfx, pal, 2, ui->focus_idx == 2U, line);
-        fmt_u16(num, pt->vel_high); fmt_kv(line, sizeof(line), "Vel Split High", num);
-        draw_row_item(gfx, pal, 3, ui->focus_idx == 3U, line);
-        static const char *const kmodes[3] = { "POLY", "MONO", "LEGATO" };
-        fmt_kv(line, sizeof(line), "Key Assign", kmodes[pt->key_assign % 3U]);
-        draw_row_item(gfx, pal, 4, ui->focus_idx == 4U, line);
-        fmt_i16(num, pt->coarse_tune); fmt_kv(line, sizeof(line), "Coarse Tune", num);
-        draw_row_item(gfx, pal, 5, ui->focus_idx == 5U, line);
-        fmt_u16(num, pt->bend_range); fmt_kv(line, sizeof(line), "Bend Range", num);
-        draw_row_item(gfx, pal, 6, ui->focus_idx == 6U, line);
-    } else {
-        fmt_u16(num, pt->smt_slots[0]); fmt_kv(line, sizeof(line), "SMT Layer 1", num);
-        draw_row_item(gfx, pal, 0, ui->focus_idx == 0U, line);
-        fmt_u16(num, pt->smt_slots[1]); fmt_kv(line, sizeof(line), "SMT Layer 2", num);
-        draw_row_item(gfx, pal, 1, ui->focus_idx == 1U, line);
-        static const char *const waves[5] = { "TRI", "SAW+", "SAW-", "SQR", "RND" };
-        fmt_kv(line, sizeof(line), "LFO Waveform", waves[pt->lfo_waveform % 5U]);
-        draw_row_item(gfx, pal, 2, ui->focus_idx == 2U, line);
-        fmt_u16(num, pt->lfo_rate); fmt_kv(line, sizeof(line), "LFO Rate", num);
-        draw_row_item(gfx, pal, 3, ui->focus_idx == 3U, line);
-        fmt_i16(num, pt->lfo_tvf_depth); fmt_kv(line, sizeof(line), "LFO TVF Depth", num);
-        draw_row_item(gfx, pal, 4, ui->focus_idx == 4U, line);
-        fmt_u16(num, pt->at_target); fmt_kv(line, sizeof(line), "Aftertouch Tgt", num);
-        draw_row_item(gfx, pal, 5, ui->focus_idx == 5U, line);
-        fmt_u16(num, ui->audition_note); fmt_kv(line, sizeof(line), "88-Key Play [F1]", num);
-        draw_row_item(gfx, pal, 6, ui->focus_idx == 6U, line);
     }
+    /* Subpages P2..P5 are rendered on the hardware 40x25 text plane (os_text.c). */
+    (void)line; (void)num;
 }
 
 static void draw_sample_body(os_gfx_ctx *gfx, const os_ui_state *ui, const os_palette *pal) {
@@ -1579,40 +1613,8 @@ static void draw_sample_body(os_gfx_ctx *gfx, const os_ui_state *ui, const os_pa
 }
 
 static void draw_system_body(os_gfx_ctx *gfx, const os_ui_state *ui, const os_palette *pal) {
-    char line[44], num[10];
-    if (ui->subpage == 0U) {
-        os_gfx_text_fit(gfx, 14U, 46U, 145U, ui->focus_idx == 0U ? "> Theme [F1]" : "  Theme", pal->text);
-        os_gfx_text_fit(gfx, 162U, 46U, 145U, ui->focus_idx == 1U ? "> CC Learn [F1]" : "  CC Learn", pal->accent);
-        if (ui->engine) {
-            fmt_u16(num, ui->engine->master_tune_tenths_hz); fmt_kv(line, sizeof(line), "Tune", num);
-            os_gfx_text_fit(gfx, 14U, 60U, 145U, line, ui->focus_idx == 2U ? pal->accent : pal->text);
-            fmt_u16(num, ui->engine->master_out_level); fmt_kv(line, sizeof(line), "OutLvl", num);
-            os_gfx_text_fit(gfx, 162U, 60U, 145U, line, ui->focus_idx == 3U ? pal->accent : pal->text);
-        }
-        os_gfx_card(gfx, 12U, 78U, 296U, 82U, pal->bg, pal->border);
-        os_gfx_text_fit(gfx, 18U, 82U, 280U, "LIVE MIDI MONITOR", pal->ok);
-        if (ui->engine && ui->engine->log_count > 0U) {
-            for (uint8_t i = 0; i < ui->engine->log_count && i < 4U; ++i) {
-                char mline[32];
-                os_engine_format_log(&ui->engine->log[i], mline);
-                os_gfx_text_fit(gfx, 18U, (uint16_t)(96U + i * 14U), 280U, mline, pal->text);
-            }
-        } else {
-            os_gfx_text_fit(gfx, 18U, 100U, 280U, "Waiting for MIDI (31250 baud)...", pal->text_dim);
-        }
-    } else {
-        fmt_u16(num, (uint16_t)(ui->mark_slot + 1U)); fmt_kv(line, sizeof(line), "Mark Slot [F1/VAL]", num);
-        draw_row_item(gfx, pal, 0, ui->focus_idx == 0U, line);
-        draw_row_item(gfx, pal, 1, ui->focus_idx == 1U, "Jump To Mark [F1]");
-        draw_row_item(gfx, pal, 2, ui->focus_idx == 2U, "1: Init Performance");
-        draw_row_item(gfx, pal, 3, ui->focus_idx == 3U, "2: Defrag Wave RAM");
-        draw_row_item(gfx, pal, 4, ui->focus_idx == 4U, "3: Format Roland Disk");
-        fmt_kv(line, sizeof(line), "4: Write Protect",
-               (ui->storage && ui->storage->write_protect) ? "ON" : "OFF");
-        draw_row_item(gfx, pal, 5, ui->focus_idx == 5U, line);
-        draw_row_item(gfx, pal, 6, ui->focus_idx == 6U, "5: Delete Last Sample");
-        draw_row_item(gfx, pal, 7, ui->focus_idx == 7U, "6: Service Self-Test");
-    }
+    /* SYSTEM P1..P3 are rendered on the hardware 40x25 text plane (os_text.c). */
+    (void)gfx; (void)ui; (void)pal;
 }
 
 static OS_NOINLINE void draw_generic_screen(os_gfx_ctx *gfx, const os_ui_state *ui, const os_palette *pal) {

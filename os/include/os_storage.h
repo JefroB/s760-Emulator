@@ -11,8 +11,8 @@
 extern "C" {
 #endif
 
-/* BlueSCSI Toolbox collection limit (12 images x 40 bytes = 480 bytes). */
-#define OS_MAX_BROWSE_IMAGES  12U
+/* BlueSCSI Toolbox collection limit (8 images x 40 bytes = 320 bytes). */
+#define OS_MAX_BROWSE_IMAGES  8U
 #define OS_MAX_LOADED_SAMPLES 16U
 #define OS_WAVE_MAX_WORDS     0x1000000UL /* Full 32 MB Wave RAM (16M x 16-bit words) */
 #define OS_WAVE_AUDITION_BASE 0x001000UL  /* Low 64 KB audition scratch (safe on 2MB..32MB SIMMs) */
@@ -56,7 +56,7 @@ typedef struct {
     uint32_t frame_count;
     uint32_t loop_start;
     uint32_t loop_end;
-    uint32_t sample_rate_hz;
+    uint16_t sample_rate_hz;
     uint8_t  loop_mode;    /* 0=FWD,1=FWD+R,2=1SH,3=FWD+1,4=ALT,5=REV1,6=REV */
     uint8_t  root_key;
     uint8_t  low_key;
