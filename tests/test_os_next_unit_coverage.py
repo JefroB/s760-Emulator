@@ -193,6 +193,8 @@ static int mock_wav_sink(void *ctx, const int16_t *s, uint16_t n) {
     return S760_OK;
 }
 
+static int mock_midi_tx_cov(void *u, uint8_t b) { (void)u; (void)b; return S760_OK; }
+
 static void send_midi3(os_engine_ctx *eng, const os_storage_ctx *st, uint8_t s, uint8_t d1, uint8_t d2) {
     os_engine_feed_midi_byte(eng, s, st);
     os_engine_feed_midi_byte(eng, d1, st);
@@ -285,6 +287,39 @@ int main(int argc, char **argv) {
     send_midi3(eng, st, 0xB0U, 10U, 64U);
     send_midi3(eng, st, 0xB0U, 1U, 50U);
     send_midi3(eng, st, 0xB0U, 64U, 127U);
+    /* Exercise full CC map & 2-way DT1/RQ1 SysEx */
+    os_engine_set_midi_tx(eng, mock_midi_tx_cov, NULL);
+    static const uint8_t ccs[] = { 18, 19, 70, 72, 73, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 102, 103, 104, 105, 106, 107, 108, 109, 123 };
+    for (unsigned ci = 0; ci < sizeof(ccs); ++ci) send_midi3(eng, st, 0xB0U, ccs[ci], 40U);
+    for (uint8_t al = 0U; al < 10U; ++al) {
+        uint8_t dt1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x00, al, 1, 0, 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, dt1[k], st);
+    }
+    for (uint8_t al = 0U; al < 0x28U; ++al) {
+        uint8_t dt1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x01, al, 20, 0, 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, dt1[k], st);
+    }
+    for (uint8_t al = 0U; al < 4U; ++al) {
+        uint8_t dt1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x20, al, 12, 0, 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, dt1[k], st);
+    }
+    {
+        uint8_t rq1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x7F, 0x00, 1, 0, 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, rq1[k], st);
+        uint8_t rq2[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x01, 0x00, 1, 0, 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, rq2[k], st);
+        uint8_t rq3[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x30, 0x00, 6, 0, 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, rq3[k], st);
+        (void)os_engine_emit_sysex_param(eng, 0x01U, 0x00U, 64U);
+        (void)os_engine_send_sysex_dump(eng, mock_midi_tx_cov, NULL);
+    }
+    /* Restore Part 0 channel/range after DT1 sweep, then exercise vel curves + key-zones */
+    eng->parts[0].midi_ch = 0U; eng->parts[0].mute = 0U; eng->parts[0].solo = 0U;
+    eng->parts[0].key_low = 0U; eng->parts[0].key_high = 127U;
+    eng->parts[0].vel_low = 1U; eng->parts[0].vel_high = 127U;
+    eng->parts[0].vel_curve = 1U; send_midi3(eng, st, 0x90U, 60U, 80U);
+    eng->parts[0].vel_curve = 2U; send_midi3(eng, st, 0x90U, 60U, 80U);
+    eng->parts[0].vel_curve = 0U;
     send_midi3(eng, st, 0x90U, 60U, 100U);
     os_engine_tick(eng);
     (void)os_engine_scrub_loop(eng, st, 0U, 16U, 200U);
@@ -307,6 +342,9 @@ int main(int argc, char **argv) {
     (void)os_editor_build_waveform(ed, st, 0U);
     (void)os_editor_snap_zero_crossing(ed, st, 0U);
     (void)os_editor_auto_slice(ed, st, 0U);
+    uint8_t sgrp = 0U;
+    (void)os_editor_slice_to_keys(ed, st, 0U, 36U, &sgrp);
+    (void)os_engine_resolve_note_slot(&eng->parts[0], st, 36U, 100U);
     (void)os_editor_auto_trim(ed, st, 0U, 100U);
     (void)os_editor_normalize(ed, st, 0U);
     (void)os_editor_crossfade_loop(ed, st, 0U, 16U);
@@ -339,7 +377,7 @@ int main(int argc, char **argv) {
     (void)os_ui_palette(OS_THEME_LIGHT);
     (void)os_ui_screen_name(OS_SCR_BROWSER);
 
-    static const uint8_t sub_cnt[OS_SCR_COUNT] = {1, 4, 3, 3, 1, 2};
+    static const uint8_t sub_cnt[OS_SCR_COUNT] = {1, 4, 5, 4, 1, 3};
     for (uint8_t scr = 0; scr < OS_SCR_COUNT; ++scr) {
         ui.screen = scr;
         for (uint8_t sub = 0; sub < sub_cnt[scr]; ++sub) {

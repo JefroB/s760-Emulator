@@ -528,24 +528,54 @@ int os_storage_open_item(os_storage_ctx *st, uint16_t item_idx) {
             }
         }
         if (loaded_n > 0U) {
-            /* Compute midpoint keyboard split zones from each sample's root_key */
-            for (uint8_t i = 0; i < loaded_n; ++i) {
-                uint8_t idx_i = (uint8_t)(base_slot + i);
-                uint8_t rk = st->loaded[idx_i].root_key ? st->loaded[idx_i].root_key : 60U;
-                uint8_t lo = 0U, hi = 127U;
-                for (uint8_t j = 0; j < loaded_n; ++j) {
-                    if (j == i) continue;
-                    uint8_t rj = st->loaded[base_slot + j].root_key ? st->loaded[base_slot + j].root_key : 60U;
-                    if (rj < rk) {
-                        uint8_t mid = (uint8_t)(((uint16_t)rj + (uint16_t)rk + 1U) >> 1);
-                        if (mid > lo) lo = mid;
-                    } else if (rj > rk) {
-                        uint8_t mid = (uint8_t)(((uint16_t)rk + (uint16_t)rj) >> 1);
-                        if (mid < hi) hi = mid;
+            /* Backwards-compatible Roland Patch key_to_partial[88] split import (MIDI 21..108) */
+            uint8_t used_patch_map = 0U;
+            if (st->roland_fs.patch_count > 0U) {
+                s760_roland_patch_info patch_info;
+                if (s760_roland_read_patch(&st->roland_fs, 0U, &patch_info) == S760_OK) {
+                    uint8_t lo_arr[OS_MAX_LOADED_SAMPLES];
+                    uint8_t hi_arr[OS_MAX_LOADED_SAMPLES];
+                    for (uint8_t i = 0; i < loaded_n; ++i) { lo_arr[i] = 127U; hi_arr[i] = 0U; }
+                    for (uint8_t k = 0; k < 88U; ++k) {
+                        uint8_t pidx = patch_info.key_to_partial[k];
+                        if (pidx < loaded_n) {
+                            uint8_t note = (uint8_t)(21U + k);
+                            if (note < lo_arr[pidx]) lo_arr[pidx] = note;
+                            if (note > hi_arr[pidx]) hi_arr[pidx] = note;
+                            used_patch_map = 1U;
+                        }
+                    }
+                    if (used_patch_map) {
+                        for (uint8_t i = 0; i < loaded_n; ++i) {
+                            uint8_t idx_i = (uint8_t)(base_slot + i);
+                            if (lo_arr[i] <= hi_arr[i]) {
+                                st->loaded[idx_i].low_key = lo_arr[i];
+                                st->loaded[idx_i].high_key = hi_arr[i];
+                            }
+                        }
                     }
                 }
-                st->loaded[idx_i].low_key = lo;
-                st->loaded[idx_i].high_key = hi;
+            }
+            /* Fallback: compute midpoint keyboard split zones from each sample's root_key */
+            if (!used_patch_map) {
+                for (uint8_t i = 0; i < loaded_n; ++i) {
+                    uint8_t idx_i = (uint8_t)(base_slot + i);
+                    uint8_t rk = st->loaded[idx_i].root_key ? st->loaded[idx_i].root_key : 60U;
+                    uint8_t lo = 0U, hi = 127U;
+                    for (uint8_t j = 0; j < loaded_n; ++j) {
+                        if (j == i) continue;
+                        uint8_t rj = st->loaded[base_slot + j].root_key ? st->loaded[base_slot + j].root_key : 60U;
+                        if (rj < rk) {
+                            uint8_t mid = (uint8_t)(((uint16_t)rj + (uint16_t)rk + 1U) >> 1);
+                            if (mid > lo) lo = mid;
+                        } else if (rj > rk) {
+                            uint8_t mid = (uint8_t)(((uint16_t)rk + (uint16_t)rj) >> 1);
+                            if (mid < hi) hi = mid;
+                        }
+                    }
+                    st->loaded[idx_i].low_key = lo;
+                    st->loaded[idx_i].high_key = hi;
+                }
             }
             /* Parse on-disk Roland Partial TVF/Tune parameters if present */
             st->roland_patch_valid = 0U;

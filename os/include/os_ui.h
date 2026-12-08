@@ -44,6 +44,8 @@ typedef struct {
     uint8_t part_bank;       /* 0 = Parts 1..8, 1 = Parts 9..16 */
     uint8_t rename_pos;      /* On-screen sample rename cursor (0..11) */
     uint8_t audition_note;   /* 88-key interactive audition note (21..108, default 60) */
+    uint8_t slice_start_key; /* Auto-Slice -> Keys base MIDI note (21..108, default 36 = C2) */
+    uint8_t slice_choke_grp; /* Optional Choke Group on Slice -> Keys (0=OFF, 1..16) */
     uint16_t ram_used_kb;    /* Used Wave RAM (KB) */
     uint16_t ram_total_kb;   /* Total Wave RAM (KB) */
     uint16_t midi_activity;  /* Bitmask of active MIDI channels */

@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-The `PATCH` screen edits the sound-shaping engine for the active part. It has four subpages: `P1/4` TVF/TVA, `P2/4` Splits/Tune, `P3/4` SMT/LFO, and `P4/4` Env/Mod. Every subpage renders matching live graphs on both the OP-760 CRT and the 160x64 graphical LCD.
+The `PATCH` screen edits the sound-shaping engine for the active part. It has five subpages: `P1/5` TVF/TVA, `P2/5` Splits/Tune, `P3/5` SMT/LFO, `P4/5` Env/Mod, and `P5/5` SMT Velocity Layers. Every subpage renders matching live graphs on both the OP-760 CRT and the 160x64 graphical LCD.
 
 ---
 
@@ -81,6 +81,23 @@ Subpage `P4/4` edits `TVA Sustain` (`0..127`), `TVF KeyFollow` (`-100..+100`), `
 
 ### Shape Deep Modulation and Analog Feel
 
-1. Press `F3` until the badge shows `P4/4`.
+1. Press `F3` until the badge shows `P4/5`.
 2. Use `UP`/`DOWN` and `VALUE` (or Left/Right mouse clicks) to adjust `TVA Sustain`, `TVF KeyFollow`, `TVF Attack`, and `Analog Feel`.
 3. Set `Bend Range`, `Aftertouch Tgt`, `LFO Pitch Dep`, and `Vel Crossfade` for expressive MIDI performance.
+
+---
+
+## 6. Subpage P5/5 — 4-Layer SMT Velocity Splits and Sample Sets
+
+Subpage `P5/5` (`SMT VEL`) assigns either individual loaded samples (`S01`–`S16`) or entire multi-sample **Sample Sets** (`G01(S01)`–`G16`) to all four SMT velocity layers (`SMT L1 Src`–`SMT L4 Src`) with editable upper velocity boundaries (`SMT L1 VelHi`–`SMT L4 VelHi`, `OFF` or `1..127`). Lower velocity bounds auto-chain cleanly from the previous active layer so velocity windows never overlap or leave dead gaps. On the 160x64 graphical LCD, four stacked horizontal bars (`L1`–`L4`) visualize each active velocity window across `1..127`.
+
+| CRT Display — Patch P5/5 (SMT Velocity Layers) | Graphical LCD — Patch P5/5 (4-Layer Velocity Bars) |
+| :---: | :---: |
+| ![OS Next Patch P5 CRT](../screenshots/osnext-patch-p5-crt.png) | ![OS Next Patch P5 LCD](../screenshots/osnext-patch-p5-lcd.png) |
+
+### Assign Samples or Multi-Sample Sets to Custom Velocity Layers
+
+1. Press `F3` until the badge shows `P5/5 SMT VEL`.
+2. Highlight `SMT L1 Src`–`SMT L4 Src` and turn `VALUE` (or click) to choose a single sample (`S01`–`S16`) or any sample belonging to a multi-sample group (`G01(S01)`). When a layer points to a `Gxx` Sample Set, incoming MIDI notes resolve **both** the velocity layer and the set's per-key zones (`low_key`..`high_key`).
+3. Highlight `SMT L1 VelHi`–`SMT L4 VelHi` and turn `VALUE` to set each layer's upper velocity threshold (`1..127`), or dial down to `0` (`OFF`) to disable unused layers.
+4. For example, assign Soft Piano set `G01` to `L1` (`1-60`), Hard Piano set `G02` to `L2` (`61-127`), and leave `L3`/`L4` set to `OFF`.

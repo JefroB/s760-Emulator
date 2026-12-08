@@ -255,10 +255,11 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
     }
     txt_put_fit(txt, 3U, 6U, 18U, OS_TA_CYAN | OS_TA_INV, sname);
     txt_put(txt, 3U, 26U, OS_TA_YELLOW,
-            ui->subpage == 0U ? "P1/4 TVF/TVA" :
-            ui->subpage == 1U ? "P2/4 SPLITS " :
-            ui->subpage == 2U ? "P3/4 LFO/SMT" :
-                                "P4/4 ENV/MOD");
+            ui->subpage == 0U ? "P1/5 TVF/TVA" :
+            ui->subpage == 1U ? "P2/5 SPLITS " :
+            ui->subpage == 2U ? "P3/5 LFO/SMT" :
+            ui->subpage == 3U ? "P4/5 ENV/MOD" :
+                                "P5/5 SMT VEL");
 
     if (ui->subpage == 0U) {
         /* Transparent window (rows 6..14) exposes real 320x200 TVF & TVA curves! */
@@ -307,7 +308,7 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
         fmt_u(num, pt->lfo_rate);        txt_kv_row(txt, 16U, ui->focus_idx == 5U, "LFO Rate", num);
         fmt_i(num, pt->lfo_tvf_depth);   txt_kv_row(txt, 18U, ui->focus_idx == 6U, "LFO TVF Depth", num);
         fmt_u(num, ui->audition_note);   txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Audition Key", num);
-    } else {
+    } else if (ui->subpage == 3U) {
         static const char *const att[5] = { "OFF", "CUT", "RES", "LVL", "LFO" };
         fmt_u(num, pt->tva_sustain);     txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "TVA Sustain", num);
         fmt_i(num, pt->tvf_key_follow);  txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "TVF KeyFollow", num);
@@ -317,6 +318,42 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
         txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Aftertouch Tgt", att[pt->at_target % 5U]);
         fmt_i(num, pt->lfo_pitch_depth); txt_kv_row(txt, 18U, ui->focus_idx == 6U, "LFO Pitch Dep", num);
         fmt_u(num, pt->vel_xfade);       txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Vel Crossfade", num);
+    } else {
+        /* P5/5: 4-Layer SMT Source (Sample / Set) & Custom Velocity Upper Thresholds */
+        const os_storage_ctx *st = ui->storage;
+        for (uint8_t li = 0U; li < 4U; ++li) {
+            char lbl[16], val[14];
+            lbl[0]='S'; lbl[1]='M'; lbl[2]='T'; lbl[3]=' '; lbl[4]='L';
+            lbl[5]=(char)('1' + li); lbl[6]=' '; lbl[7]='S'; lbl[8]='r'; lbl[9]='c'; lbl[10]='\0';
+            uint8_t sl = pt->smt_slots[li];
+            if (st && sl < st->loaded_count && st->loaded[sl].in_use && st->loaded[sl].zone_group > 0U) {
+                val[0]='G'; fmt_u2(val + 1, st->loaded[sl].zone_group);
+                val[3]='('; val[4]='S'; fmt_u2(val + 5, (uint8_t)(sl + 1U)); val[7]=')'; val[8]='\0';
+            } else {
+                val[0]='S'; fmt_u2(val + 1, (uint8_t)(sl + 1U)); val[3]='\0';
+            }
+            txt_kv_row(txt, (uint8_t)(6U + li * 2U), ui->focus_idx == li, lbl, val);
+        }
+        for (uint8_t li = 0U; li < 4U; ++li) {
+            char lbl[16], val[14];
+            lbl[0]='S'; lbl[1]='M'; lbl[2]='T'; lbl[3]=' '; lbl[4]='L';
+            lbl[5]=(char)('1' + li); lbl[6]=' '; lbl[7]='V'; lbl[8]='e'; lbl[9]='l';
+            lbl[10]='H'; lbl[11]='i'; lbl[12]='\0';
+            if (pt->smt_vel_hi[li] == 0U) {
+                txt_kv_row(txt, (uint8_t)(14U + li * 2U), ui->focus_idx == (uint16_t)(4U + li), lbl, "OFF");
+            } else {
+                uint8_t lo = os_engine_smt_vel_lo(pt, li);
+                char b_lo[6], b_hi[6];
+                fmt_u(b_lo, lo);
+                fmt_u(b_hi, pt->smt_vel_hi[li]);
+                unsigned p = 0U;
+                for (unsigned k = 0U; b_lo[k] && p < 4U; ++k) val[p++] = b_lo[k];
+                val[p++] = '-';
+                for (unsigned k = 0U; b_hi[k] && p < 12U; ++k) val[p++] = b_hi[k];
+                val[p] = '\0';
+                txt_kv_row(txt, (uint8_t)(14U + li * 2U), ui->focus_idx == (uint16_t)(4U + li), lbl, val);
+            }
+        }
     }
 }
 
@@ -333,9 +370,10 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
         txt_put(txt, 3U, 1U, OS_TA_CYAN, "No Loaded Samples");
     }
     txt_put(txt, 3U, 26U, OS_TA_YELLOW,
-            ui->subpage == 0U ? "P1/3 WAVE/CORE" :
-            ui->subpage == 1U ? "P2/3 DSP SUITE" :
-                                "P3/3 EDIT/RAM ");
+            ui->subpage == 0U ? "P1/4 WAVE/CORE" :
+            ui->subpage == 1U ? "P2/4 DSP SUITE" :
+            ui->subpage == 2U ? "P3/4 EDIT/RAM " :
+                                "P4/4 KEY/SLICE");
 
     if (ui->subpage == 0U) {
         /* Transparent window (rows 6..14) exposes real 320x200 Sample Waveform! */
@@ -380,7 +418,7 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
             fmt_u(tb, st->rec_peak_level);
             txt_put_fit(txt, 22U, 16U, 4U, OS_TA_GREEN, tb);
         }
-    } else {
+    } else if (ui->subpage == 2U) {
         static const char *const sp[6] = { "Splice Cut 16f", "Splice Erase", "Reverse Sample", "Mix 2 Samples", "Active Sample", "Defrag Wave RAM" };
         for (uint8_t i = 0; i < 6U; ++i) txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, sp[i], "[OK]");
         if (st && st->loaded_count > 0U && sidx < st->loaded_count) {
@@ -394,6 +432,40 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
             txt_put(txt, 22U, 24U, OS_TA_CYAN, "POS:");
             txt_put_fit(txt, 22U, 28U, 3U, OS_TA_YELLOW, sb);
         }
+    } else {
+        /* P4/4: Auto-Slice Sensitivity, Slice -> Keys, Per-Sample Keymap & Sample Set */
+        char sb[10];
+        uint8_t sc = ui->editor ? ui->editor->slice_count : 0U;
+        sb[0]='['; fmt_u2(sb + 1, sc); sb[3]=']'; sb[4]=' '; sb[5]='O'; sb[6]='K'; sb[7]='\0';
+        txt_kv_row(txt, 6U,  ui->focus_idx == 0U, "Slice->Keys", sb);
+        fmt_u(sb, ui->editor ? ui->editor->slice_sens : 50U);
+        txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "Slice Sens", sb);
+        fmt_u(sb, ui->slice_start_key);
+        txt_kv_row(txt, 10U, ui->focus_idx == 2U, "Start Key", sb);
+        if (st && st->loaded_count > 0U && sidx < st->loaded_count) {
+            const os_loaded_sample *ls = &st->loaded[sidx];
+            fmt_u(sb, ls->low_key);  txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Key Low", sb);
+            fmt_u(sb, ls->high_key); txt_kv_row(txt, 14U, ui->focus_idx == 4U, "Key High", sb);
+            fmt_u(sb, ls->root_key); txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Root Key", sb);
+            if (ls->zone_group == 0U) {
+                txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Set Group", "OFF");
+            } else {
+                sb[0]='G'; fmt_u2(sb + 1, ls->zone_group); sb[3]='\0';
+                txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Set Group", sb);
+            }
+        } else {
+            txt_kv_row(txt, 12U, ui->focus_idx == 3U, "Key Low", "---");
+            txt_kv_row(txt, 14U, ui->focus_idx == 4U, "Key High", "---");
+            txt_kv_row(txt, 16U, ui->focus_idx == 5U, "Root Key", "---");
+            txt_kv_row(txt, 18U, ui->focus_idx == 6U, "Set Group", "OFF");
+        }
+        if (ui->slice_choke_grp == 0U) {
+            txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Choke Grp", "OFF");
+        } else {
+            sb[0]='E'; sb[1]='X'; fmt_u2(sb + 2, ui->slice_choke_grp); sb[4]='\0';
+            txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Choke Grp", sb);
+        }
+        txt_put(txt, 22U, 2U, (ui->focus_idx == 8U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, " ASSIGN PART ");
     }
 }
 

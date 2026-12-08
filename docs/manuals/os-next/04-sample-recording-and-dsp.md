@@ -78,7 +78,31 @@ Subpage `P3/3` holds destructive waveform edits, real-time loop scrubbing, and W
 | `SCRUB` (Live Loop Scrub) | Moves Loop Start in real time during playback with `VALUE` or `F1`. |
 | `DFRAG` (Defrag Wave RAM) | Compacts fragmented Wave RAM across active samples without rebooting. |
 
-1. Press `F3` until the badge shows `P3/3`.
+1. Press `F3` until the badge shows `P3/4`.
 2. Highlight `Splice Cut`, `Area Erase`, `Reverse`, `Mix`, `Live Loop Scrub`, or `Defrag Wave RAM`.
 3. Press `F1` to run the selected tool. On `Live Loop Scrub`, turn `VALUE` to scrub Loop Start live.
-4. Use `UNDO` on `P1/3` if you want to revert boundary edits.
+4. Use `UNDO` on `P1/4` if you want to revert boundary edits.
+
+---
+
+## 5. Subpage P4/4 — Auto-Slice Sensitivity, Slice-to-Keys, and Per-Sample Keymap
+
+Subpage `P4/4` (`KEY/SLICE`) turns any loaded loop or drum sample into playable chromatically mapped chops with **zero extra Wave RAM**, and edits per-sample key ranges (`Key Low`, `Key High`, `Root Key`) and **Sample Set** groupings (`G01`–`G16`). On the 160x64 graphical LCD, a live 128-key keyboard bar displays the active sample's key range alongside live Sensitivity (`SN:`), detected slice count (`SL:`), Group (`GRP:`), and Root Key (`RK:`).
+
+| CRT Display — Sample P4/4 (Keymap & Slice-to-Keys) | Graphical LCD — Sample P4/4 (128-Key Zone Bar) |
+| :---: | :---: |
+| ![OS Next Sample P4 CRT](../screenshots/osnext-sample-p4-crt.png) | ![OS Next Sample P4 LCD](../screenshots/osnext-sample-p4-lcd.png) |
+
+### Auto-Slice with Adjustable Sensitivity and Map Chops to Keys
+
+1. Press `F3` until the badge shows `P4/4 KEY/SLICE`.
+2. Highlight `Slice Sens` (`1..100`, default `50`) and turn `VALUE` to tune transient detection — lower values isolate loud kick/snare hits, while higher values capture softer ghost notes. The slice badge (`[12] OK`) and LCD `SL:` readout update immediately.
+3. Highlight `Start Key` (`21..108`, default `36` = `C2`) to choose the lowest MIDI key for Chop 1, and optionally set `Choke Grp` (`OFF` or `EX01`–`EX16`) so triggering a new chop silences the previous one.
+4. Highlight `Slice->Keys` and press `F1` (`OK`). OS Next creates up to 16 one-shot chops (`CHOP 01`–`CHOP 16`) sharing the source sample's Wave RAM buffer, assigns consecutive keys (`Start Key + k`), groups them into a Sample Set (`G01`–`G16`), and binds the active Part to the chop set.
+
+### Edit Per-Sample Key Ranges and Build Multi-Sample Sets
+
+1. Cycle the active sample slot (`S01`–`S16`) on row 3.
+2. Adjust `Key Low` (`0..127`), `Key High` (`0..127`), and `Root Key` (`21..108`) to define the exact playable range for that sample.
+3. Set `Set Group` (`G01`–`G16`) to the same group number across multiple samples to link them into one playable multi-sample or drum kit set. You can then assign that `Gxx` set to any Part (`ASSIGN PART`) or to a velocity layer on `PATCH P5/5`.
+4. **Roland Backwards Compatibility:** When loading an original Roland S-760/S-770 volume via `[LOAD ALL VOLUME]`, OS Next imports the on-disk Roland Patch `key_to_partial[88]` split table automatically and populates each sample's `Key Low` / `Key High` directly (falling back to `Root Key` midpoints only if a disk has no Patch record).

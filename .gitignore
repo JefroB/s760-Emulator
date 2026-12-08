@@ -76,6 +76,7 @@ roms/*
 docs/STE100/
 *.pdf
 *.PDF
+!docs/manuals/pdf/*.pdf
 
 
 # MAME runtime data, saves, and screenshots

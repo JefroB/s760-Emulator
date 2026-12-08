@@ -41,6 +41,8 @@ enum os_cc_target {
     OS_CC_TGT_PAN          = 7
 };
 
+typedef int (*os_midi_tx_fn)(void *user, uint8_t byte);
+
 typedef struct {
     uint16_t low_freq_hz;  /* 50..800 Hz */
     int8_t   low_gain_db;  /* -12..+12 dB */
@@ -157,16 +159,22 @@ typedef struct {
     os_midi_log_entry log[OS_MIDI_LOG_CAP];
     uint8_t log_count;
 
-    /* Roland SysEx (DT1) & MIDI Sample Dump Standard (SDS) state */
+    /* Roland SysEx (DT1/RQ1) & MIDI Sample Dump Standard (SDS) state */
     uint8_t sysex_buf[20];
     uint8_t sysex_len;
     uint8_t sysex_active;
+    uint8_t sysex_tx_echo; /* 1 = emit live DT1 telemetry on UI edits */
+    uint8_t ui_screen;     /* Last reported UI screen for RQ1 telemetry */
+    uint8_t ui_subpage;    /* Last reported UI subpage for RQ1 telemetry */
     uint16_t sysex_rx_count;
     uint16_t sysex_tx_count;
+    os_midi_tx_fn midi_tx;
+    void *midi_tx_user;
 } os_engine_ctx;
 
-typedef int (*os_midi_tx_fn)(void *user, uint8_t byte);
-int os_engine_send_sysex_dump(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user);
+void os_engine_set_midi_tx(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user);
+int  os_engine_emit_sysex_param(os_engine_ctx *eng, uint8_t ah, uint8_t al, uint8_t val);
+int  os_engine_send_sysex_dump(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user);
 
 os_engine_ctx *os_engine_global(void);
 int os_engine_init(os_engine_ctx *eng, uint32_t wave_words);
@@ -177,6 +185,13 @@ void os_engine_panic(os_engine_ctx *eng);
 
 void os_engine_start_cc_learn(os_engine_ctx *eng, uint8_t target_param);
 void os_engine_format_log(const os_midi_log_entry *e, char out[32]);
+
+/* Compute lower velocity bound (1..127, or 0 if disabled) for SMT layer 0..3. */
+uint8_t os_engine_smt_vel_lo(const os_part_config *part, uint8_t layer);
+
+/* Resolve active sample slot for (note, velocity) across 4-layer SMT + zone_group keymap. */
+uint8_t os_engine_resolve_note_slot(const os_part_config *part, const os_storage_ctx *st,
+                                    uint8_t note, uint8_t velocity);
 
 /* S-760 Manual Performance/EQ/Patch & Undocumented Real-Time Loop Scrub APIs */
 void os_engine_init_performance(os_engine_ctx *eng);

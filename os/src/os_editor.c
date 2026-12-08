@@ -30,6 +30,7 @@ static void push_undo(os_editor_ctx *ed, const os_loaded_sample *s) {
 void os_editor_init(os_editor_ctx *ed) {
     if (!ed) return;
     memset(ed, 0, sizeof(*ed));
+    ed->slice_sens = 50U;
 }
 
 int os_editor_build_waveform(os_editor_ctx *ed, os_storage_ctx *st, uint8_t sample_idx) {
@@ -127,20 +128,96 @@ int os_editor_auto_slice(os_editor_ctx *ed, os_storage_ctx *st, uint8_t sample_i
     ed->slice_count = 0;
     ed->slices[ed->slice_count++] = 0U; /* Slice 0 always starts at frame 0 */
 
-    uint8_t prev_env = 0;
-    uint8_t cooldown = 0;
+    /* Map sensitivity 1..100 to amplitude floor, rise delta, and cooldown */
+    uint8_t sens = (ed->slice_sens >= 1U && ed->slice_sens <= 100U) ? ed->slice_sens : 50U;
+    uint8_t floor_thr = (uint8_t)(1U + ((uint16_t)(100U - sens) * 14U) / 100U);
+    uint8_t rise_thr  = (uint8_t)(1U + ((uint16_t)(100U - sens) * 8U)  / 100U);
+    uint8_t cool_cols = (uint8_t)(3U + ((uint16_t)(100U - sens) * 8U)  / 100U);
+
+    int8_t a0 = ed->wave_max[0];
+    int8_t b0 = ed->wave_min[0];
+    uint8_t prev_env = (uint8_t)((a0 > -b0) ? a0 : -b0);
+    uint8_t cooldown = cool_cols; /* Respect minimum spacing from slice 0 */
     for (uint16_t col = 1U; col < OS_WAVE_COLS && ed->slice_count < OS_MAX_SLICES; ++col) {
         int8_t a = ed->wave_max[col];
         int8_t b = ed->wave_min[col];
         uint8_t env = (uint8_t)((a > -b) ? a : -b);
         if (cooldown > 0U) {
             cooldown--;
-        } else if (env >= 6U && env > (uint8_t)(prev_env + 3U)) {
+        } else if (env >= floor_thr && env > (uint8_t)(prev_env + rise_thr)) {
             ed->slices[ed->slice_count++] = (uint32_t)(((uint32_t)col * s->frame_count) / OS_WAVE_COLS);
-            cooldown = 6U; /* Minimum spacing between detected transients */
+            cooldown = cool_cols; /* Minimum spacing between detected transients */
         }
         prev_env = env;
     }
+    return S760_OK;
+}
+
+int os_editor_slice_to_keys(os_editor_ctx *ed, os_storage_ctx *st,
+                            uint8_t sample_idx, uint8_t start_key,
+                            uint8_t *out_group) {
+    if (!ed || !st || !st->media_open || sample_idx >= st->loaded_count) return S760_INVALID;
+    if (!st->loaded[sample_idx].in_use || st->loaded[sample_idx].frame_count == 0U) return S760_INVALID;
+
+    if (ed->slice_count <= 1U || ed->active_sample != sample_idx) {
+        int err = os_editor_auto_slice(ed, st, sample_idx);
+        if (err != S760_OK) return err;
+    }
+
+    os_loaded_sample orig = st->loaded[sample_idx];
+    push_undo(ed, &orig);
+
+    /* Allocate a fresh zone_group ID (1..16) */
+    uint8_t max_grp = 0U;
+    for (uint8_t i = 0; i < st->loaded_count; ++i) {
+        if (st->loaded[i].in_use && st->loaded[i].zone_group > max_grp) {
+            max_grp = st->loaded[i].zone_group;
+        }
+    }
+    uint8_t grp = (uint8_t)((max_grp < 16U) ? (max_grp + 1U) : 1U);
+    if (start_key > 127U) start_key = 36U;
+
+    uint8_t count = ed->slice_count;
+    if (count == 0U) count = 1U;
+
+    for (uint8_t k = 0; k < count; ++k) {
+        uint8_t key = (uint8_t)(start_key + k);
+        if (key > 127U) break;
+
+        uint8_t dst_idx;
+        if (k == 0U) {
+            dst_idx = sample_idx;
+        } else {
+            if (st->loaded_count >= OS_MAX_LOADED_SAMPLES) break;
+            dst_idx = st->loaded_count++;
+        }
+
+        uint32_t s_start = ed->slices[k];
+        uint32_t s_end   = (k + 1U < count) ? ed->slices[k + 1U] : orig.frame_count;
+        if (s_end <= s_start) s_end = orig.frame_count;
+
+        os_loaded_sample *ch = &st->loaded[dst_idx];
+        *ch = orig;
+        ch->in_use       = 1U;
+        ch->wave_word_addr = orig.wave_word_addr; /* Zero-copy shared Wave RAM */
+        ch->sample_start = s_start;
+        ch->loop_start   = s_start;
+        ch->loop_end     = s_end;
+        ch->loop_mode    = 2U; /* 1SH one-shot chop */
+        ch->root_key     = key;
+        ch->low_key      = key;
+        ch->high_key     = key;
+        ch->zone_group   = grp;
+
+        /* Compact chop name: "CHOP 01".."CHOP 16" */
+        ch->name[0] = 'C'; ch->name[1] = 'H'; ch->name[2] = 'O'; ch->name[3] = 'P';
+        ch->name[4] = ' ';
+        ch->name[5] = (char)('0' + ((k + 1U) / 10U));
+        ch->name[6] = (char)('0' + ((k + 1U) % 10U));
+        ch->name[7] = '\0';
+    }
+
+    if (out_group) *out_group = grp;
     return S760_OK;
 }
 

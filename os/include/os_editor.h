@@ -49,6 +49,7 @@ typedef struct {
     /* Transient auto-slice markers (frame offsets) */
     uint32_t slices[OS_MAX_SLICES];
     uint8_t  slice_count;
+    uint8_t  slice_sens;                 /* Auto-slice sensitivity 1..100 (default 50) */
 
     /* Non-destructive Undo ring for sample parameters */
     os_undo_entry undo[OS_UNDO_DEPTH];
@@ -79,6 +80,12 @@ int os_editor_snap_zero_crossing(os_editor_ctx *ed, os_storage_ctx *st, uint8_t 
 
 /* Detect transient onsets across the sample and populate ed->slices[]. */
 int os_editor_auto_slice(os_editor_ctx *ed, os_storage_ctx *st, uint8_t sample_idx);
+
+/* Map detected transient slices of sample_idx to consecutive MIDI keys
+ * starting at start_key, sharing wave_word_addr (zero extra Wave RAM). */
+int os_editor_slice_to_keys(os_editor_ctx *ed, os_storage_ctx *st,
+                            uint8_t sample_idx, uint8_t start_key,
+                            uint8_t *out_group);
 
 /* Non-destructive auto-trim silence + in-place peak normalize + DC removal. */
 int os_editor_auto_trim(os_editor_ctx *ed, os_storage_ctx *st, uint8_t sample_idx, uint16_t threshold);

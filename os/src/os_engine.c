@@ -65,13 +65,43 @@ static void init_default_part(os_part_config *p, uint8_t idx) {
     p->mod_depth = 32U;
 }
 
+uint8_t os_engine_smt_vel_lo(const os_part_config *part, uint8_t layer) {
+    if (!part || layer >= 4U || part->smt_vel_hi[layer] == 0U) return 0U;
+    uint8_t prev_hi = 0U;
+    for (uint8_t i = 0U; i < layer; ++i) {
+        if (part->smt_vel_hi[i] > prev_hi) prev_hi = part->smt_vel_hi[i];
+    }
+    return (uint8_t)((prev_hi < 127U) ? (prev_hi + 1U) : 127U);
+}
+
 static uint8_t select_smt_sample_slot(const os_part_config *part, uint8_t velocity) {
+    if (!part) return 0U;
     for (uint8_t i = 0; i < 4U; ++i) {
-        if (part->smt_vel_hi[i] > 0U && velocity <= part->smt_vel_hi[i]) {
-            return part->smt_slots[i];
+        if (part->smt_vel_hi[i] > 0U) {
+            uint8_t lo = os_engine_smt_vel_lo(part, i);
+            if (velocity >= lo && velocity <= part->smt_vel_hi[i]) {
+                return part->smt_slots[i];
+            }
         }
     }
     return part->sample_slot;
+}
+
+uint8_t os_engine_resolve_note_slot(const os_part_config *part, const os_storage_ctx *st,
+                                    uint8_t note, uint8_t velocity) {
+    uint8_t slot = select_smt_sample_slot(part, velocity);
+    /* Multisample / chop key-zone lookup when the assigned slot belongs to a zone_group */
+    if (st && slot < st->loaded_count && st->loaded[slot].in_use && st->loaded[slot].zone_group > 0U) {
+        uint8_t grp = st->loaded[slot].zone_group;
+        for (uint8_t i = 0; i < st->loaded_count; ++i) {
+            if (st->loaded[i].in_use && st->loaded[i].zone_group == grp &&
+                note >= st->loaded[i].low_key && note <= st->loaded[i].high_key) {
+                slot = i;
+                break;
+            }
+        }
+    }
+    return slot;
 }
 
 static uint8_t shape_velocity(uint8_t vel, uint8_t curve) {
@@ -96,18 +126,7 @@ static void build_voice_patch(const os_part_config *part, const os_storage_ctx *
     out->loop_mode = 2U;
     out->root_key = 60U;
 
-    uint8_t slot = select_smt_sample_slot(part, velocity);
-    /* Multisample key-zone lookup when the assigned slot belongs to a Program zone_group */
-    if (st && slot < st->loaded_count && st->loaded[slot].in_use && st->loaded[slot].zone_group > 0U) {
-        uint8_t grp = st->loaded[slot].zone_group;
-        for (uint8_t i = 0; i < st->loaded_count; ++i) {
-            if (st->loaded[i].in_use && st->loaded[i].zone_group == grp &&
-                note >= st->loaded[i].low_key && note <= st->loaded[i].high_key) {
-                slot = i;
-                break;
-            }
-        }
-    }
+    uint8_t slot = os_engine_resolve_note_slot(part, st, note, velocity);
     if (st && slot < st->loaded_count && st->loaded[slot].in_use) {
         const os_loaded_sample *s = &st->loaded[slot];
         out->wave_start = s->wave_word_addr;
@@ -272,6 +291,7 @@ int os_engine_init(os_engine_ctx *eng, uint32_t wave_words) {
     eng->control_ch = 15U;              /* MIDI Ch 16 */
     eng->sysex_device_id = 17U;
     eng->sysex_rx_enable = 1U;
+    eng->sysex_tx_echo   = 1U;
     eng->lcd_contrast = 8U;
     eng->mouse_sensitivity = 4U;
     eng->digital_booster = 1U; /* 0 dB unity */
@@ -331,20 +351,258 @@ void os_engine_start_cc_learn(os_engine_ctx *eng, uint8_t target_param) {
     eng->learn_target = target_param;
 }
 
-static void process_sysex_frame(os_engine_ctx *eng) {
+void os_engine_set_midi_tx(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user) {
+    if (!eng) return;
+    eng->midi_tx = tx_cb;
+    eng->midi_tx_user = user;
+}
+
+static int sysex_tx_dt1_block(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user,
+                              uint8_t ah, uint8_t al, const uint8_t *vals, uint8_t count) {
+    if (!eng || !tx_cb || !vals || count == 0U) return S760_INVALID;
+    uint8_t hdr[7];
+    hdr[0] = 0xF0U;
+    hdr[1] = 0x41U;
+    hdr[2] = (uint8_t)(eng->sysex_device_id & 0x7FU);
+    hdr[3] = 0x57U;
+    hdr[4] = 0x12U;
+    hdr[5] = (uint8_t)(ah & 0x7FU);
+    hdr[6] = (uint8_t)(al & 0x7FU);
+    uint8_t sum = (uint8_t)((hdr[5] + hdr[6]) & 0x7FU);
+    for (uint8_t i = 0U; i < 7U; ++i) {
+        int err = tx_cb(user, hdr[i]);
+        if (err != S760_OK) return err;
+    }
+    for (uint8_t i = 0U; i < count; ++i) {
+        uint8_t v = (uint8_t)(vals[i] & 0x7FU);
+        sum = (uint8_t)((sum + v) & 0x7FU);
+        int err = tx_cb(user, v);
+        if (err != S760_OK) return err;
+    }
+    int err = tx_cb(user, (uint8_t)((128U - sum) & 0x7FU));
+    if (err != S760_OK) return err;
+    err = tx_cb(user, 0xF7U);
+    if (err != S760_OK) return err;
+    eng->sysex_tx_count++;
+    return S760_OK;
+}
+
+int os_engine_emit_sysex_param(os_engine_ctx *eng, uint8_t ah, uint8_t al, uint8_t val) {
+    if (!eng || !eng->sysex_tx_echo || !eng->midi_tx) return S760_OK;
+    return sysex_tx_dt1_block(eng, eng->midi_tx, eng->midi_tx_user, ah, al, &val, 1U);
+}
+
+static uint8_t sysex_get_param(const os_engine_ctx *eng, const os_storage_ctx *st, uint8_t ah, uint8_t al) {
+    if (ah == 0x00U) {
+        switch (al) {
+            case 0x00U: return eng->selected_part;
+            case 0x01U: return eng->master_out_level;
+            case 0x02U: return (uint8_t)((eng->master_tune_tenths_hz >> 7) & 0x7FU);
+            case 0x03U: return (uint8_t)(eng->master_tune_tenths_hz & 0x7FU);
+            case 0x04U: return eng->input_preamp_gain;
+            case 0x05U: return eng->lcd_contrast;
+            case 0x06U: return eng->master_freq_idx;
+            case 0x07U: return eng->digital_booster;
+            case 0x08U: return eng->midi_thru_en;
+            case 0x09U: return eng->sysex_tx_echo;
+            case 0x0AU: return eng->ui_screen;
+            case 0x0BU: return eng->ui_subpage;
+            case 0x0CU: return eng->active_voices;
+            case 0x0DU: return st ? st->loaded_count : 0U;
+            default:    return 0U;
+        }
+    }
+    if (ah >= 0x01U && ah <= 0x10U) {
+        const os_part_config *p = &eng->parts[ah - 1U];
+        switch (al) {
+            case 0x00U: return p->tvf_cutoff;
+            case 0x01U: return p->tvf_resonance;
+            case 0x02U: return p->tvf_mode;
+            case 0x03U: return (uint8_t)(p->tvf_env_depth + 64);
+            case 0x04U: return p->tvf_attack;
+            case 0x05U: return (uint8_t)((p->tvf_key_follow + 100) >> 1);
+            case 0x06U: return p->tva_attack;
+            case 0x07U: return p->tva_decay;
+            case 0x08U: return p->tva_sustain;
+            case 0x09U: return p->tva_release;
+            case 0x0AU: return p->level;
+            case 0x0BU: return (uint8_t)(p->pan + 64);
+            case 0x0CU: return p->mute;
+            case 0x0DU: return p->solo;
+            case 0x0EU: return p->out_bus;
+            case 0x0FU: return p->midi_ch;
+            case 0x10U: return p->key_low;
+            case 0x11U: return p->key_high;
+            case 0x12U: return p->key_assign;
+            case 0x13U: return (uint8_t)(p->coarse_tune + 24);
+            case 0x14U: return (uint8_t)(p->fine_tune + 50);
+            case 0x15U: return (uint8_t)(p->octave_shift + 2);
+            case 0x16U: return p->choke_group;
+            case 0x17U: return p->bend_range;
+            case 0x18U: return p->lfo_waveform;
+            case 0x19U: return p->lfo_rate;
+            case 0x1AU: return (uint8_t)(p->lfo_tvf_depth + 64);
+            case 0x1BU: return (uint8_t)(p->lfo_pitch_depth + 64);
+            case 0x1CU: return p->analog_feel;
+            case 0x1DU: return p->vel_xfade;
+            case 0x1EU: return p->vel_curve;
+            case 0x1FU: return p->sample_slot;
+            case 0x20U: case 0x21U: case 0x22U: case 0x23U: return p->smt_slots[al - 0x20U];
+            case 0x24U: case 0x25U: case 0x26U: case 0x27U: return p->smt_vel_hi[al - 0x24U];
+            default:    return 0U;
+        }
+    }
+    if (ah >= 0x20U && ah <= 0x23U) {
+        const os_eq_band *eq = &eng->out_eq[ah - 0x20U];
+        switch (al) {
+            case 0x00U: return (uint8_t)(eq->low_gain_db + 12);
+            case 0x01U: return (uint8_t)(eq->high_gain_db + 12);
+            case 0x02U: return eq->bypass;
+            case 0x03U: return eq->q_factor;
+            default:    return 0U;
+        }
+    }
+    if (ah >= 0x30U && ah <= 0x3FU && st) {
+        uint8_t si = (uint8_t)(ah - 0x30U);
+        if (si < st->loaded_count && st->loaded[si].in_use) {
+            const os_loaded_sample *ls = &st->loaded[si];
+            switch (al) {
+                case 0x00U: return ls->root_key;
+                case 0x01U: return ls->low_key;
+                case 0x02U: return ls->high_key;
+                case 0x03U: return ls->zone_group;
+                case 0x04U: return ls->loop_mode;
+                case 0x05U: return ls->is_stereo;
+                default:    return 0U;
+            }
+        }
+    }
+    return 0U;
+}
+
+static void sysex_set_param(os_engine_ctx *eng, uint8_t ah, uint8_t al, uint8_t val) {
+    val &= 0x7FU;
+    if (ah == 0x00U) {
+        switch (al) {
+            case 0x00U: if (val < OS_MAX_PARTS) eng->selected_part = val; break;
+            case 0x01U: eng->master_out_level = val; break;
+            case 0x02U: eng->master_tune_tenths_hz = (uint16_t)(((uint16_t)val << 7) | (eng->master_tune_tenths_hz & 0x7FU)); break;
+            case 0x03U: eng->master_tune_tenths_hz = (uint16_t)((eng->master_tune_tenths_hz & 0x3F80U) | val); break;
+            case 0x04U: eng->input_preamp_gain = val; break;
+            case 0x05U: eng->lcd_contrast = (uint8_t)(val & 0x0FU); break;
+            case 0x06U: eng->master_freq_idx = (uint8_t)(val % 3U); break;
+            case 0x07U: eng->digital_booster = (uint8_t)(val & 3U); break;
+            case 0x08U: eng->midi_thru_en = val ? 1U : 0U; break;
+            case 0x09U: eng->sysex_tx_echo = val ? 1U : 0U; break;
+            default: break;
+        }
+        return;
+    }
+    if (ah >= 0x01U && ah <= 0x10U) {
+        os_part_config *p = &eng->parts[ah - 1U];
+        switch (al) {
+            case 0x00U: p->tvf_cutoff = val; break;
+            case 0x01U: p->tvf_resonance = val; break;
+            case 0x02U: p->tvf_mode = (val < 4U) ? val : S760_TVF_BYPASS; break;
+            case 0x03U: p->tvf_env_depth = (int8_t)((int)val - 64); break;
+            case 0x04U: p->tvf_attack = val; break;
+            case 0x05U: p->tvf_key_follow = (int8_t)((int)val * 2 - 100); break;
+            case 0x06U: p->tva_attack = val; break;
+            case 0x07U: p->tva_decay = val; break;
+            case 0x08U: p->tva_sustain = val; break;
+            case 0x09U: p->tva_release = val; break;
+            case 0x0AU: p->level = val; break;
+            case 0x0BU: p->pan = (int8_t)((int)val - 64); break;
+            case 0x0CU: p->mute = val ? 1U : 0U; break;
+            case 0x0DU: p->solo = val ? 1U : 0U; break;
+            case 0x0EU: p->out_bus = (uint8_t)(val & 3U); break;
+            case 0x0FU: p->midi_ch = (uint8_t)(val & 15U); break;
+            case 0x10U: p->key_low = val; break;
+            case 0x11U: p->key_high = val; break;
+            case 0x12U: p->key_assign = (uint8_t)(val % 3U); break;
+            case 0x13U: p->coarse_tune = (int8_t)((int)val - 24); break;
+            case 0x14U: p->fine_tune = (int8_t)((int)val - 50); break;
+            case 0x15U: p->octave_shift = (int8_t)((int)val - 2); break;
+            case 0x16U: p->choke_group = (uint8_t)(val <= 16U ? val : 16U); break;
+            case 0x17U: p->bend_range = (uint8_t)(val <= 12U ? val : 12U); break;
+            case 0x18U: p->lfo_waveform = (uint8_t)(val & 7U); break;
+            case 0x19U: p->lfo_rate = val ? val : 1U; break;
+            case 0x1AU: p->lfo_tvf_depth = (int8_t)((int)val - 64); break;
+            case 0x1BU: p->lfo_pitch_depth = (int8_t)((int)val - 64); break;
+            case 0x1CU: p->analog_feel = val; break;
+            case 0x1DU: p->vel_xfade = (uint8_t)(val <= 64U ? val : 64U); break;
+            case 0x1EU: p->vel_curve = (uint8_t)(val % 3U); break;
+            case 0x1FU: p->sample_slot = (uint8_t)(val & 15U); break;
+            case 0x20U: case 0x21U: case 0x22U: case 0x23U: p->smt_slots[al - 0x20U] = (uint8_t)(val & 15U); break;
+            case 0x24U: case 0x25U: case 0x26U: case 0x27U: p->smt_vel_hi[al - 0x24U] = val; break;
+            default: break;
+        }
+        return;
+    }
+    if (ah >= 0x20U && ah <= 0x23U) {
+        os_eq_band *eq = &eng->out_eq[ah - 0x20U];
+        switch (al) {
+            case 0x00U: eq->low_gain_db = (int8_t)((int)val - 12); break;
+            case 0x01U: eq->high_gain_db = (int8_t)((int)val - 12); break;
+            case 0x02U: eq->bypass = val ? 1U : 0U; break;
+            case 0x03U: eq->q_factor = (val >= 1U && val <= 16U) ? val : 4U; break;
+            default: break;
+        }
+    }
+}
+
+static void sysex_reply_block(os_engine_ctx *eng, const os_storage_ctx *st,
+                              uint8_t ah, uint8_t al, uint8_t len) {
+    if (!eng || !eng->midi_tx || len == 0U) return;
+    if (len > 40U) len = 40U;
+    uint8_t buf[40];
+    for (uint8_t i = 0U; i < len; ++i) {
+        buf[i] = sysex_get_param(eng, st, ah, (uint8_t)(al + i));
+    }
+    (void)sysex_tx_dt1_block(eng, eng->midi_tx, eng->midi_tx_user, ah, al, buf, len);
+}
+
+static void process_sysex_frame(os_engine_ctx *eng, const os_storage_ctx *st) {
     if (!eng || !eng->sysex_rx_enable || eng->sysex_len < 5U) return;
-    /* Roland S-760 DT1: 41 <dev_id> 57 12 <addr_hi> <addr_lo> <val> */
-    if (eng->sysex_buf[0] == 0x41U && eng->sysex_buf[2] == 0x57U &&
-        eng->sysex_buf[3] == 0x12U && eng->sysex_len >= 7U) {
+    /* Roland S-760 DT1 (0x12) & RQ1 (0x11): 41 <dev_id> 57 <cmd> <ah> <al> ... */
+    if (eng->sysex_buf[0] == 0x41U && eng->sysex_buf[2] == 0x57U && eng->sysex_len >= 7U) {
         uint8_t dev = eng->sysex_buf[1];
         if (dev == (uint8_t)(eng->sysex_device_id - 1U) || dev == eng->sysex_device_id || dev == 0x7FU) {
+            uint8_t cmd = eng->sysex_buf[3];
             uint8_t ah = eng->sysex_buf[4];
             uint8_t al = eng->sysex_buf[5];
-            uint8_t val = (uint8_t)(eng->sysex_buf[6] & 0x7FU);
-            if (ah == 0x00U && al == 0x01U) eng->master_out_level = val;
-            else if (ah == 0x01U && al == 0x00U) eng->parts[0].tvf_cutoff = val;
-            else if (ah == 0x01U && al == 0x01U) eng->parts[0].tvf_resonance = val;
-            eng->sysex_rx_count++;
+            if (cmd == 0x12U) {
+                /* DT1: accept single or multi-byte payload (with optional trailing checksum) */
+                uint8_t pay_len = (uint8_t)(eng->sysex_len - 6U);
+                if (pay_len > 1U) pay_len--; /* Strip trailing Roland checksum byte */
+                for (uint8_t i = 0U; i < pay_len; ++i) {
+                    sysex_set_param(eng, ah, (uint8_t)(al + i), eng->sysex_buf[6U + i]);
+                }
+                eng->sysex_rx_count++;
+                return;
+            }
+            if (cmd == 0x11U) {
+                /* RQ1: 2-way state query or 7F 00 Full Companion Sync */
+                uint8_t req_len = eng->sysex_buf[6];
+                eng->sysex_rx_count++;
+                if (ah == 0x7FU) {
+                    sysex_reply_block(eng, st, 0x00U, 0x00U, 14U);
+                    sysex_reply_block(eng, st, (uint8_t)(0x01U + eng->selected_part), 0x00U, 40U);
+                    for (uint8_t b = 0U; b < OS_MAX_EQ_BUSES; ++b) {
+                        sysex_reply_block(eng, st, (uint8_t)(0x20U + b), 0x00U, 4U);
+                    }
+                    if (st) {
+                        for (uint8_t si = 0U; si < st->loaded_count && si < OS_MAX_LOADED_SAMPLES; ++si) {
+                            if (st->loaded[si].in_use) {
+                                sysex_reply_block(eng, st, (uint8_t)(0x30U + si), 0x00U, 6U);
+                            }
+                        }
+                    }
+                } else {
+                    sysex_reply_block(eng, st, ah, al, req_len ? req_len : 1U);
+                }
+                return;
+            }
         }
         return;
     }
@@ -357,29 +615,13 @@ static void process_sysex_frame(os_engine_ctx *eng) {
 
 int os_engine_send_sysex_dump(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user) {
     if (!eng || !tx_cb) return S760_INVALID;
-    uint8_t msg[14];
-    msg[0]  = 0xF0U;
-    msg[1]  = 0x41U; /* Roland */
-    msg[2]  = (uint8_t)(eng->sysex_device_id & 0x7FU);
-    msg[3]  = 0x57U; /* S-760 model ID */
-    msg[4]  = 0x12U; /* DT1 Data Set 1 */
-    msg[5]  = 0x00U; /* System/Perf base */
-    msg[6]  = 0x00U;
-    msg[7]  = (uint8_t)(eng->master_out_level & 0x7FU);
-    msg[8]  = (uint8_t)((eng->master_tune_tenths_hz >> 7) & 0x7FU);
-    msg[9]  = (uint8_t)(eng->master_tune_tenths_hz & 0x7FU);
-    msg[10] = (uint8_t)(eng->parts[0].tvf_cutoff & 0x7FU);
-    msg[11] = (uint8_t)(eng->parts[0].tvf_resonance & 0x7FU);
-    uint8_t sum = 0U;
-    for (uint8_t i = 5U; i <= 11U; ++i) sum = (uint8_t)((sum + msg[i]) & 0x7FU);
-    msg[12] = (uint8_t)((128U - sum) & 0x7FU);
-    msg[13] = 0xF7U;
-    for (uint8_t i = 0U; i < 14U; ++i) {
-        int err = tx_cb(user, msg[i]);
-        if (err != S760_OK) return err;
-    }
-    eng->sysex_tx_count++;
-    return S760_OK;
+    uint8_t vals[5];
+    vals[0] = (uint8_t)(eng->master_out_level & 0x7FU);
+    vals[1] = (uint8_t)((eng->master_tune_tenths_hz >> 7) & 0x7FU);
+    vals[2] = (uint8_t)(eng->master_tune_tenths_hz & 0x7FU);
+    vals[3] = (uint8_t)(eng->parts[0].tvf_cutoff & 0x7FU);
+    vals[4] = (uint8_t)(eng->parts[0].tvf_resonance & 0x7FU);
+    return sysex_tx_dt1_block(eng, tx_cb, user, 0x00U, 0x00U, vals, 5U);
 }
 
 void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage_ctx *st) {
@@ -393,7 +635,7 @@ void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage
         if (byte == 0xF7U) {
             eng->sysex_active = 0U;
             eng->midi_rx_msgs++;
-            process_sysex_frame(eng);
+            process_sysex_frame(eng, st);
             return;
         }
         if (byte < 0x80U) {
@@ -452,6 +694,59 @@ void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage
                     b->smooth_val = (int16_t)(b->smooth_val + ((diff > 0) ? step : -step));
                     apply_cc_binding_value(eng, b);
                 }
+            }
+        }
+        /* Full per-part MIDI CC control (CC 1..109, 120/123) */
+        uint8_t cc = msg.data1;
+        uint8_t cv = msg.data2;
+        if (cc == 120U || cc == 123U) {
+            for (uint8_t vi = 0U; vi < eng->synth.max_voices; ++vi) {
+                if (eng->synth.voices[vi].active && eng->synth.voices[vi].channel == msg.channel) {
+                    (void)s760_synth_voice_stop(&eng->synth, eng->synth.voices[vi].handle);
+                }
+            }
+            eng->active_voices = count_active_voices(&eng->synth);
+            return;
+        }
+        if (cc == 18U) {
+            eng->out_eq[cv & 3U].bypass = eng->out_eq[cv & 3U].bypass;
+        } else if (cc == 19U) {
+            eng->out_eq[0].bypass = (cv >= 64U) ? 1U : 0U;
+        }
+        for (uint8_t p = 0U; p < OS_MAX_PARTS; ++p) {
+            os_part_config *pt = &eng->parts[p];
+            if (pt->midi_ch != msg.channel) continue;
+            switch (cc) {
+                case 1U:   if (pt->rx_flags & OS_MIDI_RX_MOD) pt->mod_depth = cv; break;
+                case 7U:   if (pt->rx_flags & OS_MIDI_RX_VOL) pt->level = cv; break;
+                case 10U:  pt->pan = (int8_t)((int)cv - 64); break;
+                case 70U:  pt->tvf_mode = (cv < 32U) ? S760_TVF_LPF : (cv < 64U) ? S760_TVF_BPF : (cv < 96U) ? S760_TVF_HPF : S760_TVF_BYPASS; break;
+                case 72U:  pt->tva_release = cv; break;
+                case 73U:  pt->tva_attack = cv; break;
+                case 75U:  pt->tva_decay = cv; break;
+                case 76U:  pt->tva_sustain = cv; break;
+                case 77U:  pt->lfo_rate = cv ? cv : 1U; break;
+                case 78U:  pt->lfo_waveform = (uint8_t)(cv & 7U); break;
+                case 79U:  pt->tvf_env_depth = (int8_t)((int)cv - 64); break;
+                case 80U:  pt->tvf_attack = cv; break;
+                case 81U:  pt->tvf_key_follow = (int8_t)((int)cv * 2 - 128); break;
+                case 82U:  pt->lfo_tvf_depth = (int8_t)((int)cv - 64); break;
+                case 83U:  pt->lfo_pitch_depth = (int8_t)((int)cv - 64); break;
+                case 84U:  pt->analog_feel = cv; break;
+                case 85U:  pt->vel_xfade = (uint8_t)(cv <= 64U ? cv : 64U); break;
+                case 86U:  pt->coarse_tune = (int8_t)((int)cv - 64); if (pt->coarse_tune < -24) pt->coarse_tune = -24; if (pt->coarse_tune > 24) pt->coarse_tune = 24; break;
+                case 87U:  pt->fine_tune = (int8_t)((int)cv - 64); if (pt->fine_tune < -50) pt->fine_tune = -50; if (pt->fine_tune > 50) pt->fine_tune = 50; break;
+                case 88U:  pt->choke_group = (uint8_t)(cv <= 16U ? cv : 16U); break;
+                case 89U:  pt->key_assign = (uint8_t)(cv % 3U); break;
+                case 90U:  pt->sample_slot = (uint8_t)(cv & 15U); break;
+                case 91U:  pt->out_bus = (uint8_t)(cv & 3U); break;
+                case 92U:  pt->mute = (cv >= 64U) ? 1U : 0U; break;
+                case 93U:  pt->solo = (cv >= 64U) ? 1U : 0U; break;
+                case 102U: case 103U: case 104U: case 105U:
+                    pt->smt_vel_hi[cc - 102U] = cv; break;
+                case 106U: case 107U: case 108U: case 109U:
+                    pt->smt_slots[cc - 106U] = (uint8_t)(cv & 15U); break;
+                default: break;
             }
         }
     }
@@ -521,13 +816,17 @@ void os_engine_feed_midi_byte(os_engine_ctx *eng, uint8_t byte, const os_storage
                             break;
                         }
                     }
-                    uint8_t slot = select_smt_sample_slot(pt, vel);
+                    uint8_t slot = os_engine_resolve_note_slot(pt, st, (uint8_t)note, vel);
                     if (st && st->media_open && slot < st->loaded_count) {
                         const os_loaded_sample *ls = &st->loaded[slot];
                         if (ls->in_use && ls->frame_count > 0U) {
-                            unsigned pf = (ls->frame_count > 2048U) ? 2048U : (unsigned)ls->frame_count;
+                            uint32_t start_off = (ls->sample_start < ls->frame_count) ? ls->sample_start : 0U;
+                            uint32_t end_off = (ls->loop_mode == 2U && ls->loop_end > start_off && ls->loop_end <= ls->frame_count)
+                                               ? ls->loop_end : ls->frame_count;
+                            uint32_t span = (end_off > start_off) ? (end_off - start_off) : ls->frame_count;
+                            unsigned pf = (span > 2048U) ? 2048U : (unsigned)span;
                             (void)s760_audio_stop(st->media);
-                            (void)s760_audio_play(st->media, ls->wave_word_addr,
+                            (void)s760_audio_play(st->media, ls->wave_word_addr + start_off,
                                                   OS_WAVE_AUDITION_BASE + 2048UL, pf);
                         }
                     }
