@@ -52,6 +52,7 @@ roms/*
 *.CHD
 *.wav
 *.WAV
+!docs/manuals/s760fx/audio/*.wav
 *.aiff
 *.AIFF
 # Other recordings, machine checkpoints and compressed CD images stay local.
