@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "id": "s760-abi-v1-layout",
+  "status": "specified-v1",
+  "byte_order": "little",
+  "byte_bits": 8,
+  "scalars": {
+    "bool": [
+      8,
+      8
+    ],
+    "char": [
+      8,
+      8
+    ],
+    "short": [
+      16,
+      16
+    ],
+    "int": [
+      16,
+      16
+    ],
+    "long": [
+      32,
+      16
+    ],
+    "long_long": [
+      64,
+      16
+    ],
+    "float": [
+      32,
+      16
+    ],
+    "double": [
+      64,
+      16
+    ],
+    "long_double": [
+      64,
+      16
+    ],
+    "wchar_t": [
+      16,
+      16
+    ],
+    "char16_t": [
+      16,
+      16
+    ],
+    "char32_t": [
+      32,
+      16
+    ],
+    "size_t": [
+      16,
+      16
+    ],
+    "ptrdiff_t": [
+      16,
+      16
+    ],
+    "intptr_t": [
+      16,
+      16
+    ],
+    "intmax_t": [
+      64,
+      16
+    ]
+  },
+  "scalar_pair_units": "size_bits,alignment_bits",
+  "signed_types": [
+    "char",
+    "short",
+    "int",
+    "long",
+    "long_long",
+    "wchar_t",
+    "ptrdiff_t",
+    "intptr_t",
+    "intmax_t"
+  ],
+  "unsigned_types": [
+    "bool",
+    "char16_t",
+    "char32_t",
+    "size_t"
+  ],
+  "signed_representation": "twos-complement",
+  "out_of_range_integer_cast": "low destination bits; signed result interpreted as twos-complement",
+  "negative_signed_right_shift": "arithmetic",
+  "signed_overflow": "undefined; no implicit wrapv",
+  "boolean_values": [
+    0,
+    1
+  ],
+  "floating": {
+    "float": "IEEE754-binary32",
+    "double": "IEEE754-binary64",
+    "long_double": "IEEE754-binary64",
+    "soft_float": true,
+    "runtime_arithmetic_qualification": "task12; no host floating library substitution"
+  },
+  "aggregate": {
+    "default_layout": "declaration order; each field rounded to its alignment; final size rounded to maximum field alignment",
+    "default_max_field_alignment_bytes": 2,
+    "packed_alignment_bytes": 1,
+    "bitfields": "least-significant bits first in little-endian storage; int allocation boundary16; fields do not straddle their type-sized boundary",
+    "zero_width_bitfield": "advances to declared base-type boundary; does not itself add a stored member"
+  },
+  "enums": {
+    "minimum_width_bits": 16,
+    "short_enums": "not ABI compatible",
+    "selection": "Clang20.1.8 Itanium enum selection: unsigned when all values are nonnegative, otherwise signed; widen to32/64 when required",
+    "c11_wide_enumerators": "extension; strict C11 enumerator values remain representable as int"
+  },
+  "pointers": {
+    "near_data_bits": 16,
+    "near_alignment_bits": 16,
+    "function_bits": 16,
+    "function_alignment_bits": 16,
+    "null_bits": 0,
+    "function_entry_alignment_bytes": 2,
+    "near_mapping": "fixed data selectors; never an implicit far physical pointer",
+    "function_mapping": "stable resident canonical entry or veneer",
+    "far_descriptor_bits": 32,
+    "far_alignment_bits": 16,
+    "far_encoding": "unsigned little-endian physical byte address",
+    "far_invalid_sentinel": 4294967295,
+    "physical_zero_is_valid": true
+  },
+  "cpp": {
+    "object_model": "Itanium with16-bit words and pointers",
+    "empty_class_bytes": 1,
+    "data_member_pointer_bytes": 2,
+    "null_data_member_pointer_bits": 65535,
+    "member_function_pointer_bytes": 4,
+    "member_function_pointer": "two words: canonical function pointer or virtual byte offset+1, signed this adjustment",
+    "null_member_function_pointer": "first word zero; canonical emitted null has both words zero",
+    "vptr_bytes": 2,
+    "vtable_slot_bytes": 2,
+    "utf8_execution_characters": true,
+    "utf16_char16": true,
+    "utf32_char32": true,
+    "wchar": "signed16-bit UTF16 code-unit bit patterns; use char32_t for scalar Unicode values"
+  },
+  "limits": {
+    "size_t_max": 65535,
+    "ptrdiff_min": -32768,
+    "ptrdiff_max": 32767,
+    "maximum_object_bytes": 65535,
+    "maximum_allocatable_near_alignment_bytes": 32768,
+    "actual_capacity": "stricter per-image fixed near RAM, reserved regions, stack/heap and physical-alias validation; this is not a65535-byte RAM promise",
+    "overaligned_implementation": "fixed frames and global section alignment qualified separately; dynamic frames and general code generation remain task11"
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "target_id": "roland-s760-s80c196kb-v1",
+  "contract_status": "draft",
+  "cpu": {
+    "vendor": "Intel",
+    "model": "S80C196KB",
+    "family": "MCS-96",
+    "byte_order": "little",
+    "byte_bits": 8,
+    "logical_address_bits": 16,
+    "isa_manifest_status": "native-qualified-physical-pending",
+    "generic_family_opcodes_imply_support": false,
+    "isa_manifest": "compiler/targets/s760/isa-manifest.json"
+  },
+  "board": {
+    "model": "Roland S-760",
+    "profile_id": "s760-banked-board-v1-draft",
+    "mapping_status": "native-profile-implemented-physical-pending",
+    "window_bytes": 16384,
+    "fetch_selectors": [
+      256,
+      258,
+      260,
+      262
+    ],
+    "data_selectors": [
+      264,
+      266,
+      268,
+      270
+    ],
+    "physical_formula": "(selector << 10) + (logical_address & 0x3fff)",
+    "special_regions_require_separate_validation": true,
+    "power_modes_reference": "docs/hardware/cpu-power-modes.md",
+    "layout_profiles": [
+      "legacy-flat-preload",
+      "ic15-loaded-disk",
+      "ic15-rom"
+    ],
+    "profile_reference": "compiler/targets/s760/board-profiles.md"
+  },
+  "abi": {
+    "id": "s760-abi-v1",
+    "status": "frozen-v1",
+    "near_pointer_bits": 16,
+    "callable_pointer_bits": 16,
+    "far_descriptor_bits": 32,
+    "ordinary_data_mapping": "fixed-near-windows",
+    "function_addresses": "resident-canonical-entries",
+    "exceptions": "proposed-sjlj-with-bank-context",
+    "original_roland_abi_compatibility": false,
+    "contract": "compiler/targets/s760/abi/abi-v1.json"
+  },
+  "assembly": {
+    "dialect_id": "s760-source-first-v3",
+    "export_dialect_adapter": "compiler/mcs96_firmware_source.py",
+    "implementation": "native-foundation",
+    "known_limits": [
+      "Native instruction audit is qualified with bounded authored-ROM execution; physical CPU acceptance remains task 25",
+      "DJNZW is prohibited until actual hardware stepping is qualified; XCH/XCHB/BMOVI/DPTS/EPTS are KC-only",
+      "S76O/S76A linking and native disk/ROM board profiles are implemented; authored disk assembly execution/display is qualified by assembly-checkpoint records. ABI freeze, banked compiled execution and full C/C++ runtime remain later milestones"
+    ],
+    "target_profile": "s80c196kb",
+    "raw_research_profile": "mcs96-family-raw"
+  },
+  "language_profiles": {
+    "c11-freestanding": {
+      "required": true,
+      "standard": "C11",
+      "environment": "freestanding",
+      "implementation": "pending",
+      "required_features": [
+        "c11-core",
+        "integer-through-64",
+        "binary32",
+        "binary64",
+        "required-atomics",
+        "c11-freestanding-library"
+      ],
+      "permitted_optional_omissions": [
+        {
+          "facility": "complex",
+          "feature_macro": "__STDC_NO_COMPLEX__",
+          "selected": "omitted"
+        },
+        {
+          "facility": "variable-length-arrays",
+          "feature_macro": "__STDC_NO_VLA__",
+          "selected": "omitted"
+        },
+        {
+          "facility": "threads-library",
+          "feature_macro": "__STDC_NO_THREADS__",
+          "selected": "omitted"
+        }
+      ],
+      "unfinished_required_features_are_optional": false
+    },
+    "cxx17-freestanding-full": {
+      "required": true,
+      "standard": "C++17",
+      "environment": "freestanding",
+      "implementation": "pending",
+      "required_features": [
+        "cxx17-core",
+        "templates",
+        "constructors-destructors",
+        "virtual-dispatch",
+        "exceptions",
+        "rtti",
+        "allocation",
+        "cxx17-freestanding-library"
+      ],
+      "exceptions": true,
+      "rtti": true,
+      "restricted_modes_satisfy_full_profile": false
+    }
+  },
+  "required_libraries": {
+    "c11_headers": [
+      "float.h",
+      "iso646.h",
+      "limits.h",
+      "stdalign.h",
+      "stdarg.h",
+      "stdbool.h",
+      "stddef.h",
+      "stdint.h",
+      "stdnoreturn.h"
+    ],
+    "cxx17_headers": [
+      "ciso646",
+      "cstddef",
+      "cfloat",
+      "limits",
+      "climits",
+      "cstdint",
+      "cstdlib",
+      "new",
+      "typeinfo",
+      "exception",
+      "initializer_list",
+      "cstdarg",
+      "type_traits",
+      "atomic",
+      "cstdalign",
+      "cstdbool"
+    ],
+    "compiler_helpers": [
+      "wide-integer",
+      "software-floating-point",
+      "memory",
+      "varargs",
+      "atomic"
+    ],
+    "cxx_runtime": [
+      "initialization-guards",
+      "termination",
+      "allocation-all-forms",
+      "rtti",
+      "exception-storage",
+      "personality-and-unwinding",
+      "pure-virtual-handler"
+    ]
+  },
+  "boot_profiles": {
+    "ic15-loaded-disk": {
+      "container_bytes": 1474560,
+      "payload_file_start": 18432,
+      "payload_bytes": 1032192,
+      "physical_ram_start": 0,
+      "entry_logical": 49152,
+      "entry_fetch_selector_address": 262,
+      "entry_fetch_selector_value": 0,
+      "contract_status": "baseline-observed-pending-sdk-revalidation",
+      "native_route": [
+        "S760_ROM_BOOT",
+        "S760_FLOPPY"
+      ]
+    },
+    "ic15-rom": {
+      "container_bytes": 32768,
+      "entry_contract": "cpu-reset-with-independent-board-initialization",
+      "contract_status": "pending-implementation"
+    },
+    "legacy-flat-preload": {
+      "qualifies_native_boot": false,
+      "purpose": "explicit-legacy-regression-only"
+    }
+  },
+  "limits": {
+    "logical_address_space_bytes": 65536,
+    "fixed_near_data_budget_bytes": null,
+    "resident_veneer_budget_bytes": null,
+    "stack_budget_bytes": null,
+    "heap_budget_bytes": null,
+    "unresolved_budgets_mean": "pending-board-and-abi-validation-not-unlimited",
+    "ordinary_pointers_cover_all_physical_memory": false
+  },
+  "compatibility": {
+    "hosted_c_cpp_library": false,
+    "posix": false,
+    "desktop_operating_system": false,
+    "arbitrary_external_libraries": false,
+    "universal_source_or_binary_compatibility": false
+  },
+  "external_dependencies": [
+    {
+      "id": "target-compiler",
+      "state": "pending-port-and-version-pin",
+      "substitute_host_compiler": false
+    },
+    {
+      "id": "target-sysroot",
+      "state": "pending",
+      "substitute_host_sysroot": false
+    },
+    {
+      "id": "native-mame",
+      "state": "local-artifact-required",
+      "substitute_mock": false
+    },
+    {
+      "id": "original-ic15",
+      "state": "local-artifact-required",
+      "redistributed": false
+    },
+    {
+      "id": "physical-s760",
+      "state": "physical-captures-required",
+      "substitute_emulator": false
+    }
+  ],
+  "spec": ".kiro/specs/s760-software-toolchain-completion",
+  "references": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=25",
+    "https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2017/n4659.pdf#page=472",
+    "tests/test_rom_boot_os_loader.py",
+    "mame-source/src/mame/roland/s760.cpp"
+  ]
+}

@@ -250,12 +250,181 @@ static void test_live_ui_telemetry(void) {
     tx_reset();
     os_ui_handle_input(&ui, &ev, &gfx, &lcd);
     check(g_tx_len == 0U, "UI edit should not emit telemetry when sysex_tx_echo == 0");
+
+    /* Re-enable echo and verify screen/subpage switch & MIXER edit emit live DT1 telemetry */
+    eng.sysex_tx_echo = 1U;
+    tx_reset();
+    memset(&ev, 0, sizeof(ev));
+    ev.actions = OS_ACT_AUDITION;
+    os_ui_handle_input(&ui, &ev, &gfx, &lcd);
+    check(eng.ui_screen == OS_SCR_PATCH && eng.ui_subpage == 1U, "UI screen/subpage not synced to engine");
+    check(verify_all_tx_dt1_frames() >= 1U, "Subpage switch did not emit live DT1 telemetry");
+}
+
+/* ---- Test 4: Full Remote Automation & Observability Purely Over 2-Way SysEx ---- */
+static void send_dt1_one(os_engine_ctx *eng, const os_storage_ctx *st, uint8_t ah, uint8_t al, uint8_t val) {
+    uint8_t msg[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, ah, al, val, 0x00, 0xF7 };
+    msg[8] = roland_checksum(msg + 5, 3);
+    feed_sysex(eng, st, msg, sizeof(msg));
+}
+
+static uint8_t query_rq1_one(os_engine_ctx *eng, const os_storage_ctx *st, uint8_t ah, uint8_t al) {
+    tx_reset();
+    uint8_t msg[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, ah, al, 0x01, 0x00, 0xF7 };
+    msg[8] = roland_checksum(msg + 5, 3);
+    feed_sysex(eng, st, msg, sizeof(msg));
+    check(verify_all_tx_dt1_frames() == 1U, "RQ1 single query did not return 1 valid DT1 frame");
+    check(g_tx_buf[5] == ah && g_tx_buf[6] == al, "RQ1 reply address mismatch");
+    return g_tx_buf[7];
+}
+
+static void test_sysex_remote_automation_and_full_telemetry(void) {
+    static os_storage_ctx st;
+    static os_editor_ctx ed;
+    static os_engine_ctx eng;
+    static os_ui_state ui;
+
+    os_storage_init(&st, 0x1000000UL);
+    os_editor_init(&ed);
+    os_engine_init(&eng, 0U);
+    os_engine_set_midi_tx(&eng, mock_midi_tx, NULL);
+    os_ui_init(&ui, 0U, &st, &eng, &ed);
+
+    /* Load a 2-burst sample into Wave RAM slot 0 */
+    memset(g_wave_ram, 0, sizeof(g_wave_ram));
+    for (unsigned i = 0; i < 64U; ++i) {
+        g_wave_ram[i] = (int16_t)((i & 1U) ? 24000 : -24000);
+        g_wave_ram[512U + i] = (int16_t)((i & 1U) ? 24000 : -24000);
+    }
+    st.loaded_count = 1U;
+    memset(&st.loaded[0], 0, sizeof(st.loaded[0]));
+    check(os_storage_set_loaded_name(&st, 0U, "AUTO_LOOP") == S760_OK, "set auto loop name");
+    st.loaded[0].wave_word_addr = 0U;
+    st.loaded[0].frame_count = 1024U;
+    st.loaded[0].loop_end = 1024U;
+    st.loaded[0].root_key = 60U;
+    st.loaded[0].low_key = 0U;
+    st.loaded[0].high_key = 127U;
+    st.loaded[0].in_use = 1U;
+
+    /* 1. Drive screen/subpage/focus/part purely via DT1 0x40 commands */
+    send_dt1_one(&eng, &st, 0x40U, 0x00U, OS_SCR_SAMPLE);
+    send_dt1_one(&eng, &st, 0x40U, 0x01U, 3U); /* SAMPLE P4/4 */
+    send_dt1_one(&eng, &st, 0x40U, 0x02U, 2U); /* focus = 2 */
+    send_dt1_one(&eng, &st, 0x40U, 0x03U, 4U); /* selected_part = 4 */
+    check(query_rq1_one(&eng, &st, 0x00U, 0x0AU) == OS_SCR_SAMPLE, "40 00 screen nav failed");
+    check(query_rq1_one(&eng, &st, 0x00U, 0x0BU) == 3U, "40 01 subpage nav failed");
+
+    /* BUG-320: TVF mode reads back as 0..3 (3 = bypass), never the internal 255 masked to 127 */
+    feed_cc(&eng, &st, 0U, 70U, 100U);
+    check(eng.parts[0].tvf_mode == S760_TVF_BYPASS, "CC 70 >= 96 selects bypass");
+    check(query_rq1_one(&eng, &st, 0x01U, 0x02U) == 3U, "RQ1 TVF mode bypass must read back as 3");
+    feed_cc(&eng, &st, 0U, 70U, 70U);
+    check(query_rq1_one(&eng, &st, 0x01U, 0x02U) == 2U, "RQ1 TVF mode HPF must read back as 2");
+    check(query_rq1_one(&eng, &st, 0x00U, 0x0EU) == 2U, "40 02 focus nav failed");
+    check(query_rq1_one(&eng, &st, 0x00U, 0x00U) == 4U, "40 03 part select failed");
+
+    /* 2. Edit Sample 0 Keymap via writable DT1 0x30..0x3F and read back via RQ1 */
+    send_dt1_one(&eng, &st, 0x30U, 0x00U, 48U); /* root_key = 48 */
+    send_dt1_one(&eng, &st, 0x30U, 0x01U, 36U); /* low_key = 36 */
+    send_dt1_one(&eng, &st, 0x30U, 0x02U, 60U); /* high_key = 60 */
+    send_dt1_one(&eng, &st, 0x30U, 0x03U, 3U);  /* zone_group = G03 */
+    check(query_rq1_one(&eng, &st, 0x30U, 0x00U) == 48U, "DT1 30 00 root_key failed");
+    check(query_rq1_one(&eng, &st, 0x30U, 0x01U) == 36U, "DT1 30 01 low_key failed");
+    check(query_rq1_one(&eng, &st, 0x30U, 0x02U) == 60U, "DT1 30 02 high_key failed");
+    check(query_rq1_one(&eng, &st, 0x30U, 0x03U) == 3U,  "DT1 30 03 zone_group failed");
+
+    /* 3. Set Slice Sensitivity (40 05) and run Slice->Keys (40 06) purely via SysEx */
+    send_dt1_one(&eng, &st, 0x40U, 0x05U, 80U);
+    check(query_rq1_one(&eng, &st, 0x00U, 0x10U) == 80U, "40 05 slice_sens failed");
+    check(query_rq1_one(&eng, &st, 0x00U, 0x11U) >= 2U,  "40 05 auto-slice count < 2");
+    send_dt1_one(&eng, &st, 0x40U, 0x06U, 36U); /* Slice -> Keys at C2 */
+    check(query_rq1_one(&eng, &st, 0x00U, 0x0DU) >= 2U,  "40 06 Slice->Keys did not create chops");
+
+    /* 4. Trigger Service Self-Test (40 07 06) and read diag mask via RQ1 00 15 */
+    send_dt1_one(&eng, &st, 0x40U, 0x07U, 6U);
+    check(query_rq1_one(&eng, &st, 0x00U, 0x15U) > 0U, "40 07 06 Service Self-Test diag mask == 0");
+}
+
+/* ---- Test 5: 32-Sample Capacity via MIDI CC (90, 106..109) & SysEx (0x50..0x5F) ---- */
+static void test_32_sample_cc_and_sysex_slots_16_to_31(void) {
+    static os_storage_ctx st;
+    static os_editor_ctx ed;
+    static os_engine_ctx eng;
+    static os_ui_state ui;
+
+    os_storage_init(&st, 0x1000000UL);
+    os_editor_init(&ed);
+    os_engine_init(&eng, 0U);
+    os_engine_set_midi_tx(&eng, mock_midi_tx, NULL);
+    os_ui_init(&ui, 0U, &st, &eng, &ed);
+
+    check(OS_MAX_LOADED_SAMPLES == 32U, "OS_MAX_LOADED_SAMPLES must be 32");
+    st.loaded_count = 24U;
+    for (uint8_t i = 0; i < 24U; ++i) {
+        memset(&st.loaded[i], 0, sizeof(st.loaded[i]));
+        st.loaded[i].in_use = 1U;
+        st.loaded[i].root_key = 60U;
+        st.loaded[i].low_key = 0U;
+        st.loaded[i].high_key = 127U;
+        st.loaded[i].frame_count = 256U;
+        st.loaded[i].loop_end = 256U;
+    }
+
+    /* MIDI CC 90 & 106..109 must address slots 16..31 without 4-bit truncation */
+    feed_cc(&eng, &st, 0U, 90U, 23U);
+    feed_cc(&eng, &st, 0U, 106U, 20U);
+    feed_cc(&eng, &st, 0U, 107U, 21U);
+    feed_cc(&eng, &st, 0U, 108U, 22U);
+    feed_cc(&eng, &st, 0U, 109U, 31U);
+    check(eng.parts[0].sample_slot == 23U, "CC 90 did not select sample slot 23");
+    check(eng.parts[0].smt_slots[0] == 20U && eng.parts[0].smt_slots[3] == 31U,
+          "CC 106..109 did not select SMT sample slots 20..31");
+
+    /* SysEx DT1/RQ1 on Part 0 (0x01 0x1F / 0x20..0x23) for slots 16..31 */
+    send_dt1_one(&eng, &st, 0x01U, 0x1FU, 22U);
+    send_dt1_one(&eng, &st, 0x01U, 0x20U, 23U);
+    check(query_rq1_one(&eng, &st, 0x01U, 0x1FU) == 22U, "SysEx 01 1F did not store slot 22");
+    check(query_rq1_one(&eng, &st, 0x01U, 0x20U) == 23U, "SysEx 01 20 did not store SMT slot 23");
+
+    /* SysEx DT1/RQ1 on Sample 23 (ah = 0x50 + 7 = 0x57) */
+    send_dt1_one(&eng, &st, 0x57U, 0x00U, 72U); /* root_key */
+    send_dt1_one(&eng, &st, 0x57U, 0x01U, 60U); /* low_key */
+    send_dt1_one(&eng, &st, 0x57U, 0x02U, 84U); /* high_key */
+    send_dt1_one(&eng, &st, 0x57U, 0x03U, 24U); /* zone_group = G24 */
+    send_dt1_one(&eng, &st, 0x57U, 0x04U, 2U);  /* loop_mode = 1SH */
+    check(query_rq1_one(&eng, &st, 0x57U, 0x00U) == 72U, "SysEx 57 00 root_key failed");
+    check(query_rq1_one(&eng, &st, 0x57U, 0x01U) == 60U, "SysEx 57 01 low_key failed");
+    check(query_rq1_one(&eng, &st, 0x57U, 0x02U) == 84U, "SysEx 57 02 high_key failed");
+    check(query_rq1_one(&eng, &st, 0x57U, 0x03U) == 24U, "SysEx 57 03 zone_group G24 failed");
+    check(query_rq1_one(&eng, &st, 0x57U, 0x04U) == 2U,  "SysEx 57 04 loop_mode failed");
+
+    /* Remote automation 0x40 0x04 selects active_sample = 23 */
+    send_dt1_one(&eng, &st, 0x40U, 0x04U, 23U);
+    check(query_rq1_one(&eng, &st, 0x00U, 0x0FU) == 23U, "SysEx 40 04 did not select active_sample 23");
+
+    /* 7F 00 Full Companion Sync emits all 24 samples including ah=0x57 */
+    tx_reset();
+    uint8_t rq1_sync[] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x7F, 0x00, 0x01, 0x00, 0xF7 };
+    rq1_sync[8] = roland_checksum(rq1_sync + 5, 3);
+    feed_sysex(&eng, &st, rq1_sync, sizeof(rq1_sync));
+    unsigned n_frames = verify_all_tx_dt1_frames();
+    check(n_frames >= 30U, "7F 00 Full Sync should emit System + Part + 4 EQ + 24 Sample frames");
+    int saw_57 = 0;
+    for (unsigned i = 0; i + 6U < g_tx_len; ++i) {
+        if (g_tx_buf[i] == 0xF0U && g_tx_buf[i + 4U] == 0x12U && g_tx_buf[i + 5U] == 0x57U) {
+            saw_57 = 1; break;
+        }
+    }
+    check(saw_57, "7F 00 Full Sync did not emit ah=0x57 for sample slot 23");
 }
 
 int main(void) {
     test_full_midi_cc_control();
     test_two_way_sysex_dt1_and_rq1();
     test_live_ui_telemetry();
+    test_sysex_remote_automation_and_full_telemetry();
+    test_32_sample_cc_and_sysex_slots_16_to_31();
     puts("OS_NEXT_MIDI_SYSEX_TDD_OK");
     return 0;
 }
@@ -285,6 +454,8 @@ def test_os_next_midi_cc_and_two_way_sysex_tdd(tmp_path: Path):
         ROOT / "os/src/os_storage.c",
         ROOT / "os/src/os_text.c",
         ROOT / "os/src/os_ui.c",
+        ROOT / "os/src/os_ota.c",
+        ROOT / "tests/fixtures/os_next_ota_bsp.c",
         ROOT / "compiler/bsp/midi.c",
         ROOT / "compiler/bsp/synth.c",
         ROOT / "compiler/bsp/roland_fs.c",

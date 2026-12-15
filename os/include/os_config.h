@@ -5,7 +5,7 @@
 
 /* OS version identity */
 #define OS_NAME_STR        "S-760 OS NEXT"
-#define OS_VERSION_STR     "0.1.0"
+#define OS_VERSION_STR     "1.00"
 
 /* RF5C16A graphics surface configuration.
  * Width is 320 pixels (40 cells x 8px, 80 words/scanline across 4 planes).

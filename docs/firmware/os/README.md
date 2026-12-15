@@ -34,6 +34,7 @@ OS 2.24 subsystem decoding, disk structures, UI descriptors, MIDI and SCSI behav
 - [Startup audio control and command tables](os-startup-audio-control.md)
 - [Original OS recording setup, buffer parameters and position reads](original-recording-contract.md)
 - [Original OS playback, amplitude, filter and mixer context](original-playback-contract.md)
+- [Original OS waveform display: native captures and peak test](../../investigations/waveform-442/original-os.md)
 - [Roland S-760 OS v2.24 — Ground-Truth String & Screen Catalog](os-string-catalog.md)
 - [System-message parsing and transfer dispatch](os-system-message-decoding.md)
 - [OS subsystem research inventory](os-test-coverage-matrix.md)

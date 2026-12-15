@@ -1,0 +1,116 @@
+[
+  {
+    "journey": "high-water-cd",
+    "observation": {
+      "armed": true,
+      "boot_stage": 4,
+      "stack_floor": 4096,
+      "stack_top": 8192,
+      "armed_sp": 7976,
+      "min_sp": 6864,
+      "min_stack_write": 6824,
+      "first_changed_stack_byte": 6824,
+      "stack_guard_hit": false,
+      "bank_base": 3330,
+      "bank_end": 3714,
+      "bank_cursor_peak": 3570,
+      "bank_frames_touched": 10,
+      "irq_depth_peak": 0
+    }
+  },
+  {
+    "journey": "high-water-sysex",
+    "observation": {
+      "armed": true,
+      "boot_stage": 4,
+      "stack_floor": 4096,
+      "stack_top": 8192,
+      "armed_sp": 8000,
+      "min_sp": 7738,
+      "min_stack_write": 7738,
+      "first_changed_stack_byte": 7738,
+      "stack_guard_hit": false,
+      "bank_base": 3330,
+      "bank_end": 3714,
+      "bank_cursor_peak": 3474,
+      "bank_frames_touched": 6,
+      "irq_depth_peak": 0
+    }
+  },
+  {
+    "journey": "native-disk-dsp",
+    "observation": {
+      "armed": true,
+      "boot_stage": 4,
+      "stack_floor": 4096,
+      "stack_top": 8192,
+      "armed_sp": 7968,
+      "min_sp": 7026,
+      "min_stack_write": 6972,
+      "first_changed_stack_byte": 6972,
+      "stack_guard_hit": false,
+      "bank_base": 3330,
+      "bank_end": 3714,
+      "bank_cursor_peak": 3570,
+      "bank_frames_touched": 10,
+      "irq_depth_peak": 0
+    }
+  },
+  {
+    "journey": "native-nested-irq",
+    "observation": {
+      "armed": true,
+      "boot_stage": 0,
+      "stack_floor": 4096,
+      "stack_top": 8192,
+      "armed_sp": 8066,
+      "min_sp": 7884,
+      "min_stack_write": 7884,
+      "first_changed_stack_byte": 7884,
+      "stack_guard_hit": false,
+      "bank_base": 0,
+      "bank_end": 0,
+      "bank_cursor_peak": 0,
+      "bank_frames_touched": 0,
+      "irq_depth_peak": 2
+    }
+  },
+  {
+    "journey": "native-high-water",
+    "observation": {
+      "armed": true,
+      "boot_stage": 4,
+      "stack_floor": 4096,
+      "stack_top": 8192,
+      "armed_sp": 8000,
+      "min_sp": 7958,
+      "min_stack_write": 7958,
+      "first_changed_stack_byte": 7958,
+      "stack_guard_hit": false,
+      "bank_base": 3330,
+      "bank_end": 3714,
+      "bank_cursor_peak": 3402,
+      "bank_frames_touched": 3,
+      "irq_depth_peak": 0
+    }
+  },
+  {
+    "journey": "native-record-save",
+    "observation": {
+      "armed": true,
+      "boot_stage": 4,
+      "stack_floor": 4096,
+      "stack_top": 8192,
+      "armed_sp": 7972,
+      "min_sp": 7246,
+      "min_stack_write": 7202,
+      "first_changed_stack_byte": 7202,
+      "stack_guard_hit": false,
+      "bank_base": 3330,
+      "bank_end": 3714,
+      "bank_cursor_peak": 3570,
+      "bank_frames_touched": 10,
+      "irq_depth_peak": 0
+    }
+  }
+]

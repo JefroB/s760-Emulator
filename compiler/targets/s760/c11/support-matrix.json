@@ -1,0 +1,534 @@
+{
+  "schema_version": 1,
+  "profile": "s760-freestanding-c11-v1",
+  "target": "mcs96-unknown-none",
+  "abi": "s760-abi-v1",
+  "standard": {
+    "language": "ISO C11",
+    "clause_reference": "WG14 N1570 public committee draft, 2011-04-12",
+    "url": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+  },
+  "compiler": {
+    "llvm": "20.1.8",
+    "revision": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+    "upstream_tests": "compiler/conformance/c11/upstream.json"
+  },
+  "optimizations": [
+    "O0",
+    "O1",
+    "O2",
+    "Os"
+  ],
+  "language": [
+    {
+      "id": "translation",
+      "clauses": [
+        "5.1.1",
+        "6.10"
+      ],
+      "facility": "preprocessing, tokens, include/macro/line rules and diagnostics",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_c11_core_and_preprocessor_lowering",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_pinned_clang_c11_constraint_diagnostics",
+          "layer": "frontend-diagnostics"
+        }
+      ]
+    },
+    {
+      "id": "lexical",
+      "clauses": [
+        "5.2.1",
+        "6.4"
+      ],
+      "facility": "ASCII/UTF8 and UTF16/UTF32 literals, constants, digraphs",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_c11_core_and_preprocessor_lowering",
+          "layer": "compile"
+        }
+      ]
+    },
+    {
+      "id": "scope-linkage-storage",
+      "clauses": [
+        "6.2.1",
+        "6.2.2",
+        "6.2.3",
+        "6.2.4",
+        "6.9"
+      ],
+      "facility": "scopes, linkage, separate units, static and singleton thread storage",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_c11_core_and_preprocessor_lowering",
+          "layer": "compile"
+        }
+      ]
+    },
+    {
+      "id": "types-representation",
+      "clauses": [
+        "6.2.5",
+        "6.2.6",
+        "6.2.7",
+        "6.2.8",
+        "6.3"
+      ],
+      "facility": "integer/pointer/float types, alignment, compatible types, conversions",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_c11_core_and_preprocessor_lowering",
+          "layer": "compile"
+        }
+      ]
+    },
+    {
+      "id": "expressions",
+      "clauses": [
+        "6.5",
+        "6.6"
+      ],
+      "facility": "scalar operators, generic selection, short-circuit, constant expressions",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_c11_core_and_preprocessor_lowering",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_pinned_clang_c11_constraint_diagnostics",
+          "layer": "frontend-diagnostics"
+        }
+      ]
+    },
+    {
+      "id": "aggregate",
+      "clauses": [
+        "6.5.2",
+        "6.7.2",
+        "6.7.9"
+      ],
+      "facility": "arrays, pointers, structs/unions, bit fields, anonymous members, compound/designated/flexible initialization",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_c11_core_and_preprocessor_lowering",
+          "layer": "compile"
+        }
+      ]
+    },
+    {
+      "id": "declarations",
+      "clauses": [
+        "6.7"
+      ],
+      "facility": "qualifiers/restrict, enum, typedef, alignment, inline/noreturn and static assertions",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_c11_core_and_preprocessor_lowering",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_pinned_clang_c11_constraint_diagnostics",
+          "layer": "frontend-diagnostics"
+        }
+      ]
+    },
+    {
+      "id": "statements",
+      "clauses": [
+        "6.8"
+      ],
+      "facility": "selection, loops, break/continue, labels/goto, returns",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_c11_core_and_preprocessor_lowering",
+          "layer": "compile"
+        }
+      ]
+    },
+    {
+      "id": "functions",
+      "clauses": [
+        "6.7.6",
+        "6.9.1"
+      ],
+      "facility": "recursion, varargs, function pointers, external inline definitions and C/assembly calls",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "id": "atomic",
+      "clauses": [
+        "6.7.2.4",
+        "7.17"
+      ],
+      "facility": "mandatory project atomic operations and interrupt-safe helpers",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        },
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_atomic_native_masking_and_state_restore",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "id": "startup",
+      "clauses": [
+        "5.1.2.1"
+      ],
+      "facility": "implementation-defined s760_main entry, storage/runtime initialization and defined termination",
+      "status": "implemented; acceptance is reported by the c-native gate",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        },
+        {
+          "file": "tests/toolchain/test_startup_irq.py",
+          "case": "test_native_cold_and_repeated_startup",
+          "layer": "native"
+        }
+      ]
+    }
+  ],
+  "mandatory_headers": [
+    {
+      "header": "float.h",
+      "clause": "7.7",
+      "path": "compiler/sysroot/include/float.h",
+      "scope": "complete mandatory freestanding header",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_freestanding_c11_headers_have_target_limits_and_varargs",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "header": "iso646.h",
+      "clause": "7.9",
+      "path": "compiler/sysroot/include/iso646.h",
+      "scope": "complete mandatory freestanding header",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_freestanding_c11_headers_have_target_limits_and_varargs",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "header": "limits.h",
+      "clause": "7.10",
+      "path": "compiler/sysroot/include/limits.h",
+      "scope": "complete mandatory freestanding header",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_freestanding_c11_headers_have_target_limits_and_varargs",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "header": "stdalign.h",
+      "clause": "7.15",
+      "path": "compiler/sysroot/include/stdalign.h",
+      "scope": "complete mandatory freestanding header",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_freestanding_c11_headers_have_target_limits_and_varargs",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "header": "stdarg.h",
+      "clause": "7.16",
+      "path": "compiler/sysroot/include/stdarg.h",
+      "scope": "complete mandatory freestanding header",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_freestanding_c11_headers_have_target_limits_and_varargs",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "header": "stdbool.h",
+      "clause": "7.18",
+      "path": "compiler/sysroot/include/stdbool.h",
+      "scope": "complete mandatory freestanding header",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_freestanding_c11_headers_have_target_limits_and_varargs",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "header": "stddef.h",
+      "clause": "7.19",
+      "path": "compiler/sysroot/include/stddef.h",
+      "scope": "complete mandatory freestanding header",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_freestanding_c11_headers_have_target_limits_and_varargs",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "header": "stdint.h",
+      "clause": "7.20",
+      "path": "compiler/sysroot/include/stdint.h",
+      "scope": "complete mandatory freestanding header",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_freestanding_c11_headers_have_target_limits_and_varargs",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    },
+    {
+      "header": "stdnoreturn.h",
+      "clause": "7.23",
+      "path": "compiler/sysroot/include/stdnoreturn.h",
+      "scope": "complete mandatory freestanding header",
+      "evidence": [
+        {
+          "file": "tests/toolchain/test_c_runtime.py",
+          "case": "test_freestanding_c11_headers_have_target_limits_and_varargs",
+          "layer": "compile"
+        },
+        {
+          "file": "tests/toolchain/test_c_native.py",
+          "case": "test_native_independent_multifile_c_applications",
+          "layer": "native"
+        }
+      ]
+    }
+  ],
+  "optional": [
+    {
+      "facility": "complex",
+      "macro": "__STDC_NO_COMPLEX__",
+      "value": 1,
+      "scope": "No complex library/helpers promised; complex.h has a hard missing-header diagnostic. Frontend syntax extensions do not establish runtime support."
+    },
+    {
+      "facility": "VLA",
+      "macro": "__STDC_NO_VLA__",
+      "value": 1,
+      "scope": "Optional C11 VLA conformance omitted. Bounded VLA/alloca code generation is a tested backend extension with near-stack guards."
+    },
+    {
+      "facility": "threads",
+      "macro": "__STDC_NO_THREADS__",
+      "value": 1,
+      "scope": "No threads.h or scheduler. C11 _Thread_local has one fixed-near instance shared by the sole execution context and its IRQs."
+    },
+    {
+      "facility": "atomics",
+      "macro": "__STDC_NO_ATOMICS__",
+      "value": null,
+      "scope": "Not defined: project-mandatory atomics use bounded interrupt exclusion; all lock-free macros are0."
+    },
+    {
+      "facility": "IEC60559/AnnexF/G and bounds-checking AnnexK",
+      "scope": "Not claimed; no dynamic floating environment, imaginary library, or bounds-checking library."
+    }
+  ],
+  "additional_headers": {
+    "partial": [
+      "string.h",
+      "stdlib.h",
+      "setjmp.h"
+    ],
+    "target": [
+      "s760/profile.h",
+      "s760/runtime.h",
+      "s760/startup.h"
+    ],
+    "unavailable": [
+      "stdio.h",
+      "math.h",
+      "threads.h",
+      "complex.h",
+      "fenv.h",
+      "signal.h",
+      "locale.h",
+      "uchar.h"
+    ],
+    "evidence": [
+      {
+        "file": "tests/toolchain/test_c_native.py",
+        "case": "test_unavailable_libraries_have_hard_diagnostics",
+        "layer": "compile"
+      }
+    ]
+  },
+  "implementation": {
+    "contract": "compiler/targets/s760/abi/abi-v1.json",
+    "layout": "compiler/targets/s760/abi/layout-v1.json",
+    "details": [
+      "little endian; signed plain char and wchar16; int16, long32, longlong64; pointer/size_t16",
+      "binary32 float and binary64 double/longdouble with nearest/ties-even software arithmetic; non-AnnexF environment",
+      "char16 literal C type matches uint_least16_t; char32 matches uint_least32_t; UTF16/UTF32 representations",
+      "signed right shifts are arithmetic; narrowing retains low bits; invalid C shifts, signed overflow and dead-pointer accesses are not test inputs",
+      "no GNU inline-assembly constraints; use separately assembled ABI bridges",
+      "the matrix is executable coverage of the selected target, not exhaustive ISO certification or a hosted implementation"
+    ]
+  },
+  "memory": {
+    "application_adapter": "compiler/s760_startup_probe.py",
+    "near_data": [
+      12288,
+      16384
+    ],
+    "heap": [
+      16384,
+      20480
+    ],
+    "stack": [
+      4096,
+      8192
+    ],
+    "guarded_stack_floor": 4360,
+    "load_tables_and_initialized_bytes": [
+      2048,
+      4096
+    ],
+    "code_intervals": [
+      [
+        20480,
+        49152
+      ],
+      [
+        8320,
+        12288
+      ]
+    ],
+    "resident_entry_and_bridges": "C000..C7ff aliases low physical RAM; explicit per-section ownership in map",
+    "limits": "Function sections cannot cross16KiB windows. Runtime objects, alignment, tables, startup/IRQ code and explicit bridges consume capacity. Build rejects overflow and alias/reservation collisions. Generic bank/far support remains task15."
+  },
+  "later_gates": [
+    "cxx-frontend",
+    "cxx-runtime",
+    "cxx-unwind",
+    "banked-execution",
+    "sdk",
+    "physical-qualification"
+  ]
+}

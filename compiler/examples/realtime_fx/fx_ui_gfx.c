@@ -258,21 +258,19 @@ static GFX_FN int draw_lofi_scope(const s760_fx_engine *fx, uint8_t force,
  static int16_t wave[112];
  static uint8_t curve_row[112];
  static uint16_t span[28];
- static uint8_t p_sr = 255U, p_bits = 255U, p_drv = 255U;
+ static uint8_t p_sr = 255U;
  uint8_t sr = fx->params.sr_decimate;
- uint8_t bits = fx->params.bit_depth;
- uint8_t drv = fx->params.drive;
- s760_fx_engine tmp;
+ static s760_fx_engine tmp;
  int rc;
 
- if (!force && sr == p_sr && bits == p_bits && drv == p_drv) return S760_OK;
- p_sr = sr; p_bits = bits; p_drv = drv;
+ if (!force && sr == p_sr) return S760_OK;
+ p_sr = sr;
 
  for (uint8_t x = 0U; x < 112U; ++x) wave[x] = sine28[(x >> 1) % 28U];
  tmp.master_bypass = 0U;
  tmp.params.sr_decimate = sr;
- tmp.params.bit_depth = bits;
- tmp.params.drive = drv;
+ tmp.params.bit_depth = 16U;
+ tmp.params.drive = 0U;
  tmp.lofi_hold_sample = 0;
  tmp.lofi_hold_count = 0U;
  s760_fx_process_lofi_block(&tmp, wave, 112U);
@@ -406,7 +404,7 @@ GFX_FN int s760_fx_ui_draw_meters(const s760_fx_ui *ui, const s760_fx_engine *fx
  } else if (ui->active_page == FX_PAGE_FX) {
   rc = draw_px_bar(gfx_fn, ctx, 0U, 19U, 11U, (uint16_t)fx->params.delay_mix << 8, FX_GFX_CYAN);
   if (rc != S760_OK) return rc;
-  rc = draw_px_bar(gfx_fn, ctx, 1U, 20U, 11U, (uint16_t)fx->params.drive << 8, FX_GFX_RED);
+  rc = draw_px_bar(gfx_fn, ctx, 1U, 20U, 11U, (uint16_t)(fx->params.sr_decimate * 2048U), FX_GFX_RED);
  }
  g_meter_cache_valid = 1U;
  return rc;

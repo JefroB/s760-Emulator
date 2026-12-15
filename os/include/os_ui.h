@@ -46,6 +46,11 @@ typedef struct {
     uint8_t audition_note;   /* 88-key interactive audition note (21..108, default 60) */
     uint8_t slice_start_key; /* Auto-Slice -> Keys base MIDI note (21..108, default 36 = C2) */
     uint8_t slice_choke_grp; /* Optional Choke Group on Slice -> Keys (0=OFF, 1..16) */
+    uint8_t confirm_action;  /* Two-step guard: 1=format, 2=del_loaded, 3=del_roland */
+    uint8_t audition_rel_ticks; /* Deferred Note-Off countdown (~8ms/tick) for Patch Audition */
+    uint8_t audition_ch;
+    uint8_t audition_notes[3];
+    uint8_t audition_cnt;
     uint16_t ram_used_kb;    /* Used Wave RAM (KB) */
     uint16_t ram_total_kb;   /* Total Wave RAM (KB) */
     uint16_t midi_activity;  /* Bitmask of active MIDI channels */
@@ -71,8 +76,8 @@ const char *os_ui_screen_name(uint8_t screen);
 void os_ui_handle_input(os_ui_state *ui, const os_input_event *ev,
                         os_gfx_ctx *gfx, os_lcd_ctx *lcd);
 
-/* Scanline-band draw callback passed to os_gfx_present(). */
-void os_ui_draw(os_gfx_ctx *gfx, void *user);
+/* Prepare the active CRT graph once, then paint its dirty scanlines. */
+int os_ui_present_gfx(os_gfx_ctx *gfx, const os_ui_state *ui);
 
 /* Sync the front-panel 160x64 LCD mirror from current UI state. */
 void os_ui_sync_lcd(const os_ui_state *ui, os_lcd_ctx *lcd);

@@ -321,10 +321,26 @@ static int scsi_command_locked(s760_media h,unsigned write,unsigned target,const
   if((e=scsi_target_phase(expected_phase,ticks))){if(e==S760_SHORT)goto status_phase;goto fail;}
   wr(0xe410,data_phase);
   __s760_scsi_stage=4;
-  e=__s760_scsi_data_pio(write,(unsigned char *)p,bytes,ticks);
-  if(e){
-   if(e==S760_SHORT)goto status_phase;
-   goto fail;
+  /* The PIO helper owns the IRQ state for each call. A whole 512/2048-byte
+   * data phase starves the MIDI UART on physical hardware, so return to
+   * the caller's IRQ state every eight bytes while the target holds REQ.
+   * Recheck the phase before every later chunk: the helper's first byte
+   * assumes REQ is already asserted. */
+  unsigned delivered=0;
+  while(delivered<bytes){
+   if(delivered){
+    e=phase(expected_phase,ticks);
+    if(e){if(e==S760_SHORT)goto status_phase;goto fail;}
+   }
+   unsigned chunk=bytes-delivered;
+   if(chunk>8U)chunk=8U;
+   __s760_scsi_bytes=0;
+   e=__s760_scsi_data_pio(write,(unsigned char *)p+delivered,chunk,ticks);
+   unsigned got=__s760_scsi_bytes;
+   delivered+=got;
+   __s760_scsi_bytes=delivered;
+   if(e){if(e==S760_SHORT)goto status_phase;goto fail;}
+   if(got!=chunk){e=S760_SHORT;goto status_phase;}
   }
  }
  __s760_scsi_stage=5;
@@ -366,6 +382,14 @@ int s760_scsi_block(s760_media h,unsigned write,unsigned target,uint32_t lba,voi
  if(write)mounts[target].token=0; /* raw writes bypass catalog ownership */
  e=scsi_command_locked(h,write,target,cdb,10,p,bytes,ticks);
  if(e)mounts[target].token=0;return leave(e);
+}
+int s760_scsi_raw(s760_media h,unsigned write,unsigned target,const uint8_t *cdb,unsigned cdb_size,void *p,unsigned bytes,unsigned ticks,unsigned *actual_bytes){
+ if(write>1 || target>6 || !cdb || !cdb_size || cdb_size>12 || !ticks || ticks>32767)return S760_INVALID;
+ if(bytes && !memory(p,bytes))return S760_INVALID;
+ int e=enter(h);if(e)return e;
+ e=scsi_command_locked(h,write,target,cdb,cdb_size,p,bytes,ticks);
+ if(actual_bytes)*actual_bytes=__s760_scsi_bytes;
+ return leave(e);
 }
 int s760_scsi_info(s760_media h,unsigned target,void *inquiry,void *capacity,unsigned ticks){
  if(target>6 || !ticks || ticks>32767 || !memory(inquiry,36) || !memory(capacity,8))return S760_INVALID;
@@ -484,6 +508,13 @@ int s760_wave_transfer(s760_media h,unsigned to_wave,uint32_t address,void *p,un
  e=__s760_wave_words(to_wave,address,(unsigned short *)p,bytes/2,ticks);
  /* Release PA3 on success AND timeout. Partial writes are never retried. */
  __s760_wave_gate_end();return leave(e);
+}
+int s760_wave_transfer_live(s760_media h,unsigned to_wave,uint32_t address,void *p,unsigned bytes,unsigned ticks){
+ if(to_wave>1 || !bytes || (bytes&1) || bytes>64 || !ticks || ticks>32767 || !memory(p,bytes))return S760_INVALID;
+ int e=enter(h);if(e)return e;if(!wave_ready || !audio_active)return leave(S760_NOT_READY);
+ if(address>=wave_limit || bytes/2>wave_limit-address)return leave(S760_INVALID);
+ e=__s760_wave_words(to_wave,address,(unsigned short *)p,bytes/2,ticks);
+ return leave(e);
 }
 int s760_wave_transfer_dma_experimental(s760_media h,unsigned to_wave,uint32_t address,void *p,unsigned bytes,unsigned ticks){
  if(to_wave>1 || !bytes || (bytes&1) || bytes>2048 || !ticks || ticks>32767 || !memory(p,bytes))return S760_INVALID;

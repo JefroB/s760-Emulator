@@ -1,26 +1,16 @@
 """Phase 2 verification for S-760 OS Next: live SCSI Roland HD0 mount + Browser UI."""
-import importlib.util
 import json
-import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _load_build_os():
-    spec = importlib.util.spec_from_file_location("s760_os_next_build", ROOT / "os" / "build_os.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
-
-def test_os_phase2_scsi_roland_browser():
-    build_os_image = _load_build_os().build_os_image
+def test_os_phase2_scsi_roland_browser(tmp_path, os_next_firmware):
     from compiler.s760_assembly_probe import MAME, ROM
     from compiler.s760_startup_probe import run_fixture
 
-    out_dir = ROOT / "temp" / "work" / "os-next"
-    img_path, symbols = build_os_image(out_dir, optimization="O2")
+    img_path, symbols = os_next_firmware
 
     assert img_path.is_file()
     assert img_path.stat().st_size == 1474560
@@ -31,9 +21,7 @@ def test_os_phase2_scsi_roland_browser():
     if not (MAME.is_file() and ROM.is_file() and hd0.is_file()):
         return
 
-    native_dir = out_dir / "native-phase2"
-    if native_dir.exists():
-        shutil.rmtree(native_dir)
+    native_dir = tmp_path / "native-phase2"
 
     scsi_media = {"HD0.img": hd0}
     akai_iso = ROOT / "roms" / "SCSI" / "akai.iso"
@@ -77,14 +65,12 @@ def test_os_phase2_scsi_roland_browser():
     assert stats["crt_nonblack"] > 5000, stats
 
 
-def test_os_phase2_bluescsi_many_isos(tmp_path):
+def test_os_phase2_bluescsi_many_isos(tmp_path, os_next_firmware):
     """Verify browsing a BlueSCSI folder containing 25+ Akai/Roland ISO/IMG files."""
-    build_os_image = _load_build_os().build_os_image
     from compiler.s760_assembly_probe import MAME, ROM
     from compiler.s760_startup_probe import run_fixture
 
-    out_dir = ROOT / "temp" / "work" / "os-next"
-    img_path, symbols = build_os_image(out_dir, optimization="O2")
+    img_path, symbols = os_next_firmware
     hd0 = ROOT / "roms" / "FDD" / "L701_1.IMG"
     if not (MAME.is_file() and ROM.is_file() and hd0.is_file()):
         return
@@ -98,9 +84,7 @@ def test_os_phase2_bluescsi_many_isos(tmp_path):
         name = f"AKAI_DISC_{i:02d}.iso" if i % 2 == 0 else f"ROLAND_CD_{i:02d}.iso"
         (cd20 / name).write_bytes(stub)
 
-    native_dir = out_dir / "native-phase2-bluescsi"
-    if native_dir.exists():
-        shutil.rmtree(native_dir)
+    native_dir = tmp_path / "native-phase2-bluescsi"
 
     run_fixture(
         img_path,

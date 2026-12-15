@@ -71,7 +71,7 @@ This runs all 54 manual parity tests (`27` Original OS 2.24 and `27` S-760 OS Ne
 | No audio output | Part muted, level at `0`, or wrong MIDI channel | Check `MIXER` (`M`/`S` flags), `PERFORM P1/4` channel, and `SYSTEM P1/2` `OutLvl`. |
 | Drive not detected | Wrong SCSI ID, missing termination, or bad cable | Verify unique SCSI IDs, check termination, and press `LEFT`/`RIGHT` in `BROWSER` to rescan. |
 | `Write Protect` error | Disk write protection is `ON` | Open `SYSTEM P2/2`, highlight `4: Write Protect`, and press `F1` to set `OFF`. |
-| Wave RAM full | All 16 sample slots or 32 MB RAM are full | Open `SYSTEM P2/2` and run `5: Delete Last Sample` or `2: Defrag Wave RAM`. |
+| Wave RAM full | All 32 sample slots or 32 MB RAM are full | Open `SYSTEM P2/2` and run `5: Delete Last Sample` or `2: Defrag Wave RAM`. |
 | Stuck MIDI notes | Missing Note-Off from external keyboard | Press `Shift + F2` from any screen to run All-Notes-Off MIDI Panic. |
 | Hardware fault suspected | RAM, SCSI, or synth anomaly | Press `Shift + MODE` to run the Service Self-Test and confirm `Service Diag: OK`. |
 

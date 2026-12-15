@@ -144,21 +144,23 @@ OS Next provides complete per-part MIDI CC automation and a **2-way Roland S-760
 | `82` / `83` | LFO TVF Depth / LFO Pitch Depth | `-63..+63` |
 | `84` / `85` | Analog Feel / Vel Crossfade | `0..127` / `0..64` |
 | `86` / `87` | Coarse Tune / Fine Tune | `-24..+24` / `-50..+50` |
-| `88` / `89` / `90` | Choke Group / Key Assign / Sample Slot | `0..16` / `0..2` / `0..15` |
+| `88` / `89` / `90` | Choke Group / Key Assign / Sample Slot | `0..16` / `0..2` / `0..31` |
 | `91` / `92` / `93` | Output Bus / Mute / Solo | `0..3` / `>=64` / `>=64` |
 | `102`–`105` | SMT Layer 1–4 `VelHi` | `0` = OFF, `1..127` |
-| `106`–`109` | SMT Layer 1–4 Source Slot | `0..15` |
+| `106`–`109` | SMT Layer 1–4 Source Slot | `0..31` |
 | `120` / `123` | All Sound Off / All Notes Off | Stops active voices on channel |
 
 ### 2-Way Roland SysEx (`DT1` `0x12` & `RQ1` `0x11`) Address Map
 
 - **Frame Format:** `F0 41 <dev> 57 <cmd> <ah> <al> <data_or_len...> <csum> F7`, where `<csum> = (128 - (sum(ah..last) & 0x7F)) & 0x7F`.
 - **Live Telemetry (Sampler -> App):** Front-panel, Mouse, and GB-6 edits emit 10-byte `DT1` packets automatically (`sysex_tx_echo = 1`, toggleable via `DT1 00 09 00/01`). Incoming MIDI/SysEx writes never echo back, preventing feedback loops.
-- **Full Companion Sync (`RQ1`):** Send `F0 41 <dev> 57 11 7F 00 01 00 F7` to stream checksummed `DT1` snapshots of System state (`0x00`), the active Part (`0x01..0x10`), all 4 EQ buses (`0x20..0x23`), and every loaded Sample/Keymap slot (`0x30..0x3F`).
+- **Full Companion Sync (`RQ1`):** Send `F0 41 <dev> 57 11 7F 00 01 00 F7` to stream checksummed `DT1` snapshots of System state (`0x00`), the active Part (`0x01..0x10`), all 4 EQ buses (`0x20..0x23`), and every loaded Sample/Keymap slot (`0x30..0x3F` for slots `0..15`, `0x50..0x5F` for slots `16..31`).
 
 | `ah` | Scope | `al` Offsets (7-bit `0..127`) |
 | :---: | :--- | :--- |
-| `0x00` | System & UI Telemetry | `00` Selected Part, `01` Master Out, `02/03` Tune Hi/Lo, `04` Preamp, `05` LCD Contrast, `06` HW Clock, `07` Digital Boost, `08` MIDI Thru, `09` SysEx Echo, `0A/0B` Screen/Subpage, `0C` Active Voices, `0D` Loaded Samples |
-| `0x01`–`0x10` | Part `1`–`16` (`ah - 1`) | `00` Cutoff, `01` Reso, `02` TVF Mode, `03` TVF Env, `04` TVF Atk, `05` TVF KF, `06..09` TVA ADSR, `0A` Level, `0B` Pan, `0C` Mute, `0D` Solo, `0E` Out Bus, `0F` MIDI Ch, `10/11` Key Lo/Hi, `12` Key Assign, `13..15` Coarse/Fine/Oct, `16` Choke, `17` Bend, `18..1B` LFO Wave/Rate/TVF/Pitch, `1C` Feel, `1D` Vel XFade, `1E` Vel Curve, `1F` Sample Slot, `20..23` SMT Src 1–4, `24..27` SMT VelHi 1–4 |
+| `0x00` | System, UI & Storage Telemetry | `00` Selected Part, `01` Master Out, `02/03` Tune Hi/Lo, `04` Preamp, `05` LCD Contrast, `06` HW Clock, `07` Digital Boost, `08` MIDI Thru, `09` SysEx Echo, `0A/0B` Screen/Subpage, `0C` Active Voices, `0D` Loaded Samples (`0..32`), `0E` Focus Idx, `0F` Active Sample (`0..31`), `10` Slice Sens, `11` Slice Count, `12` Active Dev, `13` Mounted FS, `14` Item Count, `15` Service Diag Mask |
+| `0x01`–`0x10` | Part `1`–`16` (`ah - 1`) | `00` Cutoff, `01` Reso, `02` TVF Mode, `03` TVF Env, `04` TVF Atk, `05` TVF KF, `06..09` TVA ADSR, `0A` Level, `0B` Pan, `0C` Mute, `0D` Solo, `0E` Out Bus, `0F` MIDI Ch, `10/11` Key Lo/Hi, `12` Key Assign, `13..15` Coarse/Fine/Oct, `16` Choke, `17` Bend, `18..1B` LFO Wave/Rate/TVF/Pitch, `1C` Feel, `1D` Vel XFade, `1E` Vel Curve, `1F` Sample Slot (`0..31`), `20..23` SMT Src 1–4 (`0..31`), `24..27` SMT VelHi 1–4 |
 | `0x20`–`0x23` | 4-Bus EQ (`ah - 0x20`) | `00` Low Gain (`+12`), `01` High Gain (`+12`), `02` Bypass, `03` Q Factor |
-| `0x30`–`0x3F` | Loaded Sample (`ah - 0x30`) | `00` Root Key, `01` Key Low, `02` Key High, `03` Set Group, `04` Loop Mode, `05` Stereo |
+| `0x30`–`0x3F` | Loaded Sample `0..15` (`ah - 0x30`, R/W) | `00` Root Key, `01` Key Low, `02` Key High, `03` Set Group (`0..32`), `04` Loop Mode, `05` Stereo |
+| `0x40` | Remote Automation Commands (WO) | `00` Screen (`0..5`), `01` Subpage (`0..4`), `02` Focus Idx, `03` Select Part, `04` Select Sample (`0..31`), `05` Set Slice Sens (`1..100`) + Re-Slice, `06` Run `Slice->Keys` (`start_key`), `07` Action (`1`=Slice, `2`=Snap, `3`=Norm, `4`=Trim, `5`=Defrag, `6`=Diag, `7`=InitPerf, `8`=Panic, `9`=Theme), `08` Mount Drive (`0..5`), `09` Open Item (`0..126`, `127`=Back) |
+| `0x50`–`0x5F` | Loaded Sample `16..31` (`16 + ah - 0x50`, R/W) | Same `al` layout as `0x30`–`0x3F` (`00` Root Key .. `05` Stereo) |

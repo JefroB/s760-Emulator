@@ -5,12 +5,15 @@ volatile uint16_t s760_exit_record[4];
 void (*s760_init_hook)(void),(*s760_fini_hook)(void),(*s760_quick_hook)(void);
 extern _Noreturn void s760_stop(unsigned,unsigned);
 extern void __s760_cxx_lifetime_init(void),__s760_cxx_finalize(void),__s760_cxx_quick_finalize(void);
-void s760_runtime_init(void){
+/* heap/bytes of NULL/0 select the no-heap profile; 0x4000..0x5000 is then
+ * not touched by the runtime and the linker may place data there. */
+void s760_runtime_init_heap(void *heap,size_t bytes){
     s760_stack_init(0x1000,0x2000);
-    s760_heap_init((void *)0x4000,0x1000);
+    s760_heap_init(heap,bytes);
     __s760_cxx_lifetime_init();
     if(s760_init_hook)s760_init_hook();
 }
+void s760_runtime_init(void){s760_runtime_init_heap((void *)0x4000,0x1000);}
 _Noreturn void s760_exit(int status){
     __s760_irq_save();
     if(s760_irq_depth)s760_stop(9,4);

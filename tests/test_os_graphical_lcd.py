@@ -82,7 +82,7 @@ int main(void) {
     os_engine_init(&eng, 0x200000UL);
     os_editor_init(&ed);
     ed.wave_valid = 1U;
-    for (unsigned i = 0; i < OS_WAVE_COLS; ++i) {
+    for (unsigned i = 0; i < OS_WAVE_LCD_COLS; ++i) {
         ed.wave_max[i] = (int8_t)(10 + (i % 20U));
         ed.wave_min[i] = (int8_t)(-(int)(10 + (i % 20U)));
     }
@@ -203,6 +203,8 @@ def test_os_next_graphical_lcd_all_screens_host(tmp_path: Path):
         harness,
         ROOT / "os/src/os_lcd.c",
         ROOT / "os/src/os_ui.c",
+        ROOT / "os/src/os_ota.c",
+        ROOT / "tests/fixtures/os_next_ota_bsp.c",
         ROOT / "os/src/os_gfx.c",
         ROOT / "os/src/os_wav.c",
         ROOT / "os/src/os_engine.c",

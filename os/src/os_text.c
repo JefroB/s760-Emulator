@@ -11,6 +11,11 @@
 static uint16_t s_row_buf[OS_TXT_COLS];
 static uint8_t  s_active_row;
 
+static const char *txt_loaded_name(const os_storage_ctx *st, uint8_t idx, char out[17]) {
+    if (os_storage_get_loaded_name(st, idx, out) != S760_OK) out[0] = '\0';
+    return out;
+}
+
 static void txt_window_transparent(os_text_ctx *txt, uint8_t r0, uint8_t r1, uint8_t c0, uint8_t c1) {
     (void)txt;
     if (s_active_row < r0 || s_active_row > r1) return;
@@ -167,9 +172,9 @@ static OS_TXT_NOINLINE void render_perform(os_text_ctx *txt, const os_ui_state *
 
     if (ui->subpage == 0U) {
         uint8_t base_p = (uint8_t)((ui->part_bank & 1U) * 8U);
-        for (uint8_t p = 0; p < 6U; ++p) {
+        for (uint8_t p = 0; p < 8U; ++p) {
             uint8_t pidx = (uint8_t)(base_p + p);
-            uint8_t ry = (uint8_t)(6U + p * 2U);
+            uint8_t ry = (uint8_t)(6U + p);
             const os_part_config *rp = &eng->parts[pidx];
             uint8_t sel = (pidx == (ui->focus_idx % OS_MAX_PARTS));
             uint8_t attr = sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE;
@@ -181,8 +186,9 @@ static OS_TXT_NOINLINE void render_perform(os_text_ctx *txt, const os_ui_state *
             if (pnum >= 10U) pname[po++] = (char)('0' + (pnum / 10U));
             pname[po++] = (char)('0' + (pnum % 10U));
             pname[po++] = ':';
-            const char *sn = (ui->storage && ui->storage->loaded_count > 0U && rp->sample_slot < ui->storage->loaded_count)
-                           ? ui->storage->loaded[rp->sample_slot].name : "(Empty)";
+            char loaded_name[17];
+            const char *sn = (s_active_row == ry && ui->storage && ui->storage->loaded_count > 0U && rp->sample_slot < ui->storage->loaded_count)
+                           ? txt_loaded_name(ui->storage, rp->sample_slot, loaded_name) : "(Empty)";
             for (unsigned k = 0; po < 10U && sn[k]; ++k) pname[po++] = sn[k];
             pname[po] = '\0';
             txt_put_fit(txt, ry, 2U, 10U, attr, pname);
@@ -250,8 +256,9 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
     plbl[4] = '\0';
     txt_put(txt, 3U, 1U, OS_TA_YELLOW | OS_TA_INV, plbl);
     const char *sname = "(No Sample)";
-    if (ui->storage && ui->storage->loaded_count > 0U && pt->sample_slot < ui->storage->loaded_count) {
-        sname = ui->storage->loaded[pt->sample_slot].name;
+    char loaded_name[17];
+    if (s_active_row == 3U && ui->storage && ui->storage->loaded_count > 0U && pt->sample_slot < ui->storage->loaded_count) {
+        sname = txt_loaded_name(ui->storage, pt->sample_slot, loaded_name);
     }
     txt_put_fit(txt, 3U, 6U, 18U, OS_TA_CYAN | OS_TA_INV, sname);
     txt_put(txt, 3U, 26U, OS_TA_YELLOW,
@@ -270,7 +277,7 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
                            (pt->tvf_mode == S760_TVF_BYPASS) ? "BYP" : "LPF";
         for (uint8_t t = 0; t < 6U; ++t) {
             uint8_t col = (uint8_t)(2U + t * 6U);
-            uint8_t sel = (t == (ui->focus_idx % 6U));
+            uint8_t sel = (ui->focus_idx < 6U && t == ui->focus_idx);
             txt_put(txt, 16U, col, sel ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_WHITE, pnames[t]);
             if (t == 0U) txt_put(txt, 18U, col, OS_TA_CYAN, mstr);
             else {
@@ -303,8 +310,8 @@ static OS_TXT_NOINLINE void render_patch(os_text_ctx *txt, const os_ui_state *ui
         fmt_u(num, pt->smt_slots[1]); txt_kv_row(txt, 8U,  ui->focus_idx == 1U, "SMT Layer 2", num);
         fmt_u(num, pt->smt_slots[2]); txt_kv_row(txt, 10U, ui->focus_idx == 2U, "SMT Layer 3", num);
         fmt_u(num, pt->smt_slots[3]); txt_kv_row(txt, 12U, ui->focus_idx == 3U, "SMT Layer 4", num);
-        static const char *const lwf[8] = { "SIN", "TRI", "SUP", "SDW", "SQU", "RND", "BUP", "BDW" };
-        txt_kv_row(txt, 14U, ui->focus_idx == 4U, "LFO Waveform", lwf[pt->lfo_waveform % 8U]);
+        static const char *const lwf[5] = { "TRI", "SUP", "SDW", "SQU", "RND" };
+        txt_kv_row(txt, 14U, ui->focus_idx == 4U, "LFO Waveform", lwf[pt->lfo_waveform % 5U]);
         fmt_u(num, pt->lfo_rate);        txt_kv_row(txt, 16U, ui->focus_idx == 5U, "LFO Rate", num);
         fmt_i(num, pt->lfo_tvf_depth);   txt_kv_row(txt, 18U, ui->focus_idx == 6U, "LFO TVF Depth", num);
         fmt_u(num, ui->audition_note);   txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Audition Key", num);
@@ -365,7 +372,10 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
         tag[0] = 'S'; fmt_u2(tag + 1, (uint8_t)(sidx + 1U)); tag[3] = '/';
         tag[4] = '\0';
         txt_put(txt, 3U, 1U, OS_TA_YELLOW | OS_TA_INV, tag);
-        txt_put_fit(txt, 3U, 6U, 18U, OS_TA_CYAN | OS_TA_INV, st->loaded[sidx].name);
+        if (s_active_row == 3U) {
+            char loaded_name[17];
+            txt_put_fit(txt, 3U, 6U, 18U, OS_TA_CYAN | OS_TA_INV, txt_loaded_name(st, sidx, loaded_name));
+        }
     } else {
         txt_put(txt, 3U, 1U, OS_TA_CYAN, "No Loaded Samples");
     }
@@ -419,7 +429,7 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
             txt_put_fit(txt, 22U, 16U, 4U, OS_TA_GREEN, tb);
         }
     } else if (ui->subpage == 2U) {
-        static const char *const sp[6] = { "Splice Cut 16f", "Splice Erase", "Reverse Sample", "Mix 2 Samples", "Active Sample", "Defrag Wave RAM" };
+        static const char *const sp[6] = { "Splice Cut 16f", "Splice Erase", "Reverse Sample", "Mix 2 Samples", "Scrub Loop +8f", "Defrag Wave RAM" };
         for (uint8_t i = 0; i < 6U; ++i) txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, sp[i], "[OK]");
         if (st && st->loaded_count > 0U && sidx < st->loaded_count) {
             char sb[8];
@@ -427,7 +437,10 @@ static OS_TXT_NOINLINE void render_sample(os_text_ctx *txt, const os_ui_state *u
             fmt_u(sb, (uint16_t)(st->loaded[sidx].sample_start));
             txt_kv_row(txt, 20U, ui->focus_idx == 7U, "Start Trim (f)", sb);
             txt_put(txt, 22U, 2U, (ui->focus_idx == 8U) ? (OS_TA_YELLOW | OS_TA_INV) : OS_TA_CYAN, "RENAME:");
-            txt_put_fit(txt, 22U, 10U, 12U, OS_TA_WHITE, st->loaded[sidx].name);
+            if (s_active_row == 22U) {
+                char loaded_name[17];
+                txt_put_fit(txt, 22U, 10U, 12U, OS_TA_WHITE, txt_loaded_name(st, sidx, loaded_name));
+            }
             fmt_u(sb, (uint16_t)(ui->rename_pos + 1U));
             txt_put(txt, 22U, 24U, OS_TA_CYAN, "POS:");
             txt_put_fit(txt, 22U, 28U, 3U, OS_TA_YELLOW, sb);
@@ -563,7 +576,8 @@ static OS_TXT_NOINLINE void render_system(os_text_ctx *txt, const os_ui_state *u
             "Format Roland", "Write Protect", "Delete Last Sample", "Service Diag"
         };
         for (uint8_t i = 0; i < 8U; ++i) {
-            txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, ut[i], "[OK]");
+            const char *val = (i == 5U) ? ((ui->storage && ui->storage->write_protect) ? "ON" : "OFF") : "[OK]";
+            txt_kv_row(txt, (uint8_t)(6U + i * 2U), ui->focus_idx == i, ut[i], val);
         }
         txt_put(txt, 22U, 2U, (ui->focus_idx == 8U) ? (OS_TA_YELLOW | OS_TA_INV) : (OS_TA_CYAN | OS_TA_INV), " SYSEX DUMP ");
         if (eng) {
@@ -612,7 +626,7 @@ static OS_TXT_NOINLINE void render_jump_overlay(os_text_ctx *txt, const os_ui_st
 static void render_active_row(os_text_ctx *txt, const os_ui_state *ui) {
     if (s_active_row == 0U) {
         txt_put(txt, 0U, 1U, OS_TA_YELLOW | OS_TA_INV, os_ui_screen_name(ui->screen));
-        txt_put(txt, 0U, 10U, OS_TA_WHITE, "S760 NEXT");
+        txt_put(txt, 0U, 10U, OS_TA_WHITE, "S760 v1.1");
         static const char *const dl[OS_DEV_COUNT] = { "HD0", "HD1", "CD2", "CD3", "CD4", "FDD" };
         if (ui->storage) txt_put(txt, 0U, 21U, OS_TA_WHITE, dl[ui->storage->active_dev % OS_DEV_COUNT]);
         txt_put(txt, 0U, 26U, OS_TA_GREEN,
@@ -620,7 +634,7 @@ static void render_active_row(os_text_ctx *txt, const os_ui_state *ui) {
                 ui->controller_mode == S760_MOUSE ? "MSE" : "PNL");
         char sc[6];
         uint8_t lc = ui->storage ? ui->storage->loaded_count : 0U;
-        fmt_u2(sc, lc); sc[2] = '/'; sc[3] = '1'; sc[4] = '6'; sc[5] = '\0';
+        fmt_u2(sc, lc); sc[2] = '/'; sc[3] = '3'; sc[4] = '2'; sc[5] = '\0';
         txt_put(txt, 0U, 34U, OS_TA_YELLOW, sc);
         return;
     }
@@ -652,9 +666,14 @@ static void render_active_row(os_text_ctx *txt, const os_ui_state *ui) {
     }
 }
 
+/* Optional cooperative-yield hook (defined in os_lcd.c), called between rendered rows so
+ * the firmware can service MIDI during a redraw (even when nothing is flushed). */
+extern void (*os_render_yield_hook)(void);
+
 int os_text_present(os_text_ctx *txt, const os_ui_state *ui) {
     if (!txt || !ui || !txt->flush_row) return 0;
     for (uint8_t r = 0; r < OS_TXT_ROWS; ++r) {
+        if (os_render_yield_hook) os_render_yield_hook();
         s_active_row = r;
         for (uint8_t c = 0; c < OS_TXT_COLS; ++c) s_row_buf[c] = 0x0020U;
         render_active_row(txt, ui);

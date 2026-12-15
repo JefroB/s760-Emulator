@@ -1,0 +1,15 @@
+[2026-12-15T23:36:02.074Z] MCP-CLIENT: Received MCP message
+[2026-12-15T23:36:02.074Z] DATA: "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/roots/list_changed\",\"params\":{}}"
+[2026-12-15T23:36:02.075Z] MCP-CLIENT: Unknown MCP method
+[2026-12-15T23:36:02.075Z] DATA: "notifications/roots/list_changed"
+[2026-12-15T23:36:02.075Z] MCP-CLIENT: Sending MCP response
+[2026-12-15T23:36:02.075Z] DATA: {
+  "jsonrpc": "2.0",
+  "error": {
+    "code": -32601,
+    "message": "Method not found: notifications/roots/list_changed"
+  }
+}
+[2026-12-15T23:36:02.075Z] MCP-CLIENT: Pending requests: 0
+[2026-12-15T23:36:02.077Z] MCP-CLIENT: stdin ended, waiting for pending requests to complete
+[2026-12-15T23:36:02.189Z] MCP-CLIENT: All requests complete, MCP Protocol handler ended

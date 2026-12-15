@@ -1,0 +1,10 @@
+# Byte-exact trees. Their SHA-256 hashes are pinned by
+# compiler/sysroot/manifest.json (files + ABI identity) and the vendor
+# upstream.json records, and the build rejects any mismatch. Git must store and
+# check them out verbatim, without line-ending conversion, or a fresh clone
+# with core.autocrlf cannot build.
+compiler/sysroot/** -text
+compiler/rt/softfloat/** -text
+compiler/rt/cxx/** -text
+compiler/targets/s760/abi/** -text
+compiler/llvm/overlay/** -text

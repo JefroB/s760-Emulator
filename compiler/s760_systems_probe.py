@@ -52,7 +52,7 @@ def decode_records(records):
     return cases
 
 def check_bus(path,fixtures,report,*,skip_write=False):
-    """Read-only SPC FIFO trace against independently generated media bytes.
+    """Check the read-only SPC handshake trace against independently generated media bytes.
     Replay every READ/WRITE; check all original device bytes after restoration.
     No target memory is written by the observer.
     """

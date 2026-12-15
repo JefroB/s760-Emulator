@@ -10,16 +10,14 @@
 extern "C" {
 #endif
 
-#define OS_WAVE_COLS       144U
 #define OS_MAX_SLICES      16U
 #define OS_UNDO_DEPTH      4U
 #define OS_SETLIST_SLOTS   4U
 #define OS_MARK_SLOTS      10U
 
 typedef struct {
-    uint8_t  valid;
-    uint8_t  screen;
     uint16_t focus_idx;
+    uint8_t  screen; /* High bit marks a populated bookmark. */
     uint8_t  part_idx;
 } os_mark_bookmark;
 
@@ -27,6 +25,8 @@ typedef struct {
     uint32_t frame_count;
     uint32_t loop_start;
     uint32_t loop_end;
+    uint16_t sample_rate_hz;
+    uint8_t  sample_idx;
     uint8_t  loop_mode;
     uint8_t  valid;
 } os_undo_entry;
@@ -35,15 +35,15 @@ typedef struct {
     uint8_t used;
     char name[13];
     uint8_t part_level[OS_MAX_PARTS];
-    uint8_t part_mute[OS_MAX_PARTS];
+    uint16_t part_mute_mask; /* One Boolean mute bit per part. */
     uint8_t part_cutoff[OS_MAX_PARTS];
 } os_setlist_slot;
 
 typedef struct {
     uint8_t active_sample;               /* Index in os_storage_ctx.loaded[] */
     uint8_t wave_valid;
-    int8_t  wave_min[OS_WAVE_COLS];      /* Normalized -32..+31 per 2px column */
-    int8_t  wave_max[OS_WAVE_COLS];
+    int8_t  wave_min[OS_WAVE_LCD_COLS];  /* 144 combined signed-8-bit minima. */
+    int8_t  wave_max[OS_WAVE_LCD_COLS];
     uint16_t peak_abs;                   /* Measured peak |PCM16| */
 
     /* Transient auto-slice markers (frame offsets) */
@@ -72,7 +72,7 @@ typedef struct {
 os_editor_ctx *os_editor_global(void);
 void os_editor_init(os_editor_ctx *ed);
 
-/* Scan sample PCM in Wave RAM to populate 144-column waveform overview & peak. */
+/* Read an exact cached envelope or a bounded distributed fallback. */
 int os_editor_build_waveform(os_editor_ctx *ed, os_storage_ctx *st, uint8_t sample_idx);
 
 /* Snap loop_start and loop_end to nearest rising zero-crossings in Wave RAM. */

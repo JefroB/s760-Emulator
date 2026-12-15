@@ -304,7 +304,8 @@ def audit_helpers(image,manifest):
             require([b for a,b in ops if a=='CMPB']==['R42, #-0x1','R40, #-0x1'],'ADC settling counts')
             result[name]=dict(file_offset=section['file_offset'],selector=section['selector'],instructions=rows)
             continue
-        require(sum(a=='PUSHA' for a,b in ops)==1 and sum(a=='POPA' for a,b in ops)==1,'helper IRQ protection')
+        expected_restores=2 if name.endswith('_clock') else 1
+        require(sum(a=='PUSHA' for a,b in ops)==1 and sum(a=='POPA' for a,b in ops)==expected_restores,'helper IRQ protection')
         if name.endswith('_voice_start'):
             selector=next(i for i,(a,b) in enumerate(ops) if a=='ST' and '0xc604' in b)
             require(ops[selector+1:selector+4]==[('NOP','')]*3,'voice auxiliary settling')
@@ -317,6 +318,10 @@ def audit_helpers(image,manifest):
             require(low<high and ops[low+1]==('STB','R42, PORT2') and ops[high+1]==('STB','R42, PORT2'),'clock latch polarity')
             delay=ops[low+2:high]
             require(('CLRB','R44') in delay and ('CMPB','R44, #-0x1') in delay and any(a=='JNE' for a,b in delay),'clock latch delay')
+            restore=next(i for i,(a,_) in enumerate(delay) if a=='POPA')
+            masked=next(i for i,(a,_) in enumerate(delay) if a=='DI')
+            require(restore<delay.index(('CLRB','R44'))<delay.index(('CMPB','R44, #-0x1'))<masked,
+                    'clock settling must run with caller IRQ state before masking the final latch write')
         else:
             selector=next(i for i,(a,b) in enumerate(ops) if '0xc200,' in b or (a=='ST' and b=='ZR, [RW40]'))
             require(ops[selector+1:selector+3]==[('NOP','')]*2,'selector settling')

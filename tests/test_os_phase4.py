@@ -1,26 +1,16 @@
 """Phase 4 verification: Append real Roland sample -> Waveform overview -> Auto-Slice -> Sample Edit UI."""
-import importlib.util
 import json
-import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _load_build_os():
-    spec = importlib.util.spec_from_file_location("s760_os_next_build", ROOT / "os" / "build_os.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
-
-def test_os_phase4_waveform_and_auto_slice():
-    build_os_image = _load_build_os().build_os_image
+def test_os_phase4_waveform_and_auto_slice(tmp_path, os_next_firmware):
     from compiler.s760_assembly_probe import MAME, ROM
     from compiler.s760_startup_probe import run_fixture
 
-    out_dir = ROOT / "temp" / "work" / "os-next"
-    img_path, symbols = build_os_image(out_dir, optimization="O2")
+    img_path, symbols = os_next_firmware
 
     assert img_path.is_file()
     assert img_path.stat().st_size == 1474560
@@ -31,9 +21,7 @@ def test_os_phase4_waveform_and_auto_slice():
     if not (MAME.is_file() and ROM.is_file() and hd0.is_file()):
         return
 
-    native_dir = out_dir / "native-phase4"
-    if native_dir.exists():
-        shutil.rmtree(native_dir)
+    native_dir = tmp_path / "native-phase4"
 
     run_fixture(
         img_path,

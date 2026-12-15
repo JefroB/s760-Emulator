@@ -38,18 +38,43 @@ You can switch storage destination between `FLOPPY` and `SCSI1` at any time.
 
 ---
 
-## 3. Complete MIDI Control Map
+## 3. Complete MIDI Control Map & 2-Way Roland SysEx
 
-S-760FX responds on the configured `MIDI CH` (`1..16` or `OMNI`) and locks LFO sync to incoming MIDI Clock (`0xF8`).
+S-760FX responds on the configured `MIDI CH` (`1..16` or `OMNI`), locks LFO sync to incoming MIDI Clock (`0xF8`), and exposes full 2-way Roland SysEx (`DT1`/`RQ1`, live UI telemetry, and `0x40` Remote Automation) for companion apps and automated testing.
 
-| MIDI Message | Target Parameter | Notes |
+### MIDI Channel Messages & Full CC Map
+
+| MIDI Message | Target Parameter | Value Range / Notes |
 | :--- | :--- | :--- |
 | `Note On` / `Note Off` | ADSR Trigger + MIDI Gate + Keytrack | Opens VCA when `GATE = MIDI`. |
-| `CC 1` (Mod Wheel) | `LFO->CUT` depth | Live filter modulation. |
-| `CC 7` (Volume) | Main output `LEVEL` | `0..127`. |
-| `CC 71` (Resonance) | TVF `RESO` | `0..127`. |
-| `CC 74` (Brightness) | TVF `CUTOFF` | `0..127`. |
-| `CC 91` / `CC 93` | `DLYMX` / `CHORUS` depth | Realtime wet FX mix. |
-| `CC 16` / `CC 17` | IC30 `LOW EQ` / `HI EQ` | `-12..+12 dB` hardware shelving EQ on active output bus. |
-| `CC 18` | IC30 `OUTBUS` | Routes stereo FX pair to `1/2`, `3/4`, `5/6`, or `7/8`. |
-| `MIDI Clock (0xF8)` | LFO Tempo PLL | Active when `SYNC` is `1/1` to `1/16`. |
+| `Program Change 0`–`3` | Factory Preset `1`–`4` | Loads factory preset immediately. |
+| `Program Change 4`–`19` | User Preset Slot `U01`–`U16` | Selects & loads user slot (`PC - 4`) from active storage. |
+| `CC 1` / `CC 23` | `LFO->CUT` Depth | `CC 1`: `0..63`; `CC 23`: signed `-63..+63` (`val - 64`). |
+| `CC 7` / `CC 10` | Main Output `LEVEL` / `PAN` | `0..127` / `-64..+63`. |
+| `CC 16` / `CC 17` / `CC 18` | IC30 `LOW EQ` / `HI EQ` / `OUTBUS` | `-12..+12 dB` / `-12..+12 dB` / `1/2`, `3/4`, `5/6`, `7/8`. |
+| `CC 20` | `AWAH` (Auto-Wah Depth) | `-63..+63` (`val - 64`). |
+| `CC 21` / `CC 76` / `CC 22` | `LFO WAVE` / `LFO RATE` / `LFO SYNC` | `0..4` / `1..127` / `0..5` (`FREE`..`1/16`). |
+| `CC 24` / `CC 25` | `LFO->RES` / `LFO->LVL` Depth | `-63..+63` (`val - 64`). |
+| `CC 26` / `CC 27` | `ENV->CUT` / `ENV->RES` Depth | `-63..+63` (`val - 64`). |
+| `CC 28` / `CC 91` | `DLY MS` / `DLY MIX` | `2..44 ms` / `0..127`. |
+| `CC 93` / `CC 29` | `CHORUS` Depth / Rate | `0..63` / `1..127`. |
+| `CC 30` / `CC 31` | Granular `FREEZE` / `SR DECIMATE` | `0..6` (`OFF`..`512f`) / `1..16x`. |
+| `CC 65` / `CC 70` | `GATE` Mode / `TVF MODE` | `<64` THRU, `>=64` MIDI / `0=LPF, 1=BPF, 2=HPF, 3=BYP`. |
+| `CC 74` / `CC 71` | TVF `CUTOFF` / `RESO` | `0..127`. |
+| `CC 73` / `CC 75` / `CC 79` / `CC 72` | ADSR `ATK` / `DEC` / `SUS` / `REL` | `0..127`. |
+| `CC 80` / `CC 81` / `CC 82` | `BITS` / `DRIVE` / `HW CLOCK` | `4..16` bit / `0..127` / `0=44.1K, 1=48K, 2=32K`. |
+| `CC 83` / `CC 84` | `KEYTRK` / Master `BYPASS` | `0..127` / `<64` ACTIVE, `>=64` BYPASS. |
+| `CC 120` / `CC 123` | All Sound Off / All Notes Off | Releases envelopes and clears held notes. |
+| `MIDI Clock (0xF8)` / `Start (0xFA)` | LFO Tempo PLL / Phase Reset | Active when `SYNC` is `1/1` to `1/16`. |
+
+### 2-Way Roland SysEx (`DT1` `0x12` & `RQ1` `0x11`)
+
+- **Frame Format:** `F0 41 <dev> 57 <cmd> <ah> <al> <data_or_len...> <csum> F7`, where `<dev>` defaults to `0x10` (Device ID 17) or `0x7F` (broadcast), and `<csum> = (128 - (sum(ah..last) & 0x7F)) & 0x7F`.
+- **Live UI Telemetry (Sampler -> App):** Front-panel and Mouse/GB-6 edits automatically emit 10-byte checksummed `DT1` packets (`sysex_tx_echo = 1`, toggleable via `DT1 00 05 00/01`). Incoming MIDI/SysEx writes never echo back.
+- **Full Companion Sync (`RQ1`):** Send `F0 41 <dev> 57 11 7F 00 01 00 F7` to receive two checksummed `DT1` frames: `0x00` (24-byte System + Live Telemetry snapshot) and `0x01` (all 32 FX Engine Parameters).
+
+| `ah` | Scope | `al` Offsets (7-bit `0..127`) |
+| :---: | :--- | :--- |
+| `0x00` | System, State & Live Telemetry | *(R/W)* `00` Factory Preset (`0..3`), `01` User Slot (`0..15`), `02` Storage (`0=FDD, 1=SCSI1`), `03` Bypass (`0/1`), `04` MIDI Ch (`0..16`), `05` SysEx Echo (`0/1`), `06` Device ID (`17..32`), `07` Pan (`+64`); *(RO)* `08` UI Page (`0..3`), `09` Selected Param (`0..37`), `0A` Controller (`0=Panel, 1=Mouse, 2=GB6`), `0B` HW Clock (`0..2`), `0C` Eff Cutoff, `0D` Eff Reso, `0E` Eff Level, `0F` LFO Vis (`+64`), `10` Env Vis, `11` Audio Peak Vis, `12` Held Notes, `13` Last Note, `14` Last Vel, `15` Freeze Mode (`0..6`), `16` OS Identity (`0x01` = S-760FX), `17` Persistence Ops Counter |
+| `0x01` | All 32 FX Engine Params (R/W) | `00..1F` maps 1:1 to `FX_P_MODE`..`FX_P_EQ_HIGH` (single or 32-byte bulk `DT1`/`RQ1`; signed depths use `+64`, EQ uses `+12`) |
+| `0x40` | Remote Automation Commands (WO) | `00` Set UI Page (`0..3`), `01` Set Selected Param (`0..37`), `02` Adjust Selected Param (`val - 64`), `03` Load Factory Preset (`0..3`), `04` Select & Load User Slot (`0..15`), `05` Select & Save User Slot (`0..15`), `06` Audition Note-On (`val` = note), `07` Audition Note-Off (`val` = note), `08` Action (`1`=Toggle Bypass, `2`=Toggle Storage, `3`=Save EEPROM, `4`=Force Redraw, `5`=Reset LFO Phase) |

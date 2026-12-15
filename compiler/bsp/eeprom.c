@@ -56,11 +56,22 @@ int s760_eeprom_write_word(uint8_t addr, uint16_t val) {
     eep_send_bits(base, val, 16U);
     __s760_bsp_write(15U, base);
     eep_delay();
+    /* Wait for write completion (DO high) with t_SV settle delay; release IRQs during 3-10ms poll */
     __s760_bsp_write(15U, base | 0x01U);
-    for (unsigned t = 0U; t < 5000U; ++t) {
-        if (__s760_bsp_read(16U) & 0x80U) break;
+    eep_delay(); /* t_SV: allow real 93C46 DO to transition from Hi-Z to driving LOW (busy) */
+    __s760_irq_restore(irq);
+    int ok = S760_TIMEOUT;
+    for (unsigned t = 0U; t < 15000U; ++t) {
+        if (__s760_bsp_read(16U) & 0x80U) { ok = S760_OK; break; }
     }
+    irq = __s760_irq_save();
+    base = __s760_bsp_read(15U) & ~0x07U;
+    __s760_bsp_write(15U, base);
+    eep_delay();
+    /* EWDS: 1 00 00xxxx (0x100) -- always re-enable write protection */
+    eep_send_bits(base, 0x100U, 9U);
     __s760_bsp_write(15U, base);
     __s760_irq_restore(irq);
-    return S760_OK;
+    if (ok != S760_OK) return ok;
+    return (s760_eeprom_read_word(addr) == val) ? S760_OK : S760_NOT_READY;
 }

@@ -30,47 +30,67 @@ _G.os_stage_tap = p:install_write_tap(s.os_boot_stage, s.os_boot_stage + 1, 'os-
 end)
 
 -- Panel sequence:
--- 1:    F1 in Browser -> Mount BlueSCSI HD10/REC_DISK.img (Roland OS 2.24 HDD)
--- 2..6: Quick-Jump from BROWSER (0) -> SAMPLE (3)
--- 7..9: Focus tool 3 (REC) on OS_SCR_SAMPLE
--- 10:   Confirm F1 -> os_storage_record_sample("REC_TAKE", 256)
--- 11:   Focus tool 4 (SAVE) on OS_SCR_SAMPLE
--- 12:   Confirm F1 -> os_storage_save_roland_sample(0, sample_count)
+-- 1:      F1 in Browser -> Mount BlueSCSI HD10/REC_DISK.img (Roland OS 2.24 HDD)
+-- 2..4:   Quick-Jump BROWSER (0) -> SYSTEM (5) (UP wraps)
+-- 5..11:  SYSTEM P2: Write Protect defaults ON; set it OFF (manual 05, parity 06)
+-- 12..15: Quick-Jump SYSTEM (5) -> SAMPLE (3)
+-- 16..18: Focus tool 3 (REC) on OS_SCR_SAMPLE
+-- 19:     Confirm F1 -> os_storage_record_sample("REC_TAKE", 0)
+-- 20:     Focus tool 4 (SAVE) on OS_SCR_SAMPLE
+-- 21:     Confirm F1 -> os_storage_save_roland_sample(0, sample_count)
 local steps = {
     { ':PANEL2', 1 }, -- 1. F1: Mount REC_DISK.img from BlueSCSI HD10/
-    { ':PANEL0', 1 }, -- 2. MODE: Open Quick-Jump
-    { ':PANEL0', 4 }, -- 3. DOWN: PERFORM (1)
-    { ':PANEL0', 4 }, -- 4. DOWN: PATCH (2)
-    { ':PANEL0', 4 }, -- 5. DOWN: SAMPLE (3)
-    { ':PANEL2', 1 }, -- 6. F1: Switch to OS_SCR_SAMPLE
-    { ':PANEL0', 4 }, -- 7. DOWN: focus 1 (SLICE)
-    { ':PANEL0', 4 }, -- 8. DOWN: focus 2 (NORM)
-    { ':PANEL0', 4 }, -- 9. DOWN: focus 3 (REC)
-    { ':PANEL2', 1 }, -- 10. F1: Record 256 frames via ADC into Wave RAM
-    { ':PANEL0', 4 }, -- 11. DOWN: focus 4 (SAVE)
-    { ':PANEL2', 1 }, -- 12. F1: Save recorded sample to Roland OS 2.24 HDD
+    { ':PANEL1', 1 }, -- 2. MODE: Open Quick-Jump
+    { ':PANEL1', 4 }, -- 3. UP: SYSTEM (5)
+    { ':PANEL2', 1 }, -- 4. F1: Switch to OS_SCR_SYSTEM
+    { ':PANEL2', 2 }, -- 5. F3: Sub-page P2 (utilities)
+    { ':PANEL3', 4 }, -- 6. DOWN: focus 1
+    { ':PANEL3', 4 }, -- 7. DOWN: focus 2
+    { ':PANEL3', 4 }, -- 8. DOWN: focus 3
+    { ':PANEL3', 4 }, -- 9. DOWN: focus 4
+    { ':PANEL3', 4 }, -- 10. DOWN: focus 5 (Write Protect)
+    { ':PANEL2', 1 }, -- 11. F1: Write Protect OFF
+    { ':PANEL1', 1 }, -- 12. MODE: Open Quick-Jump
+    { ':PANEL1', 4 }, -- 13. UP: MIXER (4)
+    { ':PANEL1', 4 }, -- 14. UP: SAMPLE (3)
+    { ':PANEL2', 1 }, -- 15. F1: Switch to OS_SCR_SAMPLE
+    { ':PANEL3', 4 }, -- 16. DOWN: focus 1 (SLICE)
+    { ':PANEL3', 4 }, -- 17. DOWN: focus 2 (NORM)
+    { ':PANEL3', 4 }, -- 18. DOWN: focus 3 (REC)
+    { ':PANEL2', 1 }, -- 19. F1: Record via ADC into Wave RAM
+    { ':PANEL3', 4 }, -- 20. DOWN: focus 4 (SAVE)
+    { ':PANEL2', 1 }, -- 21. F1: Save recorded sample to Roland OS 2.24 HDD
 }
 
+-- The OS polls the panel from its main loop, and a deferred LCD flush can
+-- block that loop for several frames. Hold each key until the OS acknowledges
+-- it (os_frame_count advances on every processed input event), then hold the
+-- release long enough to be polled, so the next press has a rising edge.
+local released = 0
 emu.register_frame_done(function()
     if finished or os_stage < 4 then return end
     local fc = p:read_u16(s.os_frame_count)
 
     if hold > 0 then
         hold = hold - 1
-        if hold == 0 then
+        if fc >= target_frame or hold == 0 then
             set_input(steps[phase][1], steps[phase][2], 0)
+            hold = 0
+            released = 30
         end
+        return
+    end
+    if released > 0 then
+        released = released - 1
         return
     end
 
     if phase < #steps then
-        if phase == 0 or fc >= target_frame then
-            phase = phase + 1
-            target_frame = fc + 1
-            set_input(steps[phase][1], steps[phase][2], 1)
-            hold = 4
-        end
-    elseif fc >= target_frame then
+        phase = phase + 1
+        target_frame = fc + 1
+        set_input(steps[phase][1], steps[phase][2], 1)
+        hold = 1500 -- ceiling: REC and disk writes block the main loop for seconds
+    else
         finished = true
         frames = 9999
     end

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "target_id": "roland-s760-s80c196kb-v1",
+  "inventory_status": "complete-documentary-inventory-native-qualified-physical-pending",
+  "cases": [
+    {
+      "id": "skip-missing-encoding",
+      "status": "resolved-host-and-native-skip",
+      "bug": "BUG-178",
+      "primary_reference": "Intel 270651-003, Tables 3-1C/3-2B",
+      "expected": "Canonical no-source-operand SKIP emits 00 00 and consumes two bytes",
+      "observed": "Assembler emits two bytes; cold authored-ROM native probe reaches its marker; deliberate one-byte SKIP control does not",
+      "next_action": "Retain the regression; broader instruction/flag acceptance remains task 2.4"
+    },
+    {
+      "id": "idlpd-key-and-native-behavior",
+      "status": "resolved-native-board-profile-physical-pending",
+      "bug": "BUG-179 / BUG-201",
+      "primary_reference": "Intel KB Guide 270651-003 sections 13.4/14/15; Intel 1991 handbook p3-20; Roland Service Notes December 1993 p18 IC1",
+      "expected": "IDLPD is F6 plus an eight-bit key: 1 idle, 2 powerdown, other keys reset",
+      "observed": "Keyed reset/idle and powerdown pass cold authored-ROM tests. CCR is fetched once per reset from DATA[2018H], cached and checkpointed; bit0 gates powerdown without disabling idle. S-760 VPP is tied to VCC, so the schematic-derived board profile stays stopped on FDC/MIDI input and recovers by normal reset. Timers/TX stay stopped across external input and checkpoint replay. Earlier immediate-wake observations describe the superseded generic model; raw records are retained.",
+      "next_action": "Retain independent vectors, native and lifted regressions. Physical VPP/crystal/disabled-entry behavior and UART timing remain later hardware acceptance; software-reset selector retention is the existing native contract, not measured IC4 reset decode."
+    },
+    {
+      "id": "djnzw-stepping",
+      "status": "resolved-conservative-target-policy",
+      "primary_reference": "Intel 270651-003, Sections 3.5/5 and Table 3-2B note 4",
+      "expected": "Code generation respects actual CPU stepping and errata",
+      "observed": "S-760 hardware stepping remains unidentified; default KB assembler explicitly prohibits DJNZW",
+      "next_action": "Keep prohibited unless the actual CPU stepping receives independent qualification; raw family encoding is research only"
+    },
+    {
+      "id": "exchange-variant-applicability",
+      "status": "resolved-target-exclusion",
+      "primary_reference": "Intel 1991 handbook pp.3-8/3-17/3-18/3-62",
+      "expected": "KC-only instructions are rejected by the default KB target",
+      "observed": "XCH/XCHB, BMOVI, DPTS and EPTS are explicitly target-prohibited",
+      "next_action": "Retain negative tests; presence in generic tables or MAME does not establish KB support"
+    },
+    {
+      "id": "kb-summary-table-errors",
+      "status": "resolved-documentary",
+      "primary_reference": "KB Guide Tables 3-2A/B versus Intel 1991 handbook chapter 3 object-code diagrams",
+      "expected": "Instruction lengths/opcodes agree with field-width and opcode diagrams",
+      "observed": "CMP indirect 8A; ANDB long-indexed 5/6 bytes; Jcc two bytes with JNC D3 and JC DB; IDLPD two bytes; LDBZE spelling corrected",
+      "next_action": "Retain independent vectors; do not copy the known summary-table misprints"
+    },
+    {
+      "id": "arithmetic-condition-flags",
+      "status": "resolved-bounded-native-and-lifted-arithmetic",
+      "bug": "BUG-184 / BUG-185",
+      "primary_reference": "Intel 1991 handbook p.1-21 and ch.3 CMP/SUB/SUBC flag tables",
+      "expected": "Mathematical N after overflow, sticky VT, chained zero, correct carry/borrow and byte subtraction writes; aliased sources retained until flags computed",
+      "observed": "Native baseline 14/80 flag failures and SLEIGH baseline 18/80 result/flag failures corrected. 93 native arithmetic/alias/branch tests and 88 generic lifted-pcode tests pass.",
+      "next_action": "Retain these regressions and qualify remaining addressing modes and instruction families; no full-ISA or abstract PSW layout qualification is claimed."
+    },
+    {
+      "id": "clear-defined-flags",
+      "status": "resolved-bounded-native-and-lifted-unary",
+      "bug": "BUG-186",
+      "primary_reference": "Intel 1991 handbook pp.3-9/3-10",
+      "expected": "CLR/CLRB set Z, clear N/C/V and preserve VT/ST",
+      "observed": "Native baseline 20 clear-flag failures corrected; all 100 native unary boundary/flag cases pass. Lifted CLR already matched the primary reference.",
+      "next_action": "Retain bounded regressions; full ISA and physical qualification remain open."
+    },
+    {
+      "id": "narrow-sign-extension",
+      "status": "resolved-bounded-native-and-lifted-extension",
+      "bug": "BUG-187",
+      "primary_reference": "Intel 1991 handbook pp.3-18/3-19",
+      "expected": "EXTB sign-extends low byte to word; EXT sign-extends low word to long. Full result and Z/N/C/V/VT/ST match the documented rules.",
+      "observed": "Eight lifted negative-value failures corrected by using a narrow temporary before sext; 20 native and 20 lifted extension cases pass with nonzero high-field canaries and both sticky-flag seeds.",
+      "next_action": "Retain these regressions; this does not qualify the abstract SLEIGH PSW layout or the full instruction set."
+    },
+    {
+      "id": "shift-normalize-semantics",
+      "status": "resolved-bounded-execution",
+      "bug": "BUG-189 / BUG-190",
+      "primary_reference": "Intel handbook 3-1, 3-39, 3-46..3-53 and KB condition flags PDF254",
+      "expected": "Masked register counts, defined shift flags including zero-count carry, real normalized result/count",
+      "observed": "Initial 35 native and 96 lifted failures; supplemental zero-count run 36 failures. Final 96 native/96 lifted checks plus count aliases pass.",
+      "next_action": "Retain these regressions; complete the remaining task 2.4 cases before broader instruction acceptance."
+    },
+    {
+      "id": "remaining-addressing-control",
+      "status": "resolved-bounded-execution",
+      "bug": "BUG-191 / BUG-193 / BUG-194 / BUG-195 / BUG-196 / BUG-197",
+      "primary_reference": "Intel handbook ch.3 instruction descriptions",
+      "expected": "Exact source postincrement, unchanged branch flags, full reset, algebraic comparison sign and preserved BMOV count",
+      "observed": "SUB, PUSH, sticky branches, RST, CMPL and BMOV failures reproduced; final native addressing/control tests pass.",
+      "next_action": "Retain these regressions; complete the remaining task 2.4 cases before broader instruction acceptance."
+    },
+    {
+      "id": "divide-result-and-overflow",
+      "status": "resolved-bounded-execution",
+      "bug": "BUG-192 / BUG-198",
+      "primary_reference": "Intel handbook 3-14/3-15 and KB condition flags PDF254",
+      "expected": "Quotient low, remainder high; KB excludes most-negative signed quotient",
+      "observed": "24 lifted packing failures and two native negative-limit failures reproduced; all six modes and signed/unsigned boundary checks pass. Divide-by-zero remains unqualified.",
+      "next_action": "Retain these regressions; complete the remaining task 2.4 cases before broader instruction acceptance."
+    },
+    {
+      "id": "shift-count-register-domain",
+      "status": "resolved-bounded-execution",
+      "bug": "BUG-199",
+      "primary_reference": "Intel handbook 3-1",
+      "expected": "Default KB accepts count-register addresses 18H..FFH; SFR counts are illegal",
+      "observed": "Eight illegal SFR rejection checks now pass; corrected lowest-register byte vector to 09 18 40.",
+      "next_action": "Retain these regressions; complete the remaining task 2.4 cases before broader instruction acceptance."
+    },
+    {
+      "id": "concrete-flag-stack-layout",
+      "status": "resolved-bounded-execution",
+      "bug": "BUG-200",
+      "primary_reference": "Intel KB stack-frame contract, native cold guest and exact ROM/manual-frame regressions",
+      "expected": "Concrete flags/mask bytes agree with hardware; pushing clears both separately modeled fields",
+      "observed": "Four concrete-memory lifted tests initially fail and now pass; extension word remains WSR low, INT_MASK1 high.",
+      "next_action": "Retain these regressions; complete the remaining task 2.4 cases before broader instruction acceptance."
+    }
+  ]
+}

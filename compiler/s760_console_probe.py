@@ -30,7 +30,8 @@ def build(work,runtime,source=None,mutation=None):
     inputs['runtime.json']=digest(Path(runtime)/'runtime.json')
     identity=hashlib.sha256(json.dumps(inputs,sort_keys=True).encode()).digest()[:16]
     (src/'build_id.h').write_text('static const unsigned char diagnostic_build_id[16]={'+','.join(map(str,identity))+'};\n')
-    image,symbols=build_fixture(work/'fixture',runtime,application=src,cxx_banked=True,cxx_layout={'load_start':0x7000,'load_limit':0x8000})
+    image,symbols=build_fixture(work/'fixture',runtime,application=src,cxx_banked=True,
+        cxx_layout={'load_start':0x7000,'load_limit':0x8000,'data_regions':[(0x3000,0x4000),(0x6200,0x7000)]})
     output=prepare(image,work/'fixture/build.map.json',work/'S760UI1.IMG',identity)
     m=dict(inputs=inputs,build_id=identity.hex(),image_sha256=digest(output),symbols=symbols,scope='SDK console physical qualification pending')
     (work/'package.json').write_text(json.dumps(m,indent=2)+'\n');return output,m

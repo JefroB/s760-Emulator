@@ -44,6 +44,8 @@ The current analyzer uses declared mapping windows. It does not automatically pr
 
 No original image, ROM, guest state or emulator behavior changes in this pass. Milestone 7's complete recursive analysis and decompiler gates remain open.
 
+Waveform display follow-up (2026-12-10): [native Cut & Splice and W.Graph captures](../../investigations/waveform-442/original-os.md) show continuous outlines, all eight deliberately isolated one-word impulses retained, and no per-sample peak normalization at ±1,000. The earlier coarse-page `0x16` waveform label is contradicted by the current source layout and has been corrected. The bank-qualified waveform routine, precise reduction method, and table lifetime remain unknown; no code/data inventory or semantic-coverage increase is claimed.
+
 Resident MIDI follow-up: [status-class and controller dispatch](os-midi-decoding.md) now names the message-family paths and verifies 26 jump stubs across three tables. BUG-077 corrects signed displayed direct destinations; unknown destination banks remain explicit.
 
 Controller/routing follow-up: [assigned controllers, parameter state and routing refresh](os-controller-and-routing-decoding.md) documents the 33-byte channel-list stride, controller amount destinations, registered-parameter flags, and 195 newly decoded instructions in B247/B299/B489. Two bounded tag tables are recorded from the original image; runtime values still need confirmation.

@@ -106,7 +106,7 @@ static const uint8_t page1_params[] = {
 };
 static const uint8_t page2_params[] = {
  FX_P_DLY_MS, FX_P_DLY_MIX, FX_P_CHR_DEP, FX_P_CHR_RTE, FX_P_FREEZE,
- FX_P_HW_CLK, FX_P_SR_DEC, FX_P_BITS, FX_P_DRIVE
+ FX_P_HW_CLK, FX_P_SR_DEC
 };
 static const uint8_t page3_params[] = {
  FX_UI_P_FACTORY, FX_UI_P_USER_SLOT, FX_UI_P_STORAGE, FX_UI_P_LOAD, FX_UI_P_SAVE,
@@ -115,7 +115,7 @@ static const uint8_t page3_params[] = {
 
 static const uint8_t *page_param_list(uint8_t page, unsigned *count) {
  if (page == FX_PAGE_MOD) { *count = 12U; return page1_params; }
- if (page == FX_PAGE_FX)  { *count = 9U;  return page2_params; }
+ if (page == FX_PAGE_FX)  { *count = 7U;  return page2_params; }
  if (page == FX_PAGE_SYS) { *count = 11U; return page3_params; }
  *count = 6U; return page0_params;
 }
@@ -163,21 +163,94 @@ static void adjust_selected(s760_fx_ui *ui, s760_fx_engine *fx, int16_t delta) {
  if (delta == 0) return;
  if (pid < S760_FX_PARAM_COUNT) {
   s760_fx_adjust_param(fx, pid, delta);
+  (void)s760_fx_emit_sysex_param(fx, 0x01U, pid, s760_fx_get_param_7bit(fx, pid));
  } else if (pid == FX_UI_P_FACTORY) {
   int next = ((int)fx->preset_index + (delta > 0 ? 1 : -1) + (int)S760_FX_FACTORY_COUNT) % (int)S760_FX_FACTORY_COUNT;
   s760_fx_load_preset(fx, (uint8_t)next);
+  (void)s760_fx_emit_sysex_param(fx, 0x00U, 0x00U, fx->preset_index);
  } else if (pid == FX_UI_P_USER_SLOT) {
   int next = ((int)fx->user_slot + (delta > 0 ? 1 : -1) + (int)S760_FX_USER_SLOTS) % (int)S760_FX_USER_SLOTS;
   fx->user_slot = (uint8_t)next;
+  (void)s760_fx_emit_sysex_param(fx, 0x00U, 0x01U, fx->user_slot);
  } else if (pid == FX_UI_P_STORAGE) {
   fx->storage_dest ^= 1U;
+  (void)s760_fx_emit_sysex_param(fx, 0x00U, 0x02U, fx->storage_dest);
  } else if (pid == FX_UI_P_LOAD && delta > 0) {
   ui->load_requested = 1U;
  } else if (pid == FX_UI_P_SAVE && delta > 0) {
   ui->save_requested = 1U;
  } else if (pid == FX_UI_P_BYPASS) {
   fx->master_bypass ^= 1U;
+  (void)s760_fx_emit_sysex_param(fx, 0x00U, 0x03U, fx->master_bypass);
  }
+}
+
+static uint8_t fx_ui_sysex_host_cb(void *user, uint8_t is_write, uint8_t ah, uint8_t al, uint8_t val) {
+ s760_fx_ui *ui = (s760_fx_ui *)user;
+ s760_fx_engine *fx = ui ? ui->bound_fx : 0;
+ if (!ui) return 0U;
+ if (!is_write && ah == 0x00U) {
+  switch (al) {
+   case 0x08U: return ui->active_page;
+   case 0x09U: return ui->selected_param;
+   case 0x0AU: return ui->controller_kind;
+   case 0x17U: return (uint8_t)(ui->persist_ops & 0x7FU);
+   default:    return 0U;
+  }
+ }
+ if (!is_write || ah != 0x40U) return 0U;
+ switch (al) {
+  case 0x00U: s760_fx_ui_set_page(ui, val); break;
+  case 0x01U: if (val <= FX_UI_P_BYPASS) ui->selected_param = val; break;
+  case 0x02U:
+   if (fx) {
+    int16_t d = (int16_t)val - 64;
+    if (d != 0) {
+     if (ui->selected_param < S760_FX_PARAM_COUNT) s760_fx_adjust_param(fx, ui->selected_param, d);
+     else {
+      uint8_t saved_echo = fx->sysex_tx_echo;
+      fx->sysex_tx_echo = 0U;
+      adjust_selected(ui, fx, d);
+      fx->sysex_tx_echo = saved_echo;
+     }
+    }
+   }
+   break;
+  case 0x03U: if (fx) s760_fx_load_preset(fx, (uint8_t)(val % S760_FX_FACTORY_COUNT)); break;
+  case 0x04U: if (fx) { fx->user_slot = (uint8_t)(val % S760_FX_USER_SLOTS); ui->load_requested = 1U; } break;
+  case 0x05U: if (fx) { fx->user_slot = (uint8_t)(val % S760_FX_USER_SLOTS); ui->save_requested = 1U; } break;
+  case 0x06U:
+   if (fx) {
+    s760_midi_message m = { S760_MIDI_NOTE_ON, 0U, (uint8_t)(val & 0x7FU), 115U, 0, 0 };
+    if (fx->params.midi_channel < 16U) m.channel = fx->params.midi_channel;
+    (void)s760_fx_process_midi(fx, &m);
+   }
+   break;
+  case 0x07U:
+   if (fx) {
+    s760_midi_message m = { S760_MIDI_NOTE_OFF, 0U, (uint8_t)(val & 0x7FU), 0U, 0, 0 };
+    if (fx->params.midi_channel < 16U) m.channel = fx->params.midi_channel;
+    (void)s760_fx_process_midi(fx, &m);
+   }
+   break;
+  case 0x08U:
+   if (val == 1U && fx) fx->master_bypass ^= 1U;
+   else if (val == 2U && fx) fx->storage_dest ^= 1U;
+   else if (val == 3U) ui->eeprom_save_requested = 1U;
+   else if (val == 4U) { ui->page_changed = 1U; ui->force_full_redraw = 1U; }
+   else if (val == 5U && fx) { fx->lfo.phase = 0U; fx->clock_target_phase = 0U; }
+   else if (val == 0x0BU) ui->ota_requested = 1U;
+   else if (val == 0x0CU) ui->reboot_requested = 1U;
+   break;
+  default: break;
+ }
+ return 0U;
+}
+
+void s760_fx_ui_bind_sysex(s760_fx_ui *ui, s760_fx_engine *fx) {
+ if (!ui || !fx) return;
+ ui->bound_fx = fx;
+ s760_fx_set_sysex_host(fx, fx_ui_sysex_host_cb, ui);
 }
 
 static int hit_test_param(uint8_t page, unsigned col, unsigned row) {
@@ -188,13 +261,13 @@ static int hit_test_param(uint8_t page, unsigned col, unsigned row) {
   if (col >= 20U && row >= 3U && row <= 8U) return (int)page1_params[6U + (row - 3U)];
  } else if (page == FX_PAGE_FX) {
   if (col < 21U && row >= 3U && row <= 7U) return (int)page2_params[row - 3U];
-  if (col >= 22U && row >= 3U && row <= 6U) return (int)page2_params[5U + (row - 3U)];
+  if (col >= 22U && row >= 3U && row <= 4U) return (int)page2_params[5U + (row - 3U)];
  } else { /* FX_PAGE_SYS */
   if (row == 4U) return FX_UI_P_FACTORY;
   if (row == 6U) return FX_UI_P_USER_SLOT;
   if (row == 7U) return FX_UI_P_STORAGE;
-  if (row == 9U && col < 24U) return FX_UI_P_LOAD;
-  if (row == 9U && col >= 24U) return FX_UI_P_SAVE;
+  if (row == 9U && col >= 11U && col <= 23U) return FX_UI_P_LOAD;
+  if (row == 9U && col >= 25U && col <= 37U) return FX_UI_P_SAVE;
   if (col < 19U && row == 13U) return FX_P_MIDI_CH;
   if (col < 19U && row == 14U) return FX_P_KEYTRK;
   if (col < 19U && row == 15U) return FX_P_OUT_BUS;
@@ -206,8 +279,15 @@ static int hit_test_param(uint8_t page, unsigned col, unsigned row) {
 }
 
 static void trigger_audition(s760_fx_engine *fx) {
- s760_midi_message trig = { S760_MIDI_NOTE_ON, 0, fx->last_note, 115, 0, 0 };
+ uint8_t ch = (fx->params.midi_channel < 16U) ? fx->params.midi_channel : 0U;
+ if (fx->audition_release_ticks > 0U) {
+  s760_midi_message rel = { S760_MIDI_NOTE_OFF, ch, fx->audition_note, 0, 0, 0 };
+  s760_fx_process_midi(fx, &rel);
+ }
+ fx->audition_note = fx->last_note;
+ s760_midi_message trig = { S760_MIDI_NOTE_ON, ch, fx->audition_note, 115, 0, 0 };
  s760_fx_process_midi(fx, &trig);
+ fx->audition_release_ticks = 160U; /* ~190ms auto Note-Off so held_notes never leaks */
 }
 
 UI_FN void s760_fx_ui_handle_pointer(s760_fx_ui *ui, s760_fx_engine *fx,
@@ -250,21 +330,27 @@ UI_FN void s760_fx_ui_handle_pointer(s760_fx_ui *ui, s760_fx_engine *fx,
     if (ui->active_page == FX_PAGE_SYS) {
      if (pid == FX_UI_P_FACTORY && col >= 11U && col < 27U) {
       uint8_t fi = (uint8_t)((col - 11U) / 4U);
-      if (fi < S760_FX_FACTORY_COUNT) s760_fx_load_preset(fx, fi);
+      if (fi < S760_FX_FACTORY_COUNT) {
+       s760_fx_load_preset(fx, fi);
+       (void)s760_fx_emit_sysex_param(fx, 0x00U, 0x00U, fi);
+      }
      } else if (pid == FX_UI_P_USER_SLOT && col >= 16U && col < 20U) {
       adjust_selected(ui, fx, -1);
      } else if (pid == FX_UI_P_USER_SLOT && col >= 20U && col < 25U) {
       adjust_selected(ui, fx, 1);
      } else if (pid == FX_UI_P_STORAGE) {
       fx->storage_dest ^= 1U;
+      (void)s760_fx_emit_sysex_param(fx, 0x00U, 0x02U, fx->storage_dest);
      } else if (pid == FX_UI_P_LOAD) {
       ui->load_requested = 1U;
      } else if (pid == FX_UI_P_SAVE) {
       ui->save_requested = 1U;
      } else if (pid == FX_UI_P_BYPASS) {
       fx->master_bypass ^= 1U;
-     } else if (pid == FX_P_OUT_BUS || pid == FX_P_EQ_LOW || pid == FX_P_EQ_HIGH) {
-      adjust_selected(ui, fx, 1);
+      (void)s760_fx_emit_sysex_param(fx, 0x00U, 0x03U, fx->master_bypass);
+     } else if (pid == FX_P_MIDI_CH || pid == FX_P_KEYTRK || pid == FX_P_OUT_BUS
+             || pid == FX_P_EQ_LOW || pid == FX_P_EQ_HIGH) {
+      adjust_selected(ui, fx, -1);
      }
     } else {
      /* Classic Roland S-760 interaction: Left-click ticks parameter down (-1);
@@ -274,14 +360,16 @@ UI_FN void s760_fx_ui_handle_pointer(s760_fx_ui *ui, s760_fx_engine *fx,
    }
   }
  } else if ((ptr_buttons & 1U) && dy != 0) {
-  ui->pointer_accum_y = (int16_t)(ui->pointer_accum_y - dy);
-  while (ui->pointer_accum_y >= 2) {
-   ui->pointer_accum_y -= 2;
-   adjust_selected(ui, fx, 1);
-  }
-  while (ui->pointer_accum_y <= -2) {
-   ui->pointer_accum_y += 2;
-   adjust_selected(ui, fx, -1);
+  if (ui->selected_param != FX_UI_P_LOAD && ui->selected_param != FX_UI_P_SAVE) {
+   ui->pointer_accum_y = (int16_t)(ui->pointer_accum_y - dy);
+   while (ui->pointer_accum_y >= 2) {
+    ui->pointer_accum_y -= 2;
+    adjust_selected(ui, fx, 1);
+   }
+   while (ui->pointer_accum_y <= -2) {
+    ui->pointer_accum_y += 2;
+    adjust_selected(ui, fx, -1);
+   }
   }
  } else if (!(ptr_buttons & 1U)) {
   ui->pointer_accum_y = 0;
@@ -312,10 +400,14 @@ UI_FN void s760_fx_ui_handle_input(s760_fx_ui *ui, s760_fx_engine *fx,
  ui->btn_prev = raw_buttons;
 
  /* F1..F4 switch pages directly; F5 triggers audition (P1-3) or saves user slot (P4) */
- if (edges & FX_BTN_F1) s760_fx_ui_set_page(ui, FX_PAGE_FILTER);
- if (edges & FX_BTN_F2) s760_fx_ui_set_page(ui, FX_PAGE_MOD);
- if (edges & FX_BTN_F3) s760_fx_ui_set_page(ui, FX_PAGE_FX);
- if (edges & FX_BTN_F4) s760_fx_ui_set_page(ui, FX_PAGE_SYS);
+ {
+  uint8_t prev_page = ui->active_page;
+  if (edges & FX_BTN_F1) s760_fx_ui_set_page(ui, FX_PAGE_FILTER);
+  if (edges & FX_BTN_F2) s760_fx_ui_set_page(ui, FX_PAGE_MOD);
+  if (edges & FX_BTN_F3) s760_fx_ui_set_page(ui, FX_PAGE_FX);
+  if (edges & FX_BTN_F4) s760_fx_ui_set_page(ui, FX_PAGE_SYS);
+  if (ui->active_page != prev_page) (void)s760_fx_emit_sysex_param(fx, 0x00U, 0x08U, ui->active_page);
+ }
  if (edges & FX_BTN_F5) {
   if (ui->active_page == FX_PAGE_SYS) ui->save_requested = 1U;
   else trigger_audition(fx);
@@ -349,22 +441,24 @@ static void lcd_set(s760_fx_ui *ui, unsigned row, const char *src) {
  while (src[i] && i < FX_LCD_COLS) {
   char ch = src[i];
   if (ch >= 'a' && ch <= 'z') ch = (char)(ch - 'a' + 'A');
-  if (!((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9'))) ch = ' ';
+  if (!((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') ||
+        ch == '-' || ch == '+' || ch == '.' || ch == '/' || ch == ':')) ch = ' ';
   ui->lcd_lines[row][i++] = ch;
  }
  ui->lcd_lines[row][i] = '\0';
 }
 
 static const char *lcd_param_name(uint8_t pid) {
- static const char *names[35] = {
+ static const char *names[38] = {
   "MODE    ", "CUTOFF  ", "RESO    ", "LEVEL   ", "GATE    ", "AUTO WAH",
   "LFO WAVE", "LFO RATE", "LFO SYNC", "LFO CUT ", "LFO RES ", "LFO LVL ",
   "ENV ATK ", "ENV DEC ", "ENV SUS ", "ENV REL ", "ENV CUT ", "ENV RES ",
   "DLY MS  ", "DLY MIX ", "CHORUS  ", "CHR RATE", "FREEZE  ", "SR DEC  ",
   "BIT DPTH", "DRIVE   ", "MIDI CH ", "KEY TRK ", "HW CLOCK",
+  "OUT BUS ", "LOW EQ  ", "HIGH EQ ",
   "FACTORY ", "USR SLOT", "STORAGE ", "LOAD USR", "SAVE USR", "BYPASS  "
  };
- return (pid < 35U) ? names[pid] : "PARAM   ";
+ return (pid < 38U) ? names[pid] : "PARAM   ";
 }
 
 static void lcd_fmt_param_line(char out[27], const s760_fx_engine *fx, uint8_t pid) {
@@ -377,7 +471,11 @@ static void lcd_fmt_param_line(char out[27], const s760_fx_engine *fx, uint8_t p
  else if (pid == FX_P_LFO_WAVE) { memcpy(out + 10, wave_str(fx->params.lfo_wave), 4); out[14] = '\0'; }
  else if (pid == FX_P_LFO_SYNC) { memcpy(out + 10, sync_str(fx->params.lfo_sync), 4); out[14] = '\0'; }
  else if (pid == FX_P_FREEZE) { memcpy(out + 10, freeze_str(fx->params.freeze_mode), 4); out[14] = '\0'; }
- else if (pid == FX_P_HW_CLK) { memcpy(out + 10, hw_clk_str(fx->params.hw_clock), 5); out[15] = '\0'; }
+ else if (pid == FX_P_HW_CLK) { memcpy(out + 10, fx->params.hw_clock == 1U ? "48.0" : (fx->params.hw_clock == 2U ? "32.0" : "44.1"), 4); out[14] = '\0'; }
+ else if (pid == FX_P_OUT_BUS) {
+  static const char *const k_bus[4] = { "1/2", "3/4", "5/6", "7/8" };
+  memcpy(out + 10, k_bus[fx->params.out_bus & 3U], 3); out[13] = '\0';
+ }
  else if (pid == FX_P_MIDI_CH) {
   if (fx->params.midi_channel >= 16U) { memcpy(out + 10, "OMNI", 4); out[14] = '\0'; }
   else { fmt_u3(vbuf, (int16_t)(fx->params.midi_channel + 1U)); memcpy(out + 10, vbuf, 3); out[13] = '\0'; }
@@ -386,16 +484,16 @@ static void lcd_fmt_param_line(char out[27], const s760_fx_engine *fx, uint8_t p
  } else if (pid == FX_UI_P_USER_SLOT) {
   out[10] = 'U'; fmt_u2z(out + 11, (uint8_t)(fx->user_slot + 1U));
  } else if (pid == FX_UI_P_STORAGE) {
-  memcpy(out + 10, fx->storage_dest ? "SCSI 1" : "FLOPPY", 6); out[16] = '\0';
+  memcpy(out + 10, fx->storage_dest ? "SCSI" : "FDD ", 4); out[14] = '\0';
  } else if (pid == FX_UI_P_LOAD) {
-  memcpy(out + 10, "RT TO LD", 8); out[18] = '\0';
+  memcpy(out + 10, "LOAD", 4); out[14] = '\0';
  } else if (pid == FX_UI_P_SAVE) {
-  memcpy(out + 10, "RT TO SV", 8); out[18] = '\0';
+  memcpy(out + 10, "SAVE", 4); out[14] = '\0';
  } else if (pid == FX_UI_P_BYPASS) {
-  memcpy(out + 10, fx->master_bypass ? "BYPASS" : "ACTIVE", 6); out[16] = '\0';
+  memcpy(out + 10, fx->master_bypass ? "BYP " : "ACT ", 4); out[14] = '\0';
  } else {
   int16_t pv = s760_fx_get_param(fx, pid);
-  if (pv < 0) { out[10] = 'M'; fmt_u3(out + 11, (int16_t)(-pv)); out[14] = '\0'; }
+  if (pv < 0) { fmt_s3(out + 10, pv); out[14] = '\0'; }
   else { fmt_u3(out + 10, pv); out[13] = '\0'; }
  }
 }
@@ -478,13 +576,9 @@ static UI_FN void render_page_fx(s760_fx_ui *ui, const s760_fx_engine *fx) {
  draw_param_row(ui, 3, 22, FX_P_HW_CLK, "HW CLK:", hw_clk_str(fx->params.hw_clock));
  fmt_u3(buf, fx->params.sr_decimate); buf[3] = 'X'; buf[4] = '\0';
  draw_param_row(ui, 4, 22, FX_P_SR_DEC, "IC20  :", buf);
- fmt_u3(buf, fx->params.bit_depth); buf[3] = 'B'; buf[4] = '\0';
- draw_param_row(ui, 5, 22, FX_P_BITS,   "BITS  :", buf);
- fmt_u3(buf, fx->params.drive);
- draw_param_row(ui, 6, 22, FX_P_DRIVE,  "DRIVE :", buf);
  fmt_eff_sr(buf, fx->params.hw_clock, fx->params.sr_decimate);
- crt_put(ui, 8, 23, FX_ATTR_DIM, "EFF SR:");
- crt_put(ui, 8, 31, FX_ATTR_CURVE, buf);
+ crt_put(ui, 6, 23, FX_ATTR_DIM, "EFF SR:");
+ crt_put(ui, 6, 31, FX_ATTR_CURVE, buf);
 
  crt_put(ui, 10, 2, FX_ATTR_SECTION, "FX ENGINE STATUS");
  crt_put(ui, 10, 24, FX_ATTR_SECTION, "LO-FI SCOPE");
@@ -503,9 +597,10 @@ static UI_FN void render_page_fx(s760_fx_ui *ui, const s760_fx_engine *fx) {
  crt_put(ui, 19, 2, FX_ATTR_DIM, "DLY MIX:");
  crt_clear_window(ui, 19U, 19U, 11U, 21U);
  fmt_u3(buf, fx->params.delay_mix); crt_put(ui, 19, 24, FX_ATTR_CURVE, buf);
- crt_put(ui, 20, 2, FX_ATTR_DIM, "DRIVE  :");
+ crt_put(ui, 20, 2, FX_ATTR_DIM, "SR DEC :");
  crt_clear_window(ui, 20U, 20U, 11U, 21U);
- fmt_u3(buf, fx->params.drive); crt_put(ui, 20, 24, FX_ATTR_PEAK, buf);
+ fmt_u3(buf, fx->params.sr_decimate); buf[3] = 'X'; buf[4] = '\0';
+ crt_put(ui, 20, 24, FX_ATTR_PEAK, buf);
 }
 
 static UI_FN void render_page_sys(s760_fx_ui *ui, const s760_fx_engine *fx) {
@@ -585,18 +680,16 @@ UI_FN void s760_fx_ui_render(s760_fx_ui *ui, const s760_fx_engine *fx) {
  crt_put(ui, 0, 16, (ui->active_page == FX_PAGE_FX)     ? FX_ATTR_SELECT : FX_ATTR_HEADER, "[3:FX]");
  crt_put(ui, 0, 23, (ui->active_page == FX_PAGE_SYS)    ? FX_ATTR_SELECT : FX_ATTR_HEADER, "[4:SYS]");
  crt_put(ui, 0, 31, FX_ATTR_HEADER, fx->midi_blink ? "[M*]" : "[M ]");
- crt_put(ui, 0, 35, fx->master_bypass ? FX_ATTR_PEAK : FX_ATTR_HEADER,
-  fx->master_bypass ? "[BYP]" : (fx->save_blink ? "[SAV]" : (fx->load_blink ? "[LOD]" : "[RUN]")));
+ crt_put(ui, 0, 35, (fx->err_blink || fx->master_bypass) ? FX_ATTR_PEAK : FX_ATTR_HEADER,
+  fx->err_blink ? "[ERR]" : (fx->master_bypass ? "[BYP]" : (fx->save_blink ? "[SAV]" : (fx->load_blink ? "[LOD]" : "[RUN]"))));
 
- /* Row 1: Preset & Live Sample-Rate / Bit-Depth Strip */
+ /* Row 1: Preset & Live Converter Sample-Rate Strip */
  crt_put(ui, 1, 1, FX_ATTR_SECTION, "PATCH:");
  buf[0] = (char)('1' + fx->preset_index); buf[1] = ':'; buf[2] = '\0';
  crt_put(ui, 1, 8, FX_ATTR_TEXT, buf);
  crt_put(ui, 1, 10, FX_ATTR_CURVE, fx->params.name);
  fmt_eff_sr(buf, fx->params.hw_clock, fx->params.sr_decimate);
  crt_put(ui, 1, 29, FX_ATTR_DIM, buf);
- fmt_u2z(buf, fx->params.bit_depth); buf[2] = 'B'; buf[3] = '\0';
- crt_put(ui, 1, 35, FX_ATTR_DIM, buf);
 
  /* Active Page Body */
  if (ui->active_page == FX_PAGE_FILTER) render_page_filter(ui, fx);
@@ -641,10 +734,10 @@ UI_FN void s760_fx_ui_render(s760_fx_ui *ui, const s760_fx_engine *fx) {
   lcd_set(ui, 2, line);
 
   memcpy(line, "SR ", 3); fmt_u3(line + 3, fx->params.sr_decimate);
-  memcpy(line + 6, " BT ", 4); fmt_u3(line + 10, fx->params.bit_depth);
-  memcpy(line + 13, " U", 2); fmt_u2z(line + 15, (uint8_t)(fx->user_slot + 1U));
-  memcpy(line + 17, fx->storage_dest ? " SC" : " FL", 3);
-  line[20] = '\0';
+  memcpy(line + 6, " CK ", 4); memcpy(line + 10, hw_clk_str(fx->params.hw_clock), 5);
+  memcpy(line + 15, " U", 2); fmt_u2z(line + 17, (uint8_t)(fx->user_slot + 1U));
+  memcpy(line + 19, fx->storage_dest ? " SC" : " FL", 3);
+  line[22] = '\0';
   lcd_set(ui, 3, line);
 
   lcd_fmt_param_line(line, fx, prev_p); lcd_set(ui, 4, line);

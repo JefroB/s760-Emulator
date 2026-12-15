@@ -33,6 +33,14 @@ def package(output, tools, llvm_source, inventory=None, pypcode_root=None):
                 or name.casefold() in {n.casefold() for n in payload}):
             raise ValueError('unsafe or duplicate SDK input: ' + str(name))
         payload[name] = path.read_bytes()
+    sysroot_prefix = 'compiler/sysroot/'
+    sysroot_manifest = sysroot_prefix + 'manifest.json'
+    if sysroot_manifest in payload:
+        expected_sysroot = set(json.loads(payload[sysroot_manifest])['files'])
+        packaged_sysroot = {name.removeprefix(sysroot_prefix) for name in payload
+                            if name.startswith(sysroot_prefix) and name != sysroot_manifest}
+        if packaged_sysroot != expected_sysroot:
+            raise ValueError('SDK sysroot inventory mismatch: ' + ', '.join(sorted(packaged_sysroot ^ expected_sysroot)))
     record_bytes = (tools.parent / 'port-build.json').read_bytes()
     record = json.loads(record_bytes)
     lock = json.loads(payload['compiler/llvm/dependency-lock.json'])

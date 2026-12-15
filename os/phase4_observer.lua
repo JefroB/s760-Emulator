@@ -32,33 +32,42 @@ end)
 -- Sequence of panel button presses, each triggered once os_frame_count advances past the prior redraw.
 local steps = {
     { ':PANEL2', 1 }, -- 1. F1: Append Roland sample #0 into Wave RAM
-    { ':PANEL0', 1 }, -- 2. MODE: Open Quick-Jump overlay
-    { ':PANEL0', 4 }, -- 3. DOWN: PERFORM (1)
-    { ':PANEL0', 4 }, -- 4. DOWN: PATCH (2)
-    { ':PANEL0', 4 }, -- 5. DOWN: SAMPLE (3)
+    { ':PANEL1', 1 }, -- 2. MODE: Open Quick-Jump overlay
+    { ':PANEL3', 4 }, -- 3. DOWN: PERFORM (1)
+    { ':PANEL3', 4 }, -- 4. DOWN: PATCH (2)
+    { ':PANEL3', 4 }, -- 5. DOWN: SAMPLE (3)
     { ':PANEL2', 1 }, -- 6. F1: Confirm -> switch to OS_SCR_SAMPLE
 }
 
+-- The OS polls the panel from its main loop, and a deferred LCD flush can
+-- block that loop for several frames. Hold each key until the OS acknowledges
+-- it (os_frame_count advances on every processed input event), then hold the
+-- release long enough to be polled, so the next press has a rising edge.
+local released = 0
 emu.register_frame_done(function()
     if finished or os_stage < 4 then return end
     local fc = p:read_u16(s.os_frame_count)
 
     if hold > 0 then
         hold = hold - 1
-        if hold == 0 then
+        if fc >= target_frame or hold == 0 then
             set_input(steps[phase][1], steps[phase][2], 0)
+            hold = 0
+            released = 30
         end
+        return
+    end
+    if released > 0 then
+        released = released - 1
         return
     end
 
     if phase < #steps then
-        if phase == 0 or fc >= target_frame then
-            phase = phase + 1
-            target_frame = fc + 1
-            set_input(steps[phase][1], steps[phase][2], 1)
-            hold = 4
-        end
-    elseif fc >= target_frame then
+        phase = phase + 1
+        target_frame = fc + 1
+        set_input(steps[phase][1], steps[phase][2], 1)
+        hold = 1500 -- ceiling: REC and disk writes block the main loop for seconds
+    else
         finished = true
         frames = 9999
     end

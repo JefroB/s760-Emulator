@@ -129,7 +129,13 @@ int main(void) {
     press(&ui, &gfx, &lcd, OS_ACT_AUDITION, 0); /* F3 -> Page 1 */
     check(ui.subpage == 1U, "SYSTEM subpage 1");
     st.active_dev = OS_DEV_HD0; st.total_sectors = 6000U;
-    for (int i = 0; i < 4; ++i) press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 4: Format Roland Disk */
+    for (int i = 0; i < 5; ++i) press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 5: Write Protect */
+    check(st.write_protect == 1U, "UI starts with write protection enabled");
+    press(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0);
+    check(st.write_protect == 0U, "UI unlocks the test disk before formatting");
+    press(&ui, &gfx, &lcd, OS_ACT_UP, 0); /* focus 4: Format Roland Disk */
+    press(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0);
+    check(ui.confirm_action == 1U && st.mounted_fs != OS_FS_ROLAND, "UI asks for confirmation before formatting");
     press(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0);
     check(st.mounted_fs == OS_FS_ROLAND, "UI Format Roland Disk succeeded");
     press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 5: Write Protect */
@@ -143,15 +149,16 @@ int main(void) {
     check(ed.service_diag_mask == 0x001FU, "UI Service Self-Test passed");
 
     /* 2. SYSTEM Page 0: Master Tune & Out Level via Value Dial */
+    press(&ui, &gfx, &lcd, OS_ACT_AUDITION, 0); /* Page 2 */
     press(&ui, &gfx, &lcd, OS_ACT_AUDITION, 0); /* back to Page 0 */
     press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0);
     press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 2: Master Tune */
-    press(&ui, &gfx, &lcd, 0, 2);           /* +10 tenths Hz -> 441.0 Hz */
+    press(&ui, &gfx, &lcd, 0, 10);          /* +10 tenths Hz -> 441.0 Hz */
     check(eng.master_tune_tenths_hz == 4410U, "UI Master Tune adjusted via Value Dial");
 
     /* 3. PERFORM Pages 0..3: Level, Mute, Pan, Setlist, MIDI Filter, Output EQ via UI */
     jump_to(&ui, &gfx, &lcd, OS_SCR_PERFORM);
-    press(&ui, &gfx, &lcd, 0, -5); /* Level 100 -> 80 */
+    press(&ui, &gfx, &lcd, 0, -20); /* Level 100 -> 80 */
     check(eng.parts[0].level == 80U, "UI Perform Part 0 Level via Value Dial");
     press(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0); /* Mute ON */
     check(eng.parts[0].mute == 1U, "UI Perform Part 0 Mute");
@@ -159,7 +166,7 @@ int main(void) {
 
     press(&ui, &gfx, &lcd, OS_ACT_AUDITION, 0); /* Page 1: Setup & Setlist */
     press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 1: Pan */
-    press(&ui, &gfx, &lcd, 0, 4);           /* Pan +16 */
+    press(&ui, &gfx, &lcd, 0, 16);          /* Pan +16 */
     check(eng.parts[0].pan == 16, "UI Perform Pan adjusted");
     for (int i = 0; i < 5; ++i) press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 6: Save Setlist 1 */
     press(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0);
@@ -184,24 +191,26 @@ int main(void) {
     press(&ui, &gfx, &lcd, 0, 2); /* TVF Mode LPF -> BPF -> HPF */
     check(eng.parts[0].tvf_mode == S760_TVF_HPF, "UI Patch TVF Mode HPF");
     press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* Cutoff */
-    press(&ui, &gfx, &lcd, 0, -10);
+    press(&ui, &gfx, &lcd, 0, -40);
     check(eng.parts[0].tvf_cutoff == 70U, "UI Patch TVF Cutoff");
 
     press(&ui, &gfx, &lcd, OS_ACT_AUDITION, 0); /* Page 1: Key/Vel Splits & Key Assign */
     press(&ui, &gfx, &lcd, 0, 36);              /* Key Low = 36 */
     check(eng.parts[0].key_low == 36U, "UI Key Split Low = 36");
-    for (int i = 0; i < 4; ++i) press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 4: Key Assign */
+    for (int i = 0; i < 2; ++i) press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 2: Key Assign */
     press(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0); /* POLY -> MONO */
     check(eng.parts[0].key_assign == OS_KEY_MONO, "UI Key Assign MONO");
 
     press(&ui, &gfx, &lcd, OS_ACT_AUDITION, 0); /* Page 2: SMT, LFO & 88-Key Audition */
-    press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0);
-    press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 2: LFO Wave */
+    for (int i = 0; i < 4; ++i) press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 4: LFO Wave */
     press(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0);
     check(eng.parts[0].lfo_waveform == S760_LFO_SAW_UP, "UI LFO Waveform changed");
-    for (int i = 0; i < 4; ++i) press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 6: 88-Key Play */
+    for (int i = 0; i < 3; ++i) press(&ui, &gfx, &lcd, OS_ACT_DOWN, 0); /* focus 7: 88-Key Play */
+    check(os_storage_record_sample(&st, "AUDITION", 256U) == S760_OK, "Audition fixture has an audible sample");
     press(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0);
     check(eng.active_voices == 1U, "UI 88-Key Audition triggered live voice");
+    os_engine_panic(&eng);
+    check(os_storage_delete_loaded(&st, 0U) == S760_OK, "Remove audition fixture before recording tests");
 
     /* 5. SAMPLE Pages 0..2: REC, SAVE, XFADE, 8BIT, RATE, STRCH, COMP, CUT, REV, SCRUB, DEFRAG */
     jump_to(&ui, &gfx, &lcd, OS_SCR_SAMPLE);
@@ -214,6 +223,7 @@ int main(void) {
     check(st.save_count == 1U, "UI Sample SAVE persisted to Roland disk");
 
     press(&ui, &gfx, &lcd, OS_ACT_AUDITION, 0); /* Page 1: DSP Suite */
+    st.loaded[0].frame_count = 256U; /* Apply the DSP operations to a bounded portion of the fixture. */
     st.loaded[0].loop_start = 64U; st.loaded[0].loop_end = 200U;
     ed.active_sample = 0U;
     press(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0); /* XFADE */
@@ -265,6 +275,8 @@ def test_all_interactive_manual_ui_workflows(tmp_path, msvc):
         ROOT / "os/src/os_engine.c",
         ROOT / "os/src/os_editor.c",
         ROOT / "os/src/os_ui.c",
+        ROOT / "os/src/os_ota.c",
+        ROOT / "tests/fixtures/os_next_ota_bsp.c",
         ROOT / "compiler/bsp/midi.c",
         ROOT / "compiler/bsp/synth.c",
         ROOT / "compiler/bsp/roland_fs.c",

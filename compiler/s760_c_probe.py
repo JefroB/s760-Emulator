@@ -63,7 +63,8 @@ def execute(work,runtime,*,application='packets',optimization='O2',wrong_result=
         if omit_store:
             if application!='packets':raise ValueError('volatile control requires packets')
             path=source/'application.c';text=path.read_text();old='tx_word=(uint16_t)(b^0xffff);';assert old in text;path.write_text(text.replace(old,'; /* missing store control */'))
-    image,symbols=build_fixture(work,runtime,optimization=optimization,application=source)
+    image,symbols=build_fixture(work,runtime,optimization=optimization,application=source,
+                                cxx_banked=application=='numeric')
     meta_path=work/'fixture.json';meta=json.loads(meta_path.read_text(encoding='utf-8'))
     meta.update(c_application=application,c_probe_sha256=digest(ROOT/'compiler/s760_c_probe.py'),
                 c_negative_control='wrong-result' if wrong_result else 'missing-store' if omit_store else None)

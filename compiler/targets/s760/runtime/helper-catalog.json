@@ -1,0 +1,2414 @@
+{
+  "schema_version": 1,
+  "abi_id": "s760-abi-v1",
+  "upstream_revision": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+  "source": "compiler/rt/softfloat/RuntimeLibcalls.def",
+  "source_sha256": "0310176b61d8a570c9ed80fd388730c40470b4fe866abfa82b427aec34b279fa",
+  "scope": "Complete upstream libcall name catalog; target availability is reported by the runtime build, not inferred from this list.",
+  "abi_notes": {
+    "integer_width_suffixes": {
+      "qi": 8,
+      "hi": 16,
+      "si": 32,
+      "di": 64
+    },
+    "floating_comparison_return_bits": 32,
+    "atomic_ordering_argument_bits": 16,
+    "generic_atomic_size_argument_bits": 16,
+    "near_pointer_bits": 16
+  },
+  "libcalls": [
+    {
+      "llvm_id": "SHL_I16",
+      "symbol": "__ashlhi3"
+    },
+    {
+      "llvm_id": "SHL_I32",
+      "symbol": "__ashlsi3"
+    },
+    {
+      "llvm_id": "SHL_I64",
+      "symbol": "__ashldi3"
+    },
+    {
+      "llvm_id": "SHL_I128",
+      "symbol": "__ashlti3"
+    },
+    {
+      "llvm_id": "SRL_I16",
+      "symbol": "__lshrhi3"
+    },
+    {
+      "llvm_id": "SRL_I32",
+      "symbol": "__lshrsi3"
+    },
+    {
+      "llvm_id": "SRL_I64",
+      "symbol": "__lshrdi3"
+    },
+    {
+      "llvm_id": "SRL_I128",
+      "symbol": "__lshrti3"
+    },
+    {
+      "llvm_id": "SRA_I16",
+      "symbol": "__ashrhi3"
+    },
+    {
+      "llvm_id": "SRA_I32",
+      "symbol": "__ashrsi3"
+    },
+    {
+      "llvm_id": "SRA_I64",
+      "symbol": "__ashrdi3"
+    },
+    {
+      "llvm_id": "SRA_I128",
+      "symbol": "__ashrti3"
+    },
+    {
+      "llvm_id": "MUL_I8",
+      "symbol": "__mulqi3"
+    },
+    {
+      "llvm_id": "MUL_I16",
+      "symbol": "__mulhi3"
+    },
+    {
+      "llvm_id": "MUL_I32",
+      "symbol": "__mulsi3"
+    },
+    {
+      "llvm_id": "MUL_I64",
+      "symbol": "__muldi3"
+    },
+    {
+      "llvm_id": "MUL_I128",
+      "symbol": "__multi3"
+    },
+    {
+      "llvm_id": "MULO_I32",
+      "symbol": "__mulosi4"
+    },
+    {
+      "llvm_id": "MULO_I64",
+      "symbol": "__mulodi4"
+    },
+    {
+      "llvm_id": "MULO_I128",
+      "symbol": "__muloti4"
+    },
+    {
+      "llvm_id": "SDIV_I8",
+      "symbol": "__divqi3"
+    },
+    {
+      "llvm_id": "SDIV_I16",
+      "symbol": "__divhi3"
+    },
+    {
+      "llvm_id": "SDIV_I32",
+      "symbol": "__divsi3"
+    },
+    {
+      "llvm_id": "SDIV_I64",
+      "symbol": "__divdi3"
+    },
+    {
+      "llvm_id": "SDIV_I128",
+      "symbol": "__divti3"
+    },
+    {
+      "llvm_id": "UDIV_I8",
+      "symbol": "__udivqi3"
+    },
+    {
+      "llvm_id": "UDIV_I16",
+      "symbol": "__udivhi3"
+    },
+    {
+      "llvm_id": "UDIV_I32",
+      "symbol": "__udivsi3"
+    },
+    {
+      "llvm_id": "UDIV_I64",
+      "symbol": "__udivdi3"
+    },
+    {
+      "llvm_id": "UDIV_I128",
+      "symbol": "__udivti3"
+    },
+    {
+      "llvm_id": "SREM_I8",
+      "symbol": "__modqi3"
+    },
+    {
+      "llvm_id": "SREM_I16",
+      "symbol": "__modhi3"
+    },
+    {
+      "llvm_id": "SREM_I32",
+      "symbol": "__modsi3"
+    },
+    {
+      "llvm_id": "SREM_I64",
+      "symbol": "__moddi3"
+    },
+    {
+      "llvm_id": "SREM_I128",
+      "symbol": "__modti3"
+    },
+    {
+      "llvm_id": "UREM_I8",
+      "symbol": "__umodqi3"
+    },
+    {
+      "llvm_id": "UREM_I16",
+      "symbol": "__umodhi3"
+    },
+    {
+      "llvm_id": "UREM_I32",
+      "symbol": "__umodsi3"
+    },
+    {
+      "llvm_id": "UREM_I64",
+      "symbol": "__umoddi3"
+    },
+    {
+      "llvm_id": "UREM_I128",
+      "symbol": "__umodti3"
+    },
+    {
+      "llvm_id": "SDIVREM_I8",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SDIVREM_I16",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SDIVREM_I32",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SDIVREM_I64",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SDIVREM_I128",
+      "symbol": null
+    },
+    {
+      "llvm_id": "UDIVREM_I8",
+      "symbol": null
+    },
+    {
+      "llvm_id": "UDIVREM_I16",
+      "symbol": null
+    },
+    {
+      "llvm_id": "UDIVREM_I32",
+      "symbol": null
+    },
+    {
+      "llvm_id": "UDIVREM_I64",
+      "symbol": null
+    },
+    {
+      "llvm_id": "UDIVREM_I128",
+      "symbol": null
+    },
+    {
+      "llvm_id": "NEG_I32",
+      "symbol": "__negsi2"
+    },
+    {
+      "llvm_id": "NEG_I64",
+      "symbol": "__negdi2"
+    },
+    {
+      "llvm_id": "CTLZ_I32",
+      "symbol": "__clzsi2"
+    },
+    {
+      "llvm_id": "CTLZ_I64",
+      "symbol": "__clzdi2"
+    },
+    {
+      "llvm_id": "CTLZ_I128",
+      "symbol": "__clzti2"
+    },
+    {
+      "llvm_id": "ADD_F32",
+      "symbol": "__addsf3"
+    },
+    {
+      "llvm_id": "ADD_F64",
+      "symbol": "__adddf3"
+    },
+    {
+      "llvm_id": "ADD_F80",
+      "symbol": "__addxf3"
+    },
+    {
+      "llvm_id": "ADD_F128",
+      "symbol": "__addtf3"
+    },
+    {
+      "llvm_id": "ADD_PPCF128",
+      "symbol": "__gcc_qadd"
+    },
+    {
+      "llvm_id": "SUB_F32",
+      "symbol": "__subsf3"
+    },
+    {
+      "llvm_id": "SUB_F64",
+      "symbol": "__subdf3"
+    },
+    {
+      "llvm_id": "SUB_F80",
+      "symbol": "__subxf3"
+    },
+    {
+      "llvm_id": "SUB_F128",
+      "symbol": "__subtf3"
+    },
+    {
+      "llvm_id": "SUB_PPCF128",
+      "symbol": "__gcc_qsub"
+    },
+    {
+      "llvm_id": "MUL_F32",
+      "symbol": "__mulsf3"
+    },
+    {
+      "llvm_id": "MUL_F64",
+      "symbol": "__muldf3"
+    },
+    {
+      "llvm_id": "MUL_F80",
+      "symbol": "__mulxf3"
+    },
+    {
+      "llvm_id": "MUL_F128",
+      "symbol": "__multf3"
+    },
+    {
+      "llvm_id": "MUL_PPCF128",
+      "symbol": "__gcc_qmul"
+    },
+    {
+      "llvm_id": "DIV_F32",
+      "symbol": "__divsf3"
+    },
+    {
+      "llvm_id": "DIV_F64",
+      "symbol": "__divdf3"
+    },
+    {
+      "llvm_id": "DIV_F80",
+      "symbol": "__divxf3"
+    },
+    {
+      "llvm_id": "DIV_F128",
+      "symbol": "__divtf3"
+    },
+    {
+      "llvm_id": "DIV_PPCF128",
+      "symbol": "__gcc_qdiv"
+    },
+    {
+      "llvm_id": "REM_F32",
+      "symbol": "fmodf"
+    },
+    {
+      "llvm_id": "REM_F64",
+      "symbol": "fmod"
+    },
+    {
+      "llvm_id": "REM_F80",
+      "symbol": "fmodl"
+    },
+    {
+      "llvm_id": "REM_F128",
+      "symbol": "fmodl"
+    },
+    {
+      "llvm_id": "REM_PPCF128",
+      "symbol": "fmodl"
+    },
+    {
+      "llvm_id": "FMA_F32",
+      "symbol": "fmaf"
+    },
+    {
+      "llvm_id": "FMA_F64",
+      "symbol": "fma"
+    },
+    {
+      "llvm_id": "FMA_F80",
+      "symbol": "fmal"
+    },
+    {
+      "llvm_id": "FMA_F128",
+      "symbol": "fmal"
+    },
+    {
+      "llvm_id": "FMA_PPCF128",
+      "symbol": "fmal"
+    },
+    {
+      "llvm_id": "POWI_F32",
+      "symbol": "__powisf2"
+    },
+    {
+      "llvm_id": "POWI_F64",
+      "symbol": "__powidf2"
+    },
+    {
+      "llvm_id": "POWI_F80",
+      "symbol": "__powixf2"
+    },
+    {
+      "llvm_id": "POWI_F128",
+      "symbol": "__powitf2"
+    },
+    {
+      "llvm_id": "POWI_PPCF128",
+      "symbol": "__powitf2"
+    },
+    {
+      "llvm_id": "SQRT_F32",
+      "symbol": "sqrtf"
+    },
+    {
+      "llvm_id": "SQRT_F64",
+      "symbol": "sqrt"
+    },
+    {
+      "llvm_id": "SQRT_F80",
+      "symbol": "sqrtl"
+    },
+    {
+      "llvm_id": "SQRT_F128",
+      "symbol": "sqrtl"
+    },
+    {
+      "llvm_id": "SQRT_PPCF128",
+      "symbol": "sqrtl"
+    },
+    {
+      "llvm_id": "CBRT_F32",
+      "symbol": "cbrtf"
+    },
+    {
+      "llvm_id": "CBRT_F64",
+      "symbol": "cbrt"
+    },
+    {
+      "llvm_id": "CBRT_F80",
+      "symbol": "cbrtl"
+    },
+    {
+      "llvm_id": "CBRT_F128",
+      "symbol": "cbrtl"
+    },
+    {
+      "llvm_id": "CBRT_PPCF128",
+      "symbol": "cbrtl"
+    },
+    {
+      "llvm_id": "LOG_F32",
+      "symbol": "logf"
+    },
+    {
+      "llvm_id": "LOG_F64",
+      "symbol": "log"
+    },
+    {
+      "llvm_id": "LOG_F80",
+      "symbol": "logl"
+    },
+    {
+      "llvm_id": "LOG_F128",
+      "symbol": "logl"
+    },
+    {
+      "llvm_id": "LOG_PPCF128",
+      "symbol": "logl"
+    },
+    {
+      "llvm_id": "LOG_FINITE_F32",
+      "symbol": "__logf_finite"
+    },
+    {
+      "llvm_id": "LOG_FINITE_F64",
+      "symbol": "__log_finite"
+    },
+    {
+      "llvm_id": "LOG_FINITE_F80",
+      "symbol": "__logl_finite"
+    },
+    {
+      "llvm_id": "LOG_FINITE_F128",
+      "symbol": "__logl_finite"
+    },
+    {
+      "llvm_id": "LOG_FINITE_PPCF128",
+      "symbol": "__logl_finite"
+    },
+    {
+      "llvm_id": "LOG2_F32",
+      "symbol": "log2f"
+    },
+    {
+      "llvm_id": "LOG2_F64",
+      "symbol": "log2"
+    },
+    {
+      "llvm_id": "LOG2_F80",
+      "symbol": "log2l"
+    },
+    {
+      "llvm_id": "LOG2_F128",
+      "symbol": "log2l"
+    },
+    {
+      "llvm_id": "LOG2_PPCF128",
+      "symbol": "log2l"
+    },
+    {
+      "llvm_id": "LOG2_FINITE_F32",
+      "symbol": "__log2f_finite"
+    },
+    {
+      "llvm_id": "LOG2_FINITE_F64",
+      "symbol": "__log2_finite"
+    },
+    {
+      "llvm_id": "LOG2_FINITE_F80",
+      "symbol": "__log2l_finite"
+    },
+    {
+      "llvm_id": "LOG2_FINITE_F128",
+      "symbol": "__log2l_finite"
+    },
+    {
+      "llvm_id": "LOG2_FINITE_PPCF128",
+      "symbol": "__log2l_finite"
+    },
+    {
+      "llvm_id": "LOG10_F32",
+      "symbol": "log10f"
+    },
+    {
+      "llvm_id": "LOG10_F64",
+      "symbol": "log10"
+    },
+    {
+      "llvm_id": "LOG10_F80",
+      "symbol": "log10l"
+    },
+    {
+      "llvm_id": "LOG10_F128",
+      "symbol": "log10l"
+    },
+    {
+      "llvm_id": "LOG10_PPCF128",
+      "symbol": "log10l"
+    },
+    {
+      "llvm_id": "LOG10_FINITE_F32",
+      "symbol": "__log10f_finite"
+    },
+    {
+      "llvm_id": "LOG10_FINITE_F64",
+      "symbol": "__log10_finite"
+    },
+    {
+      "llvm_id": "LOG10_FINITE_F80",
+      "symbol": "__log10l_finite"
+    },
+    {
+      "llvm_id": "LOG10_FINITE_F128",
+      "symbol": "__log10l_finite"
+    },
+    {
+      "llvm_id": "LOG10_FINITE_PPCF128",
+      "symbol": "__log10l_finite"
+    },
+    {
+      "llvm_id": "EXP_F32",
+      "symbol": "expf"
+    },
+    {
+      "llvm_id": "EXP_F64",
+      "symbol": "exp"
+    },
+    {
+      "llvm_id": "EXP_F80",
+      "symbol": "expl"
+    },
+    {
+      "llvm_id": "EXP_F128",
+      "symbol": "expl"
+    },
+    {
+      "llvm_id": "EXP_PPCF128",
+      "symbol": "expl"
+    },
+    {
+      "llvm_id": "EXP_FINITE_F32",
+      "symbol": "__expf_finite"
+    },
+    {
+      "llvm_id": "EXP_FINITE_F64",
+      "symbol": "__exp_finite"
+    },
+    {
+      "llvm_id": "EXP_FINITE_F80",
+      "symbol": "__expl_finite"
+    },
+    {
+      "llvm_id": "EXP_FINITE_F128",
+      "symbol": "__expl_finite"
+    },
+    {
+      "llvm_id": "EXP_FINITE_PPCF128",
+      "symbol": "__expl_finite"
+    },
+    {
+      "llvm_id": "EXP2_F32",
+      "symbol": "exp2f"
+    },
+    {
+      "llvm_id": "EXP2_F64",
+      "symbol": "exp2"
+    },
+    {
+      "llvm_id": "EXP2_F80",
+      "symbol": "exp2l"
+    },
+    {
+      "llvm_id": "EXP2_F128",
+      "symbol": "exp2l"
+    },
+    {
+      "llvm_id": "EXP2_PPCF128",
+      "symbol": "exp2l"
+    },
+    {
+      "llvm_id": "EXP2_FINITE_F32",
+      "symbol": "__exp2f_finite"
+    },
+    {
+      "llvm_id": "EXP2_FINITE_F64",
+      "symbol": "__exp2_finite"
+    },
+    {
+      "llvm_id": "EXP2_FINITE_F80",
+      "symbol": "__exp2l_finite"
+    },
+    {
+      "llvm_id": "EXP2_FINITE_F128",
+      "symbol": "__exp2l_finite"
+    },
+    {
+      "llvm_id": "EXP2_FINITE_PPCF128",
+      "symbol": "__exp2l_finite"
+    },
+    {
+      "llvm_id": "EXP10_F32",
+      "symbol": "exp10f"
+    },
+    {
+      "llvm_id": "EXP10_F64",
+      "symbol": "exp10"
+    },
+    {
+      "llvm_id": "EXP10_F80",
+      "symbol": "exp10l"
+    },
+    {
+      "llvm_id": "EXP10_F128",
+      "symbol": "exp10l"
+    },
+    {
+      "llvm_id": "EXP10_PPCF128",
+      "symbol": "exp10l"
+    },
+    {
+      "llvm_id": "SIN_F32",
+      "symbol": "sinf"
+    },
+    {
+      "llvm_id": "SIN_F64",
+      "symbol": "sin"
+    },
+    {
+      "llvm_id": "SIN_F80",
+      "symbol": "sinl"
+    },
+    {
+      "llvm_id": "SIN_F128",
+      "symbol": "sinl"
+    },
+    {
+      "llvm_id": "SIN_PPCF128",
+      "symbol": "sinl"
+    },
+    {
+      "llvm_id": "COS_F32",
+      "symbol": "cosf"
+    },
+    {
+      "llvm_id": "COS_F64",
+      "symbol": "cos"
+    },
+    {
+      "llvm_id": "COS_F80",
+      "symbol": "cosl"
+    },
+    {
+      "llvm_id": "COS_F128",
+      "symbol": "cosl"
+    },
+    {
+      "llvm_id": "COS_PPCF128",
+      "symbol": "cosl"
+    },
+    {
+      "llvm_id": "TAN_F32",
+      "symbol": "tanf"
+    },
+    {
+      "llvm_id": "TAN_F64",
+      "symbol": "tan"
+    },
+    {
+      "llvm_id": "TAN_F80",
+      "symbol": "tanl"
+    },
+    {
+      "llvm_id": "TAN_F128",
+      "symbol": "tanl"
+    },
+    {
+      "llvm_id": "TAN_PPCF128",
+      "symbol": "tanl"
+    },
+    {
+      "llvm_id": "SINH_F32",
+      "symbol": "sinhf"
+    },
+    {
+      "llvm_id": "SINH_F64",
+      "symbol": "sinh"
+    },
+    {
+      "llvm_id": "SINH_F80",
+      "symbol": "sinhl"
+    },
+    {
+      "llvm_id": "SINH_F128",
+      "symbol": "sinhl"
+    },
+    {
+      "llvm_id": "SINH_PPCF128",
+      "symbol": "sinhl"
+    },
+    {
+      "llvm_id": "COSH_F32",
+      "symbol": "coshf"
+    },
+    {
+      "llvm_id": "COSH_F64",
+      "symbol": "cosh"
+    },
+    {
+      "llvm_id": "COSH_F80",
+      "symbol": "coshl"
+    },
+    {
+      "llvm_id": "COSH_F128",
+      "symbol": "coshl"
+    },
+    {
+      "llvm_id": "COSH_PPCF128",
+      "symbol": "coshl"
+    },
+    {
+      "llvm_id": "TANH_F32",
+      "symbol": "tanhf"
+    },
+    {
+      "llvm_id": "TANH_F64",
+      "symbol": "tanh"
+    },
+    {
+      "llvm_id": "TANH_F80",
+      "symbol": "tanhl"
+    },
+    {
+      "llvm_id": "TANH_F128",
+      "symbol": "tanhl"
+    },
+    {
+      "llvm_id": "TANH_PPCF128",
+      "symbol": "tanhl"
+    },
+    {
+      "llvm_id": "ASIN_F32",
+      "symbol": "asinf"
+    },
+    {
+      "llvm_id": "ASIN_F64",
+      "symbol": "asin"
+    },
+    {
+      "llvm_id": "ASIN_F80",
+      "symbol": "asinl"
+    },
+    {
+      "llvm_id": "ASIN_F128",
+      "symbol": "asinl"
+    },
+    {
+      "llvm_id": "ASIN_PPCF128",
+      "symbol": "asinl"
+    },
+    {
+      "llvm_id": "ACOS_F32",
+      "symbol": "acosf"
+    },
+    {
+      "llvm_id": "ACOS_F64",
+      "symbol": "acos"
+    },
+    {
+      "llvm_id": "ACOS_F80",
+      "symbol": "acosl"
+    },
+    {
+      "llvm_id": "ACOS_F128",
+      "symbol": "acosl"
+    },
+    {
+      "llvm_id": "ACOS_PPCF128",
+      "symbol": "acosl"
+    },
+    {
+      "llvm_id": "ATAN_F32",
+      "symbol": "atanf"
+    },
+    {
+      "llvm_id": "ATAN_F64",
+      "symbol": "atan"
+    },
+    {
+      "llvm_id": "ATAN_F80",
+      "symbol": "atanl"
+    },
+    {
+      "llvm_id": "ATAN_F128",
+      "symbol": "atanl"
+    },
+    {
+      "llvm_id": "ATAN_PPCF128",
+      "symbol": "atanl"
+    },
+    {
+      "llvm_id": "ATAN2_F32",
+      "symbol": "atan2f"
+    },
+    {
+      "llvm_id": "ATAN2_F64",
+      "symbol": "atan2"
+    },
+    {
+      "llvm_id": "ATAN2_F80",
+      "symbol": "atan2l"
+    },
+    {
+      "llvm_id": "ATAN2_F128",
+      "symbol": "atan2l"
+    },
+    {
+      "llvm_id": "ATAN2_PPCF128",
+      "symbol": "atan2l"
+    },
+    {
+      "llvm_id": "SINCOS_F32",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SINCOS_F64",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SINCOS_F80",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SINCOS_F128",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SINCOS_PPCF128",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SINCOS_STRET_F32",
+      "symbol": null
+    },
+    {
+      "llvm_id": "SINCOS_STRET_F64",
+      "symbol": null
+    },
+    {
+      "llvm_id": "POW_F32",
+      "symbol": "powf"
+    },
+    {
+      "llvm_id": "POW_F64",
+      "symbol": "pow"
+    },
+    {
+      "llvm_id": "POW_F80",
+      "symbol": "powl"
+    },
+    {
+      "llvm_id": "POW_F128",
+      "symbol": "powl"
+    },
+    {
+      "llvm_id": "POW_PPCF128",
+      "symbol": "powl"
+    },
+    {
+      "llvm_id": "POW_FINITE_F32",
+      "symbol": "__powf_finite"
+    },
+    {
+      "llvm_id": "POW_FINITE_F64",
+      "symbol": "__pow_finite"
+    },
+    {
+      "llvm_id": "POW_FINITE_F80",
+      "symbol": "__powl_finite"
+    },
+    {
+      "llvm_id": "POW_FINITE_F128",
+      "symbol": "__powl_finite"
+    },
+    {
+      "llvm_id": "POW_FINITE_PPCF128",
+      "symbol": "__powl_finite"
+    },
+    {
+      "llvm_id": "CEIL_F32",
+      "symbol": "ceilf"
+    },
+    {
+      "llvm_id": "CEIL_F64",
+      "symbol": "ceil"
+    },
+    {
+      "llvm_id": "CEIL_F80",
+      "symbol": "ceill"
+    },
+    {
+      "llvm_id": "CEIL_F128",
+      "symbol": "ceill"
+    },
+    {
+      "llvm_id": "CEIL_PPCF128",
+      "symbol": "ceill"
+    },
+    {
+      "llvm_id": "TRUNC_F32",
+      "symbol": "truncf"
+    },
+    {
+      "llvm_id": "TRUNC_F64",
+      "symbol": "trunc"
+    },
+    {
+      "llvm_id": "TRUNC_F80",
+      "symbol": "truncl"
+    },
+    {
+      "llvm_id": "TRUNC_F128",
+      "symbol": "truncl"
+    },
+    {
+      "llvm_id": "TRUNC_PPCF128",
+      "symbol": "truncl"
+    },
+    {
+      "llvm_id": "RINT_F32",
+      "symbol": "rintf"
+    },
+    {
+      "llvm_id": "RINT_F64",
+      "symbol": "rint"
+    },
+    {
+      "llvm_id": "RINT_F80",
+      "symbol": "rintl"
+    },
+    {
+      "llvm_id": "RINT_F128",
+      "symbol": "rintl"
+    },
+    {
+      "llvm_id": "RINT_PPCF128",
+      "symbol": "rintl"
+    },
+    {
+      "llvm_id": "NEARBYINT_F32",
+      "symbol": "nearbyintf"
+    },
+    {
+      "llvm_id": "NEARBYINT_F64",
+      "symbol": "nearbyint"
+    },
+    {
+      "llvm_id": "NEARBYINT_F80",
+      "symbol": "nearbyintl"
+    },
+    {
+      "llvm_id": "NEARBYINT_F128",
+      "symbol": "nearbyintl"
+    },
+    {
+      "llvm_id": "NEARBYINT_PPCF128",
+      "symbol": "nearbyintl"
+    },
+    {
+      "llvm_id": "ROUND_F32",
+      "symbol": "roundf"
+    },
+    {
+      "llvm_id": "ROUND_F64",
+      "symbol": "round"
+    },
+    {
+      "llvm_id": "ROUND_F80",
+      "symbol": "roundl"
+    },
+    {
+      "llvm_id": "ROUND_F128",
+      "symbol": "roundl"
+    },
+    {
+      "llvm_id": "ROUND_PPCF128",
+      "symbol": "roundl"
+    },
+    {
+      "llvm_id": "ROUNDEVEN_F32",
+      "symbol": "roundevenf"
+    },
+    {
+      "llvm_id": "ROUNDEVEN_F64",
+      "symbol": "roundeven"
+    },
+    {
+      "llvm_id": "ROUNDEVEN_F80",
+      "symbol": "roundevenl"
+    },
+    {
+      "llvm_id": "ROUNDEVEN_F128",
+      "symbol": "roundevenl"
+    },
+    {
+      "llvm_id": "ROUNDEVEN_PPCF128",
+      "symbol": "roundevenl"
+    },
+    {
+      "llvm_id": "FLOOR_F32",
+      "symbol": "floorf"
+    },
+    {
+      "llvm_id": "FLOOR_F64",
+      "symbol": "floor"
+    },
+    {
+      "llvm_id": "FLOOR_F80",
+      "symbol": "floorl"
+    },
+    {
+      "llvm_id": "FLOOR_F128",
+      "symbol": "floorl"
+    },
+    {
+      "llvm_id": "FLOOR_PPCF128",
+      "symbol": "floorl"
+    },
+    {
+      "llvm_id": "COPYSIGN_F32",
+      "symbol": "copysignf"
+    },
+    {
+      "llvm_id": "COPYSIGN_F64",
+      "symbol": "copysign"
+    },
+    {
+      "llvm_id": "COPYSIGN_F80",
+      "symbol": "copysignl"
+    },
+    {
+      "llvm_id": "COPYSIGN_F128",
+      "symbol": "copysignl"
+    },
+    {
+      "llvm_id": "COPYSIGN_PPCF128",
+      "symbol": "copysignl"
+    },
+    {
+      "llvm_id": "FMIN_F32",
+      "symbol": "fminf"
+    },
+    {
+      "llvm_id": "FMIN_F64",
+      "symbol": "fmin"
+    },
+    {
+      "llvm_id": "FMIN_F80",
+      "symbol": "fminl"
+    },
+    {
+      "llvm_id": "FMIN_F128",
+      "symbol": "fminl"
+    },
+    {
+      "llvm_id": "FMIN_PPCF128",
+      "symbol": "fminl"
+    },
+    {
+      "llvm_id": "FMAX_F32",
+      "symbol": "fmaxf"
+    },
+    {
+      "llvm_id": "FMAX_F64",
+      "symbol": "fmax"
+    },
+    {
+      "llvm_id": "FMAX_F80",
+      "symbol": "fmaxl"
+    },
+    {
+      "llvm_id": "FMAX_F128",
+      "symbol": "fmaxl"
+    },
+    {
+      "llvm_id": "FMAX_PPCF128",
+      "symbol": "fmaxl"
+    },
+    {
+      "llvm_id": "FMINIMUM_F32",
+      "symbol": "fminimumf"
+    },
+    {
+      "llvm_id": "FMINIMUM_F64",
+      "symbol": "fminimum"
+    },
+    {
+      "llvm_id": "FMINIMUM_F80",
+      "symbol": "fminimuml"
+    },
+    {
+      "llvm_id": "FMINIMUM_F128",
+      "symbol": "fminimuml"
+    },
+    {
+      "llvm_id": "FMINIMUM_PPCF128",
+      "symbol": "fminimuml"
+    },
+    {
+      "llvm_id": "FMAXIMUM_F32",
+      "symbol": "fmaximumf"
+    },
+    {
+      "llvm_id": "FMAXIMUM_F64",
+      "symbol": "fmaximum"
+    },
+    {
+      "llvm_id": "FMAXIMUM_F80",
+      "symbol": "fmaximuml"
+    },
+    {
+      "llvm_id": "FMAXIMUM_F128",
+      "symbol": "fmaximuml"
+    },
+    {
+      "llvm_id": "FMAXIMUM_PPCF128",
+      "symbol": "fmaximum_numl"
+    },
+    {
+      "llvm_id": "FMINIMUMNUM_F32",
+      "symbol": "fminimum_numf"
+    },
+    {
+      "llvm_id": "FMINIMUMNUM_F64",
+      "symbol": "fminimum_num"
+    },
+    {
+      "llvm_id": "FMINIMUMNUM_F80",
+      "symbol": "fminimum_numl"
+    },
+    {
+      "llvm_id": "FMINIMUMNUM_F128",
+      "symbol": "fminimum_numl"
+    },
+    {
+      "llvm_id": "FMINIMUMNUM_PPCF128",
+      "symbol": "fminimum_numl"
+    },
+    {
+      "llvm_id": "FMAXIMUMNUM_F32",
+      "symbol": "fmaximum_numf"
+    },
+    {
+      "llvm_id": "FMAXIMUMNUM_F64",
+      "symbol": "fmaximum_num"
+    },
+    {
+      "llvm_id": "FMAXIMUMNUM_F80",
+      "symbol": "fmaximum_numl"
+    },
+    {
+      "llvm_id": "FMAXIMUMNUM_F128",
+      "symbol": "fmaximum_numl"
+    },
+    {
+      "llvm_id": "FMAXIMUMNUM_PPCF128",
+      "symbol": "fmaximum_numl"
+    },
+    {
+      "llvm_id": "LROUND_F32",
+      "symbol": "lroundf"
+    },
+    {
+      "llvm_id": "LROUND_F64",
+      "symbol": "lround"
+    },
+    {
+      "llvm_id": "LROUND_F80",
+      "symbol": "lroundl"
+    },
+    {
+      "llvm_id": "LROUND_F128",
+      "symbol": "lroundl"
+    },
+    {
+      "llvm_id": "LROUND_PPCF128",
+      "symbol": "lroundl"
+    },
+    {
+      "llvm_id": "LLROUND_F32",
+      "symbol": "llroundf"
+    },
+    {
+      "llvm_id": "LLROUND_F64",
+      "symbol": "llround"
+    },
+    {
+      "llvm_id": "LLROUND_F80",
+      "symbol": "llroundl"
+    },
+    {
+      "llvm_id": "LLROUND_F128",
+      "symbol": "llroundl"
+    },
+    {
+      "llvm_id": "LLROUND_PPCF128",
+      "symbol": "llroundl"
+    },
+    {
+      "llvm_id": "LRINT_F32",
+      "symbol": "lrintf"
+    },
+    {
+      "llvm_id": "LRINT_F64",
+      "symbol": "lrint"
+    },
+    {
+      "llvm_id": "LRINT_F80",
+      "symbol": "lrintl"
+    },
+    {
+      "llvm_id": "LRINT_F128",
+      "symbol": "lrintl"
+    },
+    {
+      "llvm_id": "LRINT_PPCF128",
+      "symbol": "lrintl"
+    },
+    {
+      "llvm_id": "LLRINT_F32",
+      "symbol": "llrintf"
+    },
+    {
+      "llvm_id": "LLRINT_F64",
+      "symbol": "llrint"
+    },
+    {
+      "llvm_id": "LLRINT_F80",
+      "symbol": "llrintl"
+    },
+    {
+      "llvm_id": "LLRINT_F128",
+      "symbol": "llrintl"
+    },
+    {
+      "llvm_id": "LLRINT_PPCF128",
+      "symbol": "llrintl"
+    },
+    {
+      "llvm_id": "LDEXP_F32",
+      "symbol": "ldexpf"
+    },
+    {
+      "llvm_id": "LDEXP_F64",
+      "symbol": "ldexp"
+    },
+    {
+      "llvm_id": "LDEXP_F80",
+      "symbol": "ldexpl"
+    },
+    {
+      "llvm_id": "LDEXP_F128",
+      "symbol": "ldexpl"
+    },
+    {
+      "llvm_id": "LDEXP_PPCF128",
+      "symbol": "ldexpl"
+    },
+    {
+      "llvm_id": "FREXP_F32",
+      "symbol": "frexpf"
+    },
+    {
+      "llvm_id": "FREXP_F64",
+      "symbol": "frexp"
+    },
+    {
+      "llvm_id": "FREXP_F80",
+      "symbol": "frexpl"
+    },
+    {
+      "llvm_id": "FREXP_F128",
+      "symbol": "frexpl"
+    },
+    {
+      "llvm_id": "FREXP_PPCF128",
+      "symbol": "frexpl"
+    },
+    {
+      "llvm_id": "FEGETENV",
+      "symbol": "fegetenv"
+    },
+    {
+      "llvm_id": "FESETENV",
+      "symbol": "fesetenv"
+    },
+    {
+      "llvm_id": "FEGETMODE",
+      "symbol": "fegetmode"
+    },
+    {
+      "llvm_id": "FESETMODE",
+      "symbol": "fesetmode"
+    },
+    {
+      "llvm_id": "FPEXT_BF16_F32",
+      "symbol": "__extendbfsf2"
+    },
+    {
+      "llvm_id": "FPEXT_F32_PPCF128",
+      "symbol": "__gcc_stoq"
+    },
+    {
+      "llvm_id": "FPEXT_F64_PPCF128",
+      "symbol": "__gcc_dtoq"
+    },
+    {
+      "llvm_id": "FPEXT_F80_F128",
+      "symbol": "__extendxftf2"
+    },
+    {
+      "llvm_id": "FPEXT_F64_F128",
+      "symbol": "__extenddftf2"
+    },
+    {
+      "llvm_id": "FPEXT_F32_F128",
+      "symbol": "__extendsftf2"
+    },
+    {
+      "llvm_id": "FPEXT_F16_F128",
+      "symbol": "__extendhftf2"
+    },
+    {
+      "llvm_id": "FPEXT_F16_F80",
+      "symbol": "__extendhfxf2"
+    },
+    {
+      "llvm_id": "FPEXT_F32_F64",
+      "symbol": "__extendsfdf2"
+    },
+    {
+      "llvm_id": "FPEXT_F16_F64",
+      "symbol": "__extendhfdf2"
+    },
+    {
+      "llvm_id": "FPEXT_F16_F32",
+      "symbol": "__gnu_h2f_ieee"
+    },
+    {
+      "llvm_id": "FPROUND_F32_F16",
+      "symbol": "__gnu_f2h_ieee"
+    },
+    {
+      "llvm_id": "FPROUND_F64_F16",
+      "symbol": "__truncdfhf2"
+    },
+    {
+      "llvm_id": "FPROUND_F80_F16",
+      "symbol": "__truncxfhf2"
+    },
+    {
+      "llvm_id": "FPROUND_F128_F16",
+      "symbol": "__trunctfhf2"
+    },
+    {
+      "llvm_id": "FPROUND_PPCF128_F16",
+      "symbol": "__trunctfhf2"
+    },
+    {
+      "llvm_id": "FPROUND_F32_BF16",
+      "symbol": "__truncsfbf2"
+    },
+    {
+      "llvm_id": "FPROUND_F64_BF16",
+      "symbol": "__truncdfbf2"
+    },
+    {
+      "llvm_id": "FPROUND_F80_BF16",
+      "symbol": "__truncxfbf2"
+    },
+    {
+      "llvm_id": "FPROUND_F128_BF16",
+      "symbol": "__trunctfbf2"
+    },
+    {
+      "llvm_id": "FPROUND_F64_F32",
+      "symbol": "__truncdfsf2"
+    },
+    {
+      "llvm_id": "FPROUND_F80_F32",
+      "symbol": "__truncxfsf2"
+    },
+    {
+      "llvm_id": "FPROUND_F128_F32",
+      "symbol": "__trunctfsf2"
+    },
+    {
+      "llvm_id": "FPROUND_PPCF128_F32",
+      "symbol": "__gcc_qtos"
+    },
+    {
+      "llvm_id": "FPROUND_F80_F64",
+      "symbol": "__truncxfdf2"
+    },
+    {
+      "llvm_id": "FPROUND_F128_F64",
+      "symbol": "__trunctfdf2"
+    },
+    {
+      "llvm_id": "FPROUND_PPCF128_F64",
+      "symbol": "__gcc_qtod"
+    },
+    {
+      "llvm_id": "FPROUND_F128_F80",
+      "symbol": "__trunctfxf2"
+    },
+    {
+      "llvm_id": "FPTOSINT_F16_I32",
+      "symbol": "__fixhfsi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F16_I64",
+      "symbol": "__fixhfdi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F16_I128",
+      "symbol": "__fixhfti"
+    },
+    {
+      "llvm_id": "FPTOSINT_F32_I32",
+      "symbol": "__fixsfsi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F32_I64",
+      "symbol": "__fixsfdi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F32_I128",
+      "symbol": "__fixsfti"
+    },
+    {
+      "llvm_id": "FPTOSINT_F64_I32",
+      "symbol": "__fixdfsi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F64_I64",
+      "symbol": "__fixdfdi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F64_I128",
+      "symbol": "__fixdfti"
+    },
+    {
+      "llvm_id": "FPTOSINT_F80_I32",
+      "symbol": "__fixxfsi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F80_I64",
+      "symbol": "__fixxfdi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F80_I128",
+      "symbol": "__fixxfti"
+    },
+    {
+      "llvm_id": "FPTOSINT_F128_I32",
+      "symbol": "__fixtfsi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F128_I64",
+      "symbol": "__fixtfdi"
+    },
+    {
+      "llvm_id": "FPTOSINT_F128_I128",
+      "symbol": "__fixtfti"
+    },
+    {
+      "llvm_id": "FPTOSINT_PPCF128_I32",
+      "symbol": "__gcc_qtou"
+    },
+    {
+      "llvm_id": "FPTOSINT_PPCF128_I64",
+      "symbol": "__fixtfdi"
+    },
+    {
+      "llvm_id": "FPTOSINT_PPCF128_I128",
+      "symbol": "__fixtfti"
+    },
+    {
+      "llvm_id": "FPTOUINT_F16_I32",
+      "symbol": "__fixunshfsi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F16_I64",
+      "symbol": "__fixunshfdi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F16_I128",
+      "symbol": "__fixunshfti"
+    },
+    {
+      "llvm_id": "FPTOUINT_F32_I32",
+      "symbol": "__fixunssfsi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F32_I64",
+      "symbol": "__fixunssfdi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F32_I128",
+      "symbol": "__fixunssfti"
+    },
+    {
+      "llvm_id": "FPTOUINT_F64_I32",
+      "symbol": "__fixunsdfsi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F64_I64",
+      "symbol": "__fixunsdfdi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F64_I128",
+      "symbol": "__fixunsdfti"
+    },
+    {
+      "llvm_id": "FPTOUINT_F80_I32",
+      "symbol": "__fixunsxfsi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F80_I64",
+      "symbol": "__fixunsxfdi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F80_I128",
+      "symbol": "__fixunsxfti"
+    },
+    {
+      "llvm_id": "FPTOUINT_F128_I32",
+      "symbol": "__fixunstfsi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F128_I64",
+      "symbol": "__fixunstfdi"
+    },
+    {
+      "llvm_id": "FPTOUINT_F128_I128",
+      "symbol": "__fixunstfti"
+    },
+    {
+      "llvm_id": "FPTOUINT_PPCF128_I32",
+      "symbol": "__fixunstfsi"
+    },
+    {
+      "llvm_id": "FPTOUINT_PPCF128_I64",
+      "symbol": "__fixunstfdi"
+    },
+    {
+      "llvm_id": "FPTOUINT_PPCF128_I128",
+      "symbol": "__fixunstfti"
+    },
+    {
+      "llvm_id": "SINTTOFP_I32_F16",
+      "symbol": "__floatsihf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I32_F32",
+      "symbol": "__floatsisf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I32_F64",
+      "symbol": "__floatsidf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I32_F80",
+      "symbol": "__floatsixf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I32_F128",
+      "symbol": "__floatsitf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I32_PPCF128",
+      "symbol": "__gcc_itoq"
+    },
+    {
+      "llvm_id": "SINTTOFP_I64_F16",
+      "symbol": "__floatdihf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I64_F32",
+      "symbol": "__floatdisf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I64_F64",
+      "symbol": "__floatdidf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I64_F80",
+      "symbol": "__floatdixf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I64_F128",
+      "symbol": "__floatditf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I64_PPCF128",
+      "symbol": "__floatditf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I128_F16",
+      "symbol": "__floattihf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I128_F32",
+      "symbol": "__floattisf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I128_F64",
+      "symbol": "__floattidf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I128_F80",
+      "symbol": "__floattixf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I128_F128",
+      "symbol": "__floattitf"
+    },
+    {
+      "llvm_id": "SINTTOFP_I128_PPCF128",
+      "symbol": "__floattitf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I32_F16",
+      "symbol": "__floatunsihf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I32_F32",
+      "symbol": "__floatunsisf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I32_F64",
+      "symbol": "__floatunsidf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I32_F80",
+      "symbol": "__floatunsixf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I32_F128",
+      "symbol": "__floatunsitf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I32_PPCF128",
+      "symbol": "__gcc_utoq"
+    },
+    {
+      "llvm_id": "UINTTOFP_I64_F16",
+      "symbol": "__floatundihf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I64_F32",
+      "symbol": "__floatundisf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I64_F64",
+      "symbol": "__floatundidf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I64_F80",
+      "symbol": "__floatundixf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I64_F128",
+      "symbol": "__floatunditf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I64_PPCF128",
+      "symbol": "__floatunditf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I128_F16",
+      "symbol": "__floatuntihf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I128_F32",
+      "symbol": "__floatuntisf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I128_F64",
+      "symbol": "__floatuntidf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I128_F80",
+      "symbol": "__floatuntixf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I128_F128",
+      "symbol": "__floatuntitf"
+    },
+    {
+      "llvm_id": "UINTTOFP_I128_PPCF128",
+      "symbol": "__floatuntitf"
+    },
+    {
+      "llvm_id": "CONVERT_F128_PPCF128",
+      "symbol": "__extendkftf2"
+    },
+    {
+      "llvm_id": "CONVERT_PPCF128_F128",
+      "symbol": "__trunctfkf2"
+    },
+    {
+      "llvm_id": "OEQ_F32",
+      "symbol": "__eqsf2"
+    },
+    {
+      "llvm_id": "OEQ_F64",
+      "symbol": "__eqdf2"
+    },
+    {
+      "llvm_id": "OEQ_F128",
+      "symbol": "__eqtf2"
+    },
+    {
+      "llvm_id": "OEQ_PPCF128",
+      "symbol": "__gcc_qeq"
+    },
+    {
+      "llvm_id": "UNE_F32",
+      "symbol": "__nesf2"
+    },
+    {
+      "llvm_id": "UNE_F64",
+      "symbol": "__nedf2"
+    },
+    {
+      "llvm_id": "UNE_F128",
+      "symbol": "__netf2"
+    },
+    {
+      "llvm_id": "UNE_PPCF128",
+      "symbol": "__gcc_qne"
+    },
+    {
+      "llvm_id": "OGE_F32",
+      "symbol": "__gesf2"
+    },
+    {
+      "llvm_id": "OGE_F64",
+      "symbol": "__gedf2"
+    },
+    {
+      "llvm_id": "OGE_F128",
+      "symbol": "__getf2"
+    },
+    {
+      "llvm_id": "OGE_PPCF128",
+      "symbol": "__gcc_qge"
+    },
+    {
+      "llvm_id": "OLT_F32",
+      "symbol": "__ltsf2"
+    },
+    {
+      "llvm_id": "OLT_F64",
+      "symbol": "__ltdf2"
+    },
+    {
+      "llvm_id": "OLT_F128",
+      "symbol": "__lttf2"
+    },
+    {
+      "llvm_id": "OLT_PPCF128",
+      "symbol": "__gcc_qlt"
+    },
+    {
+      "llvm_id": "OLE_F32",
+      "symbol": "__lesf2"
+    },
+    {
+      "llvm_id": "OLE_F64",
+      "symbol": "__ledf2"
+    },
+    {
+      "llvm_id": "OLE_F128",
+      "symbol": "__letf2"
+    },
+    {
+      "llvm_id": "OLE_PPCF128",
+      "symbol": "__gcc_qle"
+    },
+    {
+      "llvm_id": "OGT_F32",
+      "symbol": "__gtsf2"
+    },
+    {
+      "llvm_id": "OGT_F64",
+      "symbol": "__gtdf2"
+    },
+    {
+      "llvm_id": "OGT_F128",
+      "symbol": "__gttf2"
+    },
+    {
+      "llvm_id": "OGT_PPCF128",
+      "symbol": "__gcc_qgt"
+    },
+    {
+      "llvm_id": "UO_F32",
+      "symbol": "__unordsf2"
+    },
+    {
+      "llvm_id": "UO_F64",
+      "symbol": "__unorddf2"
+    },
+    {
+      "llvm_id": "UO_F128",
+      "symbol": "__unordtf2"
+    },
+    {
+      "llvm_id": "UO_PPCF128",
+      "symbol": "__gcc_qunord"
+    },
+    {
+      "llvm_id": "MEMCPY",
+      "symbol": "memcpy"
+    },
+    {
+      "llvm_id": "MEMMOVE",
+      "symbol": "memmove"
+    },
+    {
+      "llvm_id": "MEMSET",
+      "symbol": "memset"
+    },
+    {
+      "llvm_id": "CALLOC",
+      "symbol": "calloc"
+    },
+    {
+      "llvm_id": "BZERO",
+      "symbol": null
+    },
+    {
+      "llvm_id": "MEMCPY_ELEMENT_UNORDERED_ATOMIC_1",
+      "symbol": "__llvm_memcpy_element_unordered_atomic_1"
+    },
+    {
+      "llvm_id": "MEMCPY_ELEMENT_UNORDERED_ATOMIC_2",
+      "symbol": "__llvm_memcpy_element_unordered_atomic_2"
+    },
+    {
+      "llvm_id": "MEMCPY_ELEMENT_UNORDERED_ATOMIC_4",
+      "symbol": "__llvm_memcpy_element_unordered_atomic_4"
+    },
+    {
+      "llvm_id": "MEMCPY_ELEMENT_UNORDERED_ATOMIC_8",
+      "symbol": "__llvm_memcpy_element_unordered_atomic_8"
+    },
+    {
+      "llvm_id": "MEMCPY_ELEMENT_UNORDERED_ATOMIC_16",
+      "symbol": "__llvm_memcpy_element_unordered_atomic_16"
+    },
+    {
+      "llvm_id": "MEMMOVE_ELEMENT_UNORDERED_ATOMIC_1",
+      "symbol": "__llvm_memmove_element_unordered_atomic_1"
+    },
+    {
+      "llvm_id": "MEMMOVE_ELEMENT_UNORDERED_ATOMIC_2",
+      "symbol": "__llvm_memmove_element_unordered_atomic_2"
+    },
+    {
+      "llvm_id": "MEMMOVE_ELEMENT_UNORDERED_ATOMIC_4",
+      "symbol": "__llvm_memmove_element_unordered_atomic_4"
+    },
+    {
+      "llvm_id": "MEMMOVE_ELEMENT_UNORDERED_ATOMIC_8",
+      "symbol": "__llvm_memmove_element_unordered_atomic_8"
+    },
+    {
+      "llvm_id": "MEMMOVE_ELEMENT_UNORDERED_ATOMIC_16",
+      "symbol": "__llvm_memmove_element_unordered_atomic_16"
+    },
+    {
+      "llvm_id": "MEMSET_ELEMENT_UNORDERED_ATOMIC_1",
+      "symbol": "__llvm_memset_element_unordered_atomic_1"
+    },
+    {
+      "llvm_id": "MEMSET_ELEMENT_UNORDERED_ATOMIC_2",
+      "symbol": "__llvm_memset_element_unordered_atomic_2"
+    },
+    {
+      "llvm_id": "MEMSET_ELEMENT_UNORDERED_ATOMIC_4",
+      "symbol": "__llvm_memset_element_unordered_atomic_4"
+    },
+    {
+      "llvm_id": "MEMSET_ELEMENT_UNORDERED_ATOMIC_8",
+      "symbol": "__llvm_memset_element_unordered_atomic_8"
+    },
+    {
+      "llvm_id": "MEMSET_ELEMENT_UNORDERED_ATOMIC_16",
+      "symbol": "__llvm_memset_element_unordered_atomic_16"
+    },
+    {
+      "llvm_id": "UNWIND_RESUME",
+      "symbol": "_Unwind_Resume"
+    },
+    {
+      "llvm_id": "CXA_END_CLEANUP",
+      "symbol": "__cxa_end_cleanup"
+    },
+    {
+      "llvm_id": "SYNC_VAL_COMPARE_AND_SWAP_1",
+      "symbol": "__sync_val_compare_and_swap_1"
+    },
+    {
+      "llvm_id": "SYNC_VAL_COMPARE_AND_SWAP_2",
+      "symbol": "__sync_val_compare_and_swap_2"
+    },
+    {
+      "llvm_id": "SYNC_VAL_COMPARE_AND_SWAP_4",
+      "symbol": "__sync_val_compare_and_swap_4"
+    },
+    {
+      "llvm_id": "SYNC_VAL_COMPARE_AND_SWAP_8",
+      "symbol": "__sync_val_compare_and_swap_8"
+    },
+    {
+      "llvm_id": "SYNC_VAL_COMPARE_AND_SWAP_16",
+      "symbol": "__sync_val_compare_and_swap_16"
+    },
+    {
+      "llvm_id": "SYNC_LOCK_TEST_AND_SET_1",
+      "symbol": "__sync_lock_test_and_set_1"
+    },
+    {
+      "llvm_id": "SYNC_LOCK_TEST_AND_SET_2",
+      "symbol": "__sync_lock_test_and_set_2"
+    },
+    {
+      "llvm_id": "SYNC_LOCK_TEST_AND_SET_4",
+      "symbol": "__sync_lock_test_and_set_4"
+    },
+    {
+      "llvm_id": "SYNC_LOCK_TEST_AND_SET_8",
+      "symbol": "__sync_lock_test_and_set_8"
+    },
+    {
+      "llvm_id": "SYNC_LOCK_TEST_AND_SET_16",
+      "symbol": "__sync_lock_test_and_set_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_ADD_1",
+      "symbol": "__sync_fetch_and_add_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_ADD_2",
+      "symbol": "__sync_fetch_and_add_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_ADD_4",
+      "symbol": "__sync_fetch_and_add_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_ADD_8",
+      "symbol": "__sync_fetch_and_add_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_ADD_16",
+      "symbol": "__sync_fetch_and_add_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_SUB_1",
+      "symbol": "__sync_fetch_and_sub_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_SUB_2",
+      "symbol": "__sync_fetch_and_sub_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_SUB_4",
+      "symbol": "__sync_fetch_and_sub_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_SUB_8",
+      "symbol": "__sync_fetch_and_sub_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_SUB_16",
+      "symbol": "__sync_fetch_and_sub_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_AND_1",
+      "symbol": "__sync_fetch_and_and_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_AND_2",
+      "symbol": "__sync_fetch_and_and_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_AND_4",
+      "symbol": "__sync_fetch_and_and_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_AND_8",
+      "symbol": "__sync_fetch_and_and_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_AND_16",
+      "symbol": "__sync_fetch_and_and_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_OR_1",
+      "symbol": "__sync_fetch_and_or_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_OR_2",
+      "symbol": "__sync_fetch_and_or_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_OR_4",
+      "symbol": "__sync_fetch_and_or_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_OR_8",
+      "symbol": "__sync_fetch_and_or_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_OR_16",
+      "symbol": "__sync_fetch_and_or_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_XOR_1",
+      "symbol": "__sync_fetch_and_xor_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_XOR_2",
+      "symbol": "__sync_fetch_and_xor_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_XOR_4",
+      "symbol": "__sync_fetch_and_xor_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_XOR_8",
+      "symbol": "__sync_fetch_and_xor_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_XOR_16",
+      "symbol": "__sync_fetch_and_xor_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_NAND_1",
+      "symbol": "__sync_fetch_and_nand_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_NAND_2",
+      "symbol": "__sync_fetch_and_nand_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_NAND_4",
+      "symbol": "__sync_fetch_and_nand_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_NAND_8",
+      "symbol": "__sync_fetch_and_nand_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_NAND_16",
+      "symbol": "__sync_fetch_and_nand_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MAX_1",
+      "symbol": "__sync_fetch_and_max_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MAX_2",
+      "symbol": "__sync_fetch_and_max_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MAX_4",
+      "symbol": "__sync_fetch_and_max_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MAX_8",
+      "symbol": "__sync_fetch_and_max_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MAX_16",
+      "symbol": "__sync_fetch_and_max_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMAX_1",
+      "symbol": "__sync_fetch_and_umax_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMAX_2",
+      "symbol": "__sync_fetch_and_umax_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMAX_4",
+      "symbol": "__sync_fetch_and_umax_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMAX_8",
+      "symbol": "__sync_fetch_and_umax_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMAX_16",
+      "symbol": "__sync_fetch_and_umax_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MIN_1",
+      "symbol": "__sync_fetch_and_min_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MIN_2",
+      "symbol": "__sync_fetch_and_min_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MIN_4",
+      "symbol": "__sync_fetch_and_min_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MIN_8",
+      "symbol": "__sync_fetch_and_min_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_MIN_16",
+      "symbol": "__sync_fetch_and_min_16"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMIN_1",
+      "symbol": "__sync_fetch_and_umin_1"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMIN_2",
+      "symbol": "__sync_fetch_and_umin_2"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMIN_4",
+      "symbol": "__sync_fetch_and_umin_4"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMIN_8",
+      "symbol": "__sync_fetch_and_umin_8"
+    },
+    {
+      "llvm_id": "SYNC_FETCH_AND_UMIN_16",
+      "symbol": "__sync_fetch_and_umin_16"
+    },
+    {
+      "llvm_id": "ATOMIC_LOAD",
+      "symbol": "__atomic_load"
+    },
+    {
+      "llvm_id": "ATOMIC_LOAD_1",
+      "symbol": "__atomic_load_1"
+    },
+    {
+      "llvm_id": "ATOMIC_LOAD_2",
+      "symbol": "__atomic_load_2"
+    },
+    {
+      "llvm_id": "ATOMIC_LOAD_4",
+      "symbol": "__atomic_load_4"
+    },
+    {
+      "llvm_id": "ATOMIC_LOAD_8",
+      "symbol": "__atomic_load_8"
+    },
+    {
+      "llvm_id": "ATOMIC_LOAD_16",
+      "symbol": "__atomic_load_16"
+    },
+    {
+      "llvm_id": "ATOMIC_STORE",
+      "symbol": "__atomic_store"
+    },
+    {
+      "llvm_id": "ATOMIC_STORE_1",
+      "symbol": "__atomic_store_1"
+    },
+    {
+      "llvm_id": "ATOMIC_STORE_2",
+      "symbol": "__atomic_store_2"
+    },
+    {
+      "llvm_id": "ATOMIC_STORE_4",
+      "symbol": "__atomic_store_4"
+    },
+    {
+      "llvm_id": "ATOMIC_STORE_8",
+      "symbol": "__atomic_store_8"
+    },
+    {
+      "llvm_id": "ATOMIC_STORE_16",
+      "symbol": "__atomic_store_16"
+    },
+    {
+      "llvm_id": "ATOMIC_EXCHANGE",
+      "symbol": "__atomic_exchange"
+    },
+    {
+      "llvm_id": "ATOMIC_EXCHANGE_1",
+      "symbol": "__atomic_exchange_1"
+    },
+    {
+      "llvm_id": "ATOMIC_EXCHANGE_2",
+      "symbol": "__atomic_exchange_2"
+    },
+    {
+      "llvm_id": "ATOMIC_EXCHANGE_4",
+      "symbol": "__atomic_exchange_4"
+    },
+    {
+      "llvm_id": "ATOMIC_EXCHANGE_8",
+      "symbol": "__atomic_exchange_8"
+    },
+    {
+      "llvm_id": "ATOMIC_EXCHANGE_16",
+      "symbol": "__atomic_exchange_16"
+    },
+    {
+      "llvm_id": "ATOMIC_COMPARE_EXCHANGE",
+      "symbol": "__atomic_compare_exchange"
+    },
+    {
+      "llvm_id": "ATOMIC_COMPARE_EXCHANGE_1",
+      "symbol": "__atomic_compare_exchange_1"
+    },
+    {
+      "llvm_id": "ATOMIC_COMPARE_EXCHANGE_2",
+      "symbol": "__atomic_compare_exchange_2"
+    },
+    {
+      "llvm_id": "ATOMIC_COMPARE_EXCHANGE_4",
+      "symbol": "__atomic_compare_exchange_4"
+    },
+    {
+      "llvm_id": "ATOMIC_COMPARE_EXCHANGE_8",
+      "symbol": "__atomic_compare_exchange_8"
+    },
+    {
+      "llvm_id": "ATOMIC_COMPARE_EXCHANGE_16",
+      "symbol": "__atomic_compare_exchange_16"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_ADD_1",
+      "symbol": "__atomic_fetch_add_1"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_ADD_2",
+      "symbol": "__atomic_fetch_add_2"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_ADD_4",
+      "symbol": "__atomic_fetch_add_4"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_ADD_8",
+      "symbol": "__atomic_fetch_add_8"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_ADD_16",
+      "symbol": "__atomic_fetch_add_16"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_SUB_1",
+      "symbol": "__atomic_fetch_sub_1"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_SUB_2",
+      "symbol": "__atomic_fetch_sub_2"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_SUB_4",
+      "symbol": "__atomic_fetch_sub_4"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_SUB_8",
+      "symbol": "__atomic_fetch_sub_8"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_SUB_16",
+      "symbol": "__atomic_fetch_sub_16"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_AND_1",
+      "symbol": "__atomic_fetch_and_1"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_AND_2",
+      "symbol": "__atomic_fetch_and_2"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_AND_4",
+      "symbol": "__atomic_fetch_and_4"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_AND_8",
+      "symbol": "__atomic_fetch_and_8"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_AND_16",
+      "symbol": "__atomic_fetch_and_16"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_OR_1",
+      "symbol": "__atomic_fetch_or_1"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_OR_2",
+      "symbol": "__atomic_fetch_or_2"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_OR_4",
+      "symbol": "__atomic_fetch_or_4"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_OR_8",
+      "symbol": "__atomic_fetch_or_8"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_OR_16",
+      "symbol": "__atomic_fetch_or_16"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_XOR_1",
+      "symbol": "__atomic_fetch_xor_1"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_XOR_2",
+      "symbol": "__atomic_fetch_xor_2"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_XOR_4",
+      "symbol": "__atomic_fetch_xor_4"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_XOR_8",
+      "symbol": "__atomic_fetch_xor_8"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_XOR_16",
+      "symbol": "__atomic_fetch_xor_16"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_NAND_1",
+      "symbol": "__atomic_fetch_nand_1"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_NAND_2",
+      "symbol": "__atomic_fetch_nand_2"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_NAND_4",
+      "symbol": "__atomic_fetch_nand_4"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_NAND_8",
+      "symbol": "__atomic_fetch_nand_8"
+    },
+    {
+      "llvm_id": "ATOMIC_FETCH_NAND_16",
+      "symbol": "__atomic_fetch_nand_16"
+    },
+    {
+      "llvm_id": "STACKPROTECTOR_CHECK_FAIL",
+      "symbol": "__stack_chk_fail"
+    },
+    {
+      "llvm_id": "DEOPTIMIZE",
+      "symbol": "__llvm_deoptimize"
+    },
+    {
+      "llvm_id": "RETURN_ADDRESS",
+      "symbol": null
+    },
+    {
+      "llvm_id": "CLEAR_CACHE",
+      "symbol": "__clear_cache"
+    },
+    {
+      "llvm_id": "RISCV_FLUSH_ICACHE",
+      "symbol": "__riscv_flush_icache"
+    },
+    {
+      "llvm_id": "UNKNOWN_LIBCALL",
+      "symbol": null
+    }
+  ]
+}

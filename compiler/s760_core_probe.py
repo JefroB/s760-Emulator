@@ -8,6 +8,10 @@ from compiler.s760_compile import ROOT, digest
 from compiler.s760_startup_probe import build_fixture, run_fixture, assert_initialization
 from compiler.s760_diagnostic_disk import prepare, extract
 
+# Keep the fixed diagnostic code beyond the automatically packed code banks.
+# These two 16 KiB pages end below the loader's 0xFC000 RAM boundary.
+CORE_BANK_SELECTORS = (("a", 0x3C0), ("b", 0x3D0))
+
 
 def expectations():
     """Host integer arithmetic, independent of target compiler/runtime evaluation."""
@@ -63,11 +67,11 @@ def build(work, runtime, cxx_runtime, *, mutation=None):
     producers = {p.name:digest(p) for p in sorted((ROOT/'compiler').glob('*.py'))}
     identity = hashlib.sha256(json.dumps(dict(inputs=inputs, producers=producers), sort_keys=True).encode()).digest()[:16]
     (src/'build_id.h').write_text('static const unsigned char diagnostic_build_id[16]={' + ','.join(map(str,identity)) + '};\n')
-    contexts = {f'core_{letter}':dict(fetch=[0,16,bank,0],data=[0,16,32,1024]) for letter,bank in [('a',256),('b',272)]}
+    contexts = {f'core_{letter}':dict(fetch=[0,16,bank,0],data=[0,16,32,1024]) for letter,bank in CORE_BANK_SELECTORS}
     placement = {f'.text.core_bank_{letter}':dict(runtime_addr=0x8000,bank_context=f'core_{letter}') for letter in ('a','b')}
     image, symbols = build_fixture(work/'fixture', runtime, application=src, cxx_runtime=cxx_runtime,
         cxx_lifecycle=True,cxx_banked=True,cxx_layout=dict(load_start=0x7000,load_limit=0x8000,
-            data_regions=[(0x3000,0x4000),(0x6200,0x7000)],contexts=contexts,sections=placement))
+            data_regions=[(0x3000,0x4000),(0x6200,0x7000),(0x8000,0xa000)],contexts=contexts,sections=placement))
     output = prepare(image, work/'fixture/build.map.json', work/'S760CORE.IMG', identity)
     metadata = dict(inputs=inputs,producers=producers,build_id=identity.hex(),image_sha256=digest(output),symbols=symbols,
                     mutation=mutation,expected=expectations(),physical_status='pending')
@@ -142,7 +146,7 @@ def execute(work, existing, *, nvram=None, controller='mouse', cancel=False, pro
             assert report['complete'] and o['core_bad']==[65535],report
             # Actual selector contexts and instruction PCs at writes inside both banks.
             assert [e[0] for e in q['banks']]==[1,2,1,2,2,1,2,1],q
-            assert all(e[1]==(256 if e[0]==1 else 272) and 0x8000<=e[2]<0x8400 for e in q['banks']),q
+            assert all(e[1]==CORE_BANK_SELECTORS[e[0]-1][1] and 0x8000<=e[2]<0x8400 for e in q['banks']),q
         else:
             assert not report['complete'] and not report['cases'][-1]['passed'],report
     result=dict(image_sha256=digest(image),build_id=meta['build_id'],rom_sha256=o['rom_sha256'],native_sha256=o['native_sha256'],

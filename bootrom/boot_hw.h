@@ -13,7 +13,7 @@
 #define CFG_OFF_FORMAT         0x00U /* 0x4CAA: format = 2 */
 #define CFG_OFF_SELF_SCSI_ID   0x01U /* 0x4CAB: 0..7 (default 7) */
 #define CFG_OFF_DISPLAY        0x04U /* 0x4CAE: 0=no CRT, 1=CRT present */
-#define CFG_OFF_BOOT_DRIVE     0x05U /* 0x4CAF: 0=AUTO, 1=FDD, 2..9=SCSI 0..7 */
+#define CFG_OFF_BOOT_DRIVE     0x05U /* 0x4CAF: 0=AUTO, 1=FDD, 2..8=SCSI 0..6 */
 #define CFG_OFF_CONTRAST       0x07U /* 0x4CB1: signed -50..+50 */
 #define CFG_OFF_CONTROLLER     0x08U /* 0x4CB2: 0=Panel, 1=Mouse, 2=RC-100, 3=GB-6 */
 #define CFG_OFF_LAST_BOOT      0x09U /* 0x4CB3: 8=Floppy, 0..7=SCSI target */
@@ -39,6 +39,7 @@ extern void     boot_write16(uint16_t port, uint16_t val);
 extern uint16_t boot_timer_now(void);
 extern void     boot_copy_phys(uint16_t dst_page_sel, uint16_t dst_off, const void *src, uint16_t len_bytes);
 extern uint16_t boot_test_ram_page(uint16_t page_sel);
+extern uint16_t boot_check_os_entry(void);
 extern void     boot_handoff(void);
 
 /* Delay / Timer */
@@ -46,10 +47,10 @@ void boot_delay_ticks(uint16_t ticks);
 
 /* 93C46 Microwire EEPROM (lower 32 words 0x00..0x1F; upper 0x20..0x3F preserved for OSes) */
 uint16_t boot_eep_read_word(uint8_t word_addr);
-void     boot_eep_write_word(uint8_t word_addr, uint16_t val);
+uint8_t  boot_eep_write_word(uint8_t word_addr, uint16_t val);
 void     boot_cfg_defaults(uint8_t has_crt);
-void     boot_cfg_load(void);
-void     boot_cfg_save(void);
+void     boot_cfg_load(uint8_t has_crt);
+uint8_t  boot_cfg_save(void);
 uint8_t  boot_eep_verify(void);
 void     boot_apply_contrast(int8_t contrast);
 
@@ -61,7 +62,7 @@ void     boot_lcd_text(uint8_t row, uint8_t col, const char *s, uint8_t invert);
 void     boot_lcd_progress(uint8_t row, uint8_t pct);
 void     boot_lcd_logo(uint8_t col_byte, uint8_t y0);
 
-void     boot_crt_init(uint8_t tv_pal);
+uint8_t  boot_crt_init(uint8_t tv_pal);
 void     boot_crt_clear(void);
 void     boot_crt_text(uint8_t row, uint8_t col, const char *s, uint8_t attr);
 void     boot_crt_progress(uint8_t row, uint8_t pct);

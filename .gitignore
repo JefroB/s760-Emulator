@@ -183,7 +183,9 @@ temp/*.map
 # Keep clean-room compiler source (compiler/*.py, bsp/, examples/, sysroot/, sdk/, rt/) tracked
 # so S760NEXT.IMG and S760FX.IMG can be compiled from a fresh checkout.
 /compiler/dist/
-/compiler/targets/
+# compiler/targets/ holds the clean-room ABI contract, observers and target docs
+# that builds and tests need. Only bulky generated qualification dumps stay local.
+/compiler/targets/s760/evidence/
 /decompiler/
 
 # Retain clean-room built OS disk images in releases/os-images/ (all other *.IMG stay ignored)

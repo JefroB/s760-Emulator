@@ -26,9 +26,12 @@ def execute(work,runtime,optimization='O2',mutation=None,sectors=18,application=
             a=text.index('  wr(0xe410,data_phase);');b=text.index(' __s760_scsi_stage=5;',a)
             text=text[:a]+'  dma(p,bytes);wr(0x11d,write?0x78:0x47);if((e=finished(ticks)))goto fail;\n }\n'+text[b:]
         else:
+            if mutation=='scsi':
+                path=source/'wave.asm';text=path.read_text()
             old,new={
             'floppy':('dma(p,512);','((unsigned char *)p)[0]^=1;dma(p,512);'),
-            'scsi':('if(write)wr(0xe416,((const uint8_t *)p)[i])','if(write)wr(0xe416,((const uint8_t *)p)[i]^1)'),
+            'scsi':('scsi_pio_wr:\n LDB [0x42],0x4c\n STB 0x4c,0xe416[0]',
+                    'scsi_pio_wr:\n LDB [0x42],0x4c\n XORB #1,0x4c\n STB 0x4c,0xe416[0]'),
             'playback':('word(0xdc06,0x225)','word(0xdc06,0x226)'),
             'capture':('voice(20,right,frames,mode)','voice(20,left,frames,mode)'),
             'dma':('e=__s760_wave_dma(to_wave,address','e=__s760_wave_dma(0,address'),

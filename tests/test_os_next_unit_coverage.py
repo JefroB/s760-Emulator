@@ -29,6 +29,9 @@ static int16_t g_wave_ram[MOCK_WAVE_WORDS];
 static uint8_t g_mock_fat[256 * 512];
 static uint8_t g_mock_rol[64 * 512];
 static int g_mock_mode = 0; /* 0=not ready, 1=roland, 2=fat16, 3=bluescsi */
+static int g_fail_wave_cache_write = 0;
+static unsigned g_max_sample_write_words = 0;
+static unsigned g_max_cache_write_words = 0;
 
 static void build_mock_roland_disk(void) {
     memset(g_mock_rol, 0, sizeof(g_mock_rol));
@@ -97,11 +100,25 @@ static int mock_fat_read(void *ctx, uint32_t lba, uint8_t *buf512) {
     memcpy(buf512, g_mock_fat + lba * 512U, 512U);
     return S760_OK;
 }
+static int mock_fat_write(void *ctx, uint32_t lba, const uint8_t *buf512) {
+    (void)ctx;
+    if (lba >= 256U) return S760_IO;
+    memcpy(g_mock_fat + lba * 512U, buf512, 512U);
+    return S760_OK;
+}
 
 int s760_media_open(unsigned a, uint32_t b, s760_media *o) { (void)a;(void)b; *o = 1; return S760_OK; }
 int s760_media_close(s760_media h) { (void)h; return S760_OK; }
-int s760_wave_transfer(s760_media h, unsigned dir, uint32_t word_addr, void *buf, unsigned words, unsigned tk) {
+int s760_wave_transfer(s760_media h, unsigned dir, uint32_t word_addr, void *buf, unsigned bytes, unsigned tk) {
+    /* Same contract as s760/media.h: the length is in bytes, not words. */
     (void)h; (void)tk;
+    if (g_fail_wave_cache_write && dir && word_addr >= OS_WAVE_CACHE_BASE &&
+        word_addr < OS_WAVE_CACHE_END) return S760_IO;
+    unsigned words = bytes / 2U;
+    if (dir && word_addr >= OS_WAVE_USER_BASE && words > g_max_sample_write_words)
+        g_max_sample_write_words = words;
+    if (dir && word_addr >= OS_WAVE_CACHE_BASE && word_addr < OS_WAVE_CACHE_END &&
+        words > g_max_cache_write_words) g_max_cache_write_words = words;
     uint32_t off = word_addr % MOCK_WAVE_WORDS;
     if (off + words > MOCK_WAVE_WORDS) words = (unsigned)(MOCK_WAVE_WORDS - off);
     if (dir == 0U) memcpy(buf, g_wave_ram + off, words * 2U);
@@ -122,8 +139,12 @@ int s760_floppy_block(s760_media h, unsigned dir, unsigned lba, void *buf, unsig
     }
     return S760_NOT_READY;
 }
-int s760_scsi_block(s760_media h, unsigned t, unsigned dir, uint32_t lba, void *buf, unsigned cnt, unsigned tk) {
+int s760_scsi_block(s760_media h, unsigned dir, unsigned t, uint32_t lba, void *buf, unsigned cnt, unsigned tk) {
     (void)h;(void)t;(void)cnt;(void)tk;
+    if (g_mock_mode == 1 && lba >= 64U && lba < 8192U) {
+        if (dir == 0U) memset(buf, 0, 512U);
+        return S760_OK;
+    }
     return s760_floppy_block(h, dir, (unsigned)lba, buf, tk);
 }
 int s760_scsi_inquiry(s760_media h, unsigned a, void *b, unsigned c, unsigned d) { (void)h;(void)a;(void)b;(void)c;(void)d; return g_mock_mode ? S760_OK : S760_NOT_READY; }
@@ -134,7 +155,7 @@ int s760_scsi_info(s760_media h, unsigned t, void *inq36, void *cap8, unsigned t
     if (inq36) memset(inq36, 0, 36);
     if (cap8) {
         uint8_t *c = (uint8_t *)cap8;
-        c[0]=0; c[1]=0; c[2]=0; c[3]=255; c[4]=0; c[5]=0; c[6]=2; c[7]=0;
+        c[0]=0; c[1]=0; c[2]=0x1F; c[3]=0xFF; c[4]=0; c[5]=0; c[6]=2; c[7]=0;
     }
     return S760_OK;
 }
@@ -220,6 +241,17 @@ int main(int argc, char **argv) {
     if (os_wav_inspect(&fat, &wf, &wi) != S760_OK) return 16;
     uint32_t sink_cnt = 0, streamed = 0;
     if (os_wav_stream_pcm(&fat, &wf, &wi, mock_wav_sink, &sink_cnt, &streamed) != S760_OK) return 17;
+    (void)os_fat_set_entry(&fat, mock_fat_write, NULL, 5U, 0xFFFFU);
+    {
+        uint16_t val16 = 0U;
+        (void)os_fat_get_entry(&fat, 5U, &val16);
+        fat.fat_type = 12U;
+        (void)os_fat_set_entry(&fat, mock_fat_write, NULL, 5U, 0x05A5U);
+        (void)os_fat_set_entry(&fat, mock_fat_write, NULL, 6U, 0x0A5AU);
+        (void)os_fat_get_entry(&fat, 5U, &val16);
+        (void)os_fat_get_entry(&fat, 6U, &val16);
+        fat.fat_type = 16U;
+    }
 
     /* 2. os_input.c: panel, shift combos, pointer chord & sweeps */
     os_input_state inp;
@@ -227,11 +259,11 @@ int main(int argc, char **argv) {
     os_input_require_release(&inp, OS_ACT_CONFIRM);
     os_raw_input raw; os_input_event ev;
     memset(&raw, 0, sizeof(raw));
-    raw.panel_rows[0] = 0x1FU; raw.panel_rows[1] = 1U; raw.panel_rows[2] = 1U; raw.panel_rows[3] = 1U;
+    raw.panel_rows[0] = 0x1FU; raw.panel_rows[1] = 0x07U; raw.panel_rows[2] = 0x07U; raw.panel_rows[3] = 0x05U;
     os_input_step(&inp, &raw, &ev);
     memset(&raw, 0, sizeof(raw));
     os_input_step(&inp, &raw, &ev);
-    raw.panel_rows[3] = 0x21U; raw.panel_rows[2] = 1U; raw.panel_rows[1] = 1U; raw.panel_rows[0] = 1U;
+    raw.panel_rows[3] = 0x03U; raw.panel_rows[2] = 0x03U; raw.panel_rows[1] = 0x01U; raw.panel_rows[0] = 0x00U;
     os_input_step(&inp, &raw, &ev);
     memset(&raw, 0, sizeof(raw));
     raw.ptr_buttons = 3U; raw.ptr_dx = 20; raw.ptr_dy = 20;
@@ -251,10 +283,25 @@ int main(int argc, char **argv) {
     os_storage_load_window(st, 0U);
     (void)os_storage_audition_item(st, 0U);
     os_storage_stop_audition(st);
-    (void)os_storage_open_item(st, 0U);
+    if (os_storage_open_item(st, 0U) != S760_OK || st->loaded_count != 1U ||
+        !OS_SOURCE_WAVE_CACHE_HAS(&st->loaded[0])) return 21;
+    if (g_max_sample_write_words > 4U) return 25;
+    if (g_max_cache_write_words > 4U) return 26;
+    int16_t first_wav_pcm[32];
+    if (st->loaded[0].frame_count != 32U) return 22;
+    memcpy(first_wav_pcm, g_wave_ram + st->loaded[0].wave_word_addr, sizeof(first_wav_pcm));
+    g_fail_wave_cache_write = 1;
+    if (os_storage_open_item(st, 0U) != S760_OK) return 23;
+    g_fail_wave_cache_write = 0;
+    if (st->loaded_count != 2U || OS_SOURCE_WAVE_CACHE_HAS(&st->loaded[1]) ||
+        st->loaded[1].frame_count != 32U ||
+        memcmp(first_wav_pcm, g_wave_ram + st->loaded[1].wave_word_addr,
+               sizeof(first_wav_pcm)) != 0) return 24;
     (void)os_storage_back(st);
     (void)os_storage_record_sample(st, "TAKE1", 256U);
     (void)os_storage_record_sample(st, "TAKE2", 256U);
+    (void)os_storage_save_wav(st, 0U);
+    (void)os_storage_save_wav(st, 0U); /* exercises ~01 collision suffix */
     st->write_protect = 1U;
     (void)os_storage_save_roland_sample(st, 0U, 0U);
     (void)os_storage_format_roland(st, "PROTECTED       ");
@@ -263,6 +310,7 @@ int main(int argc, char **argv) {
     (void)os_storage_select_device(st, OS_DEV_HD0);
     (void)os_storage_format_roland(st, "S760 NEXT VOL   ");
     (void)os_storage_save_roland_sample(st, 0U, 0U);
+    (void)os_storage_delete_roland_sample(st, 0U);
     (void)os_storage_delete_loaded(st, 1U);
 
     /* Exercise BlueSCSI Toolbox path (HD1) */
@@ -292,23 +340,29 @@ int main(int argc, char **argv) {
     static const uint8_t ccs[] = { 18, 19, 70, 72, 73, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 102, 103, 104, 105, 106, 107, 108, 109, 123 };
     for (unsigned ci = 0; ci < sizeof(ccs); ++ci) send_midi3(eng, st, 0xB0U, ccs[ci], 40U);
     for (uint8_t al = 0U; al < 10U; ++al) {
-        uint8_t dt1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x00, al, 1, 0, 0xF7 };
+        uint8_t sum = (uint8_t)((0x00U + al + 1U) & 0x7FU);
+        uint8_t dt1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x00, al, 1, (uint8_t)((128U - sum) & 0x7FU), 0xF7 };
         for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, dt1[k], st);
     }
     for (uint8_t al = 0U; al < 0x28U; ++al) {
-        uint8_t dt1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x01, al, 20, 0, 0xF7 };
+        uint8_t sum = (uint8_t)((0x01U + al + 20U) & 0x7FU);
+        uint8_t dt1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x01, al, 20, (uint8_t)((128U - sum) & 0x7FU), 0xF7 };
         for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, dt1[k], st);
     }
     for (uint8_t al = 0U; al < 4U; ++al) {
-        uint8_t dt1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x20, al, 12, 0, 0xF7 };
+        uint8_t sum = (uint8_t)((0x20U + al + 12U) & 0x7FU);
+        uint8_t dt1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x20, al, 12, (uint8_t)((128U - sum) & 0x7FU), 0xF7 };
         for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, dt1[k], st);
     }
     {
-        uint8_t rq1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x7F, 0x00, 1, 0, 0xF7 };
+        uint8_t s1 = (uint8_t)((0x7FU + 0x00U + 1U) & 0x7FU);
+        uint8_t rq1[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x7F, 0x00, 1, (uint8_t)((128U - s1) & 0x7FU), 0xF7 };
         for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, rq1[k], st);
-        uint8_t rq2[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x01, 0x00, 1, 0, 0xF7 };
+        uint8_t s2 = (uint8_t)((0x01U + 0x00U + 1U) & 0x7FU);
+        uint8_t rq2[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x01, 0x00, 1, (uint8_t)((128U - s2) & 0x7FU), 0xF7 };
         for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, rq2[k], st);
-        uint8_t rq3[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x30, 0x00, 6, 0, 0xF7 };
+        uint8_t s3 = (uint8_t)((0x30U + 0x00U + 6U) & 0x7FU);
+        uint8_t rq3[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x30, 0x00, 6, (uint8_t)((128U - s3) & 0x7FU), 0xF7 };
         for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, rq3[k], st);
         (void)os_engine_emit_sysex_param(eng, 0x01U, 0x00U, 64U);
         (void)os_engine_send_sysex_dump(eng, mock_midi_tx_cov, NULL);
@@ -328,6 +382,12 @@ int main(int argc, char **argv) {
     os_engine_feed_midi_byte(eng, 0xD0U, st); os_engine_feed_midi_byte(eng, 64U, st);
     os_engine_feed_midi_byte(eng, 0xF8U, st);
     send_midi3(eng, st, 0x80U, 60U, 0U);
+    send_midi3(eng, st, 0xB0U, 64U, 0U);
+    os_engine_tick(eng);
+    /* Exercise CC64 sustain hold + release */
+    send_midi3(eng, st, 0x90U, 62U, 100U);
+    send_midi3(eng, st, 0xB0U, 64U, 127U);
+    send_midi3(eng, st, 0x80U, 62U, 0U);
     send_midi3(eng, st, 0xB0U, 64U, 0U);
     os_engine_tick(eng);
     char logbuf[32];
@@ -391,10 +451,14 @@ int main(int argc, char **argv) {
                 os_ui_handle_input(&ui, &e1, &gfx, &lcd);
                 e1.value_delta = 0; e1.actions = OS_ACT_CONFIRM;
                 os_ui_handle_input(&ui, &e1, &gfx, &lcd);
+                if (ui.confirm_action != 0U) {
+                    /* Confirm 2-step destructive prompt so format/delete paths are exercised */
+                    os_ui_handle_input(&ui, &e1, &gfx, &lcd);
+                }
             }
             ui.screen = scr; ui.subpage = sub; ui.focus_idx = 0U;
             os_gfx_invalidate_all(&gfx);
-            (void)os_gfx_present(&gfx, os_ui_draw, &ui);
+            (void)os_ui_present_gfx(&gfx, &ui);
             os_ui_sync_lcd(&ui, &lcd);
             (void)os_lcd_flush(&lcd);
             (void)os_lcd_flush(&lcd); /* idle path */
@@ -406,11 +470,34 @@ int main(int argc, char **argv) {
     for (int m = 0; m < 4; ++m) {
         eng->parts[0].tvf_mode = tvf_modes[m];
         os_gfx_invalidate_all(&gfx);
-        (void)os_gfx_present(&gfx, os_ui_draw, &ui);
+        (void)os_ui_present_gfx(&gfx, &ui);
         os_ui_sync_lcd(&ui, &lcd);
         (void)os_lcd_flush(&lcd);
     }
     /* Global shortcuts, Quick Jump, navigation, Light theme */
+    /* Exercise SysEx host bridge (0x00 extended RQ1, 0x30 sample DT1, 0x40 automation commands) */
+    eng->sysex_rx_enable = 1U; eng->sysex_device_id = 17U;
+    for (uint8_t al = 0U; al < 6U; ++al) {
+        uint8_t sum = (uint8_t)((0x30U + al + 40U) & 0x7FU);
+        uint8_t d[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x30, al, 40, (uint8_t)((128U - sum) & 0x7FU), 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, d[k], st);
+    }
+    for (uint8_t al = 0U; al < 10U; ++al) {
+        uint8_t val = (uint8_t)(al == 5U ? 60U : (al == 6U ? 36U : 1U));
+        uint8_t sum = (uint8_t)((0x40U + al + val) & 0x7FU);
+        uint8_t d[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x40, al, val, (uint8_t)((128U - sum) & 0x7FU), 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, d[k], st);
+    }
+    for (uint8_t op = 1U; op <= 9U; ++op) {
+        uint8_t sum = (uint8_t)((0x40U + 0x07U + op) & 0x7FU);
+        uint8_t d[10] = { 0xF0, 0x41, 0x10, 0x57, 0x12, 0x40, 0x07, op, (uint8_t)((128U - sum) & 0x7FU), 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, d[k], st);
+    }
+    {
+        uint8_t sum = (uint8_t)((0x7FU + 0x00U + 1U) & 0x7FU);
+        uint8_t r[10] = { 0xF0, 0x41, 0x10, 0x57, 0x11, 0x7F, 0x00, 1, (uint8_t)((128U - sum) & 0x7FU), 0xF7 };
+        for (unsigned k = 0; k < 10U; ++k) os_engine_feed_midi_byte(eng, r[k], st);
+    }
     uint16_t acts[] = {
         OS_ACT_JUMP, OS_ACT_RIGHT, OS_ACT_LEFT, OS_ACT_CONFIRM,
         OS_ACT_JUMP, OS_ACT_CANCEL,
@@ -422,9 +509,25 @@ int main(int argc, char **argv) {
         e2.actions = acts[i];
         os_ui_handle_input(&ui, &e2, &gfx, &lcd);
         os_gfx_invalidate_all(&gfx);
-        (void)os_gfx_present(&gfx, os_ui_draw, &ui);
+        (void)os_ui_present_gfx(&gfx, &ui);
         os_ui_sync_lcd(&ui, &lcd);
         (void)os_lcd_flush(&lcd);
+    }
+    /* Exercise pointer left-click and right-click spatial hit-testing on PERFORM, PATCH, MIXER, SYSTEM */
+    static const uint16_t click_pts[][3] = {
+        { OS_SCR_PERFORM, 40U, 56U }, { OS_SCR_PERFORM, 240U, 56U }, { OS_SCR_PERFORM, 280U, 56U },
+        { OS_SCR_PATCH, 24U, 24U }, { OS_SCR_PATCH, 80U, 24U }, { OS_SCR_PATCH, 40U, 136U },
+        { OS_SCR_MIXER, 64U, 72U }, { OS_SCR_MIXER, 64U, 96U }, { OS_SCR_MIXER, 64U, 120U },
+        { OS_SCR_SYSTEM, 40U, 64U }, { OS_SCR_BROWSER, 40U, 64U }
+    };
+    for (unsigned ci = 0; ci < sizeof(click_pts)/sizeof(click_pts[0]); ++ci) {
+        ui.screen = (uint8_t)click_pts[ci][0]; ui.subpage = 0U; ui.jump_open = 0U;
+        os_input_event ep; memset(&ep, 0, sizeof(ep));
+        ep.cursor_x = (int16_t)click_pts[ci][1]; ep.cursor_y = (int16_t)click_pts[ci][2];
+        ep.actions = OS_ACT_PTR_CLICK;
+        os_ui_handle_input(&ui, &ep, &gfx, &lcd);
+        ep.actions = OS_ACT_PTR_RCLICK;
+        os_ui_handle_input(&ui, &ep, &gfx, &lcd);
     }
 
     os_storage_close(st);
@@ -449,6 +552,8 @@ def test_os_next_unit_line_coverage(tmp_path: Path):
         ROOT / "os/src/os_ui.c",
     ]
     extra_srcs = [
+        ROOT / "os/src/os_ota.c",
+        ROOT / "tests/fixtures/os_next_ota_bsp.c",
         ROOT / "compiler/bsp/midi.c",
         ROOT / "compiler/bsp/synth.c",
         ROOT / "compiler/bsp/roland_fs.c",

@@ -5,6 +5,7 @@ Design: these tests encode every structural claim we make about the image and
 our tooling, so the docs/steering are backed by runnable checks and we catch
 regressions when scripts change. Host-side only (no hardware needed).
 """
+import importlib.util
 import os
 import subprocess
 import sys
@@ -41,6 +42,61 @@ VER_STATUS_LINE = 0x0C1D46       # "Roland S-760 Ver. 2.24 ... Volume"
 VER_ISOLATED = 0x87FDB           # space-padded isolated copy
 
 PYTHON = sys.executable
+
+
+def require_capture_files(*paths):
+    """A physical-capture test needs the original recorded files."""
+    missing = [str(path) for path in paths if not path.is_file()]
+    if missing:
+        pytest.skip(f"Capture fixtures unavailable: {', '.join(missing)}")
+
+
+@pytest.fixture(scope="session")
+def gb6_boot_rom(tmp_path_factory):
+    """Patch the identified original ROM into the test's private directory."""
+    root = Path(ROOT)
+    rom = root / "roms/BOOT/Roland_S-760_v1.11.BIN"
+    if not rom.is_file():
+        pytest.skip(f"Original IC15 ROM required for GB-6: {rom}")
+    spec = importlib.util.spec_from_file_location("gb6_combo", root / "patches/gb6/build_gb6_combo.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    output = tmp_path_factory.mktemp("gb6-rom") / "IC15-GB6.BIN"
+    output.write_bytes(module.patch_boot_rom_bytes(rom.read_bytes()))
+    return output
+
+
+@pytest.fixture(scope="session")
+def sdk_llvm_licenses():
+    """Return the source directory holding the pinned SDK redistribution licenses."""
+    import json
+
+    root = Path(ROOT)
+    configured = os.environ.get("S760_SDK_LLVM_SOURCE")
+    source = Path(configured) if configured else root / "temp/work/llvm-20.1.8/src"
+    lock = json.loads((root / "compiler/llvm/dependency-lock.json").read_text(encoding="utf-8"))
+    missing = [name for name in lock["license_files"] if not (source / name).is_file()]
+    if missing:
+        message = f"Pinned LLVM SDK licenses missing from {source}: {', '.join(missing)}"
+        if configured:
+            pytest.fail(message)
+        pytest.skip(message)
+    return source
+
+
+@pytest.fixture(scope="session")
+def os_next_firmware(tmp_path_factory):
+    """Build a fresh OS Next image and its matching observer symbols."""
+    from compiler.s760_assembly_probe import MAME, ROM
+
+    missing = [str(path) for path in (MAME, ROM) if not path.is_file()]
+    if missing:
+        pytest.skip(f"OS Next native fixtures required: {', '.join(missing)}")
+
+    spec = importlib.util.spec_from_file_location("s760_os_next_build", Path(ROOT) / "os/build_os.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.build_os_image(tmp_path_factory.mktemp("os-next-firmware"), optimization="O2")
 
 
 @pytest.fixture

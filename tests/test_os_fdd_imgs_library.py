@@ -107,7 +107,17 @@ int main(int argc, char **argv) {
                 st.loaded_count = 0;
                 st.next_wave_word = OS_WAVE_USER_BASE;
                 int le = os_storage_open_item(&st, s);
-                if (le == S760_OK && st.loaded_count == 1U && st.loaded[0].frame_count > 0U) {
+                /* The virtual [LOAD ALL VOLUME] entry follows the sample directory. */
+                uint16_t expected = 1U;
+                if (s == st.roland_fs.sample_count) {
+                    expected = disk_last ? st.loaded_count : st.roland_fs.sample_count;
+                    if (expected > OS_MAX_LOADED_SAMPLES) expected = OS_MAX_LOADED_SAMPLES;
+                }
+                int valid = le == S760_OK && expected > 0U && st.loaded_count == expected;
+                for (uint16_t n = 0; valid && n < expected; ++n) {
+                    valid = st.loaded[n].in_use && st.loaded[n].frame_count > 0U;
+                }
+                if (valid) {
                     local_ok++;
                     samples_ok++;
                 } else if (disk_last > 0U) {
@@ -116,7 +126,8 @@ int main(int argc, char **argv) {
                 } else {
                     local_err++;
                     samples_err++;
-                    fprintf(stderr, "SAMPLE LOAD FAIL s=%u err=%d: %s\n", s, le, argv[i]);
+                    fprintf(stderr, "SAMPLE LOAD FAIL s=%u err=%d loaded=%u expected=%u: %s\n",
+                            s, le, st.loaded_count, expected, argv[i]);
                 }
             }
         }

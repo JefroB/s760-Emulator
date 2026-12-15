@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-The `BROWSER` screen mounts SCSI hard drives, BlueSCSI Toolbox folders, CD-ROMs, and floppy disks. It supports non-destructive Append/Merge loading into Wave RAM up to 16 sample slots (`00/16` to `16/16`).
+The `BROWSER` screen mounts SCSI hard drives, BlueSCSI Toolbox folders, CD-ROMs, and floppy disks. It supports non-destructive Append/Merge loading into Wave RAM up to 32 sample slots (`00/32` to `32/32`), accommodating full multi-sample Roland S-760 sample disks (such as 23-sample factory floppies) without truncation.
 
 ### Supported Storage Devices and Formats
 

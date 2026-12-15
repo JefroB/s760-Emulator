@@ -393,7 +393,10 @@ def run_mame_lua_journey(
         "-autoboot_script", str(work / "journey.lua"),
         "-str", str(str_seconds),
     ]
-    subprocess.run(cmd, cwd=work, env=env, text=True, capture_output=True, timeout=180)
+    result = subprocess.run(cmd, cwd=work, env=env, text=True, capture_output=True, timeout=180)
     jp = work / "journey.json"
-    assert jp.is_file(), f"{name}: MAME journey did not emit journey.json"
+    assert result.returncode == 0 and jp.is_file(), (
+        f"{name}: MAME exited with code {result.returncode}; journey.json present: {jp.is_file()}\n"
+        f"{result.stdout[-3000:]}{result.stderr[-3000:]}"
+    )
     return json.loads(jp.read_text(encoding="utf-8"))

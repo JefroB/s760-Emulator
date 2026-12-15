@@ -96,6 +96,58 @@ def sources(entries, depth):
     return '\n'.join(lines)+'\n'
 
 
+_BRANCHES=(RelocKind.REL8,RelocKind.REL11,RelocKind.REL16)
+
+
+def _entry_demand(modules,layout,decls,candidates):
+    """Banked functions that some reference can only reach through a resident entry.
+
+    Conservative by construction; an entry is kept for a candidate when:
+    - a symbol-domain fixup names it, unless it is a branch (REL8/11/16) from a
+      section in the same execution context or an EH16 landing reference, both of
+      which already target the body;
+    - a section-domain FUNC16, or cross-context LCALL, lands on its body offset
+      (exactly the fixups the planner reroutes to the canonical entry);
+    - another symbol's expression names it, or it is a link root.
+    Symbol-domain names are matched across every module, so a same-named local
+    in another unit can only add entries, never remove one.
+    """
+    by_name={};by_site={}
+    for name,symbol in candidates:
+        key=(name,symbol.section,symbol.offset)
+        by_name.setdefault(name,[]).append(key);by_site.setdefault((symbol.section,symbol.offset),[]).append(key)
+    needed=set()
+    def demand(keys):needed.update(keys or ())
+    roots={getattr(layout,'entry',None),*SUPPORT_ROOTS}
+    for name in roots:demand(by_name.get(name))
+    for module in modules:
+        for symbol in module.symbols.values():
+            if symbol.expression is not None and hasattr(symbol.expression,'names'):
+                for name in symbol.expression.names():demand(by_name.get(name))
+        for relocation in module.relocations:
+            expression=relocation.expression
+            terms=dict(expression.terms) if expression is not None else {('symbol',relocation.symbol):1}
+            addend=expression.addend if expression is not None else relocation.addend
+            decl=decls.get(relocation.section)
+            caller=decl.bank_context if decl is not None else None
+            single=len(terms)==1 and next(iter(terms.values()))==1
+            for (domain,target),coefficient in terms.items():
+                if domain=='symbol':
+                    for key in by_name.get(target,()):
+                        context=decls[key[1]].bank_context
+                        branch=single and relocation.kind in _BRANCHES and caller==context
+                        landing=single and relocation.kind is RelocKind.EH16
+                        if not (branch or landing):needed.add(key)
+                elif domain=='section' and single:
+                    for key in by_site.get((target,addend),()):
+                        context=decls[key[1]].bank_context
+                        data=module.sections.get(relocation.section)
+                        lcall=(relocation.kind is RelocKind.REL16 and relocation.offset>0 and data is not None
+                               and data.data[relocation.offset-1]==0xef and caller is not None and caller!=context)
+                        if relocation.kind is RelocKind.FUNC16 or lcall:needed.add(key)
+    return needed
+
+
 def plan(modules, layout):
     """After archive/COMDAT composition, before relocation and ownership checks.
 
@@ -154,11 +206,23 @@ def plan(modules, layout):
                 fail(f'{label} physical pool collision with reservation {reservation["name"]}')
     decls={d.name:d for d in layout.sections};entries=[];output=[]
     saved_local={};saved_global={}
+    def banked(symbol,name):
+        decl=decls.get(symbol.section)
+        return (decl is not None and decl.bank_context in names and symbol.kind=='function'
+                and not name.startswith('SJLJ_private_dispatch_'))
+    candidates=[(n,s) for m in modules for n,s in m.symbols.items() if banked(s,n)]
+    if not candidates:fail('no typed functions in banked contexts')
+    needed=_entry_demand(modules,layout,decls,candidates)
+    pruned=[]
     for unit,module in enumerate(modules):
         symbols=dict(module.symbols)
         for name,symbol in module.symbols.items():
-            decl=decls.get(symbol.section)
-            if decl is None or decl.bank_context not in names or symbol.kind!='function' or name.startswith('SJLJ_private_dispatch_'):continue
+            if not banked(symbol,name):continue
+            decl=decls[symbol.section]
+            if (name,symbol.section,symbol.offset) not in needed:
+                # No caller can reach the body through a resident entry: it keeps
+                # its own address and costs no resident veneer bytes.
+                pruned.append(name);continue
             section=module.sections[symbol.section]
             address=decl.runtime_addr+symbol.offset
             if not 0<=symbol.offset<section.location_counter or address&1:
@@ -206,7 +270,6 @@ def plan(modules, layout):
                         expression=Value(0,{('symbol',entry['entry']):1}))
             relocations.append(relocation)
         module.relocations=relocations
-    if not entries:fail('no typed functions in banked contexts')
     # If a context changes a fetch window, every function reachable there must
     # use an entry or be independently resident. Plain near references continue
     # through the normal typed fixup validator; they are never truncated.
@@ -232,7 +295,7 @@ def plan(modules, layout):
     # temporary operand mapping. Resident code itself is checked in every context.
     if any(physical(state,c['data'])!=state for n,c in layout.contexts.items() if n in [resident,*names]):
         fail('bank state is not fixed near RAM')
-    report=dict(version=1,frame_bytes=24,max_depth=depth,entries=entries,
+    report=dict(version=1,frame_bytes=24,max_depth=depth,entries=entries,pruned=sorted(pruned),
                 generated_assembly=generated_source,
                 generated_sha256=hashlib.sha256(generated_source.encode('utf-8')).hexdigest(),
                 code_required=code,code_capacity=capacity,code_free=capacity-code,

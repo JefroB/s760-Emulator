@@ -1,0 +1,13 @@
+Waveform overview comparison, task #442 (error = mean envelope error vs exact min/max, % of sample peak)
+loud_sweep: LOUD: log sweep 20 Hz-22 kHz (peak 23197, 10 s)
+  frames=441000 peak=23197  frames/col(144)=3062  fraction read now=0.52%
+  envelope error  before(first16,144)=50.49%  after(spread16,144)=3.39%  after(spread16,288 CRT)=3.55%
+  current max 6-bit magnitude=23/32 -> CRT drawn half-height 23px of 32 available
+transient_impulse: TRANSIENT: single impulse (peak 31128, 1 s)
+  frames=44100 peak=31128  frames/col(144)=306  fraction read now=5.22%
+  envelope error  before(first16,144)=0.35%  after(spread16,144)=0.35%  after(spread16,288 CRT)=0.17%
+  current max 6-bit magnitude=0/32 -> CRT drawn half-height 0px of 32 available
+quiet_recording: QUIET: hardware capture window (peak 1557 = -26 dBFS, 10 s)
+  frames=480000 peak=1557  frames/col(144)=3333  fraction read now=0.48%
+  envelope error  before(first16,144)=44.72%  after(spread16,144)=20.50%  after(spread16,288 CRT)=14.25%
+  current max 6-bit magnitude=2/32 -> CRT drawn half-height 2px of 32 available

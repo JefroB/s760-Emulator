@@ -164,12 +164,21 @@ __s760_audio_clock:
  LDB 0x10,0x42
  ANDB #0xbf,0x42
  STB 0x42,0x10
+ ; Keep the saved state for the final latch write. Run the settling loop
+ ; with the caller's interrupt state so the MIDI timer can service the UART.
+ LD 0[0x18],0x42
+ LD 2[0x18],0x44
+ PUSH 0x44
+ PUSH 0x42
+ POPA
  CLRB 0x44
 sdk_audio_clock_delay:
  NOP
  INCB 0x44
  CMPB #0xff,0x44
  JNE sdk_audio_clock_delay
+ DI
+ LDB #0,0x14
  LDB 0x10,0x42
  ORB #0x40,0x42
  STB 0x42,0x10
@@ -219,6 +228,15 @@ __s760_wave_init:
  ST 0x40,0xc01c[0]
  LD #0x70,0x40
  ST 0x40,0xc01e[0]
+ ; Media owns the wave interface in the foreground. Restore the caller's
+ ; IRQ state for the slot loop while keeping selector3 mapped to IC18.
+ ; Keep the original saved frame below selector3 for the final restore.
+ LD 2[0x18],0x40
+ LD 4[0x18],0x42
+ PUSH 0x42
+ PUSH 0x40
+ POPA
+ LDB #0,0x14
  CLR 0x42
 sdk_wave_init_slot:
  LD 0x42,0x44
@@ -285,6 +303,7 @@ sdk_wave_init_slots_done:
  CLRB 0x46
 sdk_wave_init_delay:
  DJNZ 0x46,sdk_wave_init_delay
+ DI
  LD #0x64,0x40
  ST 0x40,0xc006[0]
  LD #4,0x40

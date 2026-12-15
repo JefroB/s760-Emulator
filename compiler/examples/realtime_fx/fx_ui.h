@@ -86,6 +86,11 @@ typedef struct {
  uint8_t ptr_prev_btn;
  uint8_t save_requested;
  uint8_t load_requested;
+ uint8_t eeprom_save_requested;
+ uint8_t ota_requested;
+ uint8_t reboot_requested;
+ uint8_t persist_ops;
+ s760_fx_engine *bound_fx;
  uint16_t crt_cells[FX_CRT_ROWS][FX_CRT_COLS];
  uint16_t crt_row_hash[FX_CRT_ROWS];
  char lcd_lines[FX_LCD_ROWS][FX_LCD_COLS + 1U];
@@ -94,6 +99,7 @@ typedef struct {
 } s760_fx_ui;
 
 void s760_fx_ui_init(s760_fx_ui *ui, uint16_t initial_buttons);
+void s760_fx_ui_bind_sysex(s760_fx_ui *ui, s760_fx_engine *fx);
 void s760_fx_ui_set_page(s760_fx_ui *ui, uint8_t page);
 void s760_fx_ui_handle_input(s760_fx_ui *ui, s760_fx_engine *fx,
  uint16_t raw_buttons, int16_t value_delta, int16_t pointer_dy);

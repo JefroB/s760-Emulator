@@ -433,15 +433,18 @@ OS_GFX_HOT void os_gfx_text_fit(os_gfx_ctx *gfx, uint16_t x, uint16_t y, uint16_
         if (!bits) continue;
         /* Fast cell-aligned 5-bit blit (1-2 cell ops instead of 5 pixel calls) */
         uint8_t bit_off = (uint8_t)(cx & 7U);
-        uint16_t cell = (uint16_t)((cx >> 3) - gfx->clip_cell0);
+        uint16_t c_idx = (uint16_t)(cx >> 3);
         uint16_t shifted = (uint16_t)bits << (11U - bit_off);
         uint8_t m_hi = (uint8_t)(shifted >> 8);
         uint8_t m_lo = (uint8_t)(shifted & 0xFFU);
-        if (m_hi && cx >= gfx->clip_x0) {
-            apply_cell_mask(&gfx->row_words[cell * 2U], m_hi, fg);
+        if (m_hi && cx >= gfx->clip_x0 && c_idx >= gfx->clip_cell0) {
+            uint16_t cell = (uint16_t)(c_idx - gfx->clip_cell0);
+            if (cell < 40U) apply_cell_mask(&gfx->row_words[cell * 2U], m_hi, fg);
         }
-        if (m_lo && (uint16_t)((cx & (uint16_t)~7U) + 8U) < gfx->clip_x1) {
-            apply_cell_mask(&gfx->row_words[(cell + 1U) * 2U], m_lo, fg);
+        if (m_lo && (uint16_t)(c_idx + 1U) >= gfx->clip_cell0 &&
+            (uint16_t)((cx & (uint16_t)~7U) + 8U) < gfx->clip_x1) {
+            uint16_t next_cell = (uint16_t)((c_idx + 1U) - gfx->clip_cell0);
+            if (next_cell < 40U) apply_cell_mask(&gfx->row_words[next_cell * 2U], m_lo, fg);
         }
     }
 }
