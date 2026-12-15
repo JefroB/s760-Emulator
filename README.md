@@ -22,8 +22,8 @@ All manuals live in [docs/manuals/README.md](docs/manuals/README.md). The archiv
 
 | Manual | Entry Point | Highlights |
 | :--- | :--- | :--- |
-| **S-760 OS Next Owner's Manual** | [docs/manuals/os-next/README.md](docs/manuals/os-next/README.md) | 6 chapters covering all 6 screens, all 16 subpages, Browser, 16-Part Performance & 4-Bus EQ, Patch/TVF/SMT/Env/Mod, Sample Recording & DSP, Mixer, System/EEPROM/SysEx, and the 1:1 Original Owner's Manual Parity Matrix. |
-| **S-760FX Owner's Manual** | [docs/manuals/s760fx/README.md](docs/manuals/s760fx/README.md) | 4 chapters covering realtime TVF filter topologies, 250 Hz LFO & ADSR modulation, Stereo Delay / Chorus / Granular Freeze / Lo-Fi Crusher, IC30 2-Band EQ & 4-Bus Multi-Out, 93C46 EEPROM auto-recall, User Bank `U01–U16`, and MIDI CC map. |
+| **S-760 OS Next Owner's Manual** | [Markdown](docs/manuals/os-next/README.md) · [PDF](docs/manuals/pdf/Roland-S760-OS-Next-Manual.pdf) | 6 chapters covering all 6 screens, all 16 subpages, Browser, 16-Part Performance & 4-Bus EQ, Patch/TVF/SMT/Env/Mod, Sample Recording & DSP, Mixer, System/EEPROM/SysEx, and the 1:1 Original Owner's Manual Parity Matrix. |
+| **S-760FX Owner's Manual** | [Markdown](docs/manuals/s760fx/README.md) · [PDF](docs/manuals/pdf/Roland-S760FX-Manual.pdf) | 4 chapters covering realtime TVF filter topologies, 250 Hz LFO & ADSR modulation, Stereo Delay / Chorus / Granular Freeze / Hardware Converter Lo-Fi, IC30 2-Band EQ & 4-Bus Multi-Out, 93C46 EEPROM auto-recall, User Bank `U01–U16`, MIDI CC/SysEx map, and [11 Live Hardware Audio Demos](docs/manuals/s760fx/README.md#3-live-hardware-audio-demos). |
 | **MCS-96 Compiler & SDK Manual** | [docs/manuals/compiler/README.md](docs/manuals/compiler/README.md) | 3 chapters covering the C11/C++17 + MCS-96 assembly toolchain, 16 KB banking architecture, build commands, hardware BSP APIs (`ic30.h`, `eeprom.h`, `synth.h`, `media.h`, `roland_fs.h`, `akai_fs.h`, `midi.h`), and 16 MHz optimization. |
 | **MAME Emulator & Standalone Manual** | [docs/manuals/mame-emulator/README.md](docs/manuals/mame-emulator/README.md) | 3 chapters covering `S760Studio.exe` installation, firmware setup, BlueSCSI & floppy workflows, and native `mames760.exe` CLI usage. |
 | **VST3 Plugin Manual** | [docs/manuals/vst3-plugin/README.md](docs/manuals/vst3-plugin/README.md) | 2 chapters covering `Roland_S760.vst3` installation, persistent DAW configuration, audio/MIDI routing, and diagnostics. |
@@ -35,7 +35,7 @@ All manuals live in [docs/manuals/README.md](docs/manuals/README.md). The archiv
 Both custom operating systems boot from the stock Roland IC15 Boot EPROM or the clean-room `S760BOOT.BIN`. They drive the OP-760 CRT and the 160x64 graphical LCD at the same time. Units without an OP-760 video board get full graphical LCD control on every screen.
 
 ### 1. S-760 OS Next — Full Replacement Sampler OS
-- **Bootable Image:** [releases/os-images/S760NEXT.IMG](releases/os-images/S760NEXT.IMG) (`1,474,560` bytes, 1.44 MB HD floppy / Gotek image).
+- **Bootable Image:** [releases/os-images/S760NEXT.IMG](releases/os-images/S760NEXT.IMG) (`1,474,560` bytes, 1.44 MB HD floppy / Gotek image) · **Manual:** [Markdown](docs/manuals/os-next/README.md) · [PDF](docs/manuals/pdf/Roland-S760-OS-Next-Manual.pdf).
 - **16-Part / 16-Voice Synth Engine:** Drives IC18/IC19 across 16 parts (`Bank 1–8` / `9–16`), 4-layer SMT, and `Exc1..16` choke groups.
 - **Deep Patch Editing (`PATCH P1/4`–`P4/4`):** Edits TVF, 8-shape LFO, Templates `A`–`J`, `TVA Sustain`, `TVF KeyFollow`, `Analog Feel`, and `Vel Crossfade`.
 - **IC30 Multi-Out, 4-Bus EQ & Booster:** Routes voices to `Mix 1/2`–`Multi 7/8` with 4-bus shelving EQ (`CC 16`/`17`) and `-6..+12 dB` Digital Booster.
@@ -45,8 +45,8 @@ Both custom operating systems boot from the stock Roland IC15 Boot EPROM or the 
 - **Dual Control & Themes:** Supports Mouse/GB-6 pointer editing, full Rack Panel-Only control, and Dark/Light CRT themes (`Shift + F3`).
 
 ### 2. S-760FX — Standalone Realtime Hardware Effects Processor
-- **Bootable Image:** [releases/os-images/S760FX.IMG](releases/os-images/S760FX.IMG) (`1,474,560` bytes, 1.44 MB HD floppy / Gotek image).
-- **Signal Path:** `AUDIO IN (ADC) -> [LO-FI] -> [IC29 TVF + TVA GATE] -> [DELAY / CHORUS / FREEZE] -> [IC30 EQ + 4-BUS OUT]`.
+- **Bootable Image:** [releases/os-images/S760FX.IMG](releases/os-images/S760FX.IMG) (`1,474,560` bytes, 1.44 MB HD floppy / Gotek image) · **Manual:** [Markdown](docs/manuals/s760fx/README.md) · [PDF](docs/manuals/pdf/Roland-S760FX-Manual.pdf) · [Audio Demos](docs/manuals/s760fx/README.md#3-live-hardware-audio-demos).
+- **Signal Path:** `AUDIO IN -> [CS5339-K ADC @ 44.1/48/32 kHz] -> [IC20 Rate Decimation] -> [IC29 TVF + TVA GATE] -> [DELAY / CHORUS / FREEZE] -> [IC30 EQ] -> [AK4328 DAC @ 44.1/48/32 kHz] -> 4-BUS OUT`.
 - **250 Hz Modulation & Duplex Ring:** Processes live audio through a 2,048-frame stereo Wave-RAM ring buffer with assembly burst DMA.
 - **IC30 2-Band EQ & 4-Bus Multi-Out:** Routes TVF and FX pairs to `Out 1/2`–`7/8` with `-12..+12 dB` EQ (`CC 16`/`17`/`18`).
 - **93C46 EEPROM & User Bank:** Recalls preset, MIDI channel, bus, and EQ at boot (`0x28`–`0x2C`), plus 16 CRC32 slots (`U01–U16`).

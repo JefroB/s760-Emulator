@@ -67,7 +67,8 @@ def execute(work,runtime,mutation=None,existing=None,sdk_wave=False,sdk_source=N
 local wave
 local word_active=false;local selector_writes=0;local word_transactions=0;local gate_values={};local ras_high=0;local gate_writes={}
 _G.gate_bus=p:install_write_tap(0xf000,0xf001,'gate-context',function(a,d,mask)if p:read_u16(s.overlay_phase)==2 and (p:read_u16(s.overlay_stage)<7 or p:read_u16(s.overlay_stage)==10) and p:read_u16(0x10e)==0x400 and (mask&255)~=0 then gate_writes[#gate_writes+1]=tostring(d&255) end end)
-_G.word_phase=p:install_write_tap(s.overlay_word_active,s.overlay_word_active+1,'word-phase',function(a,d,mask)word_active=d==1;if word_active then word_transactions=word_transactions+1;local g=p:read_u8(0xf000);gate_values[g]=(gate_values[g] or 0)+1;if (g&8)~=0 then ras_high=ras_high+1 end end end)
+_G.word_phase=p:install_write_tap(s.overlay_word_active,s.overlay_word_active+1,'word-phase',function(a,d,mask)word_active=d==1 end)
+_G.word_address=p:install_write_tap(0xc00e,0xc00f,'word-address',function(a,d,mask)if word_active then word_transactions=word_transactions+1;local g=p:read_u8(0xf000);gate_values[g]=(gate_values[g] or 0)+1;if (g&8)~=0 then ras_high=ras_high+1 end end end)
 _G.word_selector=p:install_write_tap(0x10e,0x10f,'word-selector',function(a,d,mask)if word_active then selector_writes=selector_writes+1 end end)
 local init_active=false;local init_words={}
 _G.init_phase=p:install_write_tap(s.overlay_init_done,s.overlay_init_done+1,'init-phase',function(a,d,mask)if d==1 then init_active=true elseif d==4 then init_active=false end end)
@@ -139,7 +140,7 @@ _G.sdk_invalid=p:install_write_tap(0xc000,0xffff,'sdk-invalid',function(a,d,mask
  init=json.loads((native/'overlay-init.json').read_text());expected_init=init_sequence();init_match=init==expected_init
  assert init_match==(mutation!='skip-init'),(len(init),len(expected_init),init[:12])
  assert o['overlay_init_done']==([0] if mutation=='skip-init' else [4])
- word_context=json.loads((native/'word-context.json').read_text());assert word_context['transactions']==((66 if sdk_wave else 64) if mutation=='wave-write-timeout' else 320)
+ word_context=json.loads((native/'word-context.json').read_text());assert word_context['transactions']==(64 if mutation=='wave-write-timeout' else 320),word_context
  assert word_context['selector_writes_inside']==(320 if mutation=='selector-churn' else 0),word_context
  assert word_context['ras_high']==(320 if mutation=='skip-ras' else 0),word_context
  gb=o['overlay_gate_before'][0];gd=o['overlay_gate_during'][0];ga=o['overlay_gate_after'][0]

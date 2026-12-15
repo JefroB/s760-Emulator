@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "s760-abi-v1",
+  "revision": 1,
+  "layout": "layout-v1.json",
+  "registers": {
+    "scalar_return_words": [
+      32,
+      34,
+      36,
+      38
+    ],
+    "caller_saved_byte_ranges": [
+      [
+        32,
+        39
+      ],
+      [
+        64,
+        95
+      ]
+    ],
+    "stack_pointer": 24,
+    "frame_pointer": 110,
+    "alignment_base": 108,
+    "callee_saved": [
+      108,
+      110
+    ],
+    "other_registers": "reserved; assembly preserves every non-caller-saved register it touches",
+    "selectors": "callee preserves all eight fetch/data words",
+    "psw": "arithmetic condition flags volatile; interrupt-enable bit0200, interrupt masks and window state preserved"
+  },
+  "calls": {
+    "stack_direction": "down",
+    "stack_alignment_bytes": 2,
+    "slot_bytes": 2,
+    "argument_order": "first argument at lowest address; caller allocates right-to-left conceptual order",
+    "cleanup": "caller",
+    "entry_return_pc": "word atSP",
+    "first_argument": "SP+2 before prologue; FP+4 after PUSH FP / FP=SP",
+    "wide_scalars": "low16 word first; successive two-byte stack slots",
+    "scalar_return": "low16 word at20, then22/24/26 up to64 bits; float bits use the same word convention",
+    "aggregate_argument": "one near pointer slot to a caller-owned copy at the type's natural or explicit alignment; both fixed and variadic aggregates use this rule",
+    "aggregate_return": "hidden first near pointer to caller-provided aligned storage; no scalar return-register promise",
+    "varargs": "char-pointer va_list to first unnamed slot; default scalar promotions; aggregates retrieved by copy pointer; va_copy copies the near cursor",
+    "aligned_frame": "FP retains fixed argument/header base; when local alignment exceeds2, save BP atFP-2, align BP down to maximum local alignment and address locals relative toBP; epilogue restores BP fromFP-2 and SP fromFP",
+    "indirect_call": "canonical16-bit entry through native LCALL/BR trampoline",
+    "tail_calls_across_banks": false
+  },
+  "cpp": {
+    "mangling": "pinned Clang Itanium mangling; extern C retains exact source symbol",
+    "vtables": "two-byte slots and offset-to-top entries, typeinfo pointer and Itanium address point",
+    "initialization_guard_bytes": 8,
+    "initialized_guard_byte_offset": 0,
+    "array_entry_bytes": 2,
+    "array_order": "init ascending priority/link order; fini reverse as runtime specifies",
+    "production_rtti_and_unwind_implementation": "tasks16-18; ABI definition is not language acceptance"
+  },
+  "sjlj": {
+    "context_bytes": 36,
+    "prev": 0,
+    "callsite_i32": 2,
+    "data_i32": [
+      6,
+      10,
+      14,
+      18
+    ],
+    "personality": 22,
+    "lsda": "target version1 magic9601; counts/site/type/action records as specified in compiler/llvm/README.md",
+    "saved_fp": 26,
+    "dispatch": 28,
+    "saved_sp": 30,
+    "saved_bp": 32,
+    "extension_pointer": 34,
+    "data_slots": "exception pointer widened to32, selector signed32, two reserved32 values",
+    "extension": {
+      "bytes": 24,
+      "revision_u16": 0,
+      "size_u16": 2,
+      "selector_words": [
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18
+      ],
+      "irq_depth_u16": 20,
+      "flags_u16": 22
+    },
+    "transfer": "resident code restores all selectors, SP, FP and BP before dispatch; exception search may not cross an IRQ entry",
+    "personality_call": {
+      "arguments": [
+        "int16 version=1",
+        "uint16 action flags",
+        "uint64 exception class",
+        "near UnwindException pointer",
+        "near opaque context pointer"
+      ],
+      "return": "16-bit UnwindReasonCode; values0..8 follow Itanium unwind API",
+      "prototype_runtime": "one-frame handler phase actions6, INSTALL_CONTEXT7; full two-phase search/cleanup/rethrow remains task17"
+    },
+    "unwind_exception": {
+      "bytes": 14,
+      "alignment": 2,
+      "exception_class": 0,
+      "cleanup_function": 8,
+      "private_words": [
+        10,
+        12
+      ]
+    }
+  },
+  "interrupts": {
+    "hardware_entry": "pushes return PC only; software must save PSW/window/masks explicitly",
+    "first_instruction": "PUSHA saves PSW and WSR/INT_MASK1 and masks interrupts",
+    "save_order": "PUSHA; caller-save words20/22/24/26 then40..5E; BP6C; FP6E; selectors0100..010E",
+    "software_saved_bytes": 64,
+    "hardware_saved_bytes": 2,
+    "restore": "reverse software order; POPA then RET from a resident epilogue",
+    "nesting": "disabled until complete context/ownership saved; explicit opt-in with bounded stack and acknowledged source",
+    "stack": "same fixed near stack with a reserved worst-case IRQ/nesting budget; no stack data-selector remapping",
+    "services": "nonthrowing and ISR-safe only; no non-reentrant allocator, blocking calls, local-static initialization or SJLJ crossing",
+    "implementation_qualification": "task13 supplies vectors/wrappers and native interrupt lifecycle; this task defines the ABI"
+  },
+  "link_identity": {
+    "object_abi_id": "s760-abi-v1",
+    "runtime_symbol": "__s760_runtime_abi_v1",
+    "runtime_absolute_value": 1,
+    "compiler_producer": "s760-clang-20.1.8-mcs96/abi1",
+    "draft_objects": "rejected; rebuild from source, never relabel old objects",
+    "compiler_build": "binary/source hashes plus this contract and layout hash must match"
+  }
+}

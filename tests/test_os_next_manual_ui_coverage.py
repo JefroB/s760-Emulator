@@ -14,8 +14,6 @@ from tests.s760_manual_matrix import MANUAL_COVERAGE_CASES
 ROOT = Path(__file__).resolve().parents[1]
 MAME = ROOT / "mame-source" / "mames760.exe"
 ROM = ROOT / "roms" / "BOOT" / "Roland_S-760_v1.11.BIN"
-IMG = ROOT / "temp" / "work" / "os-next" / "S760NEXT.IMG"
-BMAP = ROOT / "temp" / "work" / "os-next" / "fixture" / "build.map.json"
 SAMPLE_DISK = ROOT / "roms" / "FDD" / "IMGs" / "Clav_D6" / "Clav_D6_1of3.IMG"
 
 OSNEXT_UI_LUA = r"""
@@ -57,45 +55,45 @@ end
 local actions = {
     {'wait_boot'},
     {'rec', 'browser_bluescsi'},
-    -- Mount 01_CLAV_D6.IMG (F1) -> verify real Roland volume items >= 10
+    -- Mount 01_CLAV_D6.IMG (F1 = :PANEL2, 1) -> verify real Roland volume items >= 10
     {'tap', ':PANEL2', 1},
     {'rec', 'browser_roland'},
-    -- Load PNO:A/D A2 into Wave RAM (F1), then Audition (F3)
+    -- Load PNO:A/D A2 into Wave RAM (F1 = :PANEL2, 1), then Audition (F3 = :PANEL2, 2)
     {'tap_load', ':PANEL2', 1},
-    {'tap_load', ':PANEL1', 1},
+    {'tap_load', ':PANEL2', 2},
     {'rec', 'browser_loaded'},
 
-    -- Open Quick-Jump (MODE -> RIGHT -> F1) to enter PERFORM (1): P1..P4
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL2', 1},
+    -- Open Quick-Jump (MODE = :PANEL1, 1 -> RIGHT = :PANEL0, 8 -> F1 = :PANEL2, 1) to enter PERFORM (1): P1..P4
+    {'tap', ':PANEL1', 1}, {'tap', ':PANEL0', 8}, {'tap', ':PANEL2', 1},
     {'rec', 'perform_p1'},
-    {'tap', ':PANEL1', 1}, {'rec', 'perform_p2'},
-    {'tap', ':PANEL1', 1}, {'rec', 'perform_p3'},
-    {'tap', ':PANEL1', 1}, {'rec', 'perform_p4'},
+    {'tap', ':PANEL2', 2}, {'rec', 'perform_p2'},
+    {'tap', ':PANEL2', 2}, {'rec', 'perform_p3'},
+    {'tap', ':PANEL2', 2}, {'rec', 'perform_p4'},
 
-    -- RIGHT -> PATCH (2): P1 (TVF+TVA), P2 (Key/Vel Splits), P3 (SMT+LFO)
-    {'tap', ':PANEL0', 16},
+    -- RIGHT (:PANEL0, 8) -> PATCH (2): P1 (TVF+TVA), P2 (Key/Vel Splits), P3 (SMT+LFO)
+    {'tap', ':PANEL0', 8},
     {'tap', ':PANEL2', 1}, -- toggle TVF mode
     {'rec', 'patch_p1'},
-    {'tap', ':PANEL1', 1}, {'rec', 'patch_p2'},
-    {'tap', ':PANEL1', 1}, {'rec', 'patch_p3'},
+    {'tap', ':PANEL2', 2}, {'rec', 'patch_p2'},
+    {'tap', ':PANEL2', 2}, {'rec', 'patch_p3'},
 
     -- RIGHT -> SAMPLE (3): P1 (Waveform+Rec/Slice/Norm), P2 (DSP), P3 (Splice/Rev/Mix/Scrub)
-    {'tap', ':PANEL0', 16},
+    {'tap', ':PANEL0', 8},
     {'rec', 'sample_p1'},
-    {'tap', ':PANEL1', 1}, {'rec', 'sample_p2'},
-    {'tap', ':PANEL1', 1}, {'rec', 'sample_p3'},
+    {'tap', ':PANEL2', 2}, {'rec', 'sample_p2'},
+    {'tap', ':PANEL2', 2}, {'rec', 'sample_p3'},
 
     -- RIGHT -> MIXER (4): 8-ch faders + F1 Mute + F3 Solo
-    {'tap', ':PANEL0', 16},
-    {'tap', ':PANEL2', 1}, {'tap', ':PANEL1', 1}, {'rec', 'mixer'},
+    {'tap', ':PANEL0', 8},
+    {'tap', ':PANEL2', 1}, {'tap', ':PANEL2', 2}, {'rec', 'mixer'},
 
     -- RIGHT -> SYSTEM (5): P1 (System/MIDI Monitor), P2 (Utilities/Mark-Jump), Service Self-Test (Shift+MODE), Panic (Shift+F2), Quick-Sample (Shift+F1)
-    {'tap', ':PANEL0', 16},
+    {'tap', ':PANEL0', 8},
     {'rec', 'system_p1'},
-    {'tap', ':PANEL1', 1}, {'rec', 'system_p2'},
-    {'chord', ':PANEL3', 32, ':PANEL0', 1}, {'rec', 'service_diag'},
-    {'chord', ':PANEL3', 32, ':PANEL3', 1}, {'rec', 'midi_panic'},
-    {'chord', ':PANEL3', 32, ':PANEL2', 1}, {'rec', 'quick_sample'},
+    {'tap', ':PANEL2', 2}, {'rec', 'system_p2'},
+    {'chord', ':PANEL3', 2, ':PANEL1', 1}, {'rec', 'service_diag'},
+    {'chord', ':PANEL3', 2, ':PANEL3', 1}, {'rec', 'midi_panic'},
+    {'chord', ':PANEL3', 2, ':PANEL2', 1}, {'rec', 'quick_sample'},
     {'exit'}
 }
 
@@ -147,11 +145,8 @@ end)
 
 
 @pytest.fixture(scope="module")
-def osnext_mame_session():
-    if not (MAME.is_file() and ROM.is_file() and IMG.is_file() and BMAP.is_file()):
-        pytest.skip("Native MAME, IC15 Boot ROM, or S760NEXT.IMG not present")
-    bmap = json.loads(BMAP.read_text(encoding="utf-8"))
-    syms = {s["name"]: s["logical"] for s in bmap["symbols"]}
+def osnext_mame_session(os_next_firmware, tmp_path_factory):
+    img, syms = os_next_firmware
     lua = (
         OSNEXT_UI_LUA
         .replace("__A_STAGE__", hex(syms["os_boot_stage"]))
@@ -162,16 +157,14 @@ def osnext_mame_session():
         .replace("__A_FRAMES__", hex(syms["os_frame_count"]))
     )
 
-    work = ROOT / "temp" / "work" / "mame-osnext-om-ui"
-    if work.exists():
-        shutil.rmtree(work)
+    work = tmp_path_factory.mktemp("mame-osnext-om-ui")
     (work / "roms" / "s760").mkdir(parents=True)
     (work / "nvram").mkdir()
     (work / "cfg").mkdir()
     bs = work / "bluescsi" / "HD10"
     bs.mkdir(parents=True)
     shutil.copyfile(SAMPLE_DISK, bs / "01_CLAV_D6.IMG")
-    shutil.copyfile(IMG, work / "roms" / "s760" / "s760224.img")
+    shutil.copyfile(img, work / "roms" / "s760" / "s760224.img")
     (work / "ui.lua").write_text(lua, encoding="utf-8")
 
     env = dict(os.environ)

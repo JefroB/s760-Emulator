@@ -31,6 +31,8 @@ HARNESS_C = r"""
 #include "os_ui.h"
 #include "os_text.h"
 
+_Static_assert(sizeof(os_loaded_sample) <= 36U, "loaded sample names must leave near RAM");
+
 static void check(int cond, const char *msg) {
     if (!cond) { fprintf(stderr, "FAIL: %s\n", msg); exit(1); }
 }
@@ -38,6 +40,7 @@ static void check(int cond, const char *msg) {
 /* ---- Minimal in-memory BSP & media mocks ---- */
 #define MOCK_WAVE_WORDS 131072U
 static int16_t g_wave_ram[MOCK_WAVE_WORDS];
+static int g_wave_unavailable;
 static uint8_t g_akai_iso[16 * 8192];
 
 static void wr16(uint8_t *p, uint16_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
@@ -132,6 +135,7 @@ int s760_scsi_browser_block(s760_scsi_browser *b, unsigned wr, uint32_t lba, voi
 int s760_scsi_browser_sector512(s760_scsi_browser *b, uint32_t sec, void *buf, void *scr, unsigned t) { (void)b;(void)sec;(void)buf;(void)scr;(void)t; return S760_UNSUPPORTED; }
 int s760_wave_transfer(s760_media m, unsigned dir, uint32_t addr, void *buf, unsigned bytes, unsigned t) {
     (void)m;(void)t;
+    if (g_wave_unavailable) return S760_IO;
     uint32_t off = addr % MOCK_WAVE_WORDS;
     uint32_t w = bytes / 2U;
     if (off + w > MOCK_WAVE_WORDS) return S760_INVALID;
@@ -218,6 +222,10 @@ int main(void) {
     check(st->loaded_count == 2U, "Akai PRG loaded 2 keygroups");
     check(st->loaded[0].zone_group > 0U && st->loaded[0].low_key == 21U && st->loaded[0].high_key == 59U, "zone 0 range 21..59");
     check(st->loaded[1].zone_group == st->loaded[0].zone_group && st->loaded[1].low_key == 60U, "zone 1 range 60..108");
+    check(OS_SOURCE_WAVE_CACHE_HAS(&st->loaded[0]) && OS_SOURCE_WAVE_CACHE_HAS(&st->loaded[1]),
+          "Akai samples retain exact waveform caches");
+    check(OS_SOURCE_WAVE_CACHE_SLOT(&st->loaded[0]) != OS_SOURCE_WAVE_CACHE_SLOT(&st->loaded[1]),
+          "Akai samples use distinct waveform cache slots");
 
     /* 3. MIDI Note On -> Real DSP Sink + Key-Zone Lookup */
     g_dsp_frames = 0;
@@ -316,9 +324,12 @@ int main(void) {
     click_cell(&ui, &gfx, &lcd, 6U, 22U, 0U); /* TRIG: +4 */
     check(st->rec_thresh_7bit == 4U, "SAMPLE P2 REC Trig -> 4");
     ui.subpage = 2U;
-    char c0 = st->loaded[0].name[0];
+    char before_name[17], after_name[17];
+    check(os_storage_get_loaded_name(st, 0U, before_name) == S760_OK, "read loaded name");
+    char c0 = before_name[0];
     click_cell(&ui, &gfx, &lcd, 12U, 22U, 0U); /* RENAME char +1 */
-    check(st->loaded[0].name[0] != c0, "SAMPLE P3 On-Screen Rename mutated char 0");
+    check(os_storage_get_loaded_name(st, 0U, after_name) == S760_OK && after_name[0] != c0,
+          "SAMPLE P3 On-Screen Rename mutated char 0");
     click_cell(&ui, &gfx, &lcd, 5U, 22U, 0U); /* RENAME cursor +1 */
     check(ui.rename_pos == 1U, "SAMPLE P3 Rename cursor -> 1");
 
@@ -334,15 +345,15 @@ int main(void) {
     send_act(&ui, &gfx, &lcd, OS_ACT_CONFIRM, 0);
     check(g_eeprom_loads == 1 && eng->master_tune_tenths_hz == 4405U, "SYSTEM rack RELOAD EEPROM");
     /* SysEx DT1 RX + SDS RX + SysEx Dump TX */
-    uint8_t sx_dt1[9] = { 0xF0U, 0x41U, 17U, 0x57U, 0x12U, 0x01U, 0x00U, 0x55U, 0xF7U };
-    for (int i = 0; i < 9; ++i) os_engine_feed_midi_byte(eng, sx_dt1[i], st);
+    const uint8_t sx_dt1[] = { 0xF0U, 0x41U, 17U, 0x57U, 0x12U, 0x01U, 0x00U, 0x55U, 0x2AU, 0xF7U };
+    for (unsigned i = 0U; i < sizeof(sx_dt1); ++i) os_engine_feed_midi_byte(eng, sx_dt1[i], st);
     check(eng->parts[0].tvf_cutoff == 0x55U && eng->sysex_rx_count == 1U, "Roland SysEx DT1 RX");
     uint8_t sx_sds[7] = { 0xF0U, 0x7EU, 0x00U, 0x01U, 0x00U, 0x00U, 0xF7U };
     for (int i = 0; i < 7; ++i) os_engine_feed_midi_byte(eng, sx_sds[i], st);
     check(eng->sysex_rx_count == 2U, "MIDI SDS RX");
     ui.subpage = 1U;
     click_cell(&ui, &gfx, &lcd, 6U, 22U, 0U); /* Click SYSEX DUMP */
-    check(eng->sysex_tx_count == 1U && g_sysex_tx_bytes == 14, "SYSTEM P2 SysEx Dump TX");
+    check(eng->sysex_tx_count == 2U && g_sysex_tx_bytes == 24, "SYSTEM P2 System and TVF DT1 dumps TX");
 
     /* 10. PATCH P4/4 (TVA Sus, TVF KF, Analog Feel, Bend, AT, LFO Pitch, Vel XFade) & SYSTEM P3/3 */
     ui.screen = OS_SCR_PATCH; ui.subpage = 3U;
@@ -367,6 +378,29 @@ int main(void) {
         ui.screen = s; ui.subpage = 0U;
         check(os_text_present(&txt, &ui) == 0, "os_text_present ok");
     }
+
+    /* Unloading changes ownership only; it must work while Wave RAM I/O is unavailable. */
+    check(os_storage_init(st, MOCK_WAVE_WORDS) == S760_OK, "reinit for name lifetime");
+    st->loaded_count = 3U;
+    for (uint8_t i = 0U; i < 3U; ++i)
+        st->loaded[i].source_fs = (uint8_t)(OS_FS_AKAI | OS_SOURCE_WAVE_CACHE_VALID | (i << 2));
+    check(os_storage_set_loaded_name(st, 0U, "KICK") == S760_OK, "set name 0");
+    check(os_storage_set_loaded_name(st, 1U, "SNARE") == S760_OK, "set name 1");
+    check(os_storage_set_loaded_name(st, 2U, "HAT") == S760_OK, "set name 2");
+    g_wave_unavailable = 1;
+    check(os_storage_delete_loaded(st, 0U) == S760_OK, "delete without Wave RAM I/O");
+    g_wave_unavailable = 0;
+    check(st->loaded_count == 2U, "delete shifts loaded count");
+    check(OS_SOURCE_WAVE_CACHE_SLOT(&st->loaded[0]) == 1U &&
+          OS_SOURCE_WAVE_CACHE_SLOT(&st->loaded[1]) == 2U,
+          "delete preserves surviving waveform cache identities");
+    check(os_storage_get_loaded_name(st, 0U, after_name) == S760_OK && strcmp(after_name, "SNARE") == 0,
+          "delete preserves shifted first name");
+    check(os_storage_get_loaded_name(st, 1U, after_name) == S760_OK && strcmp(after_name, "HAT") == 0,
+          "delete preserves shifted second name");
+    check(os_storage_set_loaded_name(st, 2U, "BASS") == S760_OK, "reuse freed name slot");
+    check(os_storage_get_loaded_name(st, 0U, after_name) == S760_OK && strcmp(after_name, "SNARE") == 0,
+          "reused name slot does not alias surviving sample");
 
     puts("OS_NEXT_GAP_CLOSURE_UI_OK");
     return 0;
@@ -397,6 +431,8 @@ def test_os_next_gap_closure_granular_ui(tmp_path: Path):
         ROOT / "os/src/os_storage.c",
         ROOT / "os/src/os_text.c",
         ROOT / "os/src/os_ui.c",
+        ROOT / "os/src/os_ota.c",
+        ROOT / "tests/fixtures/os_next_ota_bsp.c",
         ROOT / "compiler/bsp/midi.c",
         ROOT / "compiler/bsp/synth.c",
         ROOT / "compiler/bsp/roland_fs.c",

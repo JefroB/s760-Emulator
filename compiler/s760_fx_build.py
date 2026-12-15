@@ -11,19 +11,38 @@ from compiler.s760_runtime_build import build_runtime
 from compiler.s760_startup_probe import build_fixture
 
 
+_BUILD_MARKER = ".s760-build-marker"
+
+
+def _safe_clean_dir(path: Path, create: bool = True) -> None:
+    if path.exists():
+        if any(path.iterdir()) and not (path / _BUILD_MARKER).is_file():
+            raise RuntimeError(f"Refusing to delete unmarked non-empty directory: {path}")
+        shutil.rmtree(path)
+    if create:
+        path.mkdir(parents=True, exist_ok=True)
+        (path / _BUILD_MARKER).write_text("s760fx\n", encoding="utf-8")
+
+
+def _norm_digest(path: Path) -> str:
+    raw = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(raw).hexdigest()
+
+
 def build_s760fx(work: Path, runtime: Path | None = None, output_img: Path | None = None) -> tuple[Path, dict]:
     work = Path(work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     if runtime is None:
         runtime = work / "runtime"
-        build_runtime(runtime)
+        if not (runtime / "runtime.json").is_file():
+            _safe_clean_dir(runtime, create=False)
+            build_runtime(runtime)
+            (runtime / _BUILD_MARKER).write_text("s760fx\n", encoding="utf-8")
     else:
         runtime = Path(runtime).resolve()
 
     src = work / "source"
-    if src.exists():
-        shutil.rmtree(src)
-    src.mkdir()
+    _safe_clean_dir(src)
 
     inputs: dict[str, str] = {}
     bsp_dir = ROOT / "compiler/bsp"
@@ -43,27 +62,34 @@ def build_s760fx(work: Path, runtime: Path | None = None, output_img: Path | Non
         "synth.c",
         "wave.asm",
     ]
-    fx_files = ["fx_engine.h", "fx_engine.c", "fx_ui.h", "fx_ui.c", "fx_ui_gfx.c", "fx_lcd_gfx.c", "application.c"]
+    fx_files = ["fx_engine.h", "fx_engine.c", "fx_ui.h", "fx_ui.c", "fx_ui_gfx.c", "fx_lcd_gfx.c", "fx_midi_isr.asm", "fx_ota.c", "application.c"]
 
     for name in bsp_files:
         p = bsp_dir / name
-        inputs[f"bsp/{name}"] = digest(p)
+        inputs[f"bsp/{name}"] = _norm_digest(p)
         shutil.copyfile(p, src / name)
     # Copy audio_default.inc if media.c includes it under authored profile
     inc_p = bsp_dir / "audio_default.inc"
     if inc_p.is_file():
+        inputs["bsp/audio_default.inc"] = _norm_digest(inc_p)
         shutil.copyfile(inc_p, src / "audio_default.inc")
     for name in fx_files:
         p = fx_dir / name
-        inputs[f"fx/{name}"] = digest(p)
+        inputs[f"fx/{name}"] = _norm_digest(p)
         shutil.copyfile(p, src / name)
 
-    inputs["runtime.json"] = digest(runtime / "runtime.json")
+    # Hash path-independent runtime content (abi_id, optimization, source_sha256s) for reproducibility (FX-1)
+    rt_meta = json.loads((runtime / "runtime.json").read_text(encoding="utf-8"))
+    rt_key = {
+        "abi_id": rt_meta.get("abi_id"),
+        "optimization": rt_meta.get("optimization"),
+        "sources": sorted(s.get("source_sha256", "") for s in rt_meta.get("sources", [])),
+    }
+    inputs["runtime"] = hashlib.sha256(json.dumps(rt_key, sort_keys=True).encode()).hexdigest()
     identity = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).digest()[:16]
 
     fixture_dir = work / "fixture"
-    if fixture_dir.exists():
-        shutil.rmtree(fixture_dir)
+    _safe_clean_dir(fixture_dir, create=False)
     image, symbols = build_fixture(
         fixture_dir,
         runtime,
@@ -74,13 +100,24 @@ def build_s760fx(work: Path, runtime: Path | None = None, output_img: Path | Non
             "load_start": 0xA000,
             "load_limit": 0xC000,
             "data_regions": [(0x3000, 0x4000), (0x6200, 0x8000), (0x8000, 0xA000)],
+            "sections": {
+                ".text.fx_midi_isr": {"runtime_addr": 0xC800, "bank_context": "run"},
+            },
         },
     )
+    (fixture_dir / _BUILD_MARKER).write_text("s760fx\n", encoding="utf-8")
     dest = Path(output_img).resolve() if output_img else (work / "S760FX.IMG")
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():
         dest.unlink()
-    out_path = prepare(image, work / "fixture/build.map.json", dest, identity)
+    # Stamp distinct S-760FX sector-0 banner BEFORE prepare() so LBA 2052 S76DIAG1 SHA-256 matches!
+    staged_img = work / "fixture" / "s760fx_bannered.img"
+    raw = bytearray(Path(image).read_bytes())
+    raw[0x10:0x20] = b" " * 16
+    raw[0x20:0x40] = b" S-760FX Realtime FX  Ver. 4.00 "
+    raw[0x40:0x60] = b"   Realtime Filter & FX Engine  "
+    staged_img.write_bytes(bytes(raw))
+    out_path = prepare(staged_img, work / "fixture/build.map.json", dest, identity)
     manifest = {
         "name": "S760FX",
         "build_id": identity.hex(),

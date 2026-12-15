@@ -216,27 +216,26 @@ static FX_NOINLINE void draw_scope_panel(const s760_fx_ui *ui, const s760_fx_eng
   if (pos > 56U) pos = 56U;
   lfill(sx + 5U + pos, 44U, 3U, 4U, 1U);
  } else if (ui->active_page == FX_PAGE_FX) {
-  /* Bit-Crusher / Drive Transfer Staircase Curve + Delay/Chorus bars */
-  uint8_t bits = fx->params.bit_depth;
-  uint8_t drv = fx->params.drive;
-  uint16_t shift = (bits < 16U) ? (uint16_t)(16U - bits) : 0U;
+  /* Hardware IC20 Sample-Rate Decimation Staircase Curve + Delay/Chorus bars */
+  uint8_t sr = fx->params.sr_decimate;
+  if (sr < 1U) sr = 1U;
   int16_t prev_y = -1;
+  int16_t held_y = 26;
   for (unsigned i = 0; i < 60U; ++i) {
-   int32_t x_s = ((int32_t)i - 30L) * (1000L + (int32_t)drv * 20L);
-   if (x_s > 32767L) x_s = 32767L;
-   if (x_s < -32768L) x_s = -32768L;
-   int16_t q = (shift > 0U && shift < 15U)
-    ? (int16_t)((x_s >> shift) << shift)
-    : (int16_t)x_s;
-   int16_t py = (int16_t)(26 - (int16_t)((q * 12L) >> 15));
-   if (py < 13) py = 13;
-   if (py > 39) py = 39;
-   if (prev_y >= 0) lline((int16_t)(sx + 4U + i - 1U), prev_y, (int16_t)(sx + 4U + i), py, 1U);
-   else lpx(sx + 4U + i, (unsigned)py, 1U);
-   prev_y = py;
+   if ((i % sr) == 0U) {
+    int32_t x_s = ((int32_t)i - 30L) * 1000L;
+    if (x_s > 32767L) x_s = 32767L;
+    if (x_s < -32768L) x_s = -32768L;
+    held_y = (int16_t)(26 - (int16_t)((x_s * 12L) >> 15));
+    if (held_y < 13) held_y = 13;
+    if (held_y > 39) held_y = 39;
+   }
+   if (prev_y >= 0) lline((int16_t)(sx + 4U + i - 1U), prev_y, (int16_t)(sx + 4U + i), held_y, 1U);
+   else lpx(sx + 4U + i, (unsigned)held_y, 1U);
+   prev_y = held_y;
   }
   lbar(sx + 2U, 42U, 64U, 4U, fx->params.delay_mix, 127U);
-  lbar(sx + 2U, 47U, 64U, 4U, fx->params.chorus_depth, 127U);
+  lbar(sx + 2U, 47U, 64U, 4U, fx->params.chorus_depth, 63U);
  } else {
   /* Page 4 (SYS): 4x4 Graphical User Preset Slot Grid (U01..U16) */
   for (unsigned sl = 0; sl < 16U; ++sl) {
@@ -262,7 +261,8 @@ FX_NOINLINE int s760_fx_ui_draw_lcd_gfx(const s760_fx_ui *ui, const s760_fx_engi
  ltext_cell(10U, 1U, 4U, "3:FX", ui->active_page != FX_PAGE_FX);
  ltext_cell(15U, 1U, 4U, "4:SY", ui->active_page != FX_PAGE_SYS);
  ltext_cell(21U, 1U, 5U,
-  fx->master_bypass ? "BYP" : (fx->midi_blink ? "M*" : "RUN"), 1U);
+  fx->err_blink ? "ERR" : (fx->save_blink ? "SAV" : (fx->load_blink ? "LD " :
+  (fx->master_bypass ? "BYP" : (fx->midi_blink ? "M*" : "RUN")))), 1U);
 
  /* 2. Left Parameter List (cols 0..13, x=0..83) */
  ltext_cell(0U, 11U, 14U, fx->params.name, 0U);

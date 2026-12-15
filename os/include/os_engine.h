@@ -42,6 +42,7 @@ enum os_cc_target {
 };
 
 typedef int (*os_midi_tx_fn)(void *user, uint8_t byte);
+typedef uint8_t (*os_sysex_host_fn)(void *user, uint8_t is_write, uint8_t ah, uint8_t al, uint8_t val);
 
 typedef struct {
     uint16_t low_freq_hz;  /* 50..800 Hz */
@@ -53,7 +54,6 @@ typedef struct {
 } os_eq_band;
 
 typedef struct {
-    char name[13];
     uint8_t midi_ch;       /* 0..15 */
     uint8_t level;         /* 0..127 */
     int8_t  pan;           /* -64..+63 */
@@ -153,6 +153,10 @@ typedef struct {
     /* Live telemetry & MIDI monitor */
     uint8_t active_voices;
     uint8_t voice_choke[16];   /* Active choke group (1..16) per voice slot */
+    uint8_t voice_part[16];    /* Originating Part index (0..15) per voice slot */
+    uint8_t voice_sustained[16]; /* 1 if voice is held by CC64 Sustain pedal */
+    uint16_t sustain_mask;     /* Per-MIDI-channel CC64 Sustain pedal state */
+    uint8_t master_tune_msb_pending; /* Pending 7-bit MSB for split DT1 tune writes */
     uint16_t midi_ch_activity; /* Bitmask of channels with recent traffic */
     uint32_t midi_rx_msgs;
     uint32_t clock_pulses;
@@ -160,9 +164,10 @@ typedef struct {
     uint8_t log_count;
 
     /* Roland SysEx (DT1/RQ1) & MIDI Sample Dump Standard (SDS) state */
-    uint8_t sysex_buf[20];
+    uint8_t sysex_buf[48];
     uint8_t sysex_len;
     uint8_t sysex_active;
+    uint8_t sysex_overflow;
     uint8_t sysex_tx_echo; /* 1 = emit live DT1 telemetry on UI edits */
     uint8_t ui_screen;     /* Last reported UI screen for RQ1 telemetry */
     uint8_t ui_subpage;    /* Last reported UI subpage for RQ1 telemetry */
@@ -170,6 +175,8 @@ typedef struct {
     uint16_t sysex_tx_count;
     os_midi_tx_fn midi_tx;
     void *midi_tx_user;
+    os_sysex_host_fn sysex_host;
+    void *sysex_host_user;
 } os_engine_ctx;
 
 void os_engine_set_midi_tx(os_engine_ctx *eng, os_midi_tx_fn tx_cb, void *user);
@@ -184,7 +191,9 @@ void os_engine_tick(os_engine_ctx *eng);
 void os_engine_panic(os_engine_ctx *eng);
 
 void os_engine_start_cc_learn(os_engine_ctx *eng, uint8_t target_param);
+#ifndef __clang__
 void os_engine_format_log(const os_midi_log_entry *e, char out[32]);
+#endif
 
 /* Compute lower velocity bound (1..127, or 0 if disabled) for SMT layer 0..3. */
 uint8_t os_engine_smt_vel_lo(const os_part_config *part, uint8_t layer);

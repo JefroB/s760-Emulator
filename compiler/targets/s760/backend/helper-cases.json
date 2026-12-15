@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "scope": "Backend helper selection and call transport; runtime implementation/semantics remain spec12",
+  "cases": [
+    {
+      "id": "mul16",
+      "source": "unsigned f(unsigned a,unsigned b){return a*b;}",
+      "expected_calls": [
+        "__mulhi3"
+      ]
+    },
+    {
+      "id": "div16",
+      "source": "int f(int a,int b){return a/b;}",
+      "expected_calls": [
+        "__divhi3"
+      ]
+    },
+    {
+      "id": "rem16",
+      "source": "unsigned f(unsigned a,unsigned b){return a%b;}",
+      "expected_calls": [
+        "__umodhi3"
+      ]
+    },
+    {
+      "id": "mul32",
+      "source": "unsigned long f(unsigned long a,unsigned long b){return a*b;}",
+      "expected_calls": [
+        "__mulsi3"
+      ]
+    },
+    {
+      "id": "div32",
+      "source": "long f(long a,long b){return a/b;}",
+      "expected_calls": [
+        "__divsi3"
+      ]
+    },
+    {
+      "id": "rem32",
+      "source": "unsigned long f(unsigned long a,unsigned long b){return a%b;}",
+      "expected_calls": [
+        "__umodsi3"
+      ]
+    },
+    {
+      "id": "mul64",
+      "source": "unsigned long long f(unsigned long long a,unsigned long long b){return a*b;}",
+      "expected_calls": [
+        "__muldi3"
+      ]
+    },
+    {
+      "id": "div64",
+      "source": "long long f(long long a,long long b){return a/b;}",
+      "expected_calls": [
+        "__divdi3"
+      ]
+    },
+    {
+      "id": "rem64",
+      "source": "unsigned long long f(unsigned long long a,unsigned long long b){return a%b;}",
+      "expected_calls": [
+        "__umoddi3"
+      ]
+    },
+    {
+      "id": "float_add",
+      "source": "float f(float a,float b){return a+b;}",
+      "expected_calls": [
+        "__addsf3"
+      ]
+    },
+    {
+      "id": "float_sub",
+      "source": "float f(float a,float b){return a-b;}",
+      "expected_calls": [
+        "__subsf3"
+      ]
+    },
+    {
+      "id": "float_mul",
+      "source": "float f(float a,float b){return a*b;}",
+      "expected_calls": [
+        "__mulsf3"
+      ]
+    },
+    {
+      "id": "float_div",
+      "source": "float f(float a,float b){return a/b;}",
+      "expected_calls": [
+        "__divsf3"
+      ]
+    },
+    {
+      "id": "float_compare",
+      "source": "int f(float a,float b){return a<b;}",
+      "expected_calls": [
+        "__ltsf2"
+      ]
+    },
+    {
+      "id": "double_add",
+      "source": "double f(double a,double b){return a+b;}",
+      "expected_calls": [
+        "__adddf3"
+      ]
+    },
+    {
+      "id": "double_compare",
+      "source": "int f(double a,double b){return a!=b;}",
+      "expected_calls": [
+        "__nedf2"
+      ]
+    },
+    {
+      "id": "float_int16",
+      "source": "int f(float a){return (int)a;}",
+      "expected_calls": [
+        "__fixsfsi"
+      ]
+    },
+    {
+      "id": "float_int32",
+      "source": "long f(float a){return (long)a;}",
+      "expected_calls": [
+        "__fixsfsi"
+      ]
+    },
+    {
+      "id": "float_int64",
+      "source": "long long f(float a){return (long long)a;}",
+      "expected_calls": [
+        "__fixsfdi"
+      ]
+    },
+    {
+      "id": "int16_float",
+      "source": "float f(int a){return (float)a;}",
+      "expected_calls": [
+        "__floatsisf"
+      ]
+    },
+    {
+      "id": "int32_double",
+      "source": "double f(long a){return (double)a;}",
+      "expected_calls": [
+        "__floatsidf"
+      ]
+    },
+    {
+      "id": "int64_double",
+      "source": "double f(long long a){return (double)a;}",
+      "expected_calls": [
+        "__floatdidf"
+      ]
+    },
+    {
+      "id": "float_double",
+      "source": "double f(float a){return a;}",
+      "expected_calls": [
+        "__extendsfdf2"
+      ]
+    },
+    {
+      "id": "double_float",
+      "source": "float f(double a){return a;}",
+      "expected_calls": [
+        "__truncdfsf2"
+      ]
+    },
+    {
+      "id": "copy",
+      "source": "struct P{char b[97];};void f(struct P*a,struct P*b){*a=*b;}",
+      "expected_calls": [
+        "memcpy"
+      ]
+    },
+    {
+      "id": "atomic_add",
+      "source": "unsigned f(unsigned*p){return __atomic_fetch_add(p,1,__ATOMIC_SEQ_CST);}",
+      "expected_calls": [
+        "__atomic_fetch_add_2"
+      ]
+    },
+    {
+      "id": "atomic_cas",
+      "source": "int f(unsigned*p,unsigned*e,unsigned v){return __atomic_compare_exchange_n(p,e,v,0,__ATOMIC_SEQ_CST,__ATOMIC_ACQUIRE);}",
+      "expected_calls": [
+        "__atomic_compare_exchange_2"
+      ]
+    },
+    {
+      "id": "udiv16",
+      "source": "unsigned f(unsigned a,unsigned b){return a/b;}",
+      "expected_calls": [
+        "__udivhi3"
+      ]
+    },
+    {
+      "id": "srem16",
+      "source": "int f(int a,int b){return a%b;}",
+      "expected_calls": [
+        "__modhi3"
+      ]
+    },
+    {
+      "id": "udiv32",
+      "source": "unsigned long f(unsigned long a,unsigned long b){return a/b;}",
+      "expected_calls": [
+        "__udivsi3"
+      ]
+    },
+    {
+      "id": "srem32",
+      "source": "long f(long a,long b){return a%b;}",
+      "expected_calls": [
+        "__modsi3"
+      ]
+    },
+    {
+      "id": "udiv64",
+      "source": "unsigned long long f(unsigned long long a,unsigned long long b){return a/b;}",
+      "expected_calls": [
+        "__udivdi3"
+      ]
+    },
+    {
+      "id": "srem64",
+      "source": "long long f(long long a,long long b){return a%b;}",
+      "expected_calls": [
+        "__moddi3"
+      ]
+    },
+    {
+      "id": "double_sub",
+      "source": "double f(double a,double b){return a-b;}",
+      "expected_calls": [
+        "__subdf3"
+      ]
+    },
+    {
+      "id": "double_mul",
+      "source": "double f(double a,double b){return a*b;}",
+      "expected_calls": [
+        "__muldf3"
+      ]
+    },
+    {
+      "id": "double_div",
+      "source": "double f(double a,double b){return a/b;}",
+      "expected_calls": [
+        "__divdf3"
+      ]
+    },
+    {
+      "id": "float_uint16",
+      "source": "unsigned f(float a){return (unsigned)a;}",
+      "expected_calls": [
+        "__fixunssfsi"
+      ]
+    },
+    {
+      "id": "uint16_float",
+      "source": "float f(unsigned a){return (float)a;}",
+      "expected_calls": [
+        "__floatunsisf"
+      ]
+    },
+    {
+      "id": "double_int16",
+      "source": "int f(double a){return (int)a;}",
+      "expected_calls": [
+        "__fixdfsi"
+      ]
+    },
+    {
+      "id": "double_int64",
+      "source": "long long f(double a){return (long long)a;}",
+      "expected_calls": [
+        "__fixdfdi"
+      ]
+    },
+    {
+      "id": "double_uint64",
+      "source": "unsigned long long f(double a){return (unsigned long long)a;}",
+      "expected_calls": [
+        "__fixunsdfdi"
+      ]
+    },
+    {
+      "id": "uint64_double",
+      "source": "double f(unsigned long long a){return (double)a;}",
+      "expected_calls": [
+        "__floatundidf"
+      ]
+    },
+    {
+      "id": "byte_mul",
+      "source": "unsigned char f(unsigned char a,unsigned char b){return a*b;}",
+      "expected_calls": {
+        "O0": [
+          "__mulhi3"
+        ],
+        "O1": [
+          "__mulqi3"
+        ],
+        "O2": [
+          "__mulqi3"
+        ],
+        "Os": [
+          "__mulqi3"
+        ]
+      }
+    }
+  ]
+}

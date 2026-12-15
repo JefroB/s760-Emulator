@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <s760/bsp.h>
 #include <s760/runtime.h>
 #include <s760/startup.h>
@@ -25,6 +26,9 @@ volatile uint16_t os_storage_items = 0;
 volatile uint16_t os_midi_rx_count = 0;
 volatile uint16_t os_active_voices = 0;
 volatile uint16_t os_part0_cutoff = 0;
+/* MIDI RX ISR statistics (BUG-323), written by os_midi_isr.asm, read over SysEx (RQ1 00 16..19):
+ * [0] last ISR entry time  [2] max gap between entries  [3] bytes dropped, ring full
+ * [4] entries >= 320 ticks after the previous one (one MIDI byte time)  [5] OR of UART status bytes. */
 volatile uint16_t os_midi_dbg[6] = { 0, 0, 0, 0, 0, 0 };
 volatile uint16_t os_ed_peak = 0;
 volatile uint16_t os_ed_slices = 0;
@@ -45,10 +49,15 @@ static os_text_ctx g_text;
 static os_lcd_ctx g_lcd;
 static os_input_state g_input;
 static os_ui_state g_ui;
+/* Observer contract for MAME journeys: byte offset of g_ui.status_msg, so
+ * tests do not hard-code the os_ui_state layout. */
+volatile uint16_t os_ui_status_offset = (uint16_t)offsetof(os_ui_state, status_msg);
 
 extern unsigned __s760_bsp_read(unsigned port);
 extern void __s760_bsp_write(unsigned port, unsigned value);
 extern void __s760_bsp_write16(unsigned port, unsigned value);
+extern void __s760_bsp_arm(unsigned ticks);
+extern void __s760_midi_rx_isr(void);
 extern int __s760_console_batch(unsigned cmd, unsigned word_addr, const uint16_t *words, unsigned count);
 extern int __s760_wave_init(void);
 extern void __s760_audio_parameter(unsigned reg, unsigned value);
@@ -56,6 +65,7 @@ extern void __s760_audio_voice_start(unsigned slot);
 extern void __s760_audio_position_set(unsigned slot, uint32_t position);
 extern void __s760_audio_clock(unsigned clk_bits);
 extern void __s760_board_audio_initial(void);
+extern void __s760_board_audio_note(unsigned ch);
 extern void __s760_board_audio_gains(unsigned ch, unsigned l, unsigned r);
 
 /* Real-hardware IC18/IC19/IC30 polyphonic synth voice sink (up to 16 voices).
@@ -67,6 +77,7 @@ static uint8_t  s_hw_voice_bus[S760_SYNTH_MAX_VOICES];
 static uint16_t s_hw_eq_sig[OS_MAX_EQ_BUSES];
 static uint8_t  s_hw_freq_idx = 0U;
 static uint8_t  s_hw_booster = 1U;
+static uint16_t s_last_rec_count = 0U;
 
 static void hw_ic30_put(unsigned slot, unsigned lo, unsigned hi) {
     uint32_t irq = __s760_irq_save();
@@ -138,7 +149,7 @@ static const uint8_t k_eq_slots[8][6] = {
     { 86, 84, 82,  88, 83, 85}, {103,101, 99, 105,100,102}
 };
 
-static void hw_ic30_apply_eq(const os_engine_ctx *eng, uint8_t bus) {
+static inline __attribute__((always_inline)) void hw_ic30_apply_eq(const os_engine_ctx *eng, uint8_t bus) {
     if (!eng || bus >= OS_MAX_EQ_BUSES) return;
     const os_eq_band *eq = &eng->out_eq[bus];
     uint8_t li = eq->bypass ? 4U : (uint8_t)((eq->low_gain_db + 13) / 3);
@@ -156,7 +167,8 @@ static void hw_ic30_apply_eq(const os_engine_ctx *eng, uint8_t bus) {
 
 static void hw_ic30_apply_booster(uint8_t booster) {
     static const uint8_t k_out_slots[8] = { 188, 93, 189, 94, 29, 126, 30, 127 };
-    static const uint16_t k_boost_w[4]  = { 0x0A00U, 0x1400U, 0x2800U, 0x3FFFU };
+    /* Signed 12-bit mantissa with shifts 0, 1, 2 or 4. Keep 0 dB at unity. */
+    static const uint16_t k_boost_w[4]  = { 0x0400U, 0x1400U, 0x2400U, 0x3200U };
     uint16_t w = k_boost_w[booster & 3U];
     for (uint8_t i = 0U; i < 8U; ++i) hw_ic30_put(0x200U | k_out_slots[i], w, 0U);
 }
@@ -164,7 +176,24 @@ static void hw_ic30_apply_booster(uint8_t booster) {
 static void hw_audio_arm_once(void) {
     if (s_hw_audio_armed) return;
     if (__s760_wave_init() != S760_OK) return;
+    /* Physically-qualified cold-boot audio startup (media.c board_begin + audio_profile):
+     * Stop IC18, clear PORT1.4..5 & IC20 PA.2..3 (internal VCO + RAS), set 44.1 kHz clock,
+     * upload authored IC30 program + coefficients, then unmute & start IC18 clocks. */
+    __s760_bsp_write16(0xC002U, 0U);
+    __s760_bsp_write16(0xC000U, 0U);
+    __s760_bsp_write(15U, __s760_bsp_read(15U) & ~0x30U);
+    __s760_bsp_write(0xF000U, __s760_bsp_read(0xF000U) & ~0x0CU);
+    __s760_audio_clock(0U);
     __s760_board_audio_initial();
+    for (unsigned i = 0U; i < S760_SYNTH_MAX_VOICES; ++i) s_hw_voice_bus[i] = 0U;
+    /* The board upload above restores factory EQ and booster coefficients. Send the user's
+     * choices again, or a restart after recording silently drops them (BUG-322). */
+    {
+        const os_engine_ctx *ue = os_engine_global();
+        for (uint8_t eb = 0U; eb < OS_MAX_EQ_BUSES; ++eb) hw_ic30_apply_eq(ue, eb);
+        hw_ic30_apply_booster(ue->digital_booster);
+        s_hw_booster = ue->digital_booster;
+    }
     /* Enable board audio outputs (PORT1.4 + IC20 PA.2) & IC18 playback clocks */
     __s760_bsp_write(15U, __s760_bsp_read(15U) | 0x10U);
     __s760_bsp_write(0xF000U, __s760_bsp_read(0xF000U) | 0x04U);
@@ -174,8 +203,12 @@ static void hw_audio_arm_once(void) {
 }
 
 static void hw_apply_tvf_voice(unsigned ch, uint8_t mode, uint16_t cut15, uint16_t res15, uint16_t atten15) {
-    uint16_t cut_word = (mode == S760_TVF_BYPASS) ? 0xBFFFU : (cut15 & 0x7FFFU);
-    uint16_t mode_hi = (mode == S760_TVF_BYPASS) ? 0U : (uint16_t)((mode + 1U) << 8);
+    /* IC29 mode words follow the original playback trace. An authored quadratic
+     * curve gives the software cutoff more range at the low end of the filter. */
+    uint16_t cut_word = (mode == S760_TVF_BYPASS) ? 0xBFFFU :
+        (uint16_t)(((uint32_t)cut15 * (uint32_t)cut15) >> 16);
+    uint16_t mode_hi = (mode == S760_TVF_BPF) ? 0x0400U : (mode == S760_TVF_HPF) ? 0x0200U : 0U;
+    __s760_bsp_write16(0xD018U, 0x4E00U);
     __s760_bsp_write16(0xD040U, ch);
     __s760_bsp_write16(0xD00AU, mode_hi);
     __s760_bsp_write16(0xD008U, 0x0FFFU);
@@ -185,13 +218,18 @@ static void hw_apply_tvf_voice(unsigned ch, uint8_t mode, uint16_t cut15, uint16
     __s760_bsp_write16(0xD030U, cut_word);
     __s760_bsp_write16(0xD036U, 0U);
     __s760_bsp_write16(0xD034U, atten15 & 0x7FFFU);
+    __s760_bsp_write16(0xD018U, 27U);
+    __s760_bsp_write16(0xD018U, 28U);
 }
+
+static uint16_t s_hw_voice_bsig[S760_SYNTH_MAX_VOICES];
 
 static void hw_voice_dsp_sink(void *ctx, const s760_voice_dsp_frame *f) {
     os_engine_ctx *eng = (os_engine_ctx *)ctx;
     if (!eng || !f || f->slot >= S760_SYNTH_MAX_VOICES) return;
     unsigned ch = f->slot;
-    unsigned hw_slot = 4U + ch;
+    /* IC18 hardware playback slots: 4..15 for ch 0..11, 20..31 for ch 12..23 (slots 16..19 are non-voice) */
+    unsigned hw_slot = (ch < 12U) ? (4U + ch) : (8U + ch);
     uint16_t bit = (uint16_t)(1U << ch);
 
     if (!f->active) {
@@ -209,11 +247,12 @@ static void hw_voice_dsp_sink(void *ctx, const s760_voice_dsp_frame *f) {
     if (!s_hw_audio_armed) return;
 
     const s760_voice *v = &eng->synth.voices[ch];
+    uint8_t part_idx = (ch < 16U && eng->voice_part[ch] < OS_MAX_PARTS) ? eng->voice_part[ch] : (v->channel & 15U);
     /* Apply Master Tune offset (4400 = 440.0 Hz) + Part Fine Tune (-50..+50 cents) */
     int32_t pitch14 = (int32_t)f->pitch_ratio_q12 << 2;
     int32_t tune_d = (int32_t)eng->master_tune_tenths_hz - 4400L;
-    if (v->channel < OS_MAX_PARTS) {
-        tune_d += (int32_t)eng->parts[v->channel].fine_tune * 3L;
+    if (part_idx < OS_MAX_PARTS) {
+        tune_d += (int32_t)eng->parts[part_idx].fine_tune * 3L;
     }
     if (tune_d != 0L) {
         pitch14 += (pitch14 * tune_d) / 4400L;
@@ -222,34 +261,52 @@ static void hw_voice_dsp_sink(void *ctx, const s760_voice_dsp_frame *f) {
     if (pitch14 > 0xFFFFL) pitch14 = 0xFFFFL;
 
     /* Rising edge or stolen voice: program IC18 wave bounds & start voice */
-    if (!(s_hw_voice_mask & bit) || s_hw_voice_handles[ch] != v->handle) {
+    {
         uint32_t start = v->patch.wave_start + v->patch.start_frame;
         uint32_t loop_s = v->patch.wave_start + v->patch.loop_start_frame;
         uint32_t end = v->patch.wave_start + (v->patch.loop_end_frame ? v->patch.loop_end_frame : 256UL);
         if (end <= start) end = start + 256UL;
         if (loop_s >= end) loop_s = start;
         uint32_t last = end - 1UL;
-        uint32_t pos = (start << 3) | (4UL << 28);
-        unsigned vals[8] = {
-            (unsigned)last, (unsigned)(last >> 16), (unsigned)pitch14,
-            (unsigned)(loop_s << 8), (unsigned)(loop_s >> 8),
-            (unsigned)(end << 8), (unsigned)(end >> 8), 0U
-        };
+        uint8_t lmode = v->patch.loop_mode;
+        unsigned last_hi = (unsigned)((last >> 16) & 0x1FFFUL)
+                         | ((lmode == 2U) ? 0x2000U : (lmode == 4U) ? 0x4000U : 0U);
+        uint16_t bsig = (uint16_t)((loop_s & 0xFFFFU) ^ (loop_s >> 16) ^
+                                   ((end & 0x7FFFU) << 1) ^ (end >> 15) ^ ((uint16_t)lmode << 12));
         unsigned base = 0xC400U + hw_slot * 16U;
-        for (unsigned i = 0; i < 8U; ++i) __s760_audio_parameter(base + i * 2U, vals[i]);
-        __s760_audio_position_set(hw_slot, pos);
-        __s760_audio_voice_start(hw_slot);
-        s_hw_voice_handles[ch] = v->handle;
-        s_hw_voice_mask |= bit;
-        __s760_bsp_write16(0xD012U, s_hw_voice_mask);
-        __s760_bsp_write16(0xD010U, 0U);
-    } else {
-        /* Continuous pitch update (bend / LFO / master tune) */
-        __s760_audio_parameter(0xC400U + hw_slot * 16U + 4U, (unsigned)pitch14);
+        if (!(s_hw_voice_mask & bit) || s_hw_voice_handles[ch] != v->handle) {
+            uint32_t pos = (start << 3) | (4UL << 28);
+            unsigned vals[8] = {
+                (unsigned)last, last_hi, (unsigned)pitch14,
+                (unsigned)(loop_s << 8), (unsigned)(loop_s >> 8),
+                (unsigned)(end << 8), (unsigned)(end >> 8), 0U
+            };
+            for (unsigned i = 0; i < 8U; ++i) __s760_audio_parameter(base + i * 2U, vals[i]);
+            __s760_audio_position_set(hw_slot, pos);
+            __s760_audio_voice_start(hw_slot);
+            __s760_board_audio_note(ch);
+            s_hw_voice_handles[ch] = v->handle;
+            s_hw_voice_bsig[ch]    = bsig;
+            s_hw_voice_mask |= bit;
+            __s760_bsp_write16(0xD012U, s_hw_voice_mask);
+            __s760_bsp_write16(0xD010U, 0U);
+        } else {
+            /* Always update pitch; only rewrite IC18 loop bounds when loop_scrub or loop_mode changed */
+            __s760_audio_parameter(base + 4U, (unsigned)pitch14);
+            if (bsig != s_hw_voice_bsig[ch]) {
+                __s760_audio_parameter(base + 0U, (unsigned)last);
+                __s760_audio_parameter(base + 2U, last_hi);
+                __s760_audio_parameter(base + 6U, (unsigned)(loop_s << 8));
+                __s760_audio_parameter(base + 8U, (unsigned)(loop_s >> 8));
+                __s760_audio_parameter(base + 10U, (unsigned)(end << 8));
+                __s760_audio_parameter(base + 12U, (unsigned)(end >> 8));
+                s_hw_voice_bsig[ch] = bsig;
+            }
+        }
     }
 
     /* Scale TVA gain by Master Out Level (0..127), route IC30 Multi-Out & Pan, update IC19 TVF */
-    uint8_t out_bus = (v->channel < OS_MAX_PARTS) ? (eng->parts[v->channel].out_bus & 3U) : 0U;
+    uint8_t out_bus = (part_idx < OS_MAX_PARTS) ? (eng->parts[part_idx].out_bus & 3U) : 0U;
     if (s_hw_voice_bus[ch] != out_bus) {
         hw_ic30_set_voice_bus(ch, out_bus);
     }
@@ -331,15 +388,130 @@ static int hw_eeprom_write_word(uint8_t addr, uint16_t val) {
 
 static int hw_midi_tx_cb(void *user, uint8_t byte) {
     (void)user;
-    if (dev_midi) {
-        int err = s760_midi_write(dev_midi, byte, 1000U);
-        if (err == S760_TIMEOUT) {
-            __s760_bsp_write(0x116U, byte);
-            return S760_OK;
-        }
-        return err;
+    return dev_midi ? s760_midi_write(dev_midi, byte, 1000U) : S760_OK;
+}
+
+/* The resident ISR on Vector 5 fills this ring and masks its head with 0x7F.
+ * The nested pump drains it during redraws. */
+#define OS_MIDI_RX_RING_SIZE 128U
+#define OS_MIDI_RX_RING_MASK (OS_MIDI_RX_RING_SIZE - 1U)
+volatile uint8_t s_midi_rx_ring[OS_MIDI_RX_RING_SIZE];
+volatile uint8_t s_midi_rx_head = 0U;
+volatile uint8_t s_midi_rx_tail = 0U;
+static volatile uint8_t s_midi_irq_active = 0U;
+
+/* Cooperative MIDI service during long CRT/LCD redraws.
+ *
+ * A full redraw blocks the main loop for hundreds of ms, which delayed Note/Thru
+ * and SysEx replies by ~600 ms on hardware. The flush callbacks call
+ * hw_midi_service_nested() between output chunks so channel messages, MIDI Thru and
+ * SysEx parameter reads/writes are handled mid-render. Host-routed writes (remote
+ * 0x40 commands, sample slots 0x30..0x5F) may switch screens, touch storage or enter
+ * OTA, so inside a redraw the whole frame is deferred and nested draining stops until
+ * the main loop replays it; this preserves strict message order. A frame can carry up
+ * to 40 values (a sample-slot write has 6), and near-data RAM has no room for a value
+ * queue, so nothing is copied: the engine's sysex_buf keeps the complete frame while the
+ * pump is held, and the main loop re-runs that frame with the host reachable (BUG-321). */
+static uint8_t s_midi_nested = 0U;
+static uint8_t s_midi_pumping = 0U;
+static uint8_t s_midi_hold = 0U;
+static uint8_t s_midi_defer_n = 0U; /* 1 = a host-routed frame waits in eng->sysex_buf */
+static uint16_t s_midi_msgs_seen = 0U;
+extern void (*os_render_yield_hook)(void); /* os_lcd.c */
+static os_sysex_host_fn s_ui_sysex_host = 0;
+static void *s_ui_sysex_host_user = 0;
+
+static uint8_t hw_sysex_host_gate(void *user, uint8_t is_write, uint8_t ah, uint8_t al, uint8_t val) {
+    (void)user;
+    if (ah == 0x00U && !is_write && al >= 0x16U && al <= 0x19U) {
+        /* MIDI RX ISR statistics, 7-bit: late-entry count, max gap in 16-tick units, ring drops, status OR */
+        uint16_t v = (al == 0x16U) ? os_midi_dbg[4] : (al == 0x17U) ? (uint16_t)(os_midi_dbg[2] >> 4)
+                   : (al == 0x18U) ? os_midi_dbg[3] : (uint16_t)(os_midi_dbg[5] & 0x7FU);
+        return (uint8_t)((v > 127U) ? 127U : v);
+    }
+    if (ah == 0x40U && is_write && al == 0x07U && val == 12U) { /* DT1 40 07 0C: clear ISR statistics */
+        os_midi_dbg[2] = 0U; os_midi_dbg[3] = 0U; os_midi_dbg[4] = 0U; os_midi_dbg[5] = 0U;
+        return 0U;
+    }
+    if (is_write && s_midi_nested) {
+        /* Every value of this frame reaches here; none is applied now. The first one
+         * marks the frame pending, the rest are no-ops until the replay. */
+        s_midi_defer_n = 1U;
+        s_midi_hold = 1U;
+        return 0U;
+    }
+    return s_ui_sysex_host ? s_ui_sysex_host(s_ui_sysex_host_user, is_write, ah, al, val) : 0U;
+}
+
+static void hw_midi_replay_deferred(void) {
+    uint8_t pending = s_midi_defer_n;
+    s_midi_defer_n = 0U;
+    s_midi_hold = 0U;
+    if (pending) {
+        /* Not nested here, so the gate passes every value of the frame to the host. Feed the
+         * held bytes back through the existing parser entry: each byte rewrites sysex_buf[i]
+         * with itself, so replaying in place is safe. */
+        os_engine_ctx *eng = os_engine_global();
+        const os_storage_ctx *st = os_storage_ready ? &g_storage : (const os_storage_ctx *)0;
+        uint8_t n = eng->sysex_len;
+        if (eng->sysex_rx_count) eng->sysex_rx_count--; /* the first pass already counted it */
+        os_engine_feed_midi_byte(eng, 0xF0U, st);
+        for (uint8_t i = 0U; i < n; ++i) os_engine_feed_midi_byte(eng, eng->sysex_buf[i], st);
+        os_engine_feed_midi_byte(eng, 0xF7U, st);
+    }
+}
+
+/* Drain up to `limit` bytes from the IRQ ring into Thru + the engine parser. */
+static void hw_midi_pump(unsigned limit) {
+    os_engine_ctx *eng = os_engine_global();
+    const os_storage_ctx *st = os_storage_ready ? &g_storage : (const os_storage_ctx *)0;
+    s_midi_pumping = 1U;
+    while (limit--) {
+        if (s_midi_rx_tail == s_midi_rx_head) break;
+        if (s_midi_nested && s_midi_hold) break;
+        uint8_t mb = s_midi_rx_ring[s_midi_rx_tail];
+        s_midi_rx_tail = (uint8_t)((s_midi_rx_tail + 1U) & OS_MIDI_RX_RING_MASK);
+        if (eng->midi_thru_en) (void)hw_midi_tx_cb((void *)0, mb);
+        os_engine_feed_midi_byte(eng, mb, st);
+    }
+    s_midi_pumping = 0U;
+}
+
+__attribute__((noinline)) static void hw_midi_service_nested(void) {
+    if (!s_midi_irq_active || s_midi_pumping || s_midi_hold) return;
+    if (s_midi_rx_tail == s_midi_rx_head) return;
+    s_midi_nested = 1U;
+    hw_midi_pump(48U);
+    s_midi_nested = 0U;
+}
+
+/* Bound the number of VDP writes per interrupt-masked console batch. A full
+ * 80-word row can outlast the 320 us available to read each MIDI byte. */
+#define OS_CONSOLE_CHUNK 4U
+__attribute__((noinline)) static int hw_console_write(unsigned word_addr, const uint16_t *words, unsigned count) {
+    while (count) {
+        unsigned n = (count > OS_CONSOLE_CHUNK) ? OS_CONSOLE_CHUNK : count;
+        int e = __s760_console_batch(8U, word_addr, words, n);
+        if (e != S760_OK) return e;
+        word_addr += n;
+        words += n;
+        count -= n;
     }
     return S760_OK;
+}
+
+static uint16_t hw_eeprom_crc16(const uint16_t *w, uint8_t count) {
+    uint16_t crc = 0xFFFFU;
+    for (uint8_t i = 0U; i < count; ++i) {
+        uint8_t bytes[2] = { (uint8_t)(w[i] & 0xFFU), (uint8_t)(w[i] >> 8) };
+        for (uint8_t k = 0U; k < 2U; ++k) {
+            crc ^= (uint16_t)bytes[k] << 8;
+            for (uint8_t b = 0U; b < 8U; ++b) {
+                crc = (crc & 0x8000U) ? (uint16_t)((crc << 1) ^ 0x1021U) : (uint16_t)(crc << 1);
+            }
+        }
+    }
+    return crc;
 }
 
 static int hw_sys_eeprom_io(void *user, uint8_t is_save) {
@@ -360,18 +532,26 @@ static int hw_sys_eeprom_io(void *user, uint8_t is_save) {
                           ((uint16_t)(eng->preview_chord & 1U) << 2) |
                           ((uint16_t)(eng->output_focus & 1U) << 1) |
                           (eng->midi_thru_en & 1U));
-        w[7] = (uint16_t)(w[0] ^ w[1] ^ w[2] ^ w[3] ^ w[4] ^ w[5] ^ w[6] ^ 0xA55AU);
-        for (uint8_t i = 0; i < 8U; ++i) {
+        w[7] = hw_eeprom_crc16(w, 7U);
+        /* Invalidate magic first, write payload + CRC, then commit magic last so a torn write is never trusted */
+        (void)hw_eeprom_write_word(OS_EEPROM_BASE_ADDR, 0x0000U);
+        for (uint8_t i = 1U; i < 8U; ++i) {
             int e = hw_eeprom_write_word((uint8_t)(OS_EEPROM_BASE_ADDR + i), w[i]);
-            if (e != S760_OK) return e;
+            if (e != S760_OK || hw_eeprom_read_word((uint8_t)(OS_EEPROM_BASE_ADDR + i)) != w[i]) {
+                return (e != S760_OK) ? e : S760_IO;
+            }
+        }
+        int e = hw_eeprom_write_word(OS_EEPROM_BASE_ADDR, w[0]);
+        if (e != S760_OK || hw_eeprom_read_word(OS_EEPROM_BASE_ADDR) != w[0]) {
+            return (e != S760_OK) ? e : S760_IO;
         }
         return S760_OK;
     }
     for (uint8_t i = 0; i < 8U; ++i) {
         w[i] = hw_eeprom_read_word((uint8_t)(OS_EEPROM_BASE_ADDR + i));
     }
-    uint16_t chk = (uint16_t)(w[0] ^ w[1] ^ w[2] ^ w[3] ^ w[4] ^ w[5] ^ w[6] ^ 0xA55AU);
-    if (w[0] != OS_EEPROM_MAGIC || w[7] != chk) return S760_NOT_READY;
+    uint16_t crc = hw_eeprom_crc16(w, 7U);
+    if (w[0] != OS_EEPROM_MAGIC || w[7] != crc) return S760_NOT_READY;
     if (w[1] >= 4153U && w[1] <= 4662U) eng->master_tune_tenths_hz = w[1];
     eng->master_out_level  = (uint8_t)((w[2] >> 8) & 0x7FU);
     eng->input_preamp_gain = (uint8_t)(w[2] & 0x7FU);
@@ -440,7 +620,7 @@ static uint16_t s_gfx_row[80];
 static int hw_fill_gfx_rows(unsigned y0, unsigned y1, uint16_t w0, uint16_t w1) {
     for (unsigned i = 0; i < 80U; i += 2U) { s_gfx_row[i] = w0; s_gfx_row[i + 1U] = w1; }
     for (unsigned y = y0; y <= y1 && y < 200U; ++y) {
-        int e = __s760_console_batch(8U, (uint16_t)(0x0C00U + y * 80U), s_gfx_row, 80U);
+        int e = hw_console_write((uint16_t)(0x0C00U + y * 80U), s_gfx_row, 80U);
         if (e != S760_OK) return e;
     }
     return S760_OK;
@@ -464,7 +644,7 @@ static int hw_crt_init(void) {
     if ((e = hw_fill_gfx_rows(192U, 199U, 0x0000U, 0xFFFFU)) != S760_OK) return e; /* Royal blue footer */
     for (unsigned i = 0; i < 64U; ++i) s_gfx_row[i] = 0x0020U;
     for (unsigned a = 0x0800U; a < 0x0C00U; a += 64U) {
-        if ((e = __s760_console_batch(8U, a, s_gfx_row, 64U)) != S760_OK) return e;
+        if ((e = hw_console_write(a, s_gfx_row, 64U)) != S760_OK) return e;
     }
     __s760_bsp_write(0xE812U, 0x08U);
     __s760_bsp_write(0xE816U, 0x0CU);
@@ -510,7 +690,9 @@ static uint8_t s_flush_div = 0;
 static int crt_text_row_cb(void *user, uint8_t row, const uint16_t cells[OS_TXT_COLS]) {
     (void)user;
     if (!dev_crt) return 0;
-    return __s760_console_batch(8U, (uint16_t)(OS_TXT_BASE_WORD + (uint16_t)row * OS_TXT_COLS), cells, OS_TXT_COLS);
+    int e = hw_console_write((uint16_t)(OS_TXT_BASE_WORD + (uint16_t)row * OS_TXT_COLS), cells, OS_TXT_COLS);
+    hw_midi_service_nested();
+    return e;
 }
 
 static uint8_t s_chrome_screen = 0xFFU;
@@ -620,7 +802,11 @@ static void hw_draw_screen_chrome(uint8_t screen, uint8_t subpage) {
                 chrome_set_px(row, 315U, 6U);
             }
         }
-        (void)__s760_console_batch(8U, (uint16_t)(0x0C00U + y * 80U), row, 80U);
+        (void)hw_console_write((uint16_t)(0x0C00U + y * 80U), row, 80U);
+        hw_midi_service_nested();
+        /* Leave the chrome cache dirty so the next draw retries after the main
+         * loop applies the deferred command and resumes draining MIDI. */
+        if (s_midi_hold) return;
     }
     s_chrome_screen = screen;
     s_chrome_subpage = subpage;
@@ -630,14 +816,16 @@ static void hw_draw_screen_chrome(uint8_t screen, uint8_t subpage) {
 static void crt_show_busy_cb(void *user, const char *msg) {
     (void)user;
     if (!os_has_crt || !dev_crt || !msg) return;
-    static uint16_t busy_row[OS_TXT_COLS];
+    /* The foreground UI calls this between renders. The VDP write below
+     * consumes the row synchronously. */
+    uint16_t *busy_row = s_gfx_row;
     uint16_t attr = ((uint16_t)(OS_TA_YELLOW | OS_TA_INV)) << 8;
     for (unsigned c = 0; c < OS_TXT_COLS; ++c) busy_row[c] = attr | ' ';
     unsigned len = 0;
     while (msg[len] && len < OS_TXT_COLS) ++len;
     unsigned x0 = (OS_TXT_COLS - len) >> 1;
     for (unsigned i = 0; i < len; ++i) busy_row[x0 + i] = attr | (uint8_t)msg[i];
-    (void)__s760_console_batch(8U, (uint16_t)(OS_TXT_BASE_WORD + 20U * OS_TXT_COLS), busy_row, OS_TXT_COLS);
+    (void)hw_console_write((uint16_t)(OS_TXT_BASE_WORD + 20U * OS_TXT_COLS), busy_row, OS_TXT_COLS);
     g_text.row_hash[20U] ^= 0xFFFFU; /* force clean restore on next present */
 }
 
@@ -659,7 +847,9 @@ static void hw_draw_jump_chrome(void) {
             row[0] |= 0x8000U;
             row[54] |= 0x0100U;
         }
-        (void)__s760_console_batch(8U, (uint16_t)(0x0C00U + y * 80U + 12U), row, 56U);
+        (void)hw_console_write((uint16_t)(0x0C00U + y * 80U + 12U), row, 56U);
+        hw_midi_service_nested();
+        if (s_midi_hold) return;
     }
 }
 
@@ -673,10 +863,12 @@ static void present_hybrid_crt(uint8_t defer_gfx) {
     uint8_t jump_opened = (!s_chrome_jump && g_ui.jump_open) ? 1U : 0U;
     if (screen_changed || jump_closed) {
         hw_draw_screen_chrome(g_ui.screen, g_ui.subpage);
+        if (s_midi_hold) return;
         s_chrome_theme = g_ui.theme;
     }
     if (jump_opened) {
         hw_draw_jump_chrome();
+        if (s_midi_hold) return;
     }
     s_chrome_jump = g_ui.jump_open;
     (void)os_text_present(&g_text, &g_ui);
@@ -693,7 +885,7 @@ static void present_hybrid_crt(uint8_t defer_gfx) {
             s_gfx_defer_ticks = 0U;
             uint16_t band_h = (g_ui.screen == OS_SCR_MIXER) ? 88U : 72U;
             os_gfx_invalidate(&g_gfx, 0U, 48U, OS_GFX_WIDTH, band_h);
-            (void)os_gfx_present(&g_gfx, os_ui_draw, &g_ui);
+            (void)os_ui_present_gfx(&g_gfx, &g_ui);
         }
     } else {
         s_gfx_defer_ticks = 0U;
@@ -704,8 +896,9 @@ static void present_hybrid_crt(uint8_t defer_gfx) {
 static int crt_flush_cb(void *user, uint16_t word_addr, const uint16_t *words, uint16_t count) {
     (void)user;
     if (!dev_crt) return 0;
-    int e = __s760_console_batch(8U, word_addr, words, count);
+    int e = hw_console_write(word_addr, words, count);
     if ((++s_flush_div & 15U) == 0U) hw_service_cursor_live();
+    hw_midi_service_nested();
     return e;
 }
 
@@ -716,11 +909,12 @@ static int lcd_write_cb(void *user, uint16_t offset, const uint8_t *data, uint16
     int e = hw_lcd_params(0x46U, addr, 2U);
     if (!e) e = hw_lcd_send(0xF802U, 0x42U);
     for (uint16_t i = 0; !e && i < count; ++i) e = hw_lcd_send(0xF800U, data[i]);
+    hw_midi_service_nested();
     return e;
 }
 
 void os_irq_tick(void) {
-    /* Reserved for Phase 3/4 1 kHz synth/MIDI timer tick */
+    /* Serviced directly by resident __s760_midi_rx_isr on Vector 5 */
 }
 
 void app_run(void) {
@@ -794,6 +988,13 @@ void app_run(void) {
     g_ui.on_midi_tx = hw_midi_tx_cb;
     g_ui.midi_tx_user = (void *)0;
     os_engine_set_midi_tx(eng, hw_midi_tx_cb, (void *)0);
+    /* Service MIDI between rendered text rows / LCD sections, not only on flushes. */
+    os_render_yield_hook = hw_midi_service_nested;
+    /* Route host-level SysEx writes through the redraw-safe deferral gate. */
+    s_ui_sysex_host = eng->sysex_host;
+    s_ui_sysex_host_user = eng->sysex_host_user;
+    eng->sysex_host = hw_sysex_host_gate;
+    eng->sysex_host_user = (void *)0;
     (void)hw_sys_eeprom_io((void *)0, 0U); /* Auto-load saved System Settings from 93C46 EEPROM */
     os_input_init(&g_input, (uint8_t)ctrl, OS_GFX_HEIGHT);
     os_lcd_init(&g_lcd, lcd_write_cb, (void *)0);
@@ -808,12 +1009,16 @@ void app_run(void) {
     (void)os_lcd_flush(&g_lcd);
     present_hybrid_crt(0U);
 
-    /* Auto-probe HD0 first; if absent/unformatted, auto-probe BlueSCSI CD2 (CD20/) then HD1 (HD10/) */
+    /* Probe saved EEPROM init_drive first, then fall back to HD0 -> CD2 -> HD1 */
     if (os_storage_ready) {
-        if (os_storage_select_device(st, OS_DEV_HD0) != S760_OK ||
+        uint8_t init_d = (eng->init_drive < OS_DEV_COUNT) ? eng->init_drive : OS_DEV_HD0;
+        if (os_storage_select_device(st, init_d) != S760_OK ||
             (st->mounted_fs == OS_FS_NONE && st->item_count == 0U)) {
-            if (os_storage_select_device(st, OS_DEV_CD2) != S760_OK || st->item_count == 0U) {
-                (void)os_storage_select_device(st, OS_DEV_HD1);
+            if (os_storage_select_device(st, OS_DEV_HD0) != S760_OK ||
+                (st->mounted_fs == OS_FS_NONE && st->item_count == 0U)) {
+                if (os_storage_select_device(st, OS_DEV_CD2) != S760_OK || st->item_count == 0U) {
+                    (void)os_storage_select_device(st, OS_DEV_HD1);
+                }
             }
         }
         os_storage_fs = st->mounted_fs;
@@ -841,39 +1046,62 @@ void app_run(void) {
     s_last_ptr_t = last_tick_t;
     int16_t drag_accum = 0;
     uint8_t lcd_defer_ticks = 0U;
+    uint8_t midi_ui_defer_ticks = 0U;
+    uint8_t ui_dirty = 0U;
+
+    /* Start HSO Software Timer 0 (Vector 5) at 60 ticks to poll the MIDI UART
+     * through the resident ring-buffer ISR before entering the main loop. */
+    if (dev_midi) {
+        unsigned flush_guard = 8U;
+        while (flush_guard-- && (__s760_bsp_read(0x114U) & 1U)) {
+            (void)__s760_bsp_read(0x116U);
+        }
+        s_midi_rx_head = 0U;
+        s_midi_rx_tail = 0U;
+        s_midi_irq_active = 1U;
+        *(volatile uint16_t *)0x200AU = (uint16_t)(uintptr_t)&__s760_midi_rx_isr;
+        __s760_bsp_arm(60U);
+        uint32_t irq_st = __s760_irq_save();
+        /* PSW is in the upper 16 bits: INT_MASK bit 5 (0x20 = Software Timer) + PSW.I (0x0200 = EI) */
+        irq_st |= (0x0220UL << 16);
+        __s760_irq_restore(irq_st);
+    }
 
     /* Main interactive OS loop */
     for (;;) {
-        uint8_t ui_dirty = 0;
 
-        /* 1. Drain incoming 31250-baud MIDI UART bytes non-blockingly at full speed */
+        /* 1. Drain incoming 31250-baud MIDI UART bytes from the IRQ ring buffer */
         if (dev_midi) {
-            uint8_t mb = 0;
-            unsigned limit = 32U;
-            uint32_t prev_msgs = eng->midi_rx_msgs;
-            while (limit-- && s760_midi_read(dev_midi, &mb, 0U) == S760_OK) {
-                if (eng->midi_thru_en) (void)hw_midi_tx_cb((void *)0, mb);
-                os_engine_feed_midi_byte(eng, mb, os_storage_ready ? st : (const os_storage_ctx *)0);
+            /* Compare against the last count seen here (not this iteration's start) so
+             * messages handled by the nested pump mid-redraw still schedule a refresh. */
+            uint16_t prev_msgs = s_midi_msgs_seen;
+            /* Apply remote commands queued during a redraw before reading newer bytes. */
+            if (s_midi_hold || s_midi_defer_n) hw_midi_replay_deferred();
+            if (s_midi_irq_active) {
+                hw_midi_pump(128U);
+            } else {
+                uint8_t mb = 0;
+                unsigned limit = 64U;
+                while (limit--) {
+                    if (s760_midi_read(dev_midi, &mb, 0U) != S760_OK) break;
+                    if (eng->midi_thru_en) (void)hw_midi_tx_cb((void *)0, mb);
+                    os_engine_feed_midi_byte(eng, mb, os_storage_ready ? st : (const os_storage_ctx *)0);
+                }
             }
-            if (eng->midi_rx_msgs != prev_msgs) {
+            if ((uint16_t)eng->midi_rx_msgs != prev_msgs) {
+                s_midi_msgs_seen = (uint16_t)eng->midi_rx_msgs;
                 os_midi_rx_count = (uint16_t)eng->midi_rx_msgs;
                 os_active_voices = eng->active_voices;
                 os_part0_cutoff  = eng->parts[0].tvf_cutoff;
-                for (uint8_t li = 0; li < eng->log_count && li < 3U; ++li) {
-                    os_midi_dbg[li * 2U]     = (uint16_t)(((uint16_t)eng->log[li].type << 8) | eng->log[li].d1);
-                    os_midi_dbg[li * 2U + 1] = eng->log[li].d2;
-                }
-                os_gfx_invalidate(&g_gfx, 280U, 0U, 40U, 18U);
-                if (g_ui.screen == OS_SCR_SYSTEM) {
-                    os_gfx_invalidate(&g_gfx, 0U, 76U, OS_GFX_WIDTH, 88U);
-                }
-                ui_dirty = 1;
+                /* Defer CRT/LCD redraw (~144 ms) while MIDI/SysEx bursts are active. */
+                midi_ui_defer_ticks = 18U;
             }
         }
 
-        /* 2. Paced ~125 Hz panel & pointer (8ms settle for GB-6/MU-1) + ~62 Hz synth tick */
+        /* 2. Paced ~125 Hz panel & pointer (8ms settle for GB-6/MU-1) + ~62 Hz synth tick.
+         * Strictly gated on the 8ms timer so heavy MIDI traffic never accelerates envelopes/LFOs. */
         uint16_t now = s760_timer_now();
-        if (ui_dirty || (uint16_t)(now - last_tick_t) >= 8000U) {
+        if ((uint16_t)(now - last_tick_t) >= 8000U) {
             last_tick_t = now;
             s_last_ptr_t = now;
 
@@ -882,22 +1110,22 @@ void app_run(void) {
             os_raw_input raw;
             os_input_event ev;
 
+            uint8_t dragging = 0U;
             (void)s760_panel_read(dev_panel, &panel);
             if (dev_pointer && s760_pointer_read(dev_pointer, &ptr) == S760_OK) {
-                uint8_t dragging = ((ptr.buttons & 1U) && !(ptr.buttons & 2U) &&
-                                    g_ui.screen != OS_SCR_BROWSER && !g_ui.jump_open) ? 1U : 0U;
+                dragging = ((ptr.buttons & 3U) == 1U && g_ui.screen != OS_SCR_BROWSER && !g_ui.jump_open) ? 1U : 0U;
                 if (!dragging && (ptr.x || ptr.y)) {
                     int16_t gain = (ctrl == S760_GB6) ? 4 : 2;
-                    int32_t nx = (int32_t)g_input.cursor_x + (int32_t)ptr.x * gain;
-                    int32_t ny = (int32_t)g_input.cursor_y + (int32_t)ptr.y * gain;
+                    int16_t nx = (int16_t)(g_input.cursor_x + ptr.x * gain);
+                    int16_t ny = (int16_t)(g_input.cursor_y + ptr.y * gain);
                     if (nx < 0) nx = 0;
-                    if (nx >= (int32_t)OS_GFX_WIDTH) nx = (int32_t)(OS_GFX_WIDTH - 1U);
+                    if (nx >= (int16_t)OS_GFX_WIDTH) nx = (int16_t)(OS_GFX_WIDTH - 1U);
                     if (ny < 0) ny = 0;
-                    if (ny > (int32_t)g_input.max_y) ny = (int32_t)g_input.max_y;
-                    if ((int16_t)nx != g_input.cursor_x || (int16_t)ny != g_input.cursor_y) {
-                        g_input.cursor_x = (int16_t)nx;
-                        g_input.cursor_y = (int16_t)ny;
-                        hw_set_cursor(g_input.cursor_x, g_input.cursor_y);
+                    if (ny > (int16_t)g_input.max_y) ny = (int16_t)g_input.max_y;
+                    if (nx != g_input.cursor_x || ny != g_input.cursor_y) {
+                        g_input.cursor_x = nx;
+                        g_input.cursor_y = ny;
+                        hw_set_cursor(nx, ny);
                     }
                 }
             }
@@ -914,25 +1142,39 @@ void app_run(void) {
             raw.ptr_buttons   = ptr.buttons;
 
             os_input_step(&g_input, &raw, &ev);
-            if ((ev.actions & OS_ACT_CONFIRM) && (ptr.buttons & 1U) && !(panel.rows[2] & 0x01U)) {
+            if ((ev.actions & OS_ACT_CONFIRM) && (ptr.buttons & 1U) &&
+                !(panel.rows[2] & 0x01U) && !(panel.rows[0] & 0x11U)) {
                 ev.actions |= OS_ACT_PTR_CLICK;
             }
-            if ((ev.actions & OS_ACT_CANCEL) && (ptr.buttons & 2U) && !(panel.rows[3] & 0x01U)) {
+            if ((ev.actions & OS_ACT_CANCEL) && (ptr.buttons & 2U) &&
+                !(panel.rows[3] & 0x01U) && !(panel.rows[1] & 0x02U)) {
                 ev.actions |= OS_ACT_PTR_RCLICK;
             }
             /* Classic click-and-drag: holding Left button while moving pointer on
              * parameter screens continuously adjusts the focused parameter. */
-            if ((ptr.buttons & 1U) && !(ptr.buttons & 2U) && g_ui.screen != OS_SCR_BROWSER && !g_ui.jump_open) {
+            if (dragging) {
                 int16_t move = (int16_t)(ptr.x - ptr.y);
                 if (move != 0) {
                     int16_t dgain = (ctrl == S760_GB6) ? 2 : 1;
                     ev.value_delta = (int16_t)(ev.value_delta + move * dgain);
                 }
-            } else {
-                drag_accum = 0;
             }
 
+            if (g_ui.audition_rel_ticks > 0U && --g_ui.audition_rel_ticks == 0U) {
+                uint8_t ach = g_ui.audition_ch & 0x0FU;
+                for (uint8_t ni = 0U; ni < g_ui.audition_cnt && ni < 3U; ++ni) {
+                    os_engine_feed_midi_byte(eng, (uint8_t)(0x80U | ach), os_storage_ready ? st : (const os_storage_ctx *)0);
+                    os_engine_feed_midi_byte(eng, g_ui.audition_notes[ni], os_storage_ready ? st : (const os_storage_ctx *)0);
+                    os_engine_feed_midi_byte(eng, 0U, os_storage_ready ? st : (const os_storage_ctx *)0);
+                }
+                g_ui.audition_cnt = 0U;
+            }
             if ((g_ui.tick_count & 1U) == 0U) {
+                if (os_storage_ready && st->rec_count != s_last_rec_count) {
+                    s_last_rec_count = st->rec_count;
+                    s_hw_audio_armed = 0U;
+                    s_hw_voice_mask = 0U;
+                }
                 os_engine_tick(eng);
                 os_active_voices = eng->active_voices;
                 os_part0_cutoff = eng->parts[0].tvf_cutoff;
@@ -974,14 +1216,20 @@ void app_run(void) {
                 ui_dirty = 1;
                 if (os_has_crt) lcd_defer_ticks = 12U;
             }
+            if (midi_ui_defer_ticks > 0U && --midi_ui_defer_ticks == 0U) {
+                ui_dirty = 1;
+                if (os_has_crt) lcd_defer_ticks = 12U;
+            }
             if (ui_dirty) {
+                ui_dirty = 0U;
                 if (os_has_crt) {
                     present_hybrid_crt(1U);
                 } else {
+                    os_ui_sync_lcd(&g_ui, &g_lcd);
                     (void)os_lcd_flush(&g_lcd);
                 }
                 os_frame_count++;
-            } else if (os_has_crt) {
+            } else if (os_has_crt && midi_ui_defer_ticks == 0U) {
                 if (s_gfx_defer_ticks > 0U && --s_gfx_defer_ticks == 0U) {
                     present_hybrid_crt(0U);
                 } else if (lcd_defer_ticks > 0U && --lcd_defer_ticks == 0U) {

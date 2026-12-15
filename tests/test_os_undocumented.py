@@ -142,8 +142,8 @@ int main(void) {
 
     /* 5. Hidden Shift Combos & Pointer L+R Chord */
     os_raw_input raw; os_input_event ev;
-    /* Shift+F2 -> MIDI Panic */
-    memset(&raw, 0, sizeof(raw)); raw.panel_rows[3] = 0x20U | 0x01U;
+    /* Shift+F2 -> MIDI Panic (SHIFT = rows[3]&0x02, F2 = rows[3]&0x01) */
+    memset(&raw, 0, sizeof(raw)); raw.panel_rows[3] = 0x02U | 0x01U;
     os_input_step(&inp, &raw, &ev);
     check((ev.actions & OS_ACT_PANIC) != 0U, "Shift+F2 triggers OS_ACT_PANIC");
     os_ui_handle_input(&ui, &ev, &gfx, &lcd);
@@ -152,8 +152,8 @@ int main(void) {
     /* Release */
     memset(&raw, 0, sizeof(raw)); os_input_step(&inp, &raw, &ev);
 
-    /* Shift+F3 -> Theme Toggle */
-    raw.panel_rows[3] = 0x20U; raw.panel_rows[1] = 0x01U;
+    /* Shift+F3 -> Theme Toggle (SHIFT = rows[3]&0x02, F3 = rows[2]&0x02) */
+    raw.panel_rows[3] = 0x02U; raw.panel_rows[2] = 0x02U;
     os_input_step(&inp, &raw, &ev);
     check((ev.actions & OS_ACT_THEME) != 0U, "Shift+F3 triggers OS_ACT_THEME");
     os_ui_handle_input(&ui, &ev, &gfx, &lcd);
@@ -162,8 +162,8 @@ int main(void) {
     /* Release */
     memset(&raw, 0, sizeof(raw)); os_input_step(&inp, &raw, &ev);
 
-    /* Shift+MODE -> Hidden Service / Diagnostic Self-Test */
-    raw.panel_rows[3] = 0x20U; raw.panel_rows[0] = 0x01U;
+    /* Shift+MODE -> Hidden Service / Diagnostic Self-Test (SHIFT = rows[3]&0x02, MODE = rows[1]&0x01) */
+    raw.panel_rows[3] = 0x02U; raw.panel_rows[1] = 0x01U;
     os_input_step(&inp, &raw, &ev);
     check((ev.actions & OS_ACT_SERVICE) != 0U, "Shift+MODE triggers OS_ACT_SERVICE");
     os_ui_handle_input(&ui, &ev, &gfx, &lcd);
@@ -173,8 +173,8 @@ int main(void) {
     /* Release */
     memset(&raw, 0, sizeof(raw)); os_input_step(&inp, &raw, &ev);
 
-    /* Shift+F1 -> Patch Quick-Sampling Shortcut */
-    raw.panel_rows[3] = 0x20U; raw.panel_rows[2] = 0x01U;
+    /* Shift+F1 -> Patch Quick-Sampling Shortcut (SHIFT = rows[3]&0x02, F1 = rows[2]&0x01) */
+    raw.panel_rows[3] = 0x02U; raw.panel_rows[2] = 0x01U;
     os_input_step(&inp, &raw, &ev);
     check((ev.actions & OS_ACT_QUICK_SAMP) != 0U, "Shift+F1 triggers OS_ACT_QUICK_SAMP");
     os_ui_handle_input(&ui, &ev, &gfx, &lcd);
@@ -214,11 +214,13 @@ int main(void) {
     check(eng.clock_pulses == 1U, "MIDI Clock pulse counted");
     check(eng.log_count == 4U, "Clock & Active Sensing excluded from MIDI log");
 
-    /* 8. Lo-Fi Bit-Depth & Rate-Conversion Grunge Pipeline + Undo */
+    /* 8. Non-destructive Auto-Trim + Undo, then Destructive Lo-Fi Bit-Depth & Rate-Conversion */
+    check(os_editor_auto_trim(&ed, &st, 1U, 100U) == S760_OK, "auto_trim pushes undo");
+    check(os_editor_undo(&ed, &st, 1U) == S760_OK && st.loaded[1].frame_count == 256U, "undo restores length");
     check(os_editor_bit_reduce(&ed, &st, 1U, 8U) == S760_OK, "8-bit grunge");
     check(os_editor_rate_convert(&ed, &st, 1U, 2U) == S760_OK, "2x rate decimation");
     check(st.loaded[1].frame_count == 128U, "decimated length = 128");
-    check(os_editor_undo(&ed, &st, 1U) == S760_OK && st.loaded[1].frame_count == 256U, "undo restores length");
+    check(os_editor_undo(&ed, &st, 1U) == S760_NOT_READY, "destructive rate_convert invalidates metadata undo");
 
     printf("All undocumented S-760 OS features verified!\n");
     return 0;
@@ -242,6 +244,8 @@ def test_s760_undocumented_features(tmp_path, msvc):
         ROOT / "os/src/os_engine.c",
         ROOT / "os/src/os_editor.c",
         ROOT / "os/src/os_ui.c",
+        ROOT / "os/src/os_ota.c",
+        ROOT / "tests/fixtures/os_next_ota_bsp.c",
         ROOT / "compiler/bsp/midi.c",
         ROOT / "compiler/bsp/synth.c",
         ROOT / "compiler/bsp/roland_fs.c",

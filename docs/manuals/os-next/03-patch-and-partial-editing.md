@@ -55,7 +55,7 @@ Subpage `P2/4` edits `Key Split Low`/`High` (`0..127`), `Key Assign` (`POLY`/`MO
 
 ## 4. Subpage P3/4 — 4-Layer SMT, 8-Shape LFO, and 88-Key Audition
 
-Subpage `P3/4` assigns all **4 SMT velocity layers** (`SMT Layer 1`–`4`, slots `0..15`) and **8 Roland LFO Waveforms** (`SIN`..`BDW`). It also sets `LFO Rate` (`1..127`), `LFO TVF Depth` (`-63..+63`), and `Audition Key` (`21..108`). On the graphical LCD, two full-width bars draw the active key range and velocity window.
+Subpage `P3/5` assigns all **4 SMT velocity layers** (`SMT Layer 1`–`4`, slots `0..31`) and **8 Roland LFO Waveforms** (`SIN`..`BDW`). It also sets `LFO Rate` (`1..127`), `LFO TVF Depth` (`-63..+63`), and `Audition Key` (`21..108`). On the graphical LCD, two full-width bars draw the active key range and velocity window.
 
 | CRT Display — Patch P3/4 (SMT / LFO) | Graphical LCD — Patch P3/4 (Split Bars) |
 | :---: | :---: |
@@ -64,7 +64,7 @@ Subpage `P3/4` assigns all **4 SMT velocity layers** (`SMT Layer 1`–`4`, slots
 ### Configure SMT Layers, LFO, Single/Chord Preview, and Quick Sampling
 
 1. Press `F3` until the badge shows `P3/4`.
-2. Assign loaded sample slots (`0..15`) to SMT velocity layers.
+2. Assign loaded sample slots (`0..31`) to SMT velocity layers.
 3. Highlight `LFO Wave`, `LFO Rate`, or `LFO TVF Depth` and turn `VALUE` to shape modulation.
 4. Highlight `Audition Note` (`21..108`), turn `VALUE` to pick a key, and press `F1`. `Preview Mode` on `SYSTEM P3/3` selects a single note or a 3-note chord.
 5. Press `Shift + F1` from `PERFORM` or `PATCH` to run **Quick Sampling**. OS Next records `QSAMP` into Wave RAM, assigns it to the active part, and builds slices.
@@ -89,7 +89,7 @@ Subpage `P4/4` edits `TVA Sustain` (`0..127`), `TVF KeyFollow` (`-100..+100`), `
 
 ## 6. Subpage P5/5 — 4-Layer SMT Velocity Splits and Sample Sets
 
-Subpage `P5/5` (`SMT VEL`) assigns either individual loaded samples (`S01`–`S16`) or entire multi-sample **Sample Sets** (`G01(S01)`–`G16`) to all four SMT velocity layers (`SMT L1 Src`–`SMT L4 Src`) with editable upper velocity boundaries (`SMT L1 VelHi`–`SMT L4 VelHi`, `OFF` or `1..127`). Lower velocity bounds auto-chain cleanly from the previous active layer so velocity windows never overlap or leave dead gaps. On the 160x64 graphical LCD, four stacked horizontal bars (`L1`–`L4`) visualize each active velocity window across `1..127`.
+Subpage `P5/5` (`SMT VEL`) assigns either individual loaded samples (`S01`–`S32`) or entire multi-sample **Sample Sets** (`G01(S01)`–`G32`) to all four SMT velocity layers (`SMT L1 Src`–`SMT L4 Src`) with editable upper velocity boundaries (`SMT L1 VelHi`–`SMT L4 VelHi`, `OFF` or `1..127`). Lower velocity bounds auto-chain cleanly from the previous active layer so velocity windows never overlap or leave dead gaps. On the 160x64 graphical LCD, four stacked horizontal bars (`L1`–`L4`) visualize each active velocity window across `1..127`.
 
 | CRT Display — Patch P5/5 (SMT Velocity Layers) | Graphical LCD — Patch P5/5 (4-Layer Velocity Bars) |
 | :---: | :---: |
@@ -98,6 +98,6 @@ Subpage `P5/5` (`SMT VEL`) assigns either individual loaded samples (`S01`–`S1
 ### Assign Samples or Multi-Sample Sets to Custom Velocity Layers
 
 1. Press `F3` until the badge shows `P5/5 SMT VEL`.
-2. Highlight `SMT L1 Src`–`SMT L4 Src` and turn `VALUE` (or click) to choose a single sample (`S01`–`S16`) or any sample belonging to a multi-sample group (`G01(S01)`). When a layer points to a `Gxx` Sample Set, incoming MIDI notes resolve **both** the velocity layer and the set's per-key zones (`low_key`..`high_key`).
+2. Highlight `SMT L1 Src`–`SMT L4 Src` and turn `VALUE` (or click) to choose a single sample (`S01`–`S32`) or any sample belonging to a multi-sample group (`G01(S01)`). When a layer points to a `Gxx` Sample Set, incoming MIDI notes resolve **both** the velocity layer and the set's per-key zones (`low_key`..`high_key`).
 3. Highlight `SMT L1 VelHi`–`SMT L4 VelHi` and turn `VALUE` to set each layer's upper velocity threshold (`1..127`), or dial down to `0` (`OFF`) to disable unused layers.
 4. For example, assign Soft Piano set `G01` to `L1` (`1-60`), Hard Piano set `G02` to `L2` (`61-127`), and leave `L3`/`L4` set to `OFF`.

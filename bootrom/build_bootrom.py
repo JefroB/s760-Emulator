@@ -15,14 +15,25 @@ from compiler.s760_compile import compile_source, digest
 from compiler.s760_os_build import build_os
 
 
+_BUILD_MARKER = ".s760-build-marker"
+
+
+def _safe_clean_dir(path: Path, create: bool = True) -> None:
+    if path.exists():
+        if any(path.iterdir()) and not (path / _BUILD_MARKER).is_file():
+            raise RuntimeError(f"Refusing to delete unmarked non-empty directory: {path}")
+        shutil.rmtree(path)
+    if create:
+        path.mkdir(parents=True, exist_ok=True)
+        (path / _BUILD_MARKER).write_text("bootrom\n", encoding="utf-8")
+
+
 def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Path, dict]:
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
     work = output_dir / "work"
-    if work.exists():
-        shutil.rmtree(work)
-    work.mkdir(parents=True)
+    _safe_clean_dir(work)
 
     boot_dir = ROOT / "bootrom"
     modules = {}
@@ -39,18 +50,47 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
     from compiler.s760_runtime_build import build_runtime, read_runtime
 
     rt_dir = output_dir / "rt"
-    if not (rt_dir / "runtime-manifest.json").is_file():
-        if rt_dir.exists():
-            shutil.rmtree(rt_dir)
+    if not (rt_dir / "runtime.json").is_file():
+        _safe_clean_dir(rt_dir, create=False)
         build_runtime(rt_dir)
+        (rt_dir / _BUILD_MARKER).write_text("bootrom\n", encoding="utf-8")
     rt_candidates, _ = read_runtime(rt_dir)
 
+    def _prune_runtime_module(mod, seed_syms: set[str]):
+        """Keep only sections transitively needed by seed_syms (avoids pulling 6 KB of dead 64-bit helpers)."""
+        from dataclasses import replace
+        kept_secs = {n for n in mod.sections if n.startswith(".s760.abi.")}
+        pending = set(seed_syms)
+        while pending:
+            sym_name = pending.pop()
+            sym = mod.symbols.get(sym_name)
+            if sym is None or sym.section is None or sym.section in kept_secs:
+                continue
+            kept_secs.add(sym.section)
+            for rel in mod.relocations:
+                if rel.section == sym.section and rel.symbol in mod.symbols:
+                    pending.add(rel.symbol)
+        new_secs = {k: v for k, v in mod.sections.items() if k in kept_secs}
+        new_syms = {
+            k: v for k, v in mod.symbols.items()
+            if v.section is None or v.section in kept_secs
+        }
+        new_rels = [r for r in mod.relocations if r.section in kept_secs]
+        new_smap = [m for m in getattr(mod, "source_map", ()) if m["section"] in kept_secs]
+        new_unwind = [u for u in getattr(mod, "unwind", ()) if u["section"] in kept_secs]
+        return replace(mod, sections=new_secs, symbols=new_syms, relocations=new_rels,
+                       source_map=new_smap, unwind=new_unwind)
+
+    rt_kept_seeds: dict[str, set[str]] = {}
     while True:
         needed = unresolved(list(modules.values()))
         found = False
         for name, mod in rt_candidates.items():
-            if name not in modules and needed.intersection(exports(mod)):
-                modules[name] = mod
+            hit = needed.intersection(exports(mod))
+            prev = rt_kept_seeds.get(name, set())
+            if hit and not hit.issubset(prev):
+                rt_kept_seeds[name] = prev | hit
+                modules[name] = _prune_runtime_module(mod, rt_kept_seeds[name])
                 found = True
         if not found:
             break
@@ -69,11 +109,13 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
 
     # Exact IC15 32 KB EPROM layout:
     #   boot fetch = [0780, 0790, 07A0, 07B0], data = [0780, 0790, 07A0, 07B0]
-    #   run  fetch = [0780, 0790, 07A0, 07B0], data = [0780, 03F0, 0798, 0400]
+    #   run  fetch = [0780, 0790, 07A0, 07B0], data = [03F0, 03F0, 0780, 0400]
+    #     - 0x2000..0x207F: MCS-96 interrupt/NMI/TRAP vector table + 0x2018 CCR (0xFF)
     #     - .entry at 0x2080 (boot context, EPROM 0x2080)
-    #     - .text.boot_low + .rodata* in 0x2100..0x3FFF (run context, EPROM 0x2100..0x3FFF, readable via data0=0780)
-    #     - All C code (.text*) in 0x4000..0x7FFF (run context, EPROM 0x4000..0x7FFF, fetched via fetch1=0790)
-    #     - All .bss* in 0x4000..0x47FF (run context, Work RAM 0x0FC000..0x0FC7FF via data1=03F0)
+    #     - .text.boot_low + code in 0x2100..0x3FFF (run context, EPROM 0x2100..0x3FFF)
+    #     - All C code (.text*) in 0x4000..0x7FBF (run context, EPROM 0x4000..0x7FBF, fetched via fetch1=0790)
+    #     - All .bss* in 0x7FC0..0x7FFF (64 bytes in Work RAM 0x0FFFC0..0x0FFFFF via data1=03F0)
+    #     - All .rodata* in 0x0200..0x1FFF (EPROM, read via data2=0780 at logical 0x8200..0x9FFF)
     layout = {
         "profile": "ic15-rom",
         "target": "ic15_rom",
@@ -98,13 +140,29 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
         "sections": [],
     }
 
-    zero_rom_cursor = 0x0200  # EPROM 0x0200..0x1FFF (extra code / .rodata, fetched via fetch0=0780)
+    zero_rom_cursor = 0x0140  # EPROM 0x0140..0x1FFF (above 0x0000..0x011F regs/IC4, fetched via fetch0=0780)
     low_rom_cursor  = 0x2100  # EPROM 0x2100..0x3FFF (.text.boot_low + .rodata* + code)
     hi_rom_cursor   = 0x4000  # EPROM 0x4000..0x7FBF (main C .text*, disjoint from .bss at 0x7FC0)
     bss_cursor      = 0x7FC0  # Work RAM 0x0FFFC0..0x0FFFFF (.bss*, 64B, disjoint from code logical addrs)
 
-    for sec_name, (kind, align, size) in sorted(groups.items()):
+    # Verify no mutable non-const globals ended up in .data.* (which is placed in EPROM)
+    mutable_globals: set[str] = set()
+    for ll_file in work.rglob("*.ll"):
+        for line in ll_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.startswith("@") and " global " in line and " constant " not in line:
+                sym = line.split("=", 1)[0].strip().lstrip("@").strip('"')
+                if not sym.startswith("llvm."):
+                    mutable_globals.add(sym)
+
+    # Pin .entry (0x2080) and .text.boot_low (0x2100) before FFD packing so neither can overflow
+    ordered_groups = sorted(
+        groups.items(),
+        key=lambda kv: (0 if kv[0] == ".entry" else (1 if kv[0] == ".text.boot_low" else 2), -kv[1][2], kv[0]),
+    )
+    for sec_name, (kind, align, size) in ordered_groups:
         if sec_name == ".entry":
+            if 0x2080 + size > 0x2100:
+                raise RuntimeError(f"Boot ROM .entry overflow: 0x2080 + {size} > 0x2100")
             layout["sections"].append({
                 "name": sec_name,
                 "runtime_addr": 0x2080,
@@ -113,6 +171,8 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
             })
         elif sec_name == ".text.boot_low":
             low_rom_cursor = (low_rom_cursor + align - 1) & -align
+            if low_rom_cursor + size > 0x4000:
+                raise RuntimeError(f"Boot ROM .text.boot_low overflow: {hex(low_rom_cursor)} + {size} > 0x4000")
             addr = low_rom_cursor
             low_rom_cursor += size
             layout["sections"].append({
@@ -156,8 +216,21 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
                 "bank_context": "run",
                 "kind": "data",
             })
-        else:
-            # Read-only data (.rodata*): place in EPROM 0x0200..0x1FFF via data2=0780 (logical 0x8200..0x9FFF)
+        elif (
+            sec_name.startswith(".rodata")
+            or sec_name.startswith(".const")
+            or sec_name.startswith(".data.")
+            or sec_name.startswith(".s760.abi.")
+        ):
+            if sec_name.startswith(".data."):
+                sym_name = sec_name[len(".data."):]
+                if sym_name in mutable_globals:
+                    raise RuntimeError(
+                        f"Boot ROM forbids initialized mutable global in {sec_name!r}; "
+                        "mark const or zero-initialize into .bss"
+                    )
+            # Read-only data and ABI records live in EPROM via data2=0780.
+            # Older compiler objects can also carry read-only bytes in .data.<sym>.
             zero_cand = (zero_rom_cursor + align - 1) & -align
             if zero_cand + size > 0x2000:
                 raise ValueError(f"Boot ROM .rodata overflow at {sec_name} ({size}B), zero={hex(zero_rom_cursor)}")
@@ -169,6 +242,11 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
                 "bank_context": "run",
                 "kind": "data",
             })
+        else:
+            raise ValueError(
+                f"Boot ROM forbids initialized mutable section {sec_name!r} ({size}B); "
+                "use const (for .rodata) or zero-initialized static (for .bss)"
+            )
 
     proj_dir = work / "project"
     src_dir = proj_dir / "src"
@@ -182,10 +260,28 @@ def build_bootrom_image(output_dir: Path, optimization: str = "Os") -> tuple[Pat
     manifest = json.loads(image.build_manifest_path.read_text(encoding="utf-8"))
     symbols = {s["name"]: s["logical"] for s in manifest["symbols"] if s["logical"] is not None}
 
+    # Populate MCS-96 vector table (0x2000..0x2017 and 0x2020..0x207F) with boot_vec_trap,
+    # preserving 0x2018 = 0xFF (disabled-EPROM CCR) and 0x2019..0x201F reserved bytes.
+    if "boot_vec_trap" not in symbols:
+        raise RuntimeError("Missing boot_vec_trap symbol in clean-room boot ROM")
+    trap_addr = int(symbols["boot_vec_trap"]) & 0xFFFF
+    rom_bytes = bytearray(out_bin.read_bytes())
+    vec_lo, vec_hi = trap_addr & 0xFF, (trap_addr >> 8) & 0xFF
+    for off in list(range(0x2000, 0x2018, 2)) + list(range(0x2020, 0x2080, 2)):
+        rom_bytes[off] = vec_lo
+        rom_bytes[off + 1] = vec_hi
+    # Reserved bytes 0x2019..0x201F = 0xFF matching stock Roland IC15 EPROM (BR-L7)
+    for off in range(0x2019, 0x2020):
+        rom_bytes[off] = 0xFF
+    if rom_bytes[0x2018] != 0xFF:
+        raise RuntimeError(f"Expected disabled-EPROM CCR 0xFF at 0x2018, got {hex(rom_bytes[0x2018])}")
+    out_bin.write_bytes(bytes(rom_bytes))
+
     meta = {
         "image": str(out_bin),
         "image_sha256": digest(out_bin),
         "image_bytes": out_bin.stat().st_size,
+        "vec_trap_addr": hex(trap_addr),
         "low_rom_end": hex(low_rom_cursor),
         "hi_rom_end": hex(hi_rom_cursor),
         "bss_end": hex(bss_cursor),

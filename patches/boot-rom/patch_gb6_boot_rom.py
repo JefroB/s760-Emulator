@@ -27,12 +27,15 @@ from build_gb6_combo import (
 def patch_boot_rom_file(
     source_path: Path = DEFAULT_BOOT_SOURCE,
     output_path: Path | None = None,
-    overwrite: bool = True,
+    overwrite: bool = False,
 ) -> dict[str, object]:
+    import os
     source = Path(source_path).resolve()
     out = Path(output_path).resolve() if output_path else (DEFAULT_OUT_DIR / "Roland_S-760_v1.11.GB6.BIN").resolve()
-    if out == source:
+    if out == source or (out.exists() and source.exists() and os.path.samefile(out, source)):
         raise ValueError("Output path must never equal the original Boot ROM source file")
+    if out.exists() and not overwrite:
+        raise FileExistsError(f"Output path already exists (pass --force to overwrite): {out}")
 
     orig = source.read_bytes()
     patched = patch_boot_rom_bytes(orig)
@@ -63,8 +66,9 @@ def main() -> None:
         default=DEFAULT_OUT_DIR / "Roland_S-760_v1.11.GB6.BIN",
         help="Output path for patched IC15 Boot ROM (.BIN)",
     )
+    parser.add_argument("--force", action="store_true", help="Overwrite existing output file if present")
     args = parser.parse_args()
-    report = patch_boot_rom_file(source_path=args.input, output_path=args.output, overwrite=True)
+    report = patch_boot_rom_file(source_path=args.input, output_path=args.output, overwrite=args.force)
     print(json.dumps(report, indent=2))
 
 

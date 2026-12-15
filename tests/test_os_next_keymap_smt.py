@@ -202,7 +202,7 @@ static void test_auto_slice_sensitivity_and_slice_to_keys(void) {
     st.loaded_count = 1U;
     os_loaded_sample *s0 = &st.loaded[0];
     memset(s0, 0, sizeof(*s0));
-    strcpy(s0->name, "BREAK_LOOP");
+    check(os_storage_set_loaded_name(&st, 0U, "BREAK_LOOP") == S760_OK, "set break name");
     s0->wave_word_addr = base;
     s0->frame_count = 4096U;
     s0->loop_start = 0U;
@@ -250,13 +250,15 @@ static void test_auto_slice_sensitivity_and_slice_to_keys(void) {
         check(resolved == k, "engine did not resolve chop key to chop slot");
     }
 
-    /* Verify Note-On hardware playback uses chop 2's wave offset (base + sample_start) */
-    g_last_play_addr = 0;
+    /* Verify Note-On polyphonic synth voice uses chop 2's wave offset (base + sample_start) */
     os_engine_feed_midi_byte(&eng, 0x90U, &st);
     os_engine_feed_midi_byte(&eng, 38U, &st);
     os_engine_feed_midi_byte(&eng, 100U, &st);
-    check(g_last_play_addr == base + st.loaded[2].sample_start,
-          "Note-On IC29 playback did not use chop sample_start offset");
+    check(eng.active_voices >= 1U && eng.synth.voices[0].active,
+          "Note-On did not trigger polyphonic synth voice");
+    check(eng.synth.voices[0].patch.wave_start == base &&
+          eng.synth.voices[0].patch.start_frame == st.loaded[2].sample_start,
+          "Note-On synth voice did not use chop sample_start offset");
 }
 
 /* ---- Test 2: Custom 4-Layer SMT Velocity Routing (Single Samples & Sample Sets) ---- */
@@ -321,7 +323,7 @@ static void test_ui_sample_p4_and_patch_p5(void) {
     for (uint8_t i = 0; i < 2U; ++i) {
         os_loaded_sample *ls = &st.loaded[i];
         memset(ls, 0, sizeof(*ls));
-        strcpy(ls->name, i == 0U ? "KICK_01" : "SNARE_01");
+        check(os_storage_set_loaded_name(&st, i, i == 0U ? "KICK_01" : "SNARE_01") == S760_OK, "set drum name");
         ls->wave_word_addr = OS_WAVE_USER_BASE + (uint32_t)i * 4096U;
         ls->frame_count = 1024U;
         ls->loop_end = 1024U;
@@ -415,11 +417,117 @@ static void test_roland_volume_load_honors_patch_splits(void) {
           "sample 2 did not inherit Roland Patch key_to_partial 72..108");
 }
 
+/* Remote sample load must prepare the same visible waveform as panel F1. */
+static void test_remote_load_builds_sample_waveform(void) {
+    static os_storage_ctx st;
+    static os_editor_ctx ed;
+    static os_engine_ctx eng;
+    static os_ui_state ui;
+    build_mock_roland_floppy_with_patch_splits();
+    static const uint16_t hits[8] = { 53U, 411U, 977U, 1501U, 2089U, 2737U, 3359U, 3907U };
+    for (unsigned i = 0U; i < 8U; ++i) {
+        /* Sample 0 uses floppy cluster 2, starting at sector 252 + 2 * 18. */
+        uint8_t *pcm = g_roland_fdd + 288U * 512U + hits[i] * 2U;
+        wr16(pcm, (uint16_t)((i & 1U) ? -28000 : 28000));
+    }
+    memset(g_wave_ram, 0, sizeof(g_wave_ram));
+    os_storage_init(&st, 0x1000000UL);
+    os_editor_init(&ed);
+    os_engine_init(&eng, 0U);
+    os_ui_init(&ui, 0U, &st, &eng, &ed);
+    check(eng.sysex_host(eng.sysex_host_user, 1U, 0x40U, 0x08U, OS_DEV_FDD) == 0U,
+          "remote FDD selection failed");
+    check(st.mounted_fs == OS_FS_ROLAND, "remote FDD mount failed");
+    check(ed.wave_valid == 0U, "editor waveform should start empty");
+    (void)eng.sysex_host(eng.sysex_host_user, 1U, 0x40U, 0x09U, 0U);
+    check(st.loaded_count == 1U && st.loaded[0].in_use,
+          "remote sample load did not fill Wave RAM slot");
+    check(ed.active_sample == 0U && ed.wave_valid,
+          "remote sample load did not prepare visible waveform");
+    check(ed.peak_abs == 28000U, "remote sample waveform missed impulse peaks");
+    check(ed.slice_count >= 8U, "remote load did not place red transient markers");
+    check(eng.parts[eng.selected_part].sample_slot == 0U,
+          "remote sample load did not select the loaded slot");
+}
+
+/* ---- Test 5: Full 24-Sample Roland Volume Load (waves760.sdk parity, >16 slots) ---- */
+static void build_mock_roland_floppy_24_samples(void) {
+    memset(g_roland_fdd, 0, sizeof(g_roland_fdd));
+    memcpy(g_roland_fdd + 4, "S770 MR25A\0", 11);
+    g_roland_fdd[15] = '2'; /* 1.44 MB HD floppy */
+    wr16(g_roland_fdd + 0x106, 1);  /* volume_count */
+    wr16(g_roland_fdd + 0x108, 1);  /* perf_count */
+    wr16(g_roland_fdd + 0x10A, 1);  /* patch_count */
+    wr16(g_roland_fdd + 0x10C, 24); /* partial_count */
+    wr16(g_roland_fdd + 0x10E, 24); /* sample_count (>16, like 23-sample waves760.sdk) */
+
+    /* Patch 0: map 24 chromatic zones across MIDI 36..83 (2 keys per partial 0..23) */
+    uint8_t *patch = g_roland_fdd + 71U * 512U;
+    memcpy(patch, "WAVES760 24SMPL ", 16);
+    for (unsigned k = 0; k < 88U; ++k) patch[0x20U + k] = 0xFFU;
+    for (unsigned p = 0; p < 24U; ++p) {
+        unsigned k0 = (36U - 21U) + p * 2U;
+        patch[0x20U + k0] = (uint8_t)p;
+        patch[0x20U + k0 + 1U] = (uint8_t)p;
+    }
+
+    for (unsigned i = 0; i < 24U; ++i) {
+        uint8_t *pt = g_roland_fdd + (135U + (i >> 2)) * 512U + (i & 3U) * 128U;
+        memcpy(pt, "PARTIAL         ", 16);
+        pt[0x15U] = 0U; pt[0x4BU] = 0U; pt[0x4CU] = 100U; pt[0x4DU] = 10U; pt[0x5AU] = 64U;
+    }
+
+    uint8_t *fat = g_roland_fdd + 3U * 512U;
+    for (unsigned i = 0; i < 24U; ++i) {
+        wr16(fat + (2U + i) * 2U, 0x7FFFU);
+        uint8_t *sp = g_roland_fdd + (199U + (i / 10U)) * 512U + (i % 10U) * 48U;
+        memcpy(sp, "WAVE_SAMPLE_00  ", 16);
+        sp[12] = (uint8_t)('0' + (i / 10U));
+        sp[13] = (uint8_t)('0' + (i % 10U));
+        wr32(sp + 0x10U, 0UL << 8);
+        wr32(sp + 0x14U, 0UL << 8);
+        wr32(sp + 0x18U, 256UL << 8);
+        sp[0x24U] = 2U;
+        wr16(sp + 0x28U, (uint16_t)(2U + i));
+        wr16(sp + 0x2AU, 1U);
+        sp[0x2CU] = 0U;
+        sp[0x2DU] = (uint8_t)(36U + i * 2U);
+    }
+}
+
+static void test_roland_24_sample_volume_no_truncation(void) {
+    static os_storage_ctx st;
+    static os_engine_ctx eng;
+    build_mock_roland_floppy_24_samples();
+    os_storage_init(&st, 0x1000000UL);
+    os_engine_init(&eng, 0U);
+    check(os_storage_select_device(&st, OS_DEV_FDD) == S760_OK, "mount 24-sample Roland FDD failed");
+    check(st.roland_fs.sample_count == 24U, "expected 24 Roland samples");
+
+    int err = os_storage_open_item(&st, st.roland_fs.sample_count);
+    check(err == S760_OK, "24-sample LOAD ALL VOLUME failed");
+    check(st.loaded_count == 24U, "24-sample Roland volume was truncated (expected 24 loaded)");
+    check(st.loaded[23].in_use == 1U, "sample slot 23 not in_use");
+    check(st.loaded[23].low_key == 82U && st.loaded[23].high_key == 83U,
+          "sample slot 23 did not inherit Patch key_to_partial 82..83");
+
+    /* Engine resolves keys in slots 16..23 + SMT layer targeting slot 23 */
+    eng.parts[0].sample_slot = 0U;
+    check(os_engine_resolve_note_slot(&eng.parts[0], &st, 76U, 100U) == 20U, "note 76 did not resolve to slot 20");
+    check(os_engine_resolve_note_slot(&eng.parts[0], &st, 83U, 100U) == 23U, "note 83 did not resolve to slot 23");
+    eng.parts[0].smt_slots[0] = 23U;
+    eng.parts[0].smt_vel_hi[0] = 127U;
+    st.loaded[23].zone_group = 0U; /* Direct single-sample SMT test on slot 23 */
+    check(os_engine_resolve_note_slot(&eng.parts[0], &st, 60U, 100U) == 23U, "SMT layer did not resolve slot 23");
+}
+
 int main(void) {
     test_auto_slice_sensitivity_and_slice_to_keys();
     test_smt_velocity_layers_and_sample_sets();
     test_ui_sample_p4_and_patch_p5();
     test_roland_volume_load_honors_patch_splits();
+    test_remote_load_builds_sample_waveform();
+    test_roland_24_sample_volume_no_truncation();
     puts("OS_NEXT_KEYMAP_SMT_TDD_OK");
     return 0;
 }
@@ -449,6 +557,8 @@ def test_os_next_keymap_and_smt_tdd(tmp_path: Path):
         ROOT / "os/src/os_storage.c",
         ROOT / "os/src/os_text.c",
         ROOT / "os/src/os_ui.c",
+        ROOT / "os/src/os_ota.c",
+        ROOT / "tests/fixtures/os_next_ota_bsp.c",
         ROOT / "compiler/bsp/midi.c",
         ROOT / "compiler/bsp/synth.c",
         ROOT / "compiler/bsp/roland_fs.c",

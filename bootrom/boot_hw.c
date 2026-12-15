@@ -155,22 +155,31 @@ uint16_t boot_eep_read_word(uint8_t addr) {
     return out;
 }
 
-void boot_eep_write_word(uint8_t addr, uint16_t val) {
+uint8_t boot_eep_write_word(uint8_t addr, uint16_t val) {
     uint16_t base = boot_read8(15U) & ~0x07U;
-    boot_write8(15U, base);
-    eep_delay();
-    eep_send_bits(base, 0x130U, 9U); /* EWEN */
-    boot_write8(15U, base);
-    eep_delay();
-    eep_send_bits(base, (uint16_t)(0x140U | (addr & 0x3FU)), 9U); /* WRITE */
-    eep_send_bits(base, val, 16U);
-    boot_write8(15U, base);
-    eep_delay();
-    boot_write8(15U, base | 0x01U);
-    for (uint16_t t = 0U; t < 5000U; ++t) {
-        if (boot_read8(16U) & 0x80U) break;
+    for (uint8_t attempt = 0U; attempt < 2U; ++attempt) {
+        boot_write8(15U, base);
+        eep_delay();
+        eep_send_bits(base, 0x130U, 9U); /* EWEN */
+        boot_write8(15U, base);
+        eep_delay();
+        eep_send_bits(base, (uint16_t)(0x140U | (addr & 0x3FU)), 9U); /* WRITE */
+        eep_send_bits(base, val, 16U);
+        boot_write8(15U, base);
+        eep_delay();
+        boot_write8(15U, base | 0x01U);
+        eep_delay(); /* tSV settle: allow 93C46 to drive DO low before polling READY/BUSY */
+        uint8_t ready = 0U;
+        for (uint16_t t = 0U; t < 15000U; ++t) {
+            if (boot_read8(16U) & 0x80U) { ready = 1U; break; }
+        }
+        boot_write8(15U, base);
+        eep_delay();
+        eep_send_bits(base, 0x100U, 9U); /* EWDS */
+        boot_write8(15U, base);
+        if (ready && boot_eep_read_word(addr) == val) return 1U;
     }
-    boot_write8(15U, base);
+    return 0U;
 }
 
 void boot_cfg_defaults(uint8_t has_crt) {
@@ -186,7 +195,7 @@ void boot_cfg_defaults(uint8_t has_crt) {
     cfg[CFG_OFF_FLAG4]        = 1U;
     cfg[CFG_OFF_TV_SYS]       = 0U; /* NTSC */
     for (uint8_t i = 0U; i < 16U; ++i) cfg[CFG_OFF_MAGIC + i] = k_cfg_magic[i];
-    boot_cfg_save();
+    /* Staged in RAM only; caller commits to EEPROM explicitly via boot_cfg_save(). */
 }
 
 uint8_t boot_eep_verify(void) {
@@ -194,7 +203,7 @@ uint8_t boot_eep_verify(void) {
     return ((w0 & 0xFFU) == 2U && (w0 >> 8) <= 7U) ? 1U : 0U;
 }
 
-void boot_cfg_load(void) {
+void boot_cfg_load(uint8_t has_crt) {
     volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
     /* Read all 64 words into 0x4CAA..0x4D29 (preserving OS Next / FX upper words in RAM too) */
     for (uint8_t w = 0U; w < 64U; ++w) {
@@ -207,7 +216,7 @@ void boot_cfg_load(void) {
         for (uint8_t i = 0U; i < 16U; ++i) {
             if (cfg[CFG_OFF_MAGIC + i] != k_cfg_magic[i]) {
                 /* Also accept pre-existing stock IC15 format-2 EEPROM if controller/drive are valid */
-                if (cfg[CFG_OFF_BOOT_DRIVE] <= 9U && cfg[CFG_OFF_CONTROLLER] <= 3U && cfg[CFG_OFF_SELF_SCSI_ID] <= 7U) {
+                if (cfg[CFG_OFF_BOOT_DRIVE] <= 8U && cfg[CFG_OFF_CONTROLLER] <= 3U && cfg[CFG_OFF_SELF_SCSI_ID] <= 7U) {
                     valid = 1U;
                 } else {
                     valid = 0U;
@@ -217,21 +226,28 @@ void boot_cfg_load(void) {
         }
     }
     if (!valid) {
-        boot_cfg_defaults(1U);
+        /* Load safe defaults in RAM only — never wipe EEPROM automatically on boot! */
+        boot_cfg_defaults(has_crt);
     }
     if (cfg[CFG_OFF_SELF_SCSI_ID] > 7U) cfg[CFG_OFF_SELF_SCSI_ID] = 7U;
-    if (cfg[CFG_OFF_BOOT_DRIVE] > 9U)   cfg[CFG_OFF_BOOT_DRIVE] = 0U;
-    if (cfg[CFG_OFF_CONTROLLER] > 3U)   cfg[CFG_OFF_CONTROLLER] = 1U;
+    if (cfg[CFG_OFF_BOOT_DRIVE] > 8U)   cfg[CFG_OFF_BOOT_DRIVE] = 0U;
+    if (cfg[CFG_OFF_CONTROLLER] > 3U)   cfg[CFG_OFF_CONTROLLER] = has_crt ? 1U : 0U;
     if (cfg[CFG_OFF_TV_SYS] > 1U)       cfg[CFG_OFF_TV_SYS] = 0U;
+    if ((int8_t)cfg[CFG_OFF_CONTRAST] < -50) cfg[CFG_OFF_CONTRAST] = (uint8_t)(int8_t)-50;
+    if ((int8_t)cfg[CFG_OFF_CONTRAST] > 50)  cfg[CFG_OFF_CONTRAST] = 50U;
 }
 
-void boot_cfg_save(void) {
+uint8_t boot_cfg_save(void) {
     volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
-    /* Only write lower 32 words (0x00..0x1F) so OS Next (0x30..0x37) & S-760FX (0x28..0x2C) stay intact! */
-    for (uint8_t w = 0U; w < 32U; ++w) {
+    uint8_t ok = 1U;
+    /* Write only boot config words 0..5 and magic words 8..15, preserving stock
+     * words 6..7 and 16..31 as well as OS Next (0x30..0x37) & S-760FX (0x28..0x2C) (BR-3). */
+    for (uint8_t w = 0U; w < 16U; ++w) {
+        if (w == 6U || w == 7U) continue;
         uint16_t v = (uint16_t)cfg[w * 2U] | ((uint16_t)cfg[w * 2U + 1U] << 8);
-        boot_eep_write_word(w, v);
+        if (!boot_eep_write_word(w, v)) ok = 0U;
     }
+    return ok;
 }
 
 void boot_apply_contrast(int8_t contrast) {
@@ -244,26 +260,44 @@ void boot_apply_contrast(int8_t contrast) {
 /* =========================================================================
  * Display Board Detection, SED1335 160x64 LCD & OP-760 RF5C16A CRT
  * ========================================================================= */
+static uint8_t s_lcd_dead;
+static uint8_t s_vdp_dead;
+
 uint8_t boot_detect_crt(void) {
     boot_write8(0xF00AU, 0U);
     uint8_t straps = (uint8_t)(boot_read8(0xF00AU) & 0xC0U);
     boot_write8(0xF00AU, 0U);
-    return (straps == 0U) ? 1U : 0U;
+    if (straps != 0U) return 0U;
+    /* Secondary liveness probe: verify VDP status ready bit (0xE808 bit 1) is asserted
+     * so a floating-zero bus cannot falsely trigger 19,000 VDP writes. */
+    for (uint16_t g = 0U; g < 1024U; ++g) {
+        if (boot_read8(0xE808U) & 0x02U) {
+            s_vdp_dead = 0U;
+            return 1U;
+        }
+    }
+    s_vdp_dead = 1U;
+    return 0U;
 }
 
-static void lcd_wait(uint8_t mask) {
+/* Hardware-qualified SED1335 busy-bit protocol (bit 6 = BUSY, 0 = ready),
+ * matching OS Next, S-760FX, and compiler/bsp/console.c on real silicon & MAME. */
+static uint8_t lcd_wait_ready(void) {
+    if (s_lcd_dead) return 0U;
     for (uint16_t g = 0U; g < 8000U; ++g) {
-        if ((boot_read8(0xF800U) & mask) == mask) return;
+        if (!(boot_read8(0xF800U) & 0x40U)) return 1U;
     }
+    s_lcd_dead = 1U;
+    return 0U;
 }
 
 static void lcd_cmd(uint8_t c) {
-    lcd_wait(0x90U);
+    if (!lcd_wait_ready()) return;
     boot_write8(0xF802U, c);
 }
 
 static void lcd_dat(uint8_t d) {
-    lcd_wait(0x10U);
+    if (!lcd_wait_ready()) return;
     boot_write8(0xF800U, d);
 }
 
@@ -274,8 +308,10 @@ static void lcd_set_addr(uint16_t off) {
 }
 
 void boot_lcd_init(void) {
-    static const uint8_t sys[8] = {0x20, 7, 7, 19, 23, 63, 20, 0};
+    /* Hardware-qualified 160x64 graphics mode: P1=0x30 (IV=1, bit4=1), WF=1, TC/R=0x40 */
+    static const uint8_t sys[8] = {0x30, 0x87, 7, 19, 0x40, 63, 20, 0};
     static const uint8_t scr[10] = {0, 0, 63, 0, 8, 63, 0, 0, 0, 0};
+    s_lcd_dead = 0U;
     lcd_cmd(0x40U); for (uint8_t i = 0U; i < 8U; ++i) lcd_dat(sys[i]);
     lcd_cmd(0x58U); lcd_dat(0x00U);
     lcd_cmd(0x44U); for (uint8_t i = 0U; i < 10U; ++i) lcd_dat(scr[i]);
@@ -317,7 +353,7 @@ void boot_lcd_progress(uint8_t row, uint8_t pct) {
     if (row >= 8U) return;
     if (pct > 100U) pct = 100U;
     /* Compact 12-byte (96px) progress bar at cols 7..18 so 48x48 logo stays visible on left */
-    uint8_t fill_px = (uint8_t)((uint16_t)pct * 92U / 100U);
+    uint8_t fill_px = (uint8_t)(((uint16_t)pct * 236U) >> 8);
     for (uint8_t y = 1U; y < 7U; ++y) {
         uint16_t addr = (uint16_t)((row * 8U + y) * 20U + 7U);
         lcd_set_addr(addr);
@@ -351,25 +387,31 @@ void boot_lcd_logo(uint8_t col_byte, uint8_t y0) {
 }
 
 /* OP-760 RF5C16A VDP helpers */
-static void vdp_wait(void) {
+static uint8_t vdp_wait(void) {
+    if (s_vdp_dead) return 0U;
     for (uint16_t g = 0U; g < 8000U; ++g) {
-        if (boot_read8(0xE808U) & 0x02U) return;
+        if (boot_read8(0xE808U) & 0x02U) return 1U;
     }
+    s_vdp_dead = 1U;
+    return 0U;
 }
 
 static void vdp_set_addr(uint16_t word_addr) {
-    boot_write8(0xE804U, (uint8_t)(word_addr & 0xFFU));
-    boot_write8(0xE806U, (uint8_t)(word_addr >> 8));
+    if (!vdp_wait()) return;
+    /* Hardware-qualified RF5C16A order (stock IC15 3824..384A):
+     * Ready -> command 0x08 -> address high (0xE806) -> address low (0xE804). */
     boot_write8(0xE808U, 0x08U);
+    boot_write8(0xE806U, (uint8_t)(word_addr >> 8));
+    boot_write8(0xE804U, (uint8_t)(word_addr & 0xFFU));
 }
 
 static void vdp_put(uint16_t w) {
-    vdp_wait();
+    if (!vdp_wait()) return;
     boot_write8(0xE802U, (uint8_t)(w >> 8));
     boot_write8(0xE800U, (uint8_t)(w & 0xFFU));
 }
 
-void boot_crt_init(uint8_t tv_pal) {
+uint8_t boot_crt_init(uint8_t tv_pal) {
     /* 1. Upload clean-room 8x8 ASCII font to VDP VRAM 0x0000..0x07FF (inherited by OS 2.24 & custom OSes!) */
     vdp_set_addr(0x0000U);
     for (uint16_t ch = 0U; ch < 256U; ++ch) {
@@ -388,14 +430,16 @@ void boot_crt_init(uint8_t tv_pal) {
     for (uint16_t i = 0U; i < 16000U; ++i) {
         vdp_put(0x0000U);
     }
-    /* 4. Configure VDP base addresses and display control */
+    /* 4. Configure VDP base addresses and display control (0xE816 before 0xE814, final 0xE80A = FC/F8) */
     boot_write8(0xE812U, 0x08U); /* matrix = 0x0800 */
-    boot_write8(0xE814U, 0x00U); /* font   = 0x0000 */
     boot_write8(0xE816U, 0x0CU); /* gfx    = 0x0C00 */
+    boot_write8(0xE814U, 0x00U); /* font   = 0x0000 */
     boot_write8(0xE80CU, 0x00U);
     boot_write8(0xE80EU, 0x00U);
     boot_write8(0xE810U, 0x02U);
+    boot_write8(0xE80AU, tv_pal ? 0xF8U : 0xFCU);
     *(volatile uint8_t *)BOOT_VDP_FLAGS_ADDR = tv_pal ? 0x04U : 0x00U;
+    return s_vdp_dead ? 0U : 1U;
 }
 
 void boot_crt_clear(void) {
@@ -416,7 +460,7 @@ void boot_crt_text(uint8_t row, uint8_t col, const char *s, uint8_t attr) {
 void boot_crt_progress(uint8_t row, uint8_t pct) {
     if (row >= 25U) return;
     if (pct > 100U) pct = 100U;
-    uint8_t filled = (uint8_t)((uint16_t)pct * 30U / 100U);
+    uint8_t filled = (uint8_t)(((uint16_t)pct * 77U) >> 8);
     vdp_set_addr((uint16_t)(0x0800U + (uint16_t)row * 40U + 4U));
     vdp_put(0xF05BU); /* '[' */
     for (uint8_t i = 0U; i < 30U; ++i) {
@@ -436,11 +480,11 @@ void boot_crt_logo(uint8_t cell_x, uint8_t y0, uint8_t clear_only) {
                 uint8_t src = clear_only ? 0U : k_th3rdwave_logo[sy][bx];
                 uint8_t hi = k_exp4[src >> 4];
                 uint8_t lo = k_exp4[src & 0x0FU];
-                /* Bright white (R=G=B): word0 = (G<<8)|R, word1 = B */
+                /* Bright white (R=G=B): word0 = (G<<8)|R, word1 = 0xFF00|B (stock IC15 3784..37D2) */
                 vdp_put(((uint16_t)hi << 8) | hi);
-                vdp_put((uint16_t)hi);
+                vdp_put(clear_only ? 0x0000U : (0xFF00U | (uint16_t)hi));
                 vdp_put(((uint16_t)lo << 8) | lo);
-                vdp_put((uint16_t)lo);
+                vdp_put(clear_only ? 0x0000U : (0xFF00U | (uint16_t)lo));
             }
         }
     }
@@ -448,6 +492,9 @@ void boot_crt_logo(uint8_t cell_x, uint8_t y0, uint8_t clear_only) {
 
 /* =========================================================================
  * Front Panel & Value Dial
+ * IC20 gate array resets row index on write to 0xF00A and auto-increments
+ * across all 4 panel rows on each subsequent read of 0xF00A (verified in
+ * compiler/bsp/basic.c and native MAME driver).
  * ========================================================================= */
 uint16_t boot_panel_poll(int8_t *val_delta) {
     uint8_t rows[4];
@@ -461,14 +508,14 @@ uint16_t boot_panel_poll(int8_t *val_delta) {
         if (v & 2U) boot_write8(0xF012U, 0U);
     }
     uint16_t mask = 0U;
-    if (rows[0] & 0x01U) mask |= BTN_MODE;
-    if (rows[0] & 0x02U) mask |= BTN_UP;
-    if (rows[0] & 0x04U) mask |= BTN_DOWN;
-    if (rows[0] & 0x08U) mask |= BTN_LEFT;
-    if (rows[0] & 0x10U) mask |= BTN_RIGHT;
-    if (rows[2] & 0x01U) mask |= BTN_F1;
-    if (rows[3] & 0x01U) mask |= BTN_F2;
-    if (rows[1] & 0x01U) mask |= BTN_F3;
+    if (rows[1] & 0x01U) mask |= BTN_MODE;                         /* MODE */
+    if (rows[1] & 0x04U) mask |= BTN_UP;                           /* UP */
+    if (rows[3] & 0x04U) mask |= BTN_DOWN;                         /* DOWN */
+    if ((rows[2] & 0x04U) || (rows[0] & 0x02U)) mask |= BTN_LEFT;  /* LEFT / S1-DEC */
+    if ((rows[0] & 0x08U) || (rows[0] & 0x04U)) mask |= BTN_RIGHT; /* RIGHT / S2-INC */
+    if ((rows[2] & 0x01U) || (rows[0] & 0x10U)) mask |= BTN_F1;    /* F1 / VALUE PUSH */
+    if ((rows[3] & 0x01U) || (rows[1] & 0x02U)) mask |= BTN_F2;    /* F2 / EXIT */
+    if ((rows[2] & 0x02U) || (rows[0] & 0x01U)) mask |= BTN_F3;    /* F3 / COMMAND */
     return mask;
 }
 
@@ -497,7 +544,9 @@ static uint8_t fdc_res(uint8_t *out) {
 }
 
 static uint8_t fdc_seek_wait(uint8_t cyl) {
-    for (uint16_t tries = 0U; tries < 2048U; ++tries) {
+    /* Allow up to ~1.05s (16384 x 64 ticks) so a full 80-cylinder recalibrate
+     * at 10ms/step completes cleanly on real FDD hardware. */
+    for (uint16_t tries = 0U; tries < 16384U; ++tries) {
         uint8_t st = 0U, pcn = 0U;
         if (!fdc_fifo(0x08U) || !fdc_res(&st)) return 0U;
         if (st != 0x80U) {
@@ -523,36 +572,70 @@ static uint8_t fdc_dma_read(uint8_t cyl, uint8_t head, uint8_t sec, uint8_t eot,
     /* READ DATA (0x46) */
     const uint8_t cmd[9] = { 0x46U, (uint8_t)(head << 2), cyl, head, sec, 2U, eot, 0x54U, 0x00U };
     for (uint8_t i = 0U; i < 9U; ++i) {
-        if (!fdc_fifo(cmd[i])) return 0U;
+        if (!fdc_fifo(cmd[i])) { boot_write8(0x011DU, 0U); return 0U; }
     }
-    /* Wait for DMA completion or FDC result phase */
+    /* Wait for DMA completion or FDC result phase (RQM=1, DIO=1, NDM=0 -> mask 0xE0 == 0xC0) */
     for (uint32_t g = 0U; g < 200000UL; ++g) {
-        if (boot_read16(0x0118U) == 0U || (boot_read8(0xE000U) & 0xC0U) == 0xC0U) break;
+        if (boot_read16(0x0118U) == 0U || (boot_read8(0xE000U) & 0xE0U) == 0xC0U) break;
     }
-    /* Pulse IC20 F000 completion latch + ack IC4 0x11D */
-    uint8_t l = (uint8_t)boot_read8(0xF000U);
-    boot_write8(0xF000U, (uint8_t)(l | 0x03U));
-    boot_write8(0xF000U, (uint8_t)((l | 0x03U) & 0xFDU));
-    (void)boot_read8(0x011DU);
+    /* Pulse IC20 F000 TC completion latch + ack IC4 0x11D only when DMA reached 0 */
+    if (boot_read16(0x0118U) == 0U) {
+        uint8_t l = (uint8_t)boot_read8(0xF000U);
+        boot_write8(0xF000U, (uint8_t)(l | 0x03U));
+        boot_write8(0xF000U, (uint8_t)((l | 0x03U) & 0xFDU));
+        (void)boot_read8(0x011DU);
+    }
     /* Drain 7-byte result phase */
     uint8_t r[7];
-    if (!fdc_res(&r[0]) || r[0] == 0x80U) return 0U;
+    if (!fdc_res(&r[0]) || r[0] == 0x80U) { boot_write8(0x011DU, 0U); return 0U; }
     for (uint8_t i = 1U; i < 7U; ++i) {
-        if (!fdc_res(&r[i])) return 0U;
+        if (!fdc_res(&r[i])) { boot_write8(0x011DU, 0U); return 0U; }
     }
     boot_write8(0x011DU, 0U);
-    if ((r[0] & 0xC0U) || r[1] || r[2]) return 0U;
-    return (boot_read16(0x0118U) == 0U) ? 1U : 0U;
+    if (boot_read16(0x0118U) != 0U) return 0U;
+    /* Accept clean normal termination (ST0[7:6]==0, ST1==0, ST2==0) OR
+     * uPD765/72068 End-of-Cylinder (ST0[7:6]==01, ST1==0x80, ST2==0) when all
+     * DMA bytes transferred without TC assertion on real hardware. */
+    if (r[2] != 0U) return 0U;
+    if ((r[0] & 0xC0U) == 0U && r[1] == 0U) return 1U;
+    if ((r[0] & 0xC0U) == 0x40U && r[1] == 0x80U) return 1U;
+    return 0U;
 }
 
-static uint8_t fdc_recalibrate(void) {
+static uint8_t fdc_recal_once(void) {
     return (fdc_fifo(0x07U) && fdc_fifo(0x00U) && fdc_seek_wait(0U)) ? 1U : 0U;
+}
+
+/* uPD72068 RECALIBRATE issues at most 77 step pulses: retry once for cyl 78-79 */
+static uint8_t fdc_recalibrate(void) {
+    return fdc_recal_once() ? 1U : fdc_recal_once();
+}
+
+static uint8_t fdc_init_controller(uint8_t check_ready) {
+    uint8_t d = 0U;
+    boot_write8(0x011DU, 0U);
+    boot_write16(0x0118U, 0U);
+    boot_write8(0xE000U, 0x36U); /* Soft reset FDC */
+    /* SPECIFY 03 BF 02, HD 18-sector 4B, Format 4F */
+    if (!fdc_fifo(0x03U) || !fdc_fifo(0xBFU) || !fdc_fifo(0x02U)) return 0U;
+    boot_write8(0xE000U, 0x4BU); if (!fdc_res(&d)) return 0U;
+    boot_write8(0xE000U, 0x4FU); if (!fdc_res(&d)) return 0U;
+    if (check_ready) {
+        if (!fdc_fifo(0x04U) || !fdc_fifo(0x00U) || !fdc_res(&d)) return 0U;
+        if (!(d & 0x20U)) return 0U; /* Drive not ready / no disk */
+    }
+    boot_write8(0xE000U, 0x1EU); if (!fdc_res(&d)) return 0U;
+    return wait_port(0xE000U, 0xD0U, 0x80U, 20000U);
 }
 
 static uint8_t fdc_dma_read_retry(uint8_t cyl, uint8_t head, uint8_t sec, uint8_t eot, uint32_t phys_dst, uint16_t nbytes) {
     for (uint8_t attempt = 0U; attempt < 3U; ++attempt) {
         if (fdc_dma_read(cyl, head, sec, eot, phys_dst, nbytes)) return 1U;
-        if (attempt < 2U) (void)fdc_recalibrate();
+        if (attempt < 2U) {
+            /* Soft-reset FDC if wedged in execution/result phase before recalibrating */
+            (void)fdc_init_controller(0U);
+            (void)fdc_recalibrate();
+        }
     }
     return 0U;
 }
@@ -580,20 +663,8 @@ static uint8_t check_disk_header(const volatile uint8_t *hdr, uint8_t expect_typ
 }
 
 uint8_t boot_load_floppy(char *banner_out, boot_progress_fn on_progress) {
-    uint8_t d = 0U;
-    boot_write8(0x011DU, 0U);
-    boot_write16(0x0118U, 0U);
-    boot_write8(0xE000U, 0x36U); /* Soft reset FDC */
-    /* SPECIFY 03 BF 02, HD 18-sector 4B, Format 4F */
-    if (!fdc_fifo(0x03U) || !fdc_fifo(0xBFU) || !fdc_fifo(0x02U)) return 0U;
-    boot_write8(0xE000U, 0x4BU); if (!fdc_res(&d)) return 0U;
-    boot_write8(0xE000U, 0x4FU); if (!fdc_res(&d)) return 0U;
-    /* SENSE DRIVE STATUS */
-    if (!fdc_fifo(0x04U) || !fdc_fifo(0x00U) || !fdc_res(&d)) return 0U;
-    if (!(d & 0x20U)) return 0U; /* Drive not ready / no disk */
-    /* Motor on (0x1E) + Recalibrate to cylinder 0 */
-    boot_write8(0xE000U, 0x1EU); if (!fdc_res(&d)) return 0U;
-    if (!wait_port(0xE000U, 0xD0U, 0x80U, 20000U)) { fdc_motor_off(); return 0U; }
+    if (!fdc_init_controller(1U)) { fdc_motor_off(); return 0U; }
+    for (uint8_t sp = 0U; sp < 10U; ++sp) boot_delay_ticks(30000U);
     if (!fdc_recalibrate()) { fdc_motor_off(); return 0U; }
     /* Read Sector 0 (CHS 0/0/1, 512 bytes) into Work RAM 0x4800 (phys 0x0FC800) with retry */
     if (!fdc_dma_read_retry(0U, 0U, 1U, 18U, BOOT_SECTOR_BUF_PHYS, 512U)) { fdc_motor_off(); return 0U; }
@@ -613,24 +684,32 @@ uint8_t boot_load_floppy(char *banner_out, boot_progress_fn on_progress) {
             dst += 0x2400UL;
             ++trk;
             if (on_progress && ((trk & 3U) == 0U || trk == 112U)) {
-                on_progress((uint8_t)((uint16_t)trk * 100U / 112U));
+                on_progress((trk == 112U) ? 100U : (uint8_t)(((uint16_t)trk * 229U) >> 8));
             }
         }
     }
     fdc_motor_off();
-    return 1U;
+    return boot_check_os_entry() ? 1U : 0U;
 }
 
 /* =========================================================================
  * MB89352A SCSI PIO OS Loader (Targets 0..6)
  * ========================================================================= */
-static uint8_t scsi_phase_wait(uint8_t expected, uint16_t ticks) {
-    uint16_t start = boot_timer_now();
-    for (uint32_t g = 0U; g < 100000UL; ++g) {
+/* Multi-window 1ms timer wait (handles >65ms SCSI-2 SELECT / HDD / BlueSCSI delays)
+ * and early-exits when a target jumps to STATUS (0x83) during DATA_IN. */
+static uint8_t scsi_phase_wait(uint8_t expected, uint16_t ms) {
+    uint16_t elapsed = 0U;
+    uint16_t prev = boot_timer_now();
+    for (uint32_t guard = 1048576UL; guard > 0UL; --guard) {
         uint8_t s = (uint8_t)boot_read8(0xE40AU);
         if ((s & 0x87U) == expected) return 1U;
+        if (expected != 0x83U && (s & 0x87U) == 0x83U) return 0U;
         if (boot_read8(0xE408U) & 0x04U) return 0U;
-        if ((uint16_t)(boot_timer_now() - start) >= ticks) return 0U;
+        uint16_t now = boot_timer_now();
+        if ((uint16_t)(now - prev) >= 1000U) {
+            prev = now;
+            if (++elapsed >= ms) return 0U;
+        }
     }
     return 0U;
 }
@@ -643,10 +722,33 @@ static uint8_t scsi_ack(uint8_t expected) {
     return wait_port(0xE40AU, 0x40U, 0x00U, 8000U);
 }
 
-static uint8_t scsi_read_sector(uint8_t target, uint32_t lba, uint8_t *buf) {
+static uint8_t scsi_abort(void) {
+    /* If target jumped to STATUS (0x83), drain STATUS + MSG_IN cleanly first */
+    if ((boot_read8(0xE40AU) & 0x87U) == 0x83U) {
+        (void)boot_read8(0xE416U); (void)scsi_ack(0x03U);
+        if (scsi_phase_wait(0x87U, 50U)) { (void)boot_read8(0xE416U); (void)scsi_ack(0x07U); }
+        (void)wait_port(0xE40AU, 0x58U, 0x00U, 8000U);
+    }
+    /* Only pulse SCSI bus reset (RST OUT) when BSY (0x08) is actually stuck asserted,
+     * never on a mere SEL-only timeout during AUTO scan of absent IDs (BR-2). */
+    if (boot_read8(0xE40AU) & 0x08U) {
+        boot_write8(0xE404U, 0x10U);
+        boot_delay_ticks(100U);
+        boot_write8(0xE404U, 0x00U);
+        (void)wait_port(0xE40AU, 0x18U, 0x00U, 8000U);
+    }
+    boot_write8(0xE402U, 0x40U);
+    boot_write8(0xE402U, 0x00U);
+    return 0U;
+}
+
+/* Unified MB89352A SCSI PIO executor: handles TUR (nblocks=0, nbytes=0),
+ * READ CAPACITY (nblocks=0, nbytes=8), single-sector read (dst_phys=0xFFFFFFFF),
+ * and multi-sector streaming READ(10) directly into physical RAM. */
+static uint8_t scsi_exec(uint8_t target, const uint8_t *cdb, uint8_t cdb_len,
+                         uint8_t *buf, uint16_t nbytes, uint8_t nblocks, uint32_t dst_phys) {
     uint8_t self_id = (*(volatile uint8_t *)(BOOT_CFG_BASE_ADDR + CFG_OFF_SELF_SCSI_ID)) & 7U;
     if (target >= 7U || target == self_id) return 0U;
-    /* Reset SPC and select target */
     boot_write8(0xE402U, 0x40U);
     boot_write8(0xE402U, 0x00U);
     boot_write8(0xE400U, self_id);
@@ -659,63 +761,89 @@ static uint8_t scsi_read_sector(uint8_t target, uint32_t lba, uint8_t *buf) {
     boot_write8(0xE41CU, 0x04U);
     boot_write8(0xE404U, 0x40U);
     boot_write8(0xE404U, 0x24U); /* SELECT */
-    if (!scsi_phase_wait(0x82U, 12000U)) return 0U;
+    if (!scsi_phase_wait(0x82U, 250U)) return scsi_abort();
     boot_write8(0xE408U, 0xFFU);
-    /* Send 10-byte READ(10) CDB (1 block) */
-    const uint8_t cdb[10] = {
-        0x28U, 0U,
-        (uint8_t)(lba >> 24), (uint8_t)(lba >> 16), (uint8_t)(lba >> 8), (uint8_t)lba,
-        0U, 0U, 1U, 0U
-    };
-    for (uint8_t i = 0U; i < 10U; ++i) {
-        if (!scsi_phase_wait(0x82U, 8000U)) return 0U;
+    for (uint8_t i = 0U; i < cdb_len; ++i) {
+        if (!scsi_phase_wait(0x82U, 250U)) return scsi_abort();
         boot_write8(0xE416U, cdb[i]);
-        if (!scsi_ack(0x02U)) return 0U;
+        if (!scsi_ack(0x02U)) return scsi_abort();
     }
-    /* Read 512 bytes DATA IN (phase 0x81) */
-    for (uint16_t i = 0U; i < 512U; ++i) {
-        if (!scsi_phase_wait(0x81U, 12000U)) return 0U;
-        buf[i] = (uint8_t)boot_read8(0xE416U);
-        if (!scsi_ack(0x01U)) return 0U;
+    uint8_t loops = nblocks ? nblocks : (nbytes ? 1U : 0U);
+    uint16_t per = nblocks ? 512U : nbytes;
+    for (uint8_t b = 0U; b < loops; ++b) {
+        for (uint16_t i = 0U; i < per; ++i) {
+            if (!scsi_phase_wait(0x81U, 500U)) return scsi_abort();
+            buf[i] = (uint8_t)boot_read8(0xE416U);
+            if (!scsi_ack(0x01U)) return scsi_abort();
+        }
+        if (dst_phys != 0xFFFFFFFFUL) {
+            boot_copy_phys((uint16_t)((dst_phys >> 10) & 0xFFF0U), (uint16_t)(dst_phys & 0x3FFFU), buf, 512U);
+            dst_phys += 512UL;
+        }
     }
-    /* STATUS (0x83) + MESSAGE IN (0x87) */
-    if (!scsi_phase_wait(0x83U, 8000U)) return 0U;
+    if (!scsi_phase_wait(0x83U, 500U)) return scsi_abort();
     uint8_t status = (uint8_t)boot_read8(0xE416U);
-    if (!scsi_ack(0x03U)) return 0U;
-    if (!scsi_phase_wait(0x87U, 8000U)) return 0U;
-    (void)boot_read8(0xE416U);
-    (void)scsi_ack(0x07U);
-    return (status == 0U) ? 1U : 0U;
+    if (!scsi_ack(0x03U)) return scsi_abort();
+    if (!scsi_phase_wait(0x87U, 250U)) return scsi_abort();
+    uint8_t msg = (uint8_t)boot_read8(0xE416U);
+    if (!scsi_ack(0x07U)) return scsi_abort();
+    /* Wait for Bus Free (BSY=0, SEL=0, ACK=0) before returning so back-to-back SELECT never collides */
+    (void)wait_port(0xE40AU, 0x58U, 0x00U, 8000U);
+    return (status == 0U && msg == 0U) ? 1U : 0U;
 }
 
 uint8_t boot_load_scsi(uint8_t target, char *banner_out, boot_progress_fn on_progress) {
     uint8_t *sec = (uint8_t *)BOOT_SECTOR_BUF_ADDR;
-    if (!scsi_read_sector(target, 0UL, sec)) return 0U;
+    uint8_t cdb[10];
+    for (uint8_t k = 0U; k < 10U; ++k) cdb[k] = 0U;
+    uint8_t tur_ok = 0U;
+    for (uint8_t t = 0U; t < 3U; ++t) {
+        if (scsi_exec(target, cdb, 6U, sec, 0U, 0U, 0xFFFFFFFFUL)) { tur_ok = 1U; break; }
+        for (uint8_t ms = 0U; ms < 150U; ++ms) boot_delay_ticks(1000U);
+    }
+    if (!tur_ok) return 0U;
+    cdb[0] = 0x25U; /* READ CAPACITY(10) */
+    if (!scsi_exec(target, cdb, 10U, sec, 8U, 0U, 0xFFFFFFFFUL)) return 0U;
+    if (sec[4] != 0U || sec[5] != 0U || sec[6] != 2U || sec[7] != 0U) return 0U; /* require 512B blocks */
+    {
+        uint32_t last_lba = ((uint32_t)sec[0] << 24) | ((uint32_t)sec[1] << 16)
+                          | ((uint32_t)sec[2] << 8) | (uint32_t)sec[3];
+        if (last_lba < 2051UL) return 0U;
+    }
+    cdb[0] = 0x28U; /* READ(10) sector 0 */
+    cdb[8] = 1U;
+    if (!scsi_exec(target, cdb, 10U, sec, 512U, 1U, 0xFFFFFFFFUL)) return 0U;
     /* Accept both standard SCSI OS header (0x40) and floppy .IMG OS header (0x50) for BlueSCSI! */
     if (!check_disk_header(sec, 0x40U, 0x50U, banner_out)) return 0U;
-    /* Load 2,016 sectors (LBA 36..2051 = 1,032,192 bytes) into physical 0x000000..0x0FBFFF */
+    /* Load 2,016 sectors (LBA 36..2051 = 1,032,192 bytes) in 16-sector (8 KB) bursts with 1 retry */
     uint32_t dst = 0x000000UL;
-    for (uint16_t i = 0U; i < 2016U; ++i) {
-        if (!scsi_read_sector(target, 36UL + (uint32_t)i, sec)) return 0U;
-        uint16_t page_sel = (uint16_t)((dst >> 10) & 0xFFF0U);
-        uint16_t page_off = (uint16_t)(dst & 0x3FFFU);
-        boot_copy_phys(page_sel, page_off, sec, 512U);
-        dst += 512UL;
-        if (on_progress && ((i & 31U) == 31U || i == 2015U)) {
-            on_progress((uint8_t)((uint32_t)(i + 1U) * 100U / 2016U));
+    cdb[8] = 16U;
+    for (uint16_t i = 0U; i < 2016U; i = (uint16_t)(i + 16U)) {
+        uint16_t lba = (uint16_t)(36U + i);
+        cdb[4] = (uint8_t)(lba >> 8);
+        cdb[5] = (uint8_t)lba;
+        if (!scsi_exec(target, cdb, 10U, sec, 512U, 16U, dst) &&
+            !scsi_exec(target, cdb, 10U, sec, 512U, 16U, dst)) return 0U;
+        dst += 8192UL;
+        if (on_progress && (((i >> 4) & 1U) == 1U || i + 16U >= 2016U)) {
+            uint16_t step = (uint16_t)((i + 16U) >> 4);
+            on_progress((step >= 126U) ? 100U : (uint8_t)((step * 204U) >> 8));
         }
     }
-    return 1U;
+    return boot_check_os_entry() ? 1U : 0U;
 }
 
 uint8_t boot_scsi_probe_mask(void) {
-    uint8_t *sec = (uint8_t *)BOOT_SECTOR_BUF_ADDR;
+    static const uint8_t tur[6] = { 0U, 0U, 0U, 0U, 0U, 0U };
     uint8_t self_id = (*(volatile uint8_t *)(BOOT_CFG_BASE_ADDR + CFG_OFF_SELF_SCSI_ID)) & 7U;
     uint8_t mask = 0U;
     for (uint8_t tid = 0U; tid < 7U; ++tid) {
         if (tid == self_id) continue;
-        if (scsi_read_sector(tid, 0UL, sec)) {
-            mask |= (uint8_t)(1U << tid);
+        for (uint8_t t = 0U; t < 2U; ++t) {
+            if (scsi_exec(tid, tur, 6U, (uint8_t *)BOOT_SECTOR_BUF_ADDR, 0U, 0U, 0xFFFFFFFFUL)) {
+                mask |= (uint8_t)(1U << tid);
+                break;
+            }
         }
     }
     return mask;

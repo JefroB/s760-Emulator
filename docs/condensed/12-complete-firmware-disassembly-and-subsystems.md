@@ -89,7 +89,7 @@ Universal cross-window trampolines in Page `0x0C` and `0x0D` (`0x034800..0x03C80
 | **0x13** | `0x050800 - 0x0547FF` | 11,340 B | **69.2%** | Loop point normalization, sample rate conversion interpolation |
 | **0x14** | `0x054800 - 0x0587FF` | 9,450 B | **57.7%** | Digital audio I/O driver (OP-760-1 digital In/Out sampling rate sync) |
 | **0x15** | `0x058800 - 0x05C7FF` | 14,560 B | **88.9%** | Sample loop boundary state machine, forward/reverse/alternate loop modes |
-| **0x16** | `0x05C800 - 0x0607FF` | 13,880 B | **84.7%** | Waveform graphic visualizer, CRT sample display vector drawing |
+| **0x16** | `0x05C800 - 0x0607FF` | 5,623 B in current source layout | **34.3% in current source layout** | Mixed preserved data and decoded transfer/SCSI/startup routines; waveform drawing owner unconfirmed. See [waveform investigation](../investigations/waveform-442/original-os.md). |
 | **0x17** | `0x060800 - 0x0647FF` | 11,820 B | **72.1%** | Epson SED1335 160x64 graphic LCD hardware driver (`0xE000/0xE002`) |
 | **0x18** | `0x064800 - 0x0687FF` | 12,470 B | **76.1%** | RFSC16A VDP video controller initialization, color palette setup |
 | **0x19** | `0x068800 - 0x06C7FF` | 10,230 B | **62.4%** | VRAM blitter algorithms, character/glyph drawing routines |

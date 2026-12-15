@@ -121,7 +121,7 @@ typedef struct {
  int8_t  eq_high_db;    /* -12..+12 dB IC30 high shelf */
 } s760_fx_preset;
 
-/* Hardware control snapshot emitted on every 250 Hz tick. */
+/* Hardware control snapshot emitted on every ~833 Hz (1200 us) tick. */
 typedef struct {
  uint8_t tvf_mode;
  uint16_t tvf_cutoff_15;     /* 0..32767 for IC29 0xD030 */
@@ -147,6 +147,9 @@ typedef struct {
  uint8_t audio_vis;
 } s760_fx_hw_frame;
 
+typedef int (*s760_fx_midi_tx_fn)(void *user, uint8_t byte);
+typedef uint8_t (*s760_fx_sysex_host_fn)(void *user, uint8_t is_write, uint8_t ah, uint8_t al, uint8_t val);
+
 typedef struct {
  uint8_t preset_index;       /* 0..3 factory */
  uint8_t user_slot;          /* 0..15 user bank slot (U01..U16) */
@@ -164,6 +167,9 @@ typedef struct {
  uint8_t midi_blink;
  uint8_t save_blink;
  uint8_t load_blink;
+ uint8_t err_blink;
+ uint8_t audition_release_ticks;
+ uint8_t audition_note;
  uint16_t audio_env;
  uint16_t smooth_cut15;
  uint16_t smooth_res15;
@@ -175,6 +181,14 @@ typedef struct {
  uint16_t clock_target_phase;
  int16_t lofi_hold_sample;
  uint8_t lofi_hold_count;
+ /* 2-Way Roland SysEx (DT1/RQ1 + Live Telemetry + 0x40 Remote Automation) */
+ uint8_t sysex_device_id;    /* 17..32 (default 17 = 0x10) */
+ uint8_t sysex_tx_echo;      /* 1 = emit live DT1 on front-panel/pointer edits */
+ uint16_t sysex_rx_count;
+ s760_fx_midi_tx_fn midi_tx;
+ void *midi_tx_user;
+ s760_fx_sysex_host_fn sysex_host;
+ void *sysex_host_user;
  s760_fx_hw_frame last_hw;
 } s760_fx_engine;
 
@@ -183,6 +197,11 @@ void s760_fx_load_preset(s760_fx_engine *fx, uint8_t preset_index);
 void s760_fx_apply_loaded_preset(s760_fx_engine *fx, const s760_fx_preset *p);
 void s760_fx_adjust_param(s760_fx_engine *fx, uint8_t param_id, int16_t delta);
 int16_t s760_fx_get_param(const s760_fx_engine *fx, uint8_t param_id);
+void s760_fx_set_param_7bit(s760_fx_engine *fx, uint8_t param_id, uint8_t val7);
+uint8_t s760_fx_get_param_7bit(const s760_fx_engine *fx, uint8_t param_id);
+void s760_fx_set_midi_tx(s760_fx_engine *fx, s760_fx_midi_tx_fn cb, void *user);
+void s760_fx_set_sysex_host(s760_fx_engine *fx, s760_fx_sysex_host_fn cb, void *user);
+int s760_fx_emit_sysex_param(const s760_fx_engine *fx, uint8_t ah, uint8_t al, uint8_t val);
 void s760_fx_feed_audio_peak(s760_fx_engine *fx, uint16_t peak_abs_15);
 int s760_fx_process_midi(s760_fx_engine *fx, const s760_midi_message *msg);
 void s760_fx_tick(s760_fx_engine *fx, s760_fx_hw_frame *out_hw);

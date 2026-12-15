@@ -48,9 +48,20 @@ static void check(int cond, const char *msg) {
 }
 
 /* Stubs for linking os_ui.c + os_gfx.c + os_lcd.c */
+static unsigned wave_reads;
+static unsigned fail_wave_read;
+
 int s760_media_open(unsigned a, uint32_t b, s760_media *o) { (void)a;(void)b;*o=1; return 0; }
 int s760_media_close(s760_media h) { (void)h; return 0; }
-int s760_wave_transfer(s760_media h, unsigned a, uint32_t b, void *c, unsigned d, unsigned e) { (void)h;(void)a;(void)b;(void)c;(void)d;(void)e; return 0; }
+int s760_wave_transfer(s760_media h, unsigned write, uint32_t address, void *buffer, unsigned bytes, unsigned ticks) {
+    (void)h; (void)ticks;
+    check(!write && bytes == 16U, "CRT reads bounded waveform chunks");
+    check(address == OS_WAVE_CACHE_BASE + 8UL * wave_reads, "CRT reads waveform columns in order");
+    if (++wave_reads == fail_wave_read) return S760_IO;
+    memset(buffer, 0, bytes);
+    if (address == OS_WAVE_CACHE_BASE) ((uint16_t *)buffer)[0] = 0x64A0U;
+    return S760_OK;
+}
 int s760_floppy_block(s760_media h, unsigned a, unsigned b, void *c, unsigned d) { (void)h;(void)a;(void)b;(void)c;(void)d; return 0; }
 int s760_scsi_block(s760_media h, unsigned a, unsigned b, uint32_t c, void *d, unsigned e, unsigned f) { (void)h;(void)a;(void)b;(void)c;(void)d;(void)e;(void)f; return 0; }
 int s760_scsi_inquiry(s760_media h, unsigned a, void *b, unsigned c, unsigned d) { (void)h;(void)a;(void)b;(void)c;(void)d; return S760_NOT_READY; }
@@ -168,38 +179,45 @@ int main(void) {
                 ui.jump_open = 0;
                 ui.focus_idx = (scr == OS_SCR_BROWSER) ? 99U : 0U; /* stress "100/100" pill */
                 os_gfx_invalidate_all(&gfx);
-                check(os_gfx_present(&gfx, os_ui_draw, &ui) == 0, "present screen/subpage");
+                check(os_ui_present_gfx(&gfx, &ui) == 0, "present screen/subpage");
                 check(oob_crt_writes == 0, "zero OOB CRT writes");
 
-                /* Top bar, main area, and bottom bar must all have readable multi-color content */
-                check(count_distinct_colors(0, 0, 320, 17) >= 3U, "top bar readable");
-                check(count_distinct_colors(4, 22, 312, 150) >= 3U, "main screen/subpage readable");
-                check(count_distinct_colors(0, 180, 320, 20) >= 3U, "bottom bar readable");
-
-                /* Verify bottom status text NEVER bleeds into right 4px margin (x=316..319) */
-                for (uint16_t y = 186; y < 193; ++y) {
-                    for (uint16_t x = 316; x < 320; ++x) {
-                        check(crt_fb[y][x] == pal->surface, "bottom status must not overflow x>=316");
-                    }
-                }
-
-                /* On Browser screen, verify summary text NEVER bleeds into pagination pill gap (x=256..259) */
-                if (scr == OS_SCR_BROWSER) {
-                    for (uint16_t y = 161; y < 168; ++y) {
-                        for (uint16_t x = 256; x < 260; ++x) {
-                            check(crt_fb[y][x] == pal->surface, "browser summary must not overlap pagination pill");
-                        }
-                    }
+                /* PATCH P1 (TVF/TVA curves) and SAMPLE P1 (waveform) draw multi-color pixel graphics;
+                 * all other screens render via the 40x25 hardware text plane in os_text.c. */
+                if ((scr == OS_SCR_PATCH || scr == OS_SCR_SAMPLE) && sp == 0U) {
+                    check(count_distinct_colors(4, 22, 312, 150) >= 3U, "main screen/subpage readable");
                 }
             }
         }
 
-        /* Quick-Jump overlay */
+        /* Quick-Jump overlay renders via os_text.c hardware text plane; verify no OOB pixel writes */
         ui.jump_open = 1;
         os_gfx_invalidate_all(&gfx);
-        check(os_gfx_present(&gfx, os_ui_draw, &ui) == 0, "present jump overlay");
-        check(count_distinct_colors(44, 34, 232, 126) >= 3U, "jump overlay readable");
+        check(os_ui_present_gfx(&gfx, &ui) == 0, "present jump overlay");
+        check(oob_crt_writes == 0, "zero OOB CRT writes on jump overlay");
     }
+
+    ui.screen = OS_SCR_SAMPLE;
+    ui.subpage = 0U;
+    ui.jump_open = 0U;
+    ed.wave_valid = 1U;
+    st.loaded_count = 1U;
+    st.loaded[0].source_fs = OS_SOURCE_WAVE_CACHE_VALID;
+    st.cached_cd_valid = 1U;
+    os_gfx_invalidate(&gfx, 0U, 48U, OS_GFX_WIDTH, 72U);
+    check(os_ui_present_gfx(&gfx, &ui) == 0, "present cached waveform");
+    check(wave_reads == OS_WAVE_COLS / 8U, "read each waveform column once per paint");
+    check(!st.cached_cd_valid, "waveform paint invalidates borrowed CD buffer");
+    const os_palette *pal = os_ui_palette(ui.theme);
+    check(crt_fb[60][16] == pal->text && crt_fb[60][17] == pal->bg, "preserve CRT column detail");
+
+    wave_reads = 0U;
+    fail_wave_read = 2U;
+    ed.wave_max[0] = 100;
+    os_gfx_invalidate(&gfx, 0U, 48U, OS_GFX_WIDTH, 72U);
+    check(os_ui_present_gfx(&gfx, &ui) == 0, "present waveform after read error");
+    check(wave_reads == 2U, "stop reading waveform on first error");
+    check(crt_fb[60][16] == pal->text && crt_fb[60][17] == pal->text, "LCD envelope fallback covers entire CRT waveform");
 
     /* Verify LCD 20-col fit + punctuation glyph rendering */
     os_lcd_set_line(&lcd, 0, "S-760 OS NEXT");
@@ -242,6 +260,8 @@ def test_os_ui_text_fit_and_readability(tmp_path, msvc):
         ROOT / "os/src/os_engine.c",
         ROOT / "os/src/os_editor.c",
         ROOT / "os/src/os_ui.c",
+        ROOT / "os/src/os_ota.c",
+        ROOT / "tests/fixtures/os_next_ota_bsp.c",
         ROOT / "compiler/bsp/midi.c",
         ROOT / "compiler/bsp/synth.c",
         ROOT / "compiler/bsp/roland_fs.c",

@@ -23,8 +23,10 @@ static void fmt_int(char *dst, int16_t v) {
         tmp[n++] = '0';
     } else {
         while (v > 0 && n < 6U) {
-            tmp[n++] = (char)('0' + (v % 10));
-            v = (int16_t)(v / 10);
+            int16_t q = 0;
+            while (v >= 10) { v = (int16_t)(v - 10); ++q; }
+            tmp[n++] = (char)('0' + v);
+            v = q;
         }
     }
     while (n > 0U) dst[p++] = tmp[--n];
@@ -39,11 +41,11 @@ static const char *ctrl_name(uint8_t c) {
 }
 
 static const char *drive_name(uint8_t d) {
-    static const char *const k_names[10] = {
+    static const char *const k_names[9] = {
         "AUTO  ", "FLOPPY", "SCSI 0", "SCSI 1", "SCSI 2",
-        "SCSI 3", "SCSI 4", "SCSI 5", "SCSI 6", "SCSI 7"
+        "SCSI 3", "SCSI 4", "SCSI 5", "SCSI 6"
     };
-    return k_names[(d <= 9U) ? d : 0U];
+    return k_names[(d <= 8U) ? d : 0U];
 }
 
 static void show_progress(uint8_t pct) {
@@ -81,7 +83,6 @@ static void draw_splash(const char *status_line, const char *sub_line) {
 static void draw_setup_menu(uint8_t sel, uint8_t full_clear) {
     volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
     char nbuf[8];
-    char line[21];
 
     if (full_clear) boot_lcd_clear();
     boot_lcd_text(0U, 0U, "  IC15 BOOT SETUP   ", 1U);
@@ -102,9 +103,8 @@ static void draw_setup_menu(uint8_t sel, uint8_t full_clear) {
 
     /* Row 3: LCD Contrast */
     fmt_int(nbuf, (int16_t)(int8_t)cfg[CFG_OFF_CONTRAST]);
-    boot_lcd_text(4U, 0U, "LCD : ", sel == 3U);
+    boot_lcd_text(4U, 0U, "LCD :        ", sel == 3U);
     boot_lcd_text(4U, 6U, nbuf, sel == 3U);
-    boot_lcd_text(4U, 10U, "    ", sel == 3U);
 
     /* Row 4: TV System */
     boot_lcd_text(5U, 0U, "TV  : ", sel == 4U);
@@ -131,9 +131,8 @@ static void draw_setup_menu(uint8_t sel, uint8_t full_clear) {
         boot_crt_text(10U, 25U, "   ", sel == 2U ? 0xB1U : 0xE0U);
 
         fmt_int(nbuf, (int16_t)(int8_t)cfg[CFG_OFF_CONTRAST]);
-        boot_crt_text(12U, 6U, "LCD Contrast    : ", sel == 3U ? 0xB1U : 0xF0U);
+        boot_crt_text(12U, 6U, "LCD Contrast    :       ", sel == 3U ? 0xB1U : 0xF0U);
         boot_crt_text(12U, 24U, nbuf, sel == 3U ? 0xB1U : 0xE0U);
-        boot_crt_text(12U, 28U, "   ", sel == 3U ? 0xB1U : 0xE0U);
 
         boot_crt_text(14U, 6U, "TV Video System : ", sel == 4U ? 0xB1U : 0xF0U);
         boot_crt_text(14U, 24U, cfg[CFG_OFF_TV_SYS] ? "PAL " : "NTSC", sel == 4U ? 0xB1U : 0xE0U);
@@ -141,7 +140,6 @@ static void draw_setup_menu(uint8_t sel, uint8_t full_clear) {
         boot_crt_text(16U, 6U, "EEPROM Defaults : ", sel == 5U ? 0xB1U : 0xF0U);
         boot_crt_text(16U, 24U, "[RIGHT] RESET", sel == 5U ? 0xB1U : 0xE0U);
 
-        (void)line;
         boot_crt_text(19U, 4U, "[UP/DN] Select   [L/R or VAL] Edit", 0xE0U);
         boot_crt_text(21U, 4U, "[F1] Save+Boot [F2] Boot [F3] Diag", 0xA0U);
     }
@@ -201,7 +199,7 @@ static void run_diag_screen(void) {
             boot_in_diag = 0U;
             return;
         }
-        boot_delay_ticks(120U);
+        boot_delay_ticks(18000U); /* ~18ms debounce for real tactile front-panel switches */
     }
 }
 
@@ -231,7 +229,11 @@ static void run_setup_menu(void) {
         prev_btn = btn;
 
         if (edge & BTN_F1) {
-            boot_cfg_save();
+            if (!boot_cfg_save()) {
+                boot_lcd_text(7U, 0U, "EEPROM SAVE ERROR!  ", 1U);
+                if (s_has_crt) boot_crt_text(21U, 4U, "EEPROM SAVE FAILED! Press F2 Boot ", 0x90U);
+                continue;
+            }
             boot_in_setup = 0U;
             return;
         }
@@ -271,8 +273,8 @@ static void run_setup_menu(void) {
                 }
             } else if (sel == 1U) {
                 int16_t d = (int16_t)cfg[CFG_OFF_BOOT_DRIVE] + step;
-                if (d < 0) d = 9;
-                if (d > 9) d = 0;
+                if (d < 0) d = 8;
+                if (d > 8) d = 0;
                 cfg[CFG_OFF_BOOT_DRIVE] = (uint8_t)d;
             } else if (sel == 2U) {
                 int16_t s = (int16_t)cfg[CFG_OFF_SELF_SCSI_ID] + step;
@@ -287,15 +289,20 @@ static void run_setup_menu(void) {
                 boot_apply_contrast((int8_t)k);
             } else if (sel == 4U) {
                 cfg[CFG_OFF_TV_SYS] = cfg[CFG_OFF_TV_SYS] ? 0U : 1U;
+                *(volatile uint8_t *)BOOT_VDP_FLAGS_ADDR = cfg[CFG_OFF_TV_SYS] ? 0x04U : 0x00U;
+                if (s_has_crt) boot_write8(0xE80AU, cfg[CFG_OFF_TV_SYS] ? 0xF8U : 0xFCU);
             } else if (sel == 5U && step > 0) {
+                /* Stage defaults in RAM only — user must press [F1] Save+Boot to commit to EEPROM */
                 boot_cfg_defaults(s_has_crt);
                 boot_apply_contrast(0);
+                *(volatile uint8_t *)BOOT_VDP_FLAGS_ADDR = 0x00U;
+                if (s_has_crt) boot_write8(0xE80AU, 0xFCU);
             }
             dirty = 1U;
         }
 
         if (dirty) draw_setup_menu(sel, 0U);
-        boot_delay_ticks(120U);
+        boot_delay_ticks(18000U); /* ~18ms debounce for real tactile front-panel switches */
     }
 }
 
@@ -318,8 +325,8 @@ static uint8_t try_boot_sequence(void) {
         }
     }
 
-    /* 2. Specific SCSI target (2..9 => ID 0..7) */
-    if (bdrv >= 2U && bdrv <= 9U) {
+    /* 2. Specific SCSI target (2..8 => ID 0..6) */
+    if (bdrv >= 2U && bdrv <= 8U) {
         uint8_t tid = (uint8_t)(bdrv - 2U);
         draw_splash("Checking SCSI...", drive_name(bdrv));
         if (boot_load_scsi(tid, banner, show_progress)) {
@@ -336,6 +343,7 @@ static uint8_t try_boot_sequence(void) {
         uint8_t self_id = cfg[CFG_OFF_SELF_SCSI_ID] & 7U;
         for (uint8_t tid = 0U; tid < 7U; ++tid) {
             if (tid == self_id) continue;
+            if (boot_panel_poll(0) & BTN_MODE) return 0U;
             draw_splash("Scanning SCSI...", drive_name((uint8_t)(tid + 2U)));
             if (boot_load_scsi(tid, banner, show_progress)) {
                 cfg[CFG_OFF_LAST_BOOT] = tid;
@@ -354,12 +362,13 @@ void boot_main(void) {
     volatile uint8_t *cfg = (volatile uint8_t *)BOOT_CFG_BASE_ADDR;
     boot_stage = 1U;
 
-    /* 1. Load & validate 93C46 EEPROM configuration into 0x4CAA..0x4D29 */
-    boot_cfg_load();
-
-    /* 2. Detect OP-760 CRT board and update 0x4CAE / controller gating */
+    /* 1. Detect OP-760 CRT board first so fallback EEPROM defaults match real hardware */
     s_has_crt = boot_detect_crt();
     boot_has_crt = s_has_crt;
+
+    /* 2. Load & validate 93C46 EEPROM configuration into 0x4CAA..0x4D29 (RAM-only fallback) */
+    boot_cfg_load(s_has_crt);
+
     if (!s_has_crt) {
         cfg[CFG_OFF_DISPLAY] = 0U;
         cfg[CFG_OFF_CONTROLLER] = 0U;
@@ -371,7 +380,12 @@ void boot_main(void) {
     boot_apply_contrast((int8_t)cfg[CFG_OFF_CONTRAST]);
     boot_lcd_init();
     if (s_has_crt) {
-        boot_crt_init(cfg[CFG_OFF_TV_SYS]);
+        if (!boot_crt_init(cfg[CFG_OFF_TV_SYS])) {
+            s_has_crt = 0U;
+            boot_has_crt = 0U;
+            cfg[CFG_OFF_DISPLAY] = 0U;
+            cfg[CFG_OFF_CONTROLLER] = 0U;
+        }
     }
 
     /* 4. Check power-on MODE button for IC15 Setup Menu */
@@ -387,12 +401,13 @@ void boot_main(void) {
         }
         boot_stage = 5U;
         draw_splash("Insert System Disk", "Press [MODE] Setup");
-        for (uint16_t w = 0U; w < 25U; ++w) {
+        /* Poll MODE for ~1.6s (200 x 8000 ticks) so a normal button press is never missed */
+        for (uint16_t w = 0U; w < 200U; ++w) {
             if (boot_panel_poll(0) & BTN_MODE) {
                 run_setup_menu();
                 break;
             }
-            boot_delay_ticks(600U);
+            boot_delay_ticks(8000U);
         }
     }
 }

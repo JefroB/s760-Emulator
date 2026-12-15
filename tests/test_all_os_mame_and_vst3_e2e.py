@@ -83,12 +83,12 @@ emu.register_frame_done(function()
         if handoff and now >= boot_t then
             boot_crt = lit_count(':crt_screen')
             boot_lcd = lit_count(':lcd_screen')
-            set_in(':PANEL0', 1, 1) -- MODE / navigation tap
+            set_in(':PANEL1', 1, 1) -- MODE (:PANEL1, 0x01) / navigation tap
             t0 = now; phase = 1
         end
     elseif phase == 1 then
         if (now - t0) >= 0.45 then
-            set_in(':PANEL0', 1, 0)
+            set_in(':PANEL1', 1, 0)
             t0 = now; phase = 2
         end
     elseif phase == 2 then

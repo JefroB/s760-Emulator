@@ -121,7 +121,11 @@ static void gb6_settle(void){
 int s760_pointer_read(s760_device h,s760_pointer_state *out){
  if(!buffer(out,sizeof(*out)) || ((uintptr_t)out&1))return S760_INVALID;int e=enter(h,S760_POINTER,0);if(e)return e;
  /* Four-nibble packet must finish within the MU-1-compatible timeout. */
- uint32_t irq=__s760_irq_save();unsigned a,b,c,d;
+ /* MU-1's four-nibble packet is timing-bounded, so it runs with IRQs masked. GB-6
+  * settles are only minimum delays: keep IRQs live so the MIDI RX timer ISR can
+  * drain the 1-byte UART during the ~100-tick settle window (overrun otherwise). */
+ uint32_t irq=0;unsigned a,b,c,d;
+ if(controller!=S760_GB6)irq=__s760_irq_save();
  if(controller==S760_GB6){
   /* Hardware-proven Sony GB-6 protocol (patches/gb6/build_gb6_combo.py):
    * Pin 8 LOW (0xBF) = X axis + buttons; settle; read X;
@@ -140,7 +144,7 @@ int s760_pointer_read(s760_device h,s760_pointer_state *out){
   out->x=-(int8_t)(((a&15)<<4)|(b&15));out->y=-(int8_t)(((c&15)<<4)|(d&15));
   out->buttons=((~read8(0xf008))>>4)&3;
  }
- __s760_irq_restore(irq);return leave(S760_POINTER,S760_OK);
+ if(controller!=S760_GB6)__s760_irq_restore(irq);return leave(S760_POINTER,S760_OK);
 }
 int s760_midi_read(s760_device h,uint8_t *out,unsigned ticks){
  if(ticks>32767 || !buffer(out,1))return S760_INVALID;

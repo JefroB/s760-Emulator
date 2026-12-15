@@ -5,15 +5,18 @@
 #include <s760/roland_fs.h>
 #include <s760/akai_fs.h>
 #include "os_wav.h"
+#include "os_waveform.h"
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* BlueSCSI Toolbox collection limit (8 images x 40 bytes = 320 bytes). */
-#define OS_MAX_BROWSE_IMAGES  8U
-#define OS_MAX_LOADED_SAMPLES 16U
+/* BlueSCSI Toolbox collection limit. The BSP rejects a folder with more images
+ * than the row buffer (S760_CAPACITY) and lists every row in one transfer, so
+ * the buffer holds the full 100 x 40 B. See os_scsi_rows_words in os_storage.c. */
+#define OS_MAX_BROWSE_IMAGES  100U
+#define OS_MAX_LOADED_SAMPLES 32U
 #define OS_WAVE_MAX_WORDS     0x1000000UL /* Full 32 MB Wave RAM (16M x 16-bit words) */
 #define OS_WAVE_AUDITION_BASE 0x001000UL  /* Low 64 KB audition scratch (safe on 2MB..32MB SIMMs) */
 #define OS_WAVE_AUDITION_MAX  32768UL
@@ -50,7 +53,6 @@ typedef struct {
 } os_browse_item;
 
 typedef struct {
-    char name[17];
     uint32_t wave_word_addr;
     uint32_t sample_start; /* Direct trim start offset in frames */
     uint32_t frame_count;
@@ -63,9 +65,14 @@ typedef struct {
     uint8_t  high_key;
     uint8_t  zone_group;   /* 0 = single sample, >0 = multisample program group */
     uint8_t  is_stereo;    /* 0 = Mono, 1 = Stereo */
-    uint8_t  source_fs;
+    uint8_t  source_fs;  /* Low 2 bits FS, bits 2..6 cache slot, bit 7 valid. */
     uint8_t  in_use;
 } os_loaded_sample;
+
+#define OS_SOURCE_FS_MASK 0x03U
+#define OS_SOURCE_WAVE_CACHE_VALID 0x80U
+#define OS_SOURCE_WAVE_CACHE_SLOT(s) (((s)->source_fs >> 2) & 0x1FU)
+#define OS_SOURCE_WAVE_CACHE_HAS(s) (((s)->source_fs & OS_SOURCE_WAVE_CACHE_VALID) != 0U)
 
 typedef struct {
     s760_media media;
@@ -80,7 +87,7 @@ typedef struct {
 
     /* BlueSCSI Toolbox browser (holds up to all 100 images in a folder) */
     s760_scsi_browser scsi_browser;
-    uint16_t scsi_rows_words[OS_MAX_BROWSE_IMAGES * 20U]; /* 4000 bytes, word-aligned */
+    /* Toolbox rows live in os_scsi_rows_words (4,000 B, fixed near address). */
 
     /* Active filesystem handles */
     s760_roland_fs roland_fs;
@@ -102,6 +109,7 @@ typedef struct {
 
     /* Non-destructive Append/Merge loaded sample workspace */
     os_loaded_sample loaded[OS_MAX_LOADED_SAMPLES];
+    uint8_t name_slot[OS_MAX_LOADED_SAMPLES]; /* Logical slot -> Wave RAM name slot. */
     uint8_t loaded_count;
     uint32_t next_wave_word;
     uint16_t rec_count;
@@ -133,7 +141,12 @@ typedef struct {
 extern os_storage_ctx g_storage;
 extern uint16_t os_cd_scratch_words[1024];
 int os_storage_init(os_storage_ctx *st, uint32_t wave_words);
+/* Names live in fixed 9-word Wave RAM slots indexed by loaded-sample slot. */
+int os_storage_get_loaded_name(const os_storage_ctx *st, uint8_t idx, char out[17]);
+int os_storage_set_loaded_name(os_storage_ctx *st, uint8_t idx, const char *name);
+#ifndef __clang__
 void os_storage_close(os_storage_ctx *st);
+#endif
 
 /* Select device slot (HD0 / CD1 / HD2 / FDD), probe BlueSCSI or mount FS directly. */
 int os_storage_select_device(os_storage_ctx *st, uint8_t dev_slot);
@@ -149,7 +162,9 @@ int os_storage_back(os_storage_ctx *st);
 
 /* Load selected sample into scratch Wave RAM slot and audition via s760_audio_play. */
 int os_storage_audition_item(os_storage_ctx *st, uint16_t item_idx);
+#ifndef __clang__
 void os_storage_stop_audition(os_storage_ctx *st);
+#endif
 
 /* Save a loaded workspace sample back to a writable Roland OS 2.24 floppy/HDD or FAT16 .WAV. */
 int os_storage_save_roland_sample(os_storage_ctx *st, uint8_t loaded_idx, uint16_t target_sample_idx);

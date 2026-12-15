@@ -85,12 +85,15 @@ def build(work,runtime,*,profile='bringup',crt_mutation=None,overlay_mutation=No
             p=source/'media.c';p.write_text(p.read_text().replace('e=__s760_wave_init();','e=0;'))
         if overlay_mutation in ('skip-dummy','selector-churn','skip-ras','wave-write-timeout'):
             p=source/'wave.asm';s=p.read_text()
-            if overlay_mutation=='skip-dummy':s=s.replace('sdk_word_begin_read:\n LD 0xc00a[0],0x4c','sdk_word_begin_read:\n NOP')
-            elif overlay_mutation=='selector-churn':s=s.replace('sdk_word_begin_wait:', 'sdk_word_begin_wait:\n ST 0x56,0x10e[0]') # replaced below with same mapped selector
-            elif overlay_mutation=='skip-ras':s=s.replace(' STB 0x42,0xf000[0]',' NOP')
-            elif overlay_mutation=='wave-write-timeout':s=s.replace(' ST 0x56,__s760_wave_stage[0]\n CMP #0,0x40', ' ST 0x56,__s760_wave_stage[0]\n CMP #0,0x40\n JE sdk_not_timeout\n LD #7,0x20\n LJMP sdk_word_return\nsdk_not_timeout:\n CMP #0,0x40',1)
-            if overlay_mutation=='selector-churn':s=s.replace('sdk_word_begin_wait:\n ST 0x56,0x10e[0]', 'sdk_word_begin_wait:\n LD #0x400,0x56\n ST 0x56,0x10e[0]')
-            p.write_text(s)
+            old,new={
+                'skip-dummy':('sdk_words_begin_read:\n LD 0xc00a[0],0x4c','sdk_words_begin_read:\n NOP'),
+                'selector-churn':('sdk_words_wait:', 'sdk_words_wait:\n LD #0x400,0x56\n ST 0x56,0x10e[0]'),
+                'skip-ras':(' STB 0x42,0xf000[0]',' NOP'),
+                'wave-write-timeout':(' CMP #0,0x40\n JNE sdk_words_loop',
+                    ' CMP #0,0x40\n JE sdk_words_read_in_timeout_test\n LD #7,0x20\n LJMP sdk_words_ret\nsdk_words_read_in_timeout_test:'),
+            }[overlay_mutation]
+            assert old in s, f'unapplied wave fault control: {overlay_mutation}'
+            p.write_text(s.replace(old,new))
     inputs['runtime.json']=digest(Path(runtime)/'runtime.json')
     identity=hashlib.sha256(json.dumps(inputs,sort_keys=True).encode()).digest()[:16]
     (source/'build_id.h').write_text('static const unsigned char diagnostic_build_id[16]={'+','.join(map(str,identity))+'};\n')

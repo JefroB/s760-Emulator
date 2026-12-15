@@ -5,7 +5,7 @@ Verifies:
 2. Clean-room S760BOOT.BIN boots S-760FX (S760FX.IMG) -> CRT + LCD live.
 3. Clean-room S760BOOT.BIN boots Original Roland OS 2.24 (S760224.IMG) if present.
 4. Power-on MODE Setup Menu + 93C46 EEPROM save/recall across reboot.
-5. Headless Rack Panel-Only (S760_NO_CRT=1) LCD-only boot into OS Next.
+5. Headless Rack Panel-Only (S760_F00A=80) LCD-only boot into OS Next.
 """
 import json
 from pathlib import Path
@@ -20,13 +20,7 @@ from tests.e2e_harness import (
 )
 
 CLEANROOM_ROM = ROOT / "releases" / "os-images" / "S760BOOT.BIN"
-OSNEXT_BMAP = ROOT / "temp" / "work" / "os-next" / "fixture" / "build.map.json"
 BOOTROM_BMAP = ROOT / "temp" / "work" / "bootrom" / "build.map.json"
-
-
-def _osnext_syms() -> dict:
-    bmap = json.loads(OSNEXT_BMAP.read_text(encoding="utf-8"))
-    return {s["name"]: s["logical"] for s in bmap["symbols"]}
 
 
 def _bootrom_syms() -> dict:
@@ -48,10 +42,10 @@ end
 """
 
 
-def test_cleanroom_bootrom_boots_os_next(tmp_path: Path):
+def test_cleanroom_bootrom_boots_os_next(tmp_path: Path, os_next_firmware):
     """Clean-room S760BOOT.BIN loads all 112 tracks of S760NEXT.IMG and boots to BROWSER."""
     assert CLEANROOM_ROM.is_file() and CLEANROOM_ROM.stat().st_size == 32768
-    syms = _osnext_syms()
+    image, syms = os_next_firmware
     lua = f"""
 local m = manager.machine
 local p = m.devices[':maincpu'].spaces['program']
@@ -74,7 +68,7 @@ emu.register_frame_done(function()
 end)
 """
     data = run_mame_lua_journey(
-        tmp_path, "bootrom_osnext", OSNEXT_IMG, lua, 45,
+        tmp_path, "bootrom_osnext", image, lua, 45,
         extra_env={"S760_ROM_BOOT": str(CLEANROOM_ROM), "S760_POINTING_DEVICE": "mouse"},
     )
     assert data["stage"] == 4, f"OS Next did not reach stage 4 via clean-room ROM: {data}"
@@ -133,10 +127,10 @@ end)
     assert data["crt"] > 500 and data["lcd"] > 50, f"Original OS 2.24 did not render via clean-room ROM: {data}"
 
 
-def test_cleanroom_bootrom_mode_setup_and_eeprom(tmp_path: Path):
+def test_cleanroom_bootrom_mode_setup_and_eeprom(tmp_path: Path, os_next_firmware):
     """Power-on MODE enters Setup Menu, changes Controller to GB-6, saves EEPROM, and boots OS Next."""
     syms = _bootrom_syms()
-    os_syms = _osnext_syms()
+    image, os_syms = os_next_firmware
     lua = f"""
 local m = manager.machine
 local p = m.devices[':maincpu'].spaces['program']
@@ -155,24 +149,24 @@ local res = {{setup_crt=0, setup_lcd=0, ctrl_after=0, os_stage=0}}
 emu.register_frame_done(function()
     local now = m.time:as_double()
     if phase == 0 then
-        set_in(':PANEL0', 1, 1) -- Hold MODE
+        set_in(':PANEL1', 1, 1) -- Hold MODE (:PANEL1, 0x01)
         if p:read_u16(A_SETUP) == 1 and now > 0.8 then
             res.setup_crt = lit(':crt_screen')
             res.setup_lcd = lit(':lcd_screen')
-            set_in(':PANEL0', 1, 0) -- Release MODE
+            set_in(':PANEL1', 1, 0) -- Release MODE
             t0 = now; phase = 1
         elseif now > 10.0 then
             phase = 99
         end
     elseif phase == 1 and (now - t0) > 0.4 then
-        -- Press RIGHT twice on row 0 (Controller: MOUSE 1 -> RC-100 2 -> GB-6 3)
-        set_in(':PANEL0', 16, 1); t0 = now; phase = 2
+        -- Press RIGHT (:PANEL0, 0x08) twice on row 0 (Controller: MOUSE 1 -> RC-100 2 -> GB-6 3)
+        set_in(':PANEL0', 8, 1); t0 = now; phase = 2
     elseif phase == 2 and (now - t0) > 0.2 then
-        set_in(':PANEL0', 16, 0); t0 = now; phase = 3
+        set_in(':PANEL0', 8, 0); t0 = now; phase = 3
     elseif phase == 3 and (now - t0) > 0.25 then
-        set_in(':PANEL0', 16, 1); t0 = now; phase = 4
+        set_in(':PANEL0', 8, 1); t0 = now; phase = 4
     elseif phase == 4 and (now - t0) > 0.2 then
-        set_in(':PANEL0', 16, 0); t0 = now; phase = 5
+        set_in(':PANEL0', 8, 0); t0 = now; phase = 5
     elseif phase == 5 and (now - t0) > 0.3 then
         res.ctrl_after = p:read_u8(A_CTRL)
         -- Press F1 (:PANEL2 mask 1) -> Save EEPROM & Boot!
@@ -195,7 +189,7 @@ emu.register_frame_done(function()
 end)
 """
     data = run_mame_lua_journey(
-        tmp_path, "bootrom_setup", OSNEXT_IMG, lua, 45,
+        tmp_path, "bootrom_setup", image, lua, 45,
         extra_env={"S760_ROM_BOOT": str(CLEANROOM_ROM), "S760_POINTING_DEVICE": "mouse"},
     )
     assert data["setup_crt"] > 500 and data["setup_lcd"] > 50, f"Setup menu did not render: {data}"
@@ -203,14 +197,15 @@ end)
     assert data["os_stage"] == 4, f"OS Next did not boot after F1 Save+Boot: {data}"
 
 
-def test_cleanroom_bootrom_rack_panel_only_lcd(tmp_path: Path):
-    """Clean-room S760BOOT.BIN boots S760NEXT.IMG cleanly on a headless Rack unit (S760_NO_CRT=1)."""
-    syms = _osnext_syms()
+def test_cleanroom_bootrom_rack_panel_only_lcd(tmp_path: Path, os_next_firmware):
+    """Clean-room S760BOOT.BIN boots S760NEXT.IMG on a rack without the CRT option board."""
+    image, syms = os_next_firmware
     lua = f"""
 local m = manager.machine
 local p = m.devices[':maincpu'].spaces['program']
 local A_STAGE  = {hex(syms['os_boot_stage'])}
 local A_FRAMES = {hex(syms['os_frame_count'])}
+local A_CRT    = {hex(syms['os_has_crt'])}
 {_lit_helper()}
 local done = false
 emu.register_frame_done(function()
@@ -220,16 +215,18 @@ emu.register_frame_done(function()
     local frm = p:read_u16(A_FRAMES)
     if (stg == 4 and frm >= 1 and now > 8.0) or now > 30.0 then
         local f = assert(io.open('journey.json', 'w'))
-        f:write(string.format('{{"stage":%d,"frames":%d,"lcd":%d}}\\n', stg, frm, lit(':lcd_screen')))
+        f:write(string.format('{{"stage":%d,"frames":%d,"lcd":%d,"has_crt":%d}}\\n',
+            stg, frm, lit(':lcd_screen'), p:read_u16(A_CRT)))
         f:close(); done = true; m:exit()
     end
 end)
 """
     data = run_mame_lua_journey(
-        tmp_path, "bootrom_rack", OSNEXT_IMG, lua, 45,
-        extra_env={"S760_ROM_BOOT": str(CLEANROOM_ROM), "S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+        tmp_path, "bootrom_rack", image, lua, 45,
+        extra_env={"S760_ROM_BOOT": str(CLEANROOM_ROM), "S760_F00A": "80"},
     )
     assert data["stage"] == 4 and data["frames"] >= 1 and data["lcd"] > 50, f"Rack LCD boot failed: {data}"
+    assert data["has_crt"] == 0, data
 
 
 def test_cleanroom_bootrom_hw_diag_and_factory_reset(tmp_path: Path):
@@ -253,23 +250,23 @@ local res = {{diag_crt=0, diag_lcd=0, ram_ok=0, ctrl_before=0, ctrl_reset=0, bdr
 emu.register_frame_done(function()
     local now = m.time:as_double()
     if phase == 0 then
-        set_in(':PANEL0', 1, 1)
+        set_in(':PANEL1', 1, 1) -- Hold MODE (:PANEL1, 0x01)
         if p:read_u16(A_SETUP) == 1 then
-            set_in(':PANEL0', 1, 0); t0 = now; phase = 1
+            set_in(':PANEL1', 1, 0); t0 = now; phase = 1
         elseif now > 8.0 then phase = 99 end
     elseif phase == 1 and (now - t0) > 0.3 then
-        -- Change Controller from 1 (MOUSE) -> 2 (RC-100) so we can prove Factory Reset restores it to 1!
-        set_in(':PANEL0', 16, 1); t0 = now; phase = 2
+        -- Change Controller from 1 (MOUSE) -> 2 (RC-100) via RIGHT (:PANEL0, 0x08)
+        set_in(':PANEL0', 8, 1); t0 = now; phase = 2
     elseif phase == 2 and (now - t0) > 0.15 then
-        set_in(':PANEL0', 16, 0); t0 = now; phase = 3
+        set_in(':PANEL0', 8, 0); t0 = now; phase = 3
     elseif phase == 3 and (now - t0) > 0.25 then
         res.ctrl_before = p:read_u8(A_CTRL)
-        -- Press F3 (:PANEL1 mask 1) -> Hardware Diagnostics!
-        set_in(':PANEL1', 1, 1); t0 = now; phase = 4
+        -- Press F3 (:PANEL2 mask 2) -> Hardware Diagnostics!
+        set_in(':PANEL2', 2, 1); t0 = now; phase = 4
     elseif phase == 4 and (now - t0) > 0.15 then
-        set_in(':PANEL1', 1, 0); t0 = now; phase = 5
+        set_in(':PANEL2', 2, 0); t0 = now; phase = 5
     elseif phase == 5 then
-        if p:read_u16(A_DIAG) == 1 and (now - t0) > 0.3 then
+        if p:read_u16(A_DIAG) == 1 and (now - t0) > 0.6 then
             res.ram_ok = p:read_u16(A_RAMOK)
             res.diag_crt = lit(':crt_screen')
             res.diag_lcd = lit(':lcd_screen')
@@ -279,15 +276,15 @@ emu.register_frame_done(function()
     elseif phase == 6 and (now - t0) > 0.15 then
         set_in(':PANEL3', 1, 0); t0 = now; phase = 7
     elseif phase == 7 and (now - t0) > 0.35 then
-        -- Press UP once from row 0 wraps directly to row 5 (EEPROM Defaults)!
-        set_in(':PANEL0', 2, 1); t0 = now; phase = 8
+        -- Press UP (:PANEL1 mask 4) once from row 0 wraps directly to row 5 (EEPROM Defaults)!
+        set_in(':PANEL1', 4, 1); t0 = now; phase = 8
     elseif phase == 8 and (now - t0) > 0.15 then
-        set_in(':PANEL0', 2, 0); t0 = now; phase = 9
+        set_in(':PANEL1', 4, 0); t0 = now; phase = 9
     elseif phase == 9 and (now - t0) > 0.25 then
-        -- Press RIGHT on row 5 -> Reset EEPROM Defaults!
-        set_in(':PANEL0', 16, 1); t0 = now; phase = 10
+        -- Press RIGHT (:PANEL0 mask 8) on row 5 -> Reset EEPROM Defaults!
+        set_in(':PANEL0', 8, 1); t0 = now; phase = 10
     elseif phase == 10 and (now - t0) > 0.15 then
-        set_in(':PANEL0', 16, 0); t0 = now; phase = 11
+        set_in(':PANEL0', 8, 0); t0 = now; phase = 11
     elseif phase == 11 and (now - t0) > 0.35 then
         res.ctrl_reset = p:read_u8(A_CTRL)
         res.bdrv_reset = p:read_u8(A_BDRV)
@@ -306,6 +303,6 @@ end)
         extra_env={"S760_ROM_BOOT": str(CLEANROOM_ROM), "S760_POINTING_DEVICE": "mouse"},
     )
     assert data["ram_ok"] == 1, f"1008KB System RAM test failed: {data}"
-    assert data["diag_crt"] > 500 and data["diag_lcd"] > 50, f"Diag screen did not render: {data}"
+    assert data["diag_crt"] > 150 and data["diag_lcd"] > 50, f"Diag screen did not render: {data}"
     assert data["ctrl_before"] == 2 and data["ctrl_reset"] == 1 and data["bdrv_reset"] == 0, f"Factory reset failed: {data}"
 

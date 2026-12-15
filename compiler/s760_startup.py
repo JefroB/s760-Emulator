@@ -14,13 +14,23 @@ IRQ_RESERVE = 256
 STACK_FLOOR = 0x1008 + IRQ_RESERVE
 
 
-def initialization_sections(modules):
+def is_rodata(name, kind):
+    """Recognize initialized read-only sections from C and assembly units."""
+    return kind == 'data' and (name == '.rodata' or name.startswith('.rodata.'))
+
+
+def initialization_sections(modules, placement=None, *, rodata_in_place=False):
     """Split initialized writable objects into ROM/load bytes and RAM run storage.
 
     Keep relocation targets at their run symbols; move only relocation sites to
     the load section. Thus initialized pointers contain final linked addresses.
     Each module's own aligned fragment gets a distinct pair of boundary symbols.
     The returned tables are assembled and relocated in the normal linker.
+    If ``placement`` is a dict, it receives run symbol -> (run section name,
+    load section name or None) so the layout can group the ranges.
+    With ``rodata_in_place``, initialized ``.rodata`` and ``.rodata.*`` sections
+    keep their bytes and relocations. The layout keeps them mapped at the
+    loader's destination so crt0 can omit them from its tables (task #450).
     """
     copies, zeros = [], []
     index = 0
@@ -28,6 +38,7 @@ def initialization_sections(modules):
         for name, section in list(module.sections.items()):
             size = section.location_counter
             if section.kind == 'code' or not size or name.startswith('.rodata._ZT'): continue
+            if rodata_in_place and is_rodata(name, section.kind): continue
             if section.group is not None and name.startswith(('.data.sjlj.','.data.funcptr.')): continue
             run = f's760_run_{index}'
             if run in module.symbols: raise ValueError('reserved startup symbol collision')
@@ -41,6 +52,7 @@ def initialization_sections(modules):
                 if anchor in module.symbols: raise ValueError('reserved startup symbol collision')
                 module.symbols[anchor] = SymbolDef(anchor, name, binding='local')
                 module.symbols[run] = SymbolDef(run, None, expression=Expr('symbol',anchor))
+            if placement is not None: placement[run] = (name, None if section.kind == 'bss' else f'.load.s760_{index}')
             if section.kind == 'bss': zeros.append((run, size))
             else:
                 load = f's760_load_{index}'; load_section = f'.load.s760_{index}'
@@ -57,6 +69,46 @@ def initialization_sections(modules):
                 copies.append((load, run, size))
             index += 1
     return copies, zeros
+
+
+def coalesce_rows(copies, zeros, address):
+    """Merge crt0 rows whose linked ranges are exactly contiguous.
+
+    ``address`` maps each row symbol to its linked logical address. A copy row
+    joins its predecessor only when both its load and run start exactly where
+    the predecessor's end; a zero row only when its run does. Gaps are never
+    bridged, because a gap byte may belong to another owner. Overlapping rows
+    (COMDAT duplicates) stay separate, in their original order. No merged
+    size exceeds crt0's 16-bit counter. A merged row keeps its first row's
+    symbols, so the second link resolves it like any other row.
+    """
+    for row in copies:
+        if row[0] not in address or row[1] not in address: raise ValueError('unlinked startup copy symbol')
+    for row in zeros:
+        if row[0] not in address: raise ValueError('unlinked startup zero symbol')
+    ordered = sorted(enumerate(copies), key=lambda item: (address[item[1][1]], item[0]))
+    start = end = None
+    for _, (_, run, size) in ordered:
+        if start is not None and address[run] != start and address[run] < end:
+            raise ValueError('partially overlapping startup copy rows')
+        if start is None or address[run] != start: start, end = address[run], address[run] + size
+        else: end = max(end, address[run] + size)
+    merged_copies = []
+    for index, (load, run, size) in ordered:
+        if merged_copies:
+            first_load, first_run, total = merged_copies[-1]
+            if (address[first_run] + total == address[run] and address[first_load] + total == address[load]
+                    and total + size <= 0xFFFF):
+                merged_copies[-1] = (first_load, first_run, total + size); continue
+        merged_copies.append((load, run, size))
+    merged_zeros = []
+    for index, (run, size) in sorted(enumerate(zeros), key=lambda item: (address[item[1][0]], item[0])):
+        if merged_zeros:
+            first_run, total = merged_zeros[-1]
+            if address[first_run] + total == address[run] and total + size <= 0xFFFF:
+                merged_zeros[-1] = (first_run, total + size); continue
+        merged_zeros.append((run, size))
+    return merged_copies, merged_zeros
 
 
 def symbol(value):

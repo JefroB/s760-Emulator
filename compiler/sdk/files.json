@@ -449,6 +449,8 @@
     "compiler/sysroot/include/s760/bank.h",
     "compiler/sysroot/include/s760/bsp.h",
     "compiler/sysroot/include/s760/console.h",
+    "compiler/sysroot/include/s760/eeprom.h",
+    "compiler/sysroot/include/s760/ic30.h",
     "compiler/sysroot/include/s760/media.h",
     "compiler/sysroot/include/s760/midi.h",
     "compiler/sysroot/include/s760/profile.h",

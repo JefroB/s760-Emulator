@@ -1,18 +1,22 @@
 #include "os_wav.h"
 #include <string.h>
 
-static uint16_t rd16(const uint8_t *p) {
+#ifdef __clang__
+static uint8_t os_wav_parse_note_name(const char *filename, uint8_t default_key);
+#endif
+
+static inline uint16_t rd16(const uint8_t *p) {
     return (uint16_t)p[0] | ((uint16_t)p[1] << 8);
 }
 
-static uint32_t rd32(const uint8_t *p) {
+static inline uint32_t rd32(const uint8_t *p) {
     return (uint32_t)p[0]
          | ((uint32_t)p[1] << 8)
          | ((uint32_t)p[2] << 16)
          | ((uint32_t)p[3] << 24);
 }
 
-static int is_wav_dir_entry(const uint8_t *e) {
+static inline int is_wav_dir_entry(const uint8_t *e) {
     if (e[0] == 0x00U || e[0] == 0xE5U) return 0;
     if (e[11] & 0x18U) return 0; /* Volume label or directory */
     if ((e[11] & 0x0FU) == 0x0FU) return 0; /* LFN entry */
@@ -39,7 +43,9 @@ static int parse_bpb(os_fat16_fs *fs, uint32_t part_lba) {
     uint16_t rsvd = rd16(b + 14);
     uint8_t nfats = b[16];
     uint16_t root_ent = rd16(b + 17);
+    uint16_t tot16 = rd16(b + 19);
     uint16_t spf = rd16(b + 22);
+    uint32_t tot32 = rd32(b + 32);
     if (bps != 512U || spc == 0U || (spc & (spc - 1U)) != 0U || rsvd == 0U || nfats == 0U || root_ent == 0U || spf == 0U) {
         return S760_INVALID;
     }
@@ -49,6 +55,17 @@ static int parse_bpb(os_fat16_fs *fs, uint32_t part_lba) {
     uint32_t data_lba = root_lba + root_sectors;
     if (data_lba >= fs->total_sectors) return S760_INVALID;
 
+    uint32_t vol_secs = tot16 ? (uint32_t)tot16 : tot32;
+    uint32_t max_part_secs = fs->total_sectors - part_lba;
+    if (vol_secs == 0U || vol_secs > max_part_secs) vol_secs = max_part_secs;
+    uint32_t hdr_secs = data_lba - part_lba;
+    if (vol_secs <= hdr_secs) return S760_INVALID;
+    uint32_t cluster_count = (vol_secs - hdr_secs) / (uint32_t)spc;
+    if (cluster_count < 2U || cluster_count >= 65525U) {
+        /* Reject empty volumes and FAT32 volumes (>= 65525 clusters) */
+        return S760_UNSUPPORTED;
+    }
+
     fs->part_lba = part_lba;
     fs->fat_lba = fat_lba;
     fs->root_lba = root_lba;
@@ -56,6 +73,9 @@ static int parse_bpb(os_fat16_fs *fs, uint32_t part_lba) {
     fs->sectors_per_cluster = spc;
     fs->root_entries = root_ent;
     fs->fat_sectors = spf;
+    fs->num_fats = nfats;
+    fs->cluster_count = cluster_count;
+    fs->fat_type = (cluster_count < 4085U) ? 12U : 16U;
     return S760_OK;
 }
 
@@ -122,19 +142,151 @@ int os_fat16_read_wav_entry(os_fat16_fs *fs, uint16_t wav_index, os_fat16_file *
     return S760_INVALID;
 }
 
-static int fat16_next_cluster(os_fat16_fs *fs, uint16_t cluster, uint16_t *next_out) {
+int os_fat_get_entry(os_fat16_fs *fs, uint16_t cluster, uint16_t *val_out) {
+    if (!fs || !val_out || cluster < 2U || (uint32_t)cluster >= fs->cluster_count + 2UL) return S760_INVALID;
+    if (fs->fat_type == 12U) {
+        uint32_t byte_off = (uint32_t)cluster + ((uint32_t)cluster >> 1);
+        uint32_t sec = byte_off / 512U;
+        uint16_t off = (uint16_t)(byte_off % 512U);
+        if (sec >= fs->fat_sectors) return S760_INVALID;
+        int err = fs->read_sector(fs->read_context, fs->fat_lba + sec, fs->scratch512);
+        if (err != S760_OK) return err;
+        uint8_t lo = fs->scratch512[off];
+        uint8_t hi;
+        if (off == 511U) {
+            if (sec + 1U >= fs->fat_sectors) return S760_INVALID;
+            err = fs->read_sector(fs->read_context, fs->fat_lba + sec + 1U, fs->scratch512);
+            if (err != S760_OK) return err;
+            hi = fs->scratch512[0];
+        } else {
+            hi = fs->scratch512[off + 1U];
+        }
+        uint16_t raw = (uint16_t)lo | ((uint16_t)hi << 8);
+        uint16_t v = (cluster & 1U) ? (uint16_t)(raw >> 4) : (uint16_t)(raw & 0x0FFFU);
+        if (v >= 0x0FF0U && v <= 0x0FF7U) { *val_out = 0xFFF7U; return S760_OK; } /* reserved/bad cluster sentinel */
+        *val_out = (v >= 0x0FF8U) ? 0xFFFFU : v;
+        return S760_OK;
+    }
     uint32_t byte_off = (uint32_t)cluster * 2U;
     uint32_t sec = byte_off / 512U;
     uint16_t off = (uint16_t)(byte_off % 512U);
     if (sec >= fs->fat_sectors) return S760_INVALID;
     int err = fs->read_sector(fs->read_context, fs->fat_lba + sec, fs->scratch512);
     if (err != S760_OK) return err;
-    *next_out = rd16(fs->scratch512 + off);
+    uint16_t v = rd16(fs->scratch512 + off);
+    if (v >= 0xFFF0U && v <= 0xFFF7U) { *val_out = 0xFFF7U; return S760_OK; } /* reserved/bad cluster sentinel */
+    *val_out = (v >= 0xFFF8U) ? 0xFFFFU : v;
     return S760_OK;
 }
 
-static uint32_t cluster_to_lba(const os_fat16_fs *fs, uint16_t cluster) {
+int os_fat_set_entry(os_fat16_fs *fs, s760_sector512_write writer, void *write_ctx,
+                     uint16_t cluster, uint16_t val) {
+    if (!fs || !writer || cluster < 2U || (uint32_t)cluster >= fs->cluster_count + 2UL) return S760_INVALID;
+    uint8_t copies = fs->num_fats ? fs->num_fats : 1U;
+    if (fs->fat_type == 12U) {
+        uint16_t v12 = (val == 0x0FF7U || val == 0xFFF7U) ? 0x0FF7U
+                     : ((val >= 0x0FF8U) ? 0x0FFFU : (uint16_t)(val & 0x0FFFU));
+        uint32_t byte_off = (uint32_t)cluster + ((uint32_t)cluster >> 1);
+        uint32_t sec = byte_off / 512U;
+        uint16_t off = (uint16_t)(byte_off % 512U);
+        if (sec >= fs->fat_sectors) return S760_INVALID;
+        if (off == 511U && sec + 1U >= fs->fat_sectors) return S760_INVALID;
+        for (uint8_t f = 0U; f < copies; ++f) {
+            uint32_t base = fs->fat_lba + (uint32_t)f * fs->fat_sectors;
+            int err = fs->read_sector(fs->read_context, base + sec, fs->scratch512);
+            if (err != S760_OK) return err;
+            if (off < 511U) {
+                uint16_t cur = rd16(fs->scratch512 + off);
+                uint16_t nw = (cluster & 1U)
+                    ? (uint16_t)((cur & 0x000FU) | (v12 << 4))
+                    : (uint16_t)((cur & 0xF000U) | v12);
+                fs->scratch512[off]     = (uint8_t)(nw & 0xFFU);
+                fs->scratch512[off + 1] = (uint8_t)(nw >> 8);
+                err = writer(write_ctx, base + sec, fs->scratch512);
+                if (err != S760_OK) return err;
+            } else {
+                /* 12-bit entry straddles sector boundary (byte 511 of sec, byte 0 of sec+1) */
+                if (cluster & 1U) {
+                    fs->scratch512[511] = (uint8_t)((fs->scratch512[511] & 0x0FU) | ((v12 & 0x0FU) << 4));
+                } else {
+                    fs->scratch512[511] = (uint8_t)(v12 & 0xFFU);
+                }
+                err = writer(write_ctx, base + sec, fs->scratch512);
+                if (err != S760_OK) return err;
+                err = fs->read_sector(fs->read_context, base + sec + 1U, fs->scratch512);
+                if (err != S760_OK) return err;
+                if (cluster & 1U) {
+                    fs->scratch512[0] = (uint8_t)(v12 >> 4);
+                } else {
+                    fs->scratch512[0] = (uint8_t)((fs->scratch512[0] & 0xF0U) | ((v12 >> 8) & 0x0FU));
+                }
+                err = writer(write_ctx, base + sec + 1U, fs->scratch512);
+                if (err != S760_OK) return err;
+            }
+        }
+        return S760_OK;
+    }
+    uint32_t byte_off = (uint32_t)cluster * 2U;
+    uint32_t sec = byte_off / 512U;
+    uint16_t off = (uint16_t)(byte_off % 512U);
+    if (sec >= fs->fat_sectors) return S760_INVALID;
+    for (uint8_t f = 0U; f < copies; ++f) {
+        uint32_t base = fs->fat_lba + (uint32_t)f * fs->fat_sectors;
+        int err = fs->read_sector(fs->read_context, base + sec, fs->scratch512);
+        if (err != S760_OK) return err;
+        fs->scratch512[off]     = (uint8_t)(val & 0xFFU);
+        fs->scratch512[off + 1] = (uint8_t)(val >> 8);
+        err = writer(write_ctx, base + sec, fs->scratch512);
+        if (err != S760_OK) return err;
+    }
+    return S760_OK;
+}
+
+static inline uint32_t cluster_to_lba(const os_fat16_fs *fs, uint16_t cluster) {
     return fs->data_lba + (uint32_t)(cluster - 2U) * fs->sectors_per_cluster;
+}
+
+/* Read `len` bytes at arbitrary byte `offset` within a FAT12/FAT16 file. */
+static int fat_file_read_at(os_fat16_fs *fs, const os_fat16_file *file,
+                            uint32_t offset, uint8_t *dst, uint32_t len) {
+    if (len > file->file_size || offset > file->file_size - len) return S760_INVALID;
+    uint32_t max_c = fs->cluster_count + 2UL;
+    uint32_t clus_bytes = (uint32_t)fs->sectors_per_cluster * 512U;
+    if (clus_bytes == 0U) return S760_INVALID;
+    uint32_t target_clus_idx = offset / clus_bytes;
+    if (target_clus_idx >= fs->cluster_count) return S760_IO;
+    uint32_t in_clus = offset % clus_bytes;
+    uint16_t clus = file->first_cluster;
+    uint32_t steps = 0U;
+    for (uint32_t c = 0U; c < target_clus_idx; ++c) {
+        if (clus < 2U || (uint32_t)clus >= max_c || ++steps > fs->cluster_count) return S760_IO;
+        uint16_t nxt = 0U;
+        int err = os_fat_get_entry(fs, clus, &nxt);
+        if (err != S760_OK) return err;
+        clus = nxt;
+    }
+    uint32_t done = 0U;
+    while (done < len) {
+        if (clus < 2U || (uint32_t)clus >= max_c) return S760_IO;
+        uint32_t sec_in_clus = in_clus / 512U;
+        uint32_t off_in_sec = in_clus % 512U;
+        uint32_t take = 512U - off_in_sec;
+        if (take > len - done) take = len - done;
+        int err = fs->read_sector(fs->read_context, cluster_to_lba(fs, clus) + sec_in_clus, fs->scratch512);
+        if (err != S760_OK) return err;
+        memcpy(dst + done, fs->scratch512 + off_in_sec, (size_t)take);
+        done += take;
+        in_clus += take;
+        if (in_clus >= clus_bytes && done < len) {
+            if (++steps > fs->cluster_count) return S760_IO;
+            in_clus -= clus_bytes;
+            uint16_t nxt = 0U;
+            err = os_fat_get_entry(fs, clus, &nxt);
+            if (err != S760_OK) return err;
+            clus = nxt;
+        }
+    }
+    return S760_OK;
 }
 
 int os_wav_inspect(os_fat16_fs *fs, const os_fat16_file *file, os_wav_info *out) {
@@ -143,46 +295,59 @@ int os_wav_inspect(os_fat16_fs *fs, const os_fat16_file *file, os_wav_info *out)
     out->root_key = os_wav_parse_note_name(file->name, 60U);
     out->loop_mode = 2U; /* one-shot unless smpl loop found */
 
-    /* Read first sector of the WAV file (covers RIFF + fmt + smpl/data headers in standard WAVs). */
-    uint32_t lba = cluster_to_lba(fs, file->first_cluster);
-    int err = fs->read_sector(fs->read_context, lba, fs->scratch512);
+    uint8_t hdr[12];
+    int err = fat_file_read_at(fs, file, 0U, hdr, 12U);
     if (err != S760_OK) return err;
-    const uint8_t *b = fs->scratch512;
-
-    if (memcmp(b, "RIFF", 4) != 0 || memcmp(b + 8, "WAVE", 4) != 0) return S760_INVALID;
+    if (memcmp(hdr, "RIFF", 4) != 0 || memcmp(hdr + 8, "WAVE", 4) != 0) return S760_INVALID;
 
     uint32_t pos = 12U;
     uint8_t got_fmt = 0, got_data = 0;
-    while (pos + 8U <= 512U && pos + 8U <= file->file_size) {
-        uint32_t csize = rd32(b + pos + 4U);
-        if (memcmp(b + pos, "fmt ", 4) == 0 && pos + 24U <= 512U) {
-            uint16_t fmt_tag = rd16(b + pos + 8U);
+    uint16_t max_chunks = 64U;
+    while (pos + 8U <= file->file_size && max_chunks--) {
+        uint8_t chdr[8];
+        err = fat_file_read_at(fs, file, pos, chdr, 8U);
+        if (err != S760_OK) return err;
+        uint32_t csize = rd32(chdr + 4U);
+        if (memcmp(chdr, "fmt ", 4) == 0 && csize >= 16U && pos + 24U <= file->file_size) {
+            uint8_t fbuf[16];
+            err = fat_file_read_at(fs, file, pos + 8U, fbuf, 16U);
+            if (err != S760_OK) return err;
+            uint16_t fmt_tag = rd16(fbuf + 0U);
             if (fmt_tag != 1U) return S760_UNSUPPORTED; /* PCM only */
-            out->channels = rd16(b + pos + 10U);
-            out->sample_rate_hz = rd32(b + pos + 12U);
-            out->bits_per_sample = rd16(b + pos + 22U);
+            out->channels = rd16(fbuf + 2U);
+            out->sample_rate_hz = rd32(fbuf + 4U);
+            out->bits_per_sample = rd16(fbuf + 14U);
             if ((out->channels != 1U && out->channels != 2U) || out->bits_per_sample != 16U) {
                 return S760_UNSUPPORTED;
             }
+            if (out->sample_rate_hz == 0UL) return S760_INVALID;
+            if (out->sample_rate_hz > 65535UL) out->sample_rate_hz = 48000UL;
             got_fmt = 1;
-        } else if (memcmp(b + pos, "smpl", 4) == 0 && pos + 44U <= 512U) {
+        } else if (memcmp(chdr, "smpl", 4) == 0 && csize >= 36U && pos + 44U <= file->file_size) {
+            uint8_t sbuf[60];
+            uint32_t slen = (csize >= 60U && pos + 68U <= file->file_size) ? 60U : 36U;
+            err = fat_file_read_at(fs, file, pos + 8U, sbuf, slen);
+            if (err != S760_OK) return err;
             out->has_smpl = 1;
-            uint32_t unity = rd32(b + pos + 20U);
+            uint32_t unity = rd32(sbuf + 12U);
             if (unity <= 127U) out->root_key = (uint8_t)unity;
-            uint32_t nloops = rd32(b + pos + 36U);
-            if (nloops >= 1U && pos + 68U <= 512U) {
-                out->loop_start = rd32(b + pos + 52U);
-                out->loop_end = rd32(b + pos + 56U);
+            uint32_t nloops = rd32(sbuf + 28U);
+            if (nloops >= 1U && slen >= 60U) {
+                out->loop_start = rd32(sbuf + 44U);
+                out->loop_end = rd32(sbuf + 48U);
                 out->loop_mode = 0U; /* forward loop */
             }
-        } else if (memcmp(b + pos, "data", 4) == 0) {
+        } else if (memcmp(chdr, "data", 4) == 0 && !got_data) {
             out->data_offset = pos + 8U;
-            out->data_bytes = csize;
+            uint32_t max_avail = file->file_size - out->data_offset;
+            out->data_bytes = (csize > max_avail) ? max_avail : csize;
             got_data = 1;
-            break;
+            /* Continue scanning in case a trailing "smpl" chunk appears after "data" */
         }
-        uint32_t step = 8U + csize + (csize & 1U);
-        if (step < 8U || pos + step <= pos) break;
+        uint32_t pad = csize & 1U;
+        if (csize > file->file_size - pos - 8U) break;
+        uint32_t step = 8U + csize + pad;
+        if (step < 8U || pos > file->file_size - step) break;
         pos += step;
     }
 
@@ -200,16 +365,22 @@ int os_wav_inspect(os_fat16_fs *fs, const os_fat16_file *file, os_wav_info *out)
 int os_wav_stream_pcm(os_fat16_fs *fs, const os_fat16_file *file, const os_wav_info *info,
                       os_wav_pcm_sink sink, void *sink_context, uint32_t *frames_streamed) {
     if (!fs || !file || !info || !sink) return S760_INVALID;
+    if (info->channels != 1U && info->channels != 2U) return S760_UNSUPPORTED;
     if (frames_streamed) *frames_streamed = 0;
 
     uint16_t cluster = file->first_cluster;
     uint32_t file_pos = 0;
     uint32_t data_end = info->data_offset + info->data_bytes;
+    if (data_end < info->data_offset || data_end > file->file_size) data_end = file->file_size;
     uint32_t total_frames = 0;
     int16_t pcm_buf[256];
-    uint16_t max_clusters = 4096U;
+    uint8_t rem_buf[4];
+    uint8_t rem_len = 0U;
+    uint32_t stride = (uint32_t)info->channels * 2U;
+    uint32_t max_c = fs->cluster_count + 2UL;
+    uint32_t max_clusters = fs->cluster_count ? (fs->cluster_count + 2U) : 65535U;
 
-    while (cluster >= 2U && cluster < 0xFFF8U && file_pos < data_end && max_clusters--) {
+    while (cluster >= 2U && (uint32_t)cluster < max_c && file_pos < data_end && max_clusters--) {
         uint32_t base_lba = cluster_to_lba(fs, cluster);
         for (uint16_t s = 0; s < fs->sectors_per_cluster && file_pos < data_end; ++s) {
             int err = fs->read_sector(fs->read_context, base_lba + s, fs->scratch512);
@@ -220,9 +391,35 @@ int os_wav_stream_pcm(os_fat16_fs *fs, const os_fat16_file *file, const os_wav_i
                 uint32_t lo = (sec_start < info->data_offset) ? (info->data_offset - sec_start) : 0U;
                 uint32_t hi = (sec_end > data_end) ? (data_end - sec_start) : 512U;
                 uint16_t n = 0;
-                uint32_t stride = (uint32_t)info->channels * 2U;
-                for (uint32_t off = lo; off + stride <= hi; off += stride) {
-                    pcm_buf[n++] = (int16_t)rd16(fs->scratch512 + off);
+                uint32_t off = lo;
+                /* Finish any partial frame straddling the previous 512-byte sector boundary */
+                if (rem_len > 0U) {
+                    while (rem_len < stride && off < hi) {
+                        rem_buf[rem_len++] = fs->scratch512[off++];
+                    }
+                    if (rem_len == stride) {
+                        if (info->channels == 2U) {
+                            int32_t l = (int16_t)rd16(rem_buf);
+                            int32_t r = (int16_t)rd16(rem_buf + 2U);
+                            pcm_buf[n++] = (int16_t)((l + r) >> 1);
+                        } else {
+                            pcm_buf[n++] = (int16_t)rd16(rem_buf);
+                        }
+                        rem_len = 0U;
+                    }
+                }
+                while (off + stride <= hi) {
+                    if (info->channels == 2U) {
+                        int32_t l = (int16_t)rd16(fs->scratch512 + off);
+                        int32_t r = (int16_t)rd16(fs->scratch512 + off + 2U);
+                        pcm_buf[n++] = (int16_t)((l + r) >> 1);
+                    } else {
+                        pcm_buf[n++] = (int16_t)rd16(fs->scratch512 + off);
+                    }
+                    off += stride;
+                }
+                while (off < hi && rem_len < 4U) {
+                    rem_buf[rem_len++] = fs->scratch512[off++];
                 }
                 if (n > 0) {
                     err = sink(sink_context, pcm_buf, n);
@@ -234,15 +431,20 @@ int os_wav_stream_pcm(os_fat16_fs *fs, const os_fat16_file *file, const os_wav_i
         }
         if (file_pos < data_end) {
             uint16_t next = 0;
-            int err = fat16_next_cluster(fs, cluster, &next);
+            int err = os_fat_get_entry(fs, cluster, &next);
             if (err != S760_OK) return err;
             cluster = next;
         }
     }
     if (frames_streamed) *frames_streamed = total_frames;
+    /* Do not silently return OK if the cluster chain ended before reaching data_end */
+    if (file_pos < data_end) return S760_IO;
     return S760_OK;
 }
 
+#ifdef __clang__
+static
+#endif
 uint8_t os_wav_parse_note_name(const char *filename, uint8_t default_key) {
     if (!filename) return default_key;
     static const int8_t letter_semi[7] = { 9, 11, 0, 2, 4, 5, 7 }; /* A B C D E F G */

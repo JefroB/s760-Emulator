@@ -20,7 +20,7 @@ S-760FX turns the Roland S-760 into a standalone realtime audio processor. It bo
 ### Audio Signal Path
 
 ```
-AUDIO IN (ADC) -> [LO-FI BIT/RATE/DRIVE] -> [IC29 TVF FILTER + TVA GATE] -> [DELAY / CHORUS / FREEZE] -> [IC30 2-BAND EQ + 4-BUS OUT 1/2..7/8]
+AUDIO IN -> [CS5339-K ADC @ 44.1/48/32 kHz] -> [IC20 Rate Decimation] -> [IC29 TVF FILTER + TVA GATE] -> [DELAY / CHORUS / FREEZE] -> [IC30 2-BAND EQ] -> [AK4328 DAC @ 44.1/48/32 kHz] -> 4-BUS OUT 1/2..7/8
 ```
 
 ### Hardware Architecture Highlights
@@ -54,3 +54,23 @@ AUDIO IN (ADC) -> [LO-FI BIT/RATE/DRIVE] -> [IC29 TVF FILTER + TVA GATE] -> [DEL
 | `UP` / `DOWN` | Moves focus to the previous or next parameter. |
 | `LEFT` / `RIGHT` or `VALUE` | Decreases or increases the focused parameter value. |
 | Mouse / GB-6 Pointer | Click tabs or parameters; hold Left Click and drag vertically to change values. |
+
+---
+
+## 3. Live Hardware Audio Demos
+
+Recorded directly from a physical Roland S-760 running `S760FX.IMG` (stereo analog input -> S-760 Mix Out 1/2, 44.1 kHz / 16-bit WAV, captured via `scripts/record_s760fx_demos.py`):
+
+| Recording | Effect / Settings |
+| :--- | :--- |
+| [00_dry_unaffected.wav](audio/00_dry_unaffected.wav) | Clean stereo thru (unaffected reference) |
+| [01_tvf_lpf_resonant.wav](audio/01_tvf_lpf_resonant.wav) | TVF Low-Pass Filter (`Cutoff=42`, `Reso=95`) |
+| [02_tvf_bpf.wav](audio/02_tvf_bpf.wav) | TVF Band-Pass Filter (`Cutoff=58`, `Reso=85`) |
+| [03_tvf_hpf.wav](audio/03_tvf_hpf.wav) | TVF High-Pass Filter (`Cutoff=68`, `Reso=65`) |
+| [04_lfo_filter_sweep.wav](audio/04_lfo_filter_sweep.wav) | LFO Triangle sweeping TVF Cutoff (`LPF`, `LFO->Cut=+55`) |
+| [05_autowah_env_follower.wav](audio/05_autowah_env_follower.wav) | Auto-Wah audio envelope follower (`LPF`, `AutoWah=+60`) |
+| [06_stereo_delay.wav](audio/06_stereo_delay.wav) | Hardware Wave-RAM Stereo Delay (`44 ms`, `Mix=105`) |
+| [07_stereo_chorus.wav](audio/07_stereo_chorus.wav) | Hardware Stereo Chorus (`Depth=52`, `Rate=48`) |
+| [08_granular_freeze.wav](audio/08_granular_freeze.wav) | Hardware Granular Micro-Loop Freeze (`128 frames`, engaged mid-phrase) |
+| [09_lofi_hw_clock_32k_ic20.wav](audio/09_lofi_hw_clock_32k_ic20.wav) | Lo-Fi Physical A/D & D/A `32.0 kHz` Clock (`IC51`) + `IC20` `4x` Decimation |
+| [10_ic30_shelving_eq.wav](audio/10_ic30_shelving_eq.wav) | IC30 Hardware 2-Band Shelving EQ (`Low=+9 dB`, `High=-10 dB`) |

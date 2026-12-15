@@ -1,25 +1,22 @@
-"""E2E Test Suite 2: S-760 OS Next (S760NEXT.IMG)
-Covers end-to-end user journeys in BOTH Native MAME (3 journeys) and Native VST3 (3 journeys).
-"""
-import json
+"""OS Next user journeys in native MAME and the native VST3 host."""
 from pathlib import Path
 import pytest
 
+from tests import s760_panel_hw as panel
 from tests.e2e_harness import (
     OSNEXT_IMG,
-    ROOT,
     SAMPLE_CLAV,
     build_vst3_journey_host,
     run_mame_lua_journey,
     run_vst3_journey,
 )
 
-BMAP = ROOT / "temp" / "work" / "os-next" / "fixture" / "build.map.json"
 
-
-def _osnext_lua(steps: str) -> str:
-    bmap = json.loads(BMAP.read_text(encoding="utf-8"))
-    syms = {s["name"]: s["logical"] for s in bmap["symbols"]}
+def _osnext_lua(syms: dict[str, int], steps: str) -> str:
+    keys = ", ".join(
+        f"{name}={{'{key[0]}', {key[1]}}}"
+        for name, key in vars(panel).items() if isinstance(key, tuple)
+    )
     return f"""
 local m = manager.machine
 local p = m.devices[':maincpu'].spaces['program']
@@ -28,9 +25,11 @@ local A_ITEMS, A_LOADED, A_FRAMES = {hex(syms['os_storage_items'])}, {hex(syms['
 local lv = 0
 _G.vt = p:install_write_tap(0xe800, 0xe81f, 'vs', function() lv = m.time:as_double() end)
 local function r16(a) return p:read_u16(a) end
-local function set_in(port, mask, val)
-    local pt = m.ioport.ports[port]
-    if pt then pt:field(mask):set_value(val) end
+local keys = {{{keys}}}
+local function set_in(key, val)
+    local binding = assert(keys[key], key)
+    local port = assert(m.ioport.ports[binding[1]], binding[1])
+    port:field(binding[2]):set_value(val)
 end
 local function lit(tag)
     local s = m.screens[tag]
@@ -61,17 +60,17 @@ emu.register_frame_done(function()
     elseif k == 'tap' or k == 'tap_load' then
         local maxw = (k == 'tap_load') and 95.0 or 10.0
         if sub == 0 and (now - lv) > 0.25 and (now - t0) >= 0.20 then
-            f0 = r16(A_FRAMES); set_in(a[2], a[3], 1); t0 = now; sub = 1
-        elseif sub == 1 and (r16(A_FRAMES) ~= f0 or (now - t0) >= maxw) then
-            set_in(a[2], a[3], 0); t0 = now; sub = 2
+            f0 = r16(A_FRAMES); set_in(a[2], 1); t0 = now; sub = 1
+        elseif sub == 1 and (now - t0) >= 0.05 and (r16(A_FRAMES) ~= f0 or (now - t0) >= maxw) then
+            set_in(a[2], 0); t0 = now; sub = 2
         elseif sub == 2 and (now - lv) > 0.25 and (now - t0) >= 0.25 then
             idx = idx + 1; sub = 0; t0 = now
         end
     elseif k == 'chord' then
         if sub == 0 and (now - lv) > 0.25 and (now - t0) >= 0.20 then
-            f0 = r16(A_FRAMES); set_in(a[2], a[3], 1); set_in(a[4], a[5], 1); t0 = now; sub = 1
-        elseif sub == 1 and (r16(A_FRAMES) ~= f0 or (now - t0) >= 10.0) then
-            set_in(a[4], a[5], 0); set_in(a[2], a[3], 0); t0 = now; sub = 2
+            f0 = r16(A_FRAMES); set_in(a[2], 1); set_in(a[3], 1); t0 = now; sub = 1
+        elseif sub == 1 and (now - t0) >= 0.05 and (r16(A_FRAMES) ~= f0 or (now - t0) >= 10.0) then
+            set_in(a[3], 0); set_in(a[2], 0); t0 = now; sub = 2
         elseif sub == 2 and (now - lv) > 0.25 and (now - t0) >= 0.25 then
             idx = idx + 1; sub = 0; t0 = now
         end
@@ -96,73 +95,77 @@ def osnext_vst3_host(tmp_path_factory):
     return build_vst3_journey_host(tmp_path_factory.mktemp("vst3_osnext"))
 
 
-def test_osnext_mame_journey_media_to_sample_dsp(tmp_path: Path):
+def test_osnext_mame_journey_media_to_sample_dsp(tmp_path: Path, os_next_firmware):
     """MAME Journey 1: BlueSCSI mount 01_CLAV_D6.IMG -> Load sample -> F3 Audition -> SAMPLE P1/P2/P3."""
+    image, symbols = os_next_firmware
     steps = """
     {'rec', 'bluescsi'},
-    {'tap', ':PANEL2', 1}, {'rec', 'roland'},
-    {'tap_load', ':PANEL2', 1}, {'tap_load', ':PANEL1', 1}, {'rec', 'loaded'},
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL2', 1},
+    {'tap', 'F1'}, {'rec', 'roland'},
+    {'tap_load', 'F1'}, {'tap_load', 'F3'}, {'rec', 'loaded'},
+    {'tap', 'MODE'}, {'tap', 'RIGHT'}, {'tap', 'RIGHT'}, {'tap', 'RIGHT'}, {'tap', 'F1'},
     {'rec', 'sample_p1'},
-    {'tap', ':PANEL1', 1}, {'rec', 'sample_p2'},
-    {'tap', ':PANEL1', 1}, {'rec', 'sample_p3'},
+    {'tap', 'F3'}, {'rec', 'sample_p2'},
+    {'tap', 'F3'}, {'rec', 'sample_p3'},
     """
-    data = run_mame_lua_journey(tmp_path, "osnext_media", OSNEXT_IMG, _osnext_lua(steps), 260, bluescsi_img=SAMPLE_CLAV)
+    data = run_mame_lua_journey(tmp_path, "osnext_media", image, _osnext_lua(symbols, steps), 260, bluescsi_img=SAMPLE_CLAV)
     assert data["roland"]["items"] >= 10 and data["loaded"]["loaded"] >= 1
     for k in ("sample_p1", "sample_p2", "sample_p3"):
         assert data[k]["scr"] == 3 and data[k]["crt"] > 100 and data[k]["lcd"] > 50
 
 
-def test_osnext_mame_journey_perform_patch_mixer(tmp_path: Path):
+def test_osnext_mame_journey_perform_patch_mixer(tmp_path: Path, os_next_firmware):
     """MAME Journey 2: Quick Jump -> PERFORM P1..P4 -> PATCH P1..P3 (LPF/BPF/HPF) -> MIXER Mute+Solo."""
+    image, symbols = os_next_firmware
     steps = """
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL2', 1}, {'rec', 'perf_p1'},
-    {'tap', ':PANEL1', 1}, {'rec', 'perf_p2'},
-    {'tap', ':PANEL1', 1}, {'rec', 'perf_p3'},
-    {'tap', ':PANEL1', 1}, {'rec', 'perf_p4'},
-    {'tap', ':PANEL0', 16}, {'tap', ':PANEL2', 1}, {'tap', ':PANEL2', 1}, {'rec', 'patch_p1'},
-    {'tap', ':PANEL1', 1}, {'rec', 'patch_p2'},
-    {'tap', ':PANEL1', 1}, {'rec', 'patch_p3'},
-    {'tap', ':PANEL0', 16}, {'tap', ':PANEL0', 16},
-    {'tap', ':PANEL2', 1}, {'tap', ':PANEL1', 1}, {'rec', 'mixer'},
+    {'tap', 'MODE'}, {'tap', 'RIGHT'}, {'tap', 'F1'}, {'rec', 'perf_p1'},
+    {'tap', 'F3'}, {'rec', 'perf_p2'},
+    {'tap', 'F3'}, {'rec', 'perf_p3'},
+    {'tap', 'F3'}, {'rec', 'perf_p4'},
+    {'tap', 'RIGHT'}, {'tap', 'F1'}, {'tap', 'F1'}, {'rec', 'patch_p1'},
+    {'tap', 'F3'}, {'rec', 'patch_p2'},
+    {'tap', 'F3'}, {'rec', 'patch_p3'},
+    {'tap', 'RIGHT'}, {'tap', 'RIGHT'},
+    {'tap', 'F1'}, {'tap', 'F3'}, {'rec', 'mixer'},
     """
-    data = run_mame_lua_journey(tmp_path, "osnext_synth", OSNEXT_IMG, _osnext_lua(steps), 90)
+    data = run_mame_lua_journey(tmp_path, "osnext_synth", image, _osnext_lua(symbols, steps), 90)
     assert data["perf_p1"]["scr"] == 1 and data["perf_p4"]["scr"] == 1
     assert data["patch_p1"]["scr"] == 2 and data["patch_p3"]["scr"] == 2
     assert data["mixer"]["scr"] == 4 and data["mixer"]["crt"] > 100 and data["mixer"]["lcd"] > 50
 
 
-def test_osnext_mame_journey_system_diag_quicksample_theme(tmp_path: Path):
+def test_osnext_mame_journey_system_diag_quicksample_theme(tmp_path: Path, os_next_firmware):
     """MAME Journey 3: SYSTEM P1/P2 -> Shift+MODE Service Diag -> Shift+F2 Panic -> Shift+F3 Theme -> Shift+F1 Quick-Sample."""
+    image, symbols = os_next_firmware
     steps = """
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 8}, {'tap', ':PANEL2', 1}, {'rec', 'sys_p1'},
-    {'tap', ':PANEL1', 1}, {'rec', 'sys_p2'},
-    {'chord', ':PANEL3', 32, ':PANEL0', 1}, {'rec', 'diag'},
-    {'chord', ':PANEL3', 32, ':PANEL3', 1}, {'rec', 'panic'},
-    {'chord', ':PANEL3', 32, ':PANEL1', 1}, {'rec', 'theme'},
-    {'chord', ':PANEL3', 32, ':PANEL2', 1}, {'rec', 'qsamp'},
+    {'tap', 'MODE'}, {'tap', 'LEFT'}, {'tap', 'F1'}, {'rec', 'sys_p1'},
+    {'tap', 'F3'}, {'rec', 'sys_p2'},
+    {'chord', 'SHIFT', 'MODE'}, {'rec', 'diag'},
+    {'chord', 'SHIFT', 'F2'}, {'rec', 'panic'},
+    {'chord', 'SHIFT', 'F3'}, {'rec', 'theme'},
+    {'chord', 'SHIFT', 'F1'}, {'rec', 'qsamp'},
     """
     data = run_mame_lua_journey(
-        tmp_path, "osnext_sys", OSNEXT_IMG, _osnext_lua(steps), 80,
+        tmp_path, "osnext_sys", image, _osnext_lua(symbols, steps), 80,
         extra_env={"S760_NATIVE_ADC": "1", "S760_NATIVE_WAVE_MONITOR": "1"},
     )
     assert data["sys_p1"]["scr"] == 5 and data["diag"]["scr"] == 5
     assert data["qsamp"]["scr"] == 3 and data["qsamp"]["loaded"] >= 1
 
 
-def test_osnext_mame_journey_dsp_undo_defrag_delete(tmp_path: Path):
+def test_osnext_mame_journey_dsp_undo_defrag_delete(tmp_path: Path, os_next_firmware):
     """MAME Journey 4: Quick-Sample -> SAMPLE P1 (SNAP/SLICE/NORM/UNDO) -> P2 (XFADE/TRIM/8BIT) -> P3 (REV/DFRAG) -> SYSTEM Delete Last."""
+    image, symbols = os_next_firmware
     steps = """
-    {'chord', ':PANEL3', 32, ':PANEL2', 1}, {'rec', 'recorded'},
-    {'tap', ':PANEL2', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, {'rec', 'p1_dsp'},
-    {'tap', ':PANEL1', 1}, {'tap', ':PANEL2', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, {'rec', 'p2_dsp'},
-    {'tap', ':PANEL1', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, {'rec', 'p3_rev'},
-    {'tap', ':PANEL0', 16}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL1', 1},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL2', 1}, {'rec', 'deleted'},
+    {'chord', 'SHIFT', 'F1'}, {'rec', 'recorded'},
+    {'tap', 'F1'}, {'tap', 'DOWN'}, {'tap', 'F1'}, {'tap', 'DOWN'}, {'tap', 'F1'}, {'rec', 'p1_dsp'},
+    {'tap', 'F3'}, {'tap', 'F1'}, {'tap', 'DOWN'}, {'tap', 'F1'}, {'rec', 'p2_dsp'},
+    {'tap', 'F3'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'F1'}, {'rec', 'p3_rev'},
+    {'tap', 'RIGHT'}, {'tap', 'RIGHT'}, {'tap', 'F3'},
+    {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'},
+    {'tap', 'F1'}, {'tap', 'F1'}, {'rec', 'deleted'},
     """
     data = run_mame_lua_journey(
-        tmp_path, "osnext_dsp_chain", OSNEXT_IMG, _osnext_lua(steps), 240,
+        tmp_path, "osnext_dsp_chain", image, _osnext_lua(symbols, steps), 240,
         extra_env={"S760_NATIVE_ADC": "1", "S760_NATIVE_WAVE_MONITOR": "1"},
     )
     assert data["recorded"]["scr"] == 3 and data["recorded"]["loaded"] >= 1
@@ -171,48 +174,51 @@ def test_osnext_mame_journey_dsp_undo_defrag_delete(tmp_path: Path):
     assert data["deleted"]["scr"] == 5 and data["deleted"]["loaded"] == data["p1_dsp"]["loaded"] - 1
 
 
-def test_osnext_mame_journey_setlist_mark_jump_writeprotect(tmp_path: Path):
+def test_osnext_mame_journey_setlist_mark_jump_writeprotect(tmp_path: Path, os_next_firmware):
     """MAME Journey 5: PERFORM P2 Save/Init/Recall Setlist -> SYSTEM P2 Mark -> Navigate -> Jump To Mark -> Write Protect."""
+    image, symbols = os_next_firmware
     steps = """
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL2', 1},
-    {'tap', ':PANEL1', 1},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL2', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, {'rec', 'setlist_ok'},
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 8}, {'tap', ':PANEL0', 8}, {'tap', ':PANEL2', 1}, {'tap', ':PANEL1', 1},
-    {'tap', ':PANEL2', 1}, {'rec', 'marked'},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL2', 1}, {'tap', ':PANEL2', 1}, {'rec', 'wp_toggled'},
+    {'tap', 'MODE'}, {'tap', 'RIGHT'}, {'tap', 'F1'},
+    {'tap', 'F3'},
+    {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'},
+    {'tap', 'F1'}, {'tap', 'DOWN'}, {'tap', 'F1'}, {'rec', 'setlist_ok'},
+    {'tap', 'MODE'}, {'tap', 'LEFT'}, {'tap', 'LEFT'}, {'tap', 'F1'}, {'tap', 'F3'},
+    {'tap', 'F1'}, {'rec', 'marked'},
+    {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'},
+    {'tap', 'F1'}, {'tap', 'F1'}, {'rec', 'wp_toggled'},
     """
-    data = run_mame_lua_journey(tmp_path, "osnext_setlist_mark", OSNEXT_IMG, _osnext_lua(steps), 100)
+    data = run_mame_lua_journey(tmp_path, "osnext_setlist_mark", image, _osnext_lua(symbols, steps), 100)
     assert data["setlist_ok"]["scr"] == 1
     assert data["marked"]["scr"] == 5 and data["wp_toggled"]["scr"] == 5
 
 
-def test_osnext_mame_journey_multi_image_bluescsi_switch(tmp_path: Path):
+def test_osnext_mame_journey_multi_image_bluescsi_switch(tmp_path: Path, os_next_firmware):
     """MAME Journey 6: BlueSCSI mount 01_CLAV_D6.IMG -> F2 Back -> DOWN -> mount 02_ACOUSTIC.IMG."""
+    image, symbols = os_next_firmware
     steps = """
     {'rec', 'list_imgs'},
-    {'tap', ':PANEL2', 1}, {'rec', 'img1'},
-    {'tap', ':PANEL3', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, {'rec', 'img2'},
+    {'tap', 'F1'}, {'rec', 'img1'},
+    {'tap', 'F2'}, {'tap', 'DOWN'}, {'tap', 'F1'}, {'rec', 'img2'},
     """
-    data = run_mame_lua_journey(tmp_path, "osnext_multi_img", OSNEXT_IMG, _osnext_lua(steps), 90, bluescsi_img=SAMPLE_CLAV)
+    data = run_mame_lua_journey(tmp_path, "osnext_multi_img", image, _osnext_lua(symbols, steps), 90, bluescsi_img=SAMPLE_CLAV)
     assert data["list_imgs"]["items"] >= 2
     assert data["img1"]["items"] >= 10 and data["img2"]["items"] >= 1
 
 
-def test_osnext_mame_journey_panel_only_no_crt_all_screens(tmp_path: Path):
+def test_osnext_mame_journey_panel_only_no_crt_all_screens(tmp_path: Path, os_next_firmware):
     """MAME Journey 7: Panel-Only (no OP-760 CRT) boot -> traverse all 6 screens purely on 160x64 graphical LCD."""
+    image, symbols = os_next_firmware
     steps = """
     {'rec', 's0'},
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL2', 1}, {'rec', 's1'},
-    {'tap', ':PANEL0', 16}, {'rec', 's2'},
-    {'tap', ':PANEL0', 16}, {'rec', 's3'},
-    {'tap', ':PANEL0', 16}, {'rec', 's4'},
-    {'tap', ':PANEL0', 16}, {'rec', 's5'},
+    {'tap', 'MODE'}, {'tap', 'RIGHT'}, {'tap', 'F1'}, {'rec', 's1'},
+    {'tap', 'RIGHT'}, {'rec', 's2'},
+    {'tap', 'RIGHT'}, {'rec', 's3'},
+    {'tap', 'RIGHT'}, {'rec', 's4'},
+    {'tap', 'RIGHT'}, {'rec', 's5'},
     """
     data = run_mame_lua_journey(
-        tmp_path, "osnext_panel_only", OSNEXT_IMG, _osnext_lua(steps), 75,
-        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+        tmp_path, "osnext_panel_only", image, _osnext_lua(symbols, steps), 75,
+        extra_env={"S760_POINTING_DEVICE": "none", "S760_F00A": "80"},
     )
     for idx, k in enumerate(("s0", "s1", "s2", "s3", "s4", "s5")):
         assert data[k]["scr"] == idx and data[k]["lcd"] > 50
@@ -236,18 +242,19 @@ def test_osnext_vst3_journey_96k_multich_midi_stress(tmp_path: Path, osnext_vst3
     run_vst3_journey(exe, env, tmp_path, "osnext", OSNEXT_IMG, "stress_96k_multich")
 
 
-def test_osnext_mame_journey_patch_88key_audition_and_wp_guard(tmp_path: Path):
+def test_osnext_mame_journey_patch_88key_audition_and_wp_guard(tmp_path: Path, os_next_firmware):
     """MAME Journey 8: PATCH P3/3 88-Key Audition [F1] + SYSTEM P2/2 Write Protect ON blocking Format."""
+    image, symbols = os_next_firmware
     steps = """
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL2', 1},
-    {'tap', ':PANEL1', 1}, {'tap', ':PANEL1', 1},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL2', 1}, {'rec', 'audition_sent'},
-    {'tap', ':PANEL0', 16}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL0', 16}, {'tap', ':PANEL1', 1},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL2', 1}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL2', 1}, {'rec', 'wp_guarded'},
+    {'tap', 'MODE'}, {'tap', 'RIGHT'}, {'tap', 'RIGHT'}, {'tap', 'F1'},
+    {'tap', 'F3'}, {'tap', 'F3'},
+    {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'},
+    {'tap', 'F1'}, {'rec', 'audition_sent'},
+    {'tap', 'RIGHT'}, {'tap', 'RIGHT'}, {'tap', 'RIGHT'}, {'tap', 'F3'},
+    {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'}, {'tap', 'DOWN'},
+    {'tap', 'F1'}, {'tap', 'UP'}, {'tap', 'F1'}, {'rec', 'wp_guarded'},
     """
-    data = run_mame_lua_journey(tmp_path, "osnext_88key_wp", OSNEXT_IMG, _osnext_lua(steps), 110)
+    data = run_mame_lua_journey(tmp_path, "osnext_88key_wp", image, _osnext_lua(symbols, steps), 110)
     assert data["audition_sent"]["scr"] == 2 and data["audition_sent"]["err"] == 0
     assert data["wp_guarded"]["scr"] == 5 and data["wp_guarded"]["err"] == 0
 

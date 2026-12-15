@@ -21,6 +21,9 @@ typedef struct {
     uint16_t root_entries;
     uint16_t fat_sectors;
     uint16_t wav_count;
+    uint8_t  fat_type;      /* 12 = FAT12, 16 = FAT16 */
+    uint8_t  num_fats;      /* Number of FAT copies (typically 2) */
+    uint32_t cluster_count; /* Valid data clusters (clusters 2 .. cluster_count+1) */
 } os_fat16_fs;
 
 typedef struct {
@@ -58,9 +61,16 @@ typedef int (*os_wav_pcm_sink)(void *context, const int16_t *samples, uint16_t c
 int os_wav_stream_pcm(os_fat16_fs *fs, const os_fat16_file *file, const os_wav_info *info,
                       os_wav_pcm_sink sink, void *sink_context, uint32_t *frames_streamed);
 
+/* Read / write a single FAT12 or FAT16 cluster entry (updates all FAT copies on write). */
+int os_fat_get_entry(os_fat16_fs *fs, uint16_t cluster, uint16_t *val_out);
+int os_fat_set_entry(os_fat16_fs *fs, s760_sector512_write writer, void *write_ctx,
+                     uint16_t cluster, uint16_t val);
+
 /* Parse MIDI note number from filename token (e.g. "PIANO_C3.WAV" -> 48, "F#4" -> 66).
  * Returns 0..127 on match, or default_key if no note token is found. */
+#ifndef __clang__
 uint8_t os_wav_parse_note_name(const char *filename, uint8_t default_key);
+#endif
 
 #ifdef __cplusplus
 }

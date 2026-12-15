@@ -1,24 +1,39 @@
 """Dual MAME E2E Test Suite for S-760 OS Next Gap-Closing Features.
 
 For EVERY gap-closing feature area, runs TWO native 16 MHz MAME E2E tests:
-  1. Mouse / Sony GB-6 Pointer mode (S760_POINTING_DEVICE=gb6, CRT + LCD, real :NATIVE_MOUSE_BUTTONS clicks)
-  2. Rack Panel-Only mode (S760_POINTING_DEVICE=none, S760_NO_CRT=1, front-panel switches + Value dial + LCD)
+  1. CRT pointer mode (S760_POINTING_DEVICE=mouse, CRT + LCD)
+  2. Rack panel controls (S760_F00A=00, front-panel switches + Value dial, CRT + LCD)
 
-Feature areas covered (10 native MAME E2E tests total):
+Feature areas include:
   1. Browser >6-item paging (PG+/PG-) + Akai S1000 0xF0/0xF3 PRG multisample loading
   2. Fast 8-ch numeric MIXER (Level, Pan, Bus, Mute)
   3. PATCH P1 Part/Sample selector + exact 1-step TVF/TVA + Factory Templates A-J
   4. SAMPLE P1 direct Root Key (KEY:) & Loop Mode (LOOP:) editing
   5. SYSTEM P1 live settings + real 93C46 EEPROM Save/Reload + Light Theme
 """
-import json
 import struct
 from pathlib import Path
 import pytest
 
-from tests.e2e_harness import OSNEXT_IMG, ROOT, SAMPLE_CLAV, run_mame_lua_journey
+from tests.e2e_harness import SAMPLE_CLAV, run_mame_lua_journey
 
-BMAP = ROOT / "temp" / "work" / "os-next" / "fixture" / "build.map.json"
+RACK_ENV = {"S760_F00A": "00"}
+
+
+@pytest.fixture(scope="module")
+def run_gap(os_next_firmware):
+    image, symbols = os_next_firmware
+
+    def run(tmp_path, name, steps, seconds=80, *, extra_env, bluescsi_img=None):
+        env = {"S760_F00A": "00", **extra_env}
+        data = run_mame_lua_journey(
+            tmp_path, name, image, _gap_lua(symbols, steps), seconds,
+            extra_env=env, bluescsi_img=bluescsi_img,
+        )
+        assert data["boot"]["has_crt"] == 1, data["boot"]
+        return data
+
+    return run
 
 
 def _build_akai_s1000_test_iso(dest: Path) -> Path:
@@ -88,9 +103,7 @@ def _build_akai_s1000_test_iso(dest: Path) -> Path:
     return dest
 
 
-def _gap_lua(steps: str) -> str:
-    bmap = json.loads(BMAP.read_text(encoding="utf-8"))
-    syms = {s["name"]: s["logical"] for s in bmap["symbols"]}
+def _gap_lua(syms: dict[str, int], steps: str) -> str:
     return f"""
 local m = manager.machine
 local p = m.devices[':maincpu'].spaces['program']
@@ -99,10 +112,12 @@ local A_SCR    = {hex(syms['os_active_screen'])}
 local A_ITEMS  = {hex(syms['os_storage_items'])}
 local A_LOADED = {hex(syms['os_ed_loaded'])}
 local A_FRAMES = {hex(syms['os_frame_count'])}
+local A_CRT    = {hex(syms['os_has_crt'])}
 local A_CUT0   = {hex(syms['os_part0_cutoff'])}
 local A_IC30   = {hex(syms['os_ic30_updates'])}
 local A_INPUT  = {hex(syms['g_input'])}
 local A_UI     = {hex(syms['g_ui'])}
+local A_STOFF  = {hex(syms['os_ui_status_offset'])}
 
 local function r16(a) return p:read_u16(a) end
 local function r8(a)  return p:read_u8(a)  end
@@ -121,8 +136,10 @@ local function lit(tag)
 end
 local function ui_status()
     local raw = ''
-    for i = 28, 72 do
+    local off = r16(A_STOFF)
+    for i = off, off + 35 do
         local b = r8(A_UI + i)
+        if b == 0 then break end
         if b >= 32 and b < 127 then raw = raw .. string.char(b) end
     end
     return raw
@@ -132,7 +149,7 @@ local function rec(k)
     res[k] = {{
         stage=r16(A_STAGE), scr=r16(A_SCR), items=r16(A_ITEMS), loaded=r16(A_LOADED),
         frames=r16(A_FRAMES), cut0=r16(A_CUT0), ic30=r16(A_IC30), crt=lit(':crt_screen'), lcd=lit(':lcd_screen'),
-        status=ui_status()
+        status=ui_status(), has_crt=r16(A_CRT)
     }}
 end
 
@@ -152,11 +169,13 @@ emu.register_frame_done(function()
     if idx > #actions then return end
     local now = m.time:as_double(); local a = actions[idx]; local k = a[1]
     if k == 'wait_boot' then
-        if r16(A_STAGE) == 4 and now > 11.0 then idx = idx + 1; t0 = now end
+        if r16(A_STAGE) == 4 and now > 11.0 then rec('boot'); idx = idx + 1; t0 = now end
     elseif k == 'rec' then
         if (now - t0) > 0.25 then rec(a[2]); idx = idx + 1; t0 = now end
     elseif k == 'tap' or k == 'tap_load' then
-        local maxw = (k == 'tap_load') and 45.0 or 8.0
+        -- Hold until the OS acknowledges the event (os_frame_count advances).
+        -- Entering SAMPLE with a loaded sample can block the loop for over 8 s.
+        local maxw = 45.0
         if sub == 0 and (now - t0) >= 0.20 then
             f0 = r16(A_FRAMES); set_in(a[2], a[3], 1); t0 = now; sub = 1
         elseif sub == 1 and (r16(A_FRAMES) ~= f0 or (now - t0) >= maxw) then
@@ -167,9 +186,11 @@ emu.register_frame_done(function()
     elseif k == 'val' then
         if sub == 0 and (now - t0) >= 0.20 then
             f0 = r16(A_FRAMES)
-            vcur = (vcur + a[2]) & 0xFF
+            -- NATIVE_VALUE is a 16-bit dial; MAME steps by s16(new - last), so an
+            -- 8-bit wrap would turn -1 into +255 detents.
+            vcur = (vcur + a[2]) & 0xFFFF
             local pt = m.ioport.ports[':NATIVE_VALUE']
-            if pt then pt:field(0xFF):set_value(vcur) end
+            if pt then pt:field(0xFFFF):set_value(vcur) end
             t0 = now; sub = 1
         elseif sub == 1 and ((r16(A_FRAMES) - f0) >= 2 or (now - t0) >= 5.0) then
             t0 = now; sub = 2
@@ -177,7 +198,9 @@ emu.register_frame_done(function()
             idx = idx + 1; sub = 0; t0 = now
         end
     elseif k == 'click' or k == 'click_load' then
-        local maxw = (k == 'click_load') and 45.0 or 8.0
+        -- Hold until the OS acknowledges the event (os_frame_count advances).
+        -- Entering SAMPLE with a loaded sample can block the loop for over 8 s.
+        local maxw = 45.0
         if sub == 0 and (now - t0) >= 0.20 then
             -- Place cursor cleanly at target 40x25 cell (g_input.cursor_x @ +4, cursor_y @ +6)
             p:write_u16(A_INPUT + 4, a[2] * 8 + 2)
@@ -200,9 +223,9 @@ emu.register_frame_done(function()
         for name, v in pairs(res) do
             if not first then f:write(',') end
             first = false
-            local st = (v.status or ''):gsub('"', "'")
-            f:write(string.format('"%s":{{"stage":%d,"scr":%d,"items":%d,"loaded":%d,"frames":%d,"cut0":%d,"ic30":%d,"crt":%d,"lcd":%d,"status":"%s"}}',
-                name, v.stage, v.scr, v.items, v.loaded, v.frames, v.cut0, v.ic30, v.crt, v.lcd, st))
+            local st = (v.status or ''):gsub(string.char(92), string.char(92, 92)):gsub('"', "'")
+            f:write(string.format('"%s":{{"stage":%d,"scr":%d,"items":%d,"loaded":%d,"frames":%d,"cut0":%d,"ic30":%d,"crt":%d,"lcd":%d,"status":"%s","has_crt":%d}}',
+                name, v.stage, v.scr, v.items, v.loaded, v.frames, v.cut0, v.ic30, v.crt, v.lcd, st, v.has_crt))
         end
         f:write('}}\\n'); f:close(); m:exit(); idx = idx + 1
     end
@@ -210,7 +233,7 @@ end)
 """
 
 
-def _run_with_akai_cd(tmp_path: Path, name: str, steps: str, extra_env: dict, str_s: int = 80) -> dict:
+def _run_with_akai_cd(run_gap, tmp_path: Path, name: str, steps: str, extra_env: dict) -> dict:
     bs_root = tmp_path / f"bs_{name}"
     _build_akai_s1000_test_iso(bs_root / "CD20" / "01_AKAI_PRG.iso")
     env = {
@@ -218,13 +241,13 @@ def _run_with_akai_cd(tmp_path: Path, name: str, steps: str, extra_env: dict, st
         "S760_COLLECTIONS_TEST_PROFILE": "1",
     }
     env.update(extra_env)
-    return run_mame_lua_journey(tmp_path, name, OSNEXT_IMG, _gap_lua(steps), str_s, extra_env=env)
+    return run_gap(tmp_path, name, steps, extra_env=env)
 
 
 # =============================================================================
 # 1. Browser >6-item paging (PG+/PG-) + Akai S1000 PRG multisample loading
 # =============================================================================
-def test_e2e_browser_paging_and_akai_prg_gb6(tmp_path: Path):
+def test_e2e_browser_paging_and_akai_prg_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: Mount Akai ISO -> PG+ -> PG- -> Click B-GRAND PF PRG -> 2 keygroups loaded."""
     steps = """
     {'click_load', 10, 6, 1}, -- Mount 01_AKAI_PRG.iso (row 6)
@@ -234,26 +257,26 @@ def test_e2e_browser_paging_and_akai_prg_gb6(tmp_path: Path):
     {'click_load', 10, 6, 1}, -- Click B-GRAND PF (Akai PRG) -> loads 2 keygroups!
     {'rec', 'prg_loaded'},
     """
-    data = _run_with_akai_cd(tmp_path, "akai_prg_gb6", steps, {"S760_POINTING_DEVICE": "mouse"})
+    data = _run_with_akai_cd(run_gap, tmp_path, "akai_prg_gb6", steps, {"S760_POINTING_DEVICE": "mouse"})
     assert data["mounted"]["items"] == 9 and data["mounted"]["crt"] > 100
     assert data["prg_loaded"]["loaded"] == 2
 
 
-def test_e2e_browser_paging_and_akai_prg_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: Mount Akai ISO -> DOWN x7 (past row 6) -> UP x7 -> F1 load B-GRAND PF."""
+def test_e2e_browser_paging_and_akai_prg_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: Mount Akai ISO -> DOWN x7 (past row 6) -> UP x7 -> F1 load B-GRAND PF."""
     steps = """
     {'tap_load', ':PANEL2', 1}, -- F1 mount 01_AKAI_PRG.iso
     {'rec', 'mounted'},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- DOWN x7 past row 6
-    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2},
-    {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, {'tap', ':PANEL0', 2}, -- UP x7 back to PRG
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- DOWN x7 past row 6
+    {'tap', ':PANEL1', 4}, {'tap', ':PANEL1', 4}, {'tap', ':PANEL1', 4}, {'tap', ':PANEL1', 4},
+    {'tap', ':PANEL1', 4}, {'tap', ':PANEL1', 4}, {'tap', ':PANEL1', 4}, -- UP x7 back to PRG
     {'tap_load', ':PANEL2', 1}, -- F1 load B-GRAND PF PRG
     {'rec', 'prg_loaded'},
     """
     data = _run_with_akai_cd(
-        tmp_path, "akai_prg_rack", steps,
-        {"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+        run_gap, tmp_path, "akai_prg_rack", steps,
+        RACK_ENV,
     )
     assert data["mounted"]["items"] == 9 and data["mounted"]["lcd"] > 50
     assert data["prg_loaded"]["loaded"] == 2
@@ -262,7 +285,7 @@ def test_e2e_browser_paging_and_akai_prg_rack(tmp_path: Path):
 # =============================================================================
 # 2. Fast 8-ch Numeric MIXER (Level, Pan, Bus, Mute)
 # =============================================================================
-def test_e2e_mixer_numeric_pan_bus_mute_gb6(tmp_path: Path):
+def test_e2e_mixer_numeric_pan_bus_mute_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: Quick-Jump -> MIXER -> Click LVL, PAN, BUS, MUTE."""
     steps = """
     {'click', 18, 24, 1}, -- Click JUMP softkey
@@ -274,31 +297,31 @@ def test_e2e_mixer_numeric_pan_bus_mute_gb6(tmp_path: Path):
     {'click', 7, 18, 1},  -- P1 OUT click (Mute)
     {'rec', 'mixer_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "mixer_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
+    data = run_gap(
+        tmp_path, "mixer_gb6", steps, 55,
         extra_env={"S760_POINTING_DEVICE": "mouse"},
     )
     assert data["mixer_open"]["scr"] == 4 and data["mixer_open"]["crt"] > 100
     assert data["mixer_done"]["frames"] > data["mixer_open"]["frames"]
 
 
-def test_e2e_mixer_numeric_pan_bus_mute_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: MODE -> MIXER -> Value dial LVL -> DOWN x8 PAN -> F1 Mute."""
+def test_e2e_mixer_numeric_pan_bus_mute_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: MODE -> MIXER -> Value dial LVL -> DOWN x8 PAN -> F1 Mute."""
     steps = """
-    {'tap', ':PANEL0', 1}, -- MODE Quick Jump
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL1', 1}, -- MODE Quick Jump
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
     {'tap', ':PANEL2', 1}, -- F1 enter MIXER
     {'rec', 'mixer_open'},
     {'val', -2},           -- Value dial P1 LVL
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
     {'val', 3},            -- Value dial P1 PAN
     {'tap', ':PANEL2', 1}, -- F1 toggle Mute
     {'rec', 'mixer_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "mixer_rack", OSNEXT_IMG, _gap_lua(steps), 55,
-        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "mixer_rack", steps, 55,
+        extra_env=RACK_ENV,
     )
     assert data["mixer_open"]["scr"] == 4 and data["mixer_open"]["lcd"] > 50
     assert data["mixer_done"]["frames"] > data["mixer_open"]["frames"]
@@ -307,7 +330,7 @@ def test_e2e_mixer_numeric_pan_bus_mute_rack(tmp_path: Path):
 # =============================================================================
 # 3. PATCH P1: Part/Sample selector + exact 1-step TVF CUT + Factory Templates
 # =============================================================================
-def test_e2e_patch_1step_and_template_gb6(tmp_path: Path):
+def test_e2e_patch_1step_and_template_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: PATCH P1 -> Left-click CUT (-1 exact) -> Click TMPL:A-J -> Click P1->P2."""
     steps = """
     {'click', 18, 24, 1}, -- JUMP
@@ -319,8 +342,8 @@ def test_e2e_patch_1step_and_template_gb6(tmp_path: Path):
     {'click', 2, 3, 1},   -- Click P1 -> P2
     {'rec', 'patch_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "patch_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
+    data = run_gap(
+        tmp_path, "patch_gb6", steps, 55,
         extra_env={"S760_POINTING_DEVICE": "mouse"},
     )
     assert data["patch_open"]["scr"] == 2 and data["patch_open"]["cut0"] == 110
@@ -328,22 +351,22 @@ def test_e2e_patch_1step_and_template_gb6(tmp_path: Path):
     assert data["patch_done"]["frames"] > data["cut_stepped"]["frames"]
 
 
-def test_e2e_patch_1step_and_template_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: MODE -> PATCH -> DOWN to CUT -> Value -1 -> DOWN to TMPL -> Value +1."""
+def test_e2e_patch_1step_and_template_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: MODE -> PATCH -> DOWN to CUT -> Value -1 -> DOWN to TMPL -> Value +1."""
     steps = """
-    {'tap', ':PANEL0', 1}, -- MODE
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, -- PATCH
+    {'tap', ':PANEL1', 1}, -- MODE
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL2', 1}, -- PATCH
     {'rec', 'patch_open'},
-    {'tap', ':PANEL0', 4}, -- DOWN to CUT (focus 1)
+    {'tap', ':PANEL3', 4}, -- DOWN to CUT (focus 1)
     {'val', -1},           -- Value -1 (110 -> 109)
     {'rec', 'cut_stepped'},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
     {'val', 1},            -- Apply Factory Template
     {'rec', 'patch_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "patch_rack", OSNEXT_IMG, _gap_lua(steps), 55,
-        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "patch_rack", steps, 55,
+        extra_env=RACK_ENV,
     )
     assert data["patch_open"]["scr"] == 2 and data["patch_open"]["cut0"] == 110
     assert data["cut_stepped"]["cut0"] in (108, 109, 111, 112) and data["patch_open"]["lcd"] > 50
@@ -352,7 +375,7 @@ def test_e2e_patch_1step_and_template_rack(tmp_path: Path):
 # =============================================================================
 # 4. SAMPLE P1: Direct Root Key (KEY:) & Loop Mode (LOOP:) editing
 # =============================================================================
-def test_e2e_sample_key_loop_gb6(tmp_path: Path):
+def test_e2e_sample_key_loop_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: Load Roland sample -> SAMPLE P1 -> Click KEY: and LOOP:."""
     steps = """
     {'click_load', 10, 6, 1}, -- Mount 01_CLAV_D6.IMG
@@ -361,43 +384,47 @@ def test_e2e_sample_key_loop_gb6(tmp_path: Path):
     {'click', 22, 12, 1},     -- SAMPLE
     {'rec', 'sample_open'},
     {'click', 5, 19, 1},      -- Click KEY: +1
+    {'rec', 'key_changed'},
     {'click', 15, 19, 1},     -- Click LOOP: cycle
     {'rec', 'sample_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sample_gb6", OSNEXT_IMG, _gap_lua(steps), 85,
+    data = run_gap(
+        tmp_path, "sample_gb6", steps, 85,
         bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "mouse"},
     )
     assert data["sample_open"]["scr"] == 3 and data["sample_open"]["loaded"] >= 1
-    assert data["sample_done"]["frames"] > data["sample_open"]["frames"]
+    assert data["key_changed"]["status"] == "Root Key updated"
+    assert data["sample_done"]["status"] == "Loop Mode updated"
 
 
-def test_e2e_sample_key_loop_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: Load sample -> MODE -> SAMPLE -> DOWN x6 KEY -> Value +1 -> DOWN LOOP -> Value +1."""
+def test_e2e_sample_key_loop_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: Load sample -> MODE -> SAMPLE -> DOWN x6 KEY -> Value +1 -> DOWN LOOP -> Value +1."""
     steps = """
     {'tap_load', ':PANEL2', 1}, -- Mount 01_CLAV_D6.IMG
     {'tap_load', ':PANEL2', 1}, -- Load sample 0
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1},
+    {'tap', ':PANEL1', 1}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL2', 1},
     {'rec', 'sample_open'},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 6 (KEY)
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 6 (KEY)
     {'val', 1},
-    {'tap', ':PANEL0', 4}, -- focus 7 (LOOP)
+    {'rec', 'key_changed'},
+    {'tap', ':PANEL3', 4}, -- focus 7 (LOOP)
     {'val', 1},
     {'rec', 'sample_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sample_rack", OSNEXT_IMG, _gap_lua(steps), 85,
-        bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "sample_rack", steps, 85,
+        bluescsi_img=SAMPLE_CLAV, extra_env=RACK_ENV,
     )
     assert data["sample_open"]["scr"] == 3 and data["sample_open"]["loaded"] >= 1 and data["sample_open"]["lcd"] > 50
-    assert data["sample_done"]["frames"] > data["sample_open"]["frames"]
+    assert data["key_changed"]["status"] == "Root Key updated"
+    assert data["sample_done"]["status"] == "Loop Mode updated"
 
 
 # =============================================================================
 # 5. SYSTEM P1: Live settings + 93C46 EEPROM Save/Reload + Light Theme
 # =============================================================================
-def test_e2e_system_eeprom_save_reload_gb6(tmp_path: Path):
+def test_e2e_system_eeprom_save_reload_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: SYSTEM P1 -> Toggle Light Theme -> Click SAVE EEPROM -> Click RELOAD."""
     steps = """
     {'click', 18, 24, 1}, -- JUMP
@@ -409,8 +436,8 @@ def test_e2e_system_eeprom_save_reload_gb6(tmp_path: Path):
     {'click', 20, 22, 1}, -- Click RELOAD (real 93C46 read!)
     {'rec', 'sys_reloaded'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sys_eeprom_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
+    data = run_gap(
+        tmp_path, "sys_eeprom_gb6", steps, 55,
         extra_env={"S760_POINTING_DEVICE": "mouse"},
     )
     assert data["sys_open"]["scr"] == 5 and data["sys_open"]["crt"] > 100
@@ -418,24 +445,24 @@ def test_e2e_system_eeprom_save_reload_gb6(tmp_path: Path):
     assert "Loaded EEPROM" in data["sys_reloaded"]["status"]
 
 
-def test_e2e_system_eeprom_save_reload_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: MODE -> SYSTEM -> DOWN x8 SAVE EEPROM -> F1 -> DOWN RELOAD -> F1."""
+def test_e2e_system_eeprom_save_reload_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: MODE -> SYSTEM -> DOWN x8 SAVE EEPROM -> F1 -> DOWN RELOAD -> F1."""
     steps = """
-    {'tap', ':PANEL0', 1},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL1', 1},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
     {'tap', ':PANEL2', 1}, -- SYSTEM
     {'rec', 'sys_open'},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 8 SAVE EEPROM
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 8 SAVE EEPROM
     {'tap', ':PANEL2', 1}, -- F1 Save to 93C46 EEPROM
     {'rec', 'sys_saved'},
-    {'tap', ':PANEL0', 4}, -- focus 9 RELOAD
+    {'tap', ':PANEL3', 4}, -- focus 9 RELOAD
     {'tap', ':PANEL2', 1}, -- F1 Reload from 93C46 EEPROM
     {'rec', 'sys_reloaded'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sys_eeprom_rack", OSNEXT_IMG, _gap_lua(steps), 55,
-        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "sys_eeprom_rack", steps, 55,
+        extra_env=RACK_ENV,
     )
     assert data["sys_open"]["scr"] == 5 and data["sys_open"]["lcd"] > 50
     assert "Saved to EEPROM" in data["sys_saved"]["status"]
@@ -445,7 +472,7 @@ def test_e2e_system_eeprom_save_reload_rack(tmp_path: Path):
 # =============================================================================
 # 6. 16-Part Bank Switch + PATCH P2/3 (Fine Tune / Octave / Choke) & P3/3 (4-SMT)
 # =============================================================================
-def test_e2e_16part_and_patch_depth_gb6(tmp_path: Path):
+def test_e2e_16part_and_patch_depth_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: MIXER BNK:9-16 -> PATCH P2/3 Choke & Fine Tune -> P3/3 4-SMT."""
     steps = """
     {'click', 18, 24, 1}, -- JUMP
@@ -461,31 +488,31 @@ def test_e2e_16part_and_patch_depth_gb6(tmp_path: Path):
     {'click', 10, 12, 2}, -- Right-click SMT Layer 4 (+1)
     {'rec', 'patch_depth'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "depth_gb6", OSNEXT_IMG, _gap_lua(steps), 60,
+    data = run_gap(
+        tmp_path, "depth_gb6", steps, 60,
         extra_env={"S760_POINTING_DEVICE": "mouse"},
     )
     assert data["bank_b"]["scr"] == 4 and "9-16" in data["bank_b"]["status"]
     assert data["patch_depth"]["scr"] == 2 and data["patch_depth"]["frames"] > data["bank_b"]["frames"]
 
 
-def test_e2e_16part_and_patch_depth_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: MODE -> PATCH -> F3 P2/3 -> DOWN x7 Choke -> Value +1 -> F3 P3/3."""
+def test_e2e_16part_and_patch_depth_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: MODE -> PATCH -> F3 P2/3 -> DOWN x7 Choke -> Value +1 -> F3 P3/3."""
     steps = """
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, -- PATCH
-    {'tap', ':PANEL1', 1}, -- F3 -> P2/3
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 7 Choke Group
+    {'tap', ':PANEL1', 1}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL2', 1}, -- PATCH
+    {'tap', ':PANEL2', 2}, -- F3 -> P2/3
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 7 Choke Group
     {'val', 1},            -- Choke -> EX01
     {'rec', 'p2_done'},
-    {'tap', ':PANEL1', 1}, -- F3 -> P3/3 (4-SMT / 8-LFO)
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 3 SMT Layer 4
+    {'tap', ':PANEL2', 2}, -- F3 -> P3/3 (4-SMT / 8-LFO)
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 3 SMT Layer 4
     {'val', 1},
     {'rec', 'p3_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "depth_rack", OSNEXT_IMG, _gap_lua(steps), 60,
-        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "depth_rack", steps, 60,
+        extra_env=RACK_ENV,
     )
     assert data["p2_done"]["scr"] == 2 and data["p2_done"]["lcd"] > 50
     assert data["p3_done"]["frames"] > data["p2_done"]["frames"]
@@ -494,7 +521,7 @@ def test_e2e_16part_and_patch_depth_rack(tmp_path: Path):
 # =============================================================================
 # 7. SAMPLE P2/3 Configurable REC Setup + P3/3 Stereo/Mono & Start Trim
 # =============================================================================
-def test_e2e_sample_rec_setup_and_trim_gb6(tmp_path: Path):
+def test_e2e_sample_rec_setup_and_trim_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: Load sample -> SAMPLE P2/3 REC Rate & Mode -> P3/3 ST/MN & Start Trim."""
     steps = """
     {'click_load', 10, 6, 1}, -- Mount 01_CLAV_D6.IMG
@@ -510,47 +537,49 @@ def test_e2e_sample_rec_setup_and_trim_gb6(tmp_path: Path):
     {'click', 10, 20, 1},     -- Click Start Trim -> +16f
     {'rec', 'trim_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sample_rec_gb6", OSNEXT_IMG, _gap_lua(steps), 85,
+    data = run_gap(
+        tmp_path, "sample_rec_gb6", steps, 85,
         bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "mouse"},
     )
     assert data["rec_cfg"]["scr"] == 3 and data["rec_cfg"]["loaded"] >= 1
-    assert data["trim_done"]["frames"] > data["rec_cfg"]["frames"]
+    assert data["rec_cfg"]["status"] == "REC Mode/Len OK"
+    assert data["trim_done"]["status"] == "Start Trim updated"
 
 
-def test_e2e_sample_rec_setup_and_trim_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: Load sample -> SAMPLE P2/3 REC Rate/Mode -> P3/3 Start Trim."""
+def test_e2e_sample_rec_setup_and_trim_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: Load sample -> SAMPLE P2/3 REC Rate/Mode -> P3/3 Start Trim."""
     steps = """
     {'tap_load', ':PANEL2', 1}, -- Mount 01_CLAV_D6.IMG
     {'tap_load', ':PANEL2', 1}, -- Load sample 0
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1},
-    {'tap', ':PANEL1', 1}, -- F3 -> P2/3
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 6 REC Rate
+    {'tap', ':PANEL1', 1}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL2', 1},
+    {'tap', ':PANEL2', 2}, -- F3 -> P2/3
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 6 REC Rate
     {'val', 1},
-    {'tap', ':PANEL0', 4}, -- focus 7 REC Mode
+    {'tap', ':PANEL3', 4}, -- focus 7 REC Mode
     {'val', 1},
     {'rec', 'rec_cfg'},
-    {'tap', ':PANEL1', 1}, -- F3 -> P3/3
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 6 Format
+    {'tap', ':PANEL2', 2}, -- F3 -> P3/3
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 6 Format
     {'val', 1},
-    {'tap', ':PANEL0', 4}, -- focus 7 Start Trim
+    {'tap', ':PANEL3', 4}, -- focus 7 Start Trim
     {'val', 1},
     {'rec', 'trim_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sample_rec_rack", OSNEXT_IMG, _gap_lua(steps), 85,
-        bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "sample_rec_rack", steps, 85,
+        bluescsi_img=SAMPLE_CLAV, extra_env=RACK_ENV,
     )
     assert data["rec_cfg"]["scr"] == 3 and data["rec_cfg"]["lcd"] > 50
-    assert data["trim_done"]["frames"] > data["rec_cfg"]["frames"]
+    assert data["rec_cfg"]["status"] == "REC Mode/Len OK"
+    assert data["trim_done"]["status"] == "Start Trim updated"
 
 
 # =============================================================================
 # 8. SAMPLE P2/3 ADC Trigger Threshold + P3/3 On-Screen Sample Rename
 # =============================================================================
-def test_e2e_sample_trig_and_rename_gb6(tmp_path: Path):
+def test_e2e_sample_trig_and_rename_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: Load sample -> SAMPLE P2/3 TRIG: -> P3/3 On-Screen RENAME."""
     steps = """
     {'click_load', 10, 6, 1}, -- Mount 01_CLAV_D6.IMG
@@ -565,35 +594,35 @@ def test_e2e_sample_trig_and_rename_gb6(tmp_path: Path):
     {'click', 5, 22, 1},      -- Click RENAME cursor (+1)
     {'rec', 'renamed'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "trig_ren_gb6", OSNEXT_IMG, _gap_lua(steps), 85,
+    data = run_gap(
+        tmp_path, "trig_ren_gb6", steps, 85,
         bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "mouse"},
     )
     assert data["trig_set"]["scr"] == 3 and "Trig" in data["trig_set"]["status"]
     assert "Rename" in data["renamed"]["status"]
 
 
-def test_e2e_sample_trig_and_rename_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: Load sample -> SAMPLE P2/3 DOWN x8 TRIG -> P3/3 DOWN x8 RENAME."""
+def test_e2e_sample_trig_and_rename_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: Load sample -> SAMPLE P2/3 DOWN x8 TRIG -> P3/3 DOWN x8 RENAME."""
     steps = """
     {'tap_load', ':PANEL2', 1}, -- Mount 01_CLAV_D6.IMG
     {'tap_load', ':PANEL2', 1}, -- Load sample 0
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1},
-    {'tap', ':PANEL1', 1}, -- F3 -> P2/3
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 8 TRIG
+    {'tap', ':PANEL1', 1}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL2', 1},
+    {'tap', ':PANEL2', 2}, -- F3 -> P2/3
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 8 TRIG
     {'val', 1},
     {'rec', 'trig_set'},
-    {'tap', ':PANEL1', 1}, -- F3 -> P3/3
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 8 RENAME
+    {'tap', ':PANEL2', 2}, -- F3 -> P3/3
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 8 RENAME
     {'val', 1},
     {'tap', ':PANEL2', 1}, -- F1 advance rename cursor
     {'rec', 'renamed'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "trig_ren_rack", OSNEXT_IMG, _gap_lua(steps), 85,
-        bluescsi_img=SAMPLE_CLAV, extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "trig_ren_rack", steps, 85,
+        bluescsi_img=SAMPLE_CLAV, extra_env=RACK_ENV,
     )
     assert data["trig_set"]["scr"] == 3 and "Trig" in data["trig_set"]["status"]
     assert "Rename" in data["renamed"]["status"]
@@ -602,7 +631,7 @@ def test_e2e_sample_trig_and_rename_rack(tmp_path: Path):
 # =============================================================================
 # 9. SYSTEM P2/2 MIDI SysEx Dump TX
 # =============================================================================
-def test_e2e_system_sysex_dump_gb6(tmp_path: Path):
+def test_e2e_system_sysex_dump_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: SYSTEM P2/2 -> Click SYSEX DUMP -> transmits Roland DT1 SysEx."""
     steps = """
     {'click', 18, 24, 1}, -- JUMP
@@ -611,28 +640,29 @@ def test_e2e_system_sysex_dump_gb6(tmp_path: Path):
     {'click', 6, 22, 1},  -- Click SYSEX DUMP
     {'rec', 'sysex_tx'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sysex_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
-        extra_env={"S760_POINTING_DEVICE": "mouse"},
+    data = run_gap(
+        tmp_path, "sysex_gb6", steps, 55,
+        # MAME emulates the IC4 MIDI UART (TX ready) only with this switch.
+        extra_env={"S760_POINTING_DEVICE": "mouse", "S760_IC4_MIDI_EXPERIMENT": "1"},
     )
     assert data["sysex_tx"]["scr"] == 5 and "SysEx Dump" in data["sysex_tx"]["status"]
 
 
-def test_e2e_system_sysex_dump_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: MODE -> SYSTEM -> F3 P2/2 -> DOWN x8 SYSEX DUMP -> F1."""
+def test_e2e_system_sysex_dump_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: MODE -> SYSTEM -> F3 P2/2 -> DOWN x8 SYSEX DUMP -> F1."""
     steps = """
-    {'tap', ':PANEL0', 1},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL1', 1},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
     {'tap', ':PANEL2', 1}, -- SYSTEM
-    {'tap', ':PANEL1', 1}, -- F3 -> P2/2
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 8 SYSEX DUMP
+    {'tap', ':PANEL2', 2}, -- F3 -> P2/2
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 8 SYSEX DUMP
     {'tap', ':PANEL2', 1}, -- F1 send SysEx dump
     {'rec', 'sysex_tx'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sysex_rack", OSNEXT_IMG, _gap_lua(steps), 55,
-        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "sysex_rack", steps, 55,
+        extra_env={**RACK_ENV, "S760_IC4_MIDI_EXPERIMENT": "1"},
     )
     assert data["sysex_tx"]["scr"] == 5 and "SysEx Dump" in data["sysex_tx"]["status"]
 
@@ -640,7 +670,7 @@ def test_e2e_system_sysex_dump_rack(tmp_path: Path):
 # =============================================================================
 # 10. IC30 (TC24SC220AF-007) Hardware 4-Bus Shelving EQ Live Register Commits
 # =============================================================================
-def test_e2e_ic30_hardware_eq_gb6(tmp_path: Path):
+def test_e2e_ic30_hardware_eq_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: PERFORM P4/4 -> Edit Low Gain (dB) -> commits 12 IC30 Coeff RAM words."""
     steps = """
     {'click', 18, 24, 1}, -- JUMP
@@ -654,28 +684,28 @@ def test_e2e_ic30_hardware_eq_gb6(tmp_path: Path):
     {'click', 10, 10, 2}, -- +3 dB -> triggers live IC30 12-slot shelf commit!
     {'rec', 'eq_after'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "ic30_eq_gb6", OSNEXT_IMG, _gap_lua(steps), 55,
+    data = run_gap(
+        tmp_path, "ic30_eq_gb6", steps, 55,
         extra_env={"S760_POINTING_DEVICE": "mouse"},
     )
     assert data["eq_before"]["scr"] == 1
     assert data["eq_after"]["ic30"] >= data["eq_before"]["ic30"] + 12
 
 
-def test_e2e_ic30_hardware_eq_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: MODE -> PERFORM -> F3 x3 P4/4 -> DOWN x2 Low Gain -> Value +3 -> IC30 commit."""
+def test_e2e_ic30_hardware_eq_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: MODE -> PERFORM -> F3 x3 P4/4 -> DOWN x2 Low Gain -> Value +3 -> IC30 commit."""
     steps = """
-    {'tap', ':PANEL0', 1}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL2', 1}, -- PERFORM
-    {'tap', ':PANEL1', 1}, {'tap', ':PANEL1', 1}, {'tap', ':PANEL1', 1}, -- F3 x3 -> P4/4
+    {'tap', ':PANEL1', 1}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL2', 1}, -- PERFORM
+    {'tap', ':PANEL2', 2}, {'tap', ':PANEL2', 2}, {'tap', ':PANEL2', 2}, -- F3 x3 -> P4/4
     {'rec', 'eq_before'},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, -- focus 2 Low Gain (dB)
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, -- focus 2 Low Gain (dB)
     {'val', 3},                                   -- +3 dB -> arms IC30 & commits 12 shelf slots
     {'val', 3},                                   -- +6 dB -> settles all 12+ IC30 Coeff RAM words!
     {'rec', 'eq_after'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "ic30_eq_rack", OSNEXT_IMG, _gap_lua(steps), 55,
-        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "ic30_eq_rack", steps, 55,
+        extra_env=RACK_ENV,
     )
     assert data["eq_before"]["scr"] == 1 and data["eq_before"]["lcd"] > 50
     assert data["eq_after"]["ic30"] >= data["eq_before"]["ic30"] + 12
@@ -684,7 +714,7 @@ def test_e2e_ic30_hardware_eq_rack(tmp_path: Path):
 # =============================================================================
 # 11. SYSTEM P3/3 (Master Freq, IC30 Digital Boost, Focus, Thru) & PATCH P4/4
 # =============================================================================
-def test_e2e_hw_clock_booster_and_patch_p4_gb6(tmp_path: Path):
+def test_e2e_hw_clock_booster_and_patch_p4_gb6(tmp_path: Path, run_gap):
     """GB-6/Mouse E2E: SYSTEM P3/3 Master Freq + Digital Boost (IC30) -> PATCH P4/4 Env/Mod."""
     steps = """
     {'click', 18, 24, 1}, -- JUMP
@@ -701,30 +731,30 @@ def test_e2e_hw_clock_booster_and_patch_p4_gb6(tmp_path: Path):
     {'click', 10, 12, 2}, -- Right-click Analog Feel (+1)
     {'rec', 'patch_p4'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sysp3_gb6", OSNEXT_IMG, _gap_lua(steps), 60,
+    data = run_gap(
+        tmp_path, "sysp3_gb6", steps, 60,
         extra_env={"S760_POINTING_DEVICE": "mouse"},
     )
     assert data["sys_p3"]["scr"] == 5 and data["boost_done"]["ic30"] >= data["sys_p3"]["ic30"] + 8
     assert data["patch_p4"]["scr"] == 2 and "Env/Mod" in data["patch_p4"]["status"]
 
 
-def test_e2e_hw_clock_booster_and_patch_p4_rack(tmp_path: Path):
-    """Rack Panel-Only E2E: SYSTEM P3/3 Digital Boost (IC30) + PATCH P4/4 Env/Mod on LCD."""
+def test_e2e_hw_clock_booster_and_patch_p4_rack(tmp_path: Path, run_gap):
+    """Rack panel with CRT E2E: SYSTEM P3/3 Digital Boost (IC30) + PATCH P4/4 Env/Mod on LCD."""
     steps = """
-    {'tap', ':PANEL0', 1},
-    {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4}, {'tap', ':PANEL0', 4},
+    {'tap', ':PANEL1', 1},
+    {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4}, {'tap', ':PANEL3', 4},
     {'tap', ':PANEL2', 1}, -- SYSTEM
-    {'tap', ':PANEL1', 1}, {'tap', ':PANEL1', 1}, -- F3 x2 -> P3/3
+    {'tap', ':PANEL2', 2}, {'tap', ':PANEL2', 2}, -- F3 x2 -> P3/3
     {'rec', 'sys_p3'},
-    {'tap', ':PANEL0', 4}, -- focus 1 Digital Boost
+    {'tap', ':PANEL3', 4}, -- focus 1 Digital Boost
     {'val', 1},            -- +6 dB -> commits 8 IC30 output_gain slots!
     {'val', 1},            -- +12 dB -> settles IC30 commit
     {'rec', 'boost_done'},
     """
-    data = run_mame_lua_journey(
-        tmp_path, "sysp3_rack", OSNEXT_IMG, _gap_lua(steps), 60,
-        extra_env={"S760_POINTING_DEVICE": "none", "S760_NO_CRT": "1"},
+    data = run_gap(
+        tmp_path, "sysp3_rack", steps, 60,
+        extra_env=RACK_ENV,
     )
     assert data["sys_p3"]["scr"] == 5 and data["sys_p3"]["lcd"] > 50
     assert data["boost_done"]["ic30"] >= data["sys_p3"]["ic30"] + 8

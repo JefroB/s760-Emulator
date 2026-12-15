@@ -63,7 +63,7 @@ def build(work, runtime, cxx_runtime, *, mutation=None, systems=False, source_tr
     identity=hashlib.sha256(json.dumps(dict(inputs=inputs,producers=producers),sort_keys=True).encode()).digest()[:16]
     header='static const unsigned char diagnostic_build_id[16]={'+','.join(map(str,identity))+'};\n'
     for directory in (src,src/'core',src/'irq'):(directory/'build_id.h').write_text(header)
-    contexts={f'core_{n}':dict(fetch=[0,16,bank,0],data=[0,16,32,1024]) for n,bank in [('a',256),('b',272)]}
+    contexts={f'core_{n}':dict(fetch=[0,16,bank,0],data=[0,16,32,1024]) for n,bank in core.CORE_BANK_SELECTORS}
     placement={f'.text.core_bank_{n}':dict(runtime_addr=0x8000,bank_context=f'core_{n}') for n in ('a','b')}
     # C++ unwinding owns CF00; the IRQ session must occupy a distinct resident range.
     placement['.text.irq_session']=dict(runtime_addr=0xc800,bank_context='run')
@@ -197,7 +197,7 @@ def execute(work, existing, *, nvram=None, controller='gb6', panel=False,
         else:
             assert len(cases)==8 and all(c['passed'] for c in cases),report
             assert [e[0] for e in q['banks']]==[1,2,1,2,2,1,2,1]
-            assert all(e[1]==(256 if e[0]==1 else 272) and 0x8000<=e[2]<0x8400 for e in q['banks'])
+            assert all(e[1]==core.CORE_BANK_SELECTORS[e[0]-1][1] and 0x8000<=e[2]<0x8400 for e in q['banks'])
             irq.check_protocol(o,q)
             screen_line(work/'native/dialog-2-1.vram',1,'BOTH SCREENS CLEAR')
             screen_line(work/'native/dialog-2-2.vram',2,'CONFIRM YOUR ANSWER')

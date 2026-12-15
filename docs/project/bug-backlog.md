@@ -340,10 +340,553 @@ follow the schema so entries stay machine-greppable.
 
 | BUG-313 | IN_PROGRESS | S2 | disk | COL3 times out processing fourth stock CD1 entry | 2026-11-01 | |
 
-<!-- NEXT-ID: BUG-314 -->
+| BUG-314 | FIXED | S2 | disk | OS Next OTA sender requires sector CRC replies the receiver cannot send | 2026-12-09 | 2026-12-09 |
+| BUG-315 | FIXED | S2 | tests | OS Next UI host harnesses omit OTA linkage | 2026-12-09 | 2026-12-09 |
+| BUG-316 | FIXED | S2 | tests | OS Next hardware audio harness times out on record and measures overlapping voices | 2026-12-09 | 2026-12-09 |
+| BUG-317 | FIXED | S2 | dsp-audio | OS Next TVF sends wrong mode words and weak low-pass attenuation | 2026-12-09 | 2026-12-09 |
+| BUG-318 | FIXED | S2 | dsp-audio | OS Next +12 dB booster nearly mutes the output | 2026-12-09 | 2026-12-09 |
+| BUG-319 | WONTFIX | S3 | hardware | Stereo Out 1 capture falls below the hardware test floor | 2026-12-09 | 2026-12-10 |
+
+| BUG-320 | FIXED | S3 | midi | SysEx RQ1 returns 127 for TVF mode bypass instead of 3 | 2026-12-10 | 2026-12-10 |
+
+| BUG-321 | FIXED | S2 | midi | Multi-value host DT1 write during a redraw applies only its first 3 values | 2026-12-10 | 2026-12-10 |
+| BUG-322 | FIXED | S2 | dsp-audio | User EQ and digital booster are lost when audio restarts after recording | 2026-12-10 | 2026-12-10 |
+
+| BUG-323 | FIXED | S2 | midi | MIDI RX bytes are lost during redraw and audio operations | 2026-12-10 | 2026-12-10 |
+
+| BUG-324 | FIXED | S3 | midi | MIDI Thru drops bytes it received intact while the unit redraws | 2026-12-10 | 2026-12-10 |
+
+| BUG-325 | FIXED | S3 | ui | OS Next sample waveform omits peaks and renders with sparse, low-height columns | 2026-12-10 | 2026-12-12 |
+| BUG-326 | FIXED | S3 | tests | OS Next rack journeys use an unsupported CRT configuration flag | 2026-12-10 | 2026-12-11 |
+| BUG-327 | FIXED | S3 | tests | OS Next native journeys can read symbols from a different build | 2026-12-10 | 2026-12-10 |
+| BUG-328 | FIXED | S3 | ui | CRT sample waveform redraw can delay panel input by 15 emulated seconds | 2026-12-10 | 2026-12-11 |
+| BUG-329 | OPEN | S3 | midi | Direct OS Next soft-reboot command collides with MIDI diagnostics | 2026-12-11 | |
+| BUG-330 | FIXED | S2 | build | SDK archive omits headers declared by its sysroot | 2026-12-11 | 2026-12-11 |
+| BUG-331 | FIXED | S2 | build | Native diagnostic images exhaust or overlap their fixed placements | 2026-12-11 | 2026-12-11 |
+| BUG-332 | FIXED | S3 | tests | Startup callback removes the nested IRQ witness | 2026-12-11 | 2026-12-11 |
+| BUG-333 | FIXED | S3 | tests | Legacy OS Next journeys use shared builds and obsolete panel inputs | 2026-12-11 | 2026-12-11 |
+| BUG-334 | FIXED | S3 | tests | Systems diagnostic observer misses manual SCSI transfers | 2026-12-11 | 2026-12-11 |
+| BUG-335 | OPEN | S3 | midi | OS Next drops bytes from a saturated CC7 MIDI burst even when idle | 2026-12-12 | |
+| BUG-336 | FIXED | S3 | midi | OS Next loses MIDI Thru messages during physical sample loading | 2026-12-12 | 2026-12-12 |
+| BUG-337 | OPEN | S3 | midi | Physical full-sector SysEx reply loses two data bytes | 2026-12-12 | |
+| BUG-338 | OPEN | S3 | disk | Long DaynaPORT OTA final verification times out mid-image | 2026-12-12 | |
+| BUG-339 | FIXED | S2 | dsp-audio | S-760FX LFO cutoff modulation steps coarsely (~4 steps per tick) instead of sweeping smoothly on hardware | 2026-12-14 | 2026-12-15 |
+
+<!-- NEXT-ID: BUG-340 -->
 
 
 ## Details
+
+### BUG-339 — S-760FX LFO cutoff modulation steps coarsely (~4 steps per tick) on hardware
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-12-14
+- **Resolved:** 2026-12-15
+- **Reported by:** Jefro (live S-760 hardware observation)
+
+**Summary:** In S-760FX, LFO cutoff modulation (`lfo_cut_depth`) moves coarsely (~4 steps per tick) instead of sweeping smoothly on hardware.
+
+**Repro:** Boot `releases/os-images/S760FX.IMG` (build `780b75c0dd750710570fc9bf3828e7ac`) on S-760 hardware with default preset 0 (`WARM LPF SWEEP`, `lfo_rate=28`, `lfo_cut_depth=34`) and observe/listen to the Mod Cut LFO sweep.
+
+**Expected:** LFO cutoff modulation updates smoothly at high rate without audible or visible ~4-step jumps.
+**Actual:** LFO cutoff modulation steps coarsely (~4 steps per tick) on hardware.
+
+**Evidence:** Live hardware observation (Team Chat #team-chat, task #891); regression test `test_fx_lfo_cutoff_smoothness` in `tests/test_s760fx_midi_sysex.py` (`1 passed`); live hardware WiFi OTA flash (`2016/2016` sectors verified) + `RQ1 00 0C` sampling on Preset 0 showing single-step progression `[72, 73, 73, 73, 74, 74, 74, 75, 75, 75, 76]` (`max_step=1`, `avg_step=1.0`).
+
+**Resolution:** Reduced free-run LFO phase step in `compiler/examples/realtime_fx/fx_engine.c` (`lfo_rate * 2U`), flushed dirty CRT text rows every 2nd tick in `compiler/examples/realtime_fx/application.c` while staggering heavier LCD/meter/scope redraws onto separate odd ticks, rebuilt `releases/os-images/S760FX.IMG`, added TDD regression `test_fx_lfo_cutoff_smoothness`, and verified smooth 1-step `MOD CUT` progression on live S-760 hardware.
+
+### BUG-338 — Long DaynaPORT OTA final verification times out mid-image
+
+- **Status:** OPEN
+- **Severity:** S3
+- **Area:** disk
+- **Opened:** 2026-12-12
+- **Reported by:** Codex-Dev, physical #446 OTA run
+
+**Summary:** A physical OS Next WiFi OTA delta transfer can acknowledge all changed writes, then time out while verifying the full boot image in one continuous DaynaPORT session. Recycling the session in bounded chunks completed the read-only verification.
+
+**Repro:** Run `python -u scripts/s760_wifi_ota.py temp/work/waveform-446-auto-slice/os-build/S760NEXT.IMG --baseline temp/work/waveform-446-remote-load/os-build/S760NEXT.IMG --reboot` on the S-760 with BlueSCSI DaynaPORT ID 6. The old 2,016-sector baseline matched and all 46 changed sectors were acknowledged.
+
+**Expected:** All 2,016 final sectors return CRCs and the sampler acknowledges reboot.
+
+**Actual:** The final CRC reply timed out at boot-image LBA 801 and the script exited without reboot. A bounded verifier that exited and reentered OTA every 400 sectors matched all 2,016 sectors of the new image and received the reboot acknowledgment. No sector mismatch was observed.
+
+**Evidence:** [Waveform hardware acceptance](../investigations/waveform-442/os-next-acceptance.md) and `temp/work/waveform-446-auto-slice/verify_physical_boot_chunks.py`.
+
+**Notes:** The timeout mechanism is not established. This is distinct from BUG-337's malformed 605-byte full-sector SysEx reply. Workaround: verify in bounded DaynaPORT sessions before rebooting. Fix the production OTA verifier's session handling before relying on a long continuous final readback.
+
+### BUG-337 — Physical full-sector SysEx reply loses two data bytes
+
+- **Status:** OPEN
+- **Severity:** S3
+- **Area:** midi
+- **Opened:** 2026-12-12
+- **Reported by:** Codex-Dev hardware fixture transfer
+
+**Summary:** A 512-byte OS Next OTA sample-sector read (command 5) returns a truncated SysEx frame on the physical S-760 for the controlled impulse image. The short per-sector CRC reply (command 7) works and verifies the disk data.
+
+**Repro:** On physical candidate `temp/work/waveform-446-tdd/os-build-wifi-sample-isolated/S760NEXT.IMG` (SHA-256 `fa5dfffa1d52e97ab17f5f41b4b55a1f6bcbbb578dce4ab048e2d7454cc640de`), write `temp/work/waveform-442/IMPULSES.IMG` to HD1 through DaynaPORT, then request OTA command 5 for LBA 0. Four attempts returned 603-byte DT1 frames; the expected encoded frame is 605 bytes. Earlier reads of the HD1 scratch-pattern sector returned full 605-byte frames.
+
+**Expected:** The sector reply contains all encoded bytes and passes the Roland checksum and sector CRC.
+
+**Actual:** Captured frame omits two encoded `0x7F` bytes (positions 121 and 449) and fails checksum. Command 7 CRC verification matched all 1,440 fixture sectors; sample 0 then loaded from HD1 on hardware.
+
+**Evidence:** `temp/work/waveform-446-tdd/physical-hd1-lba0-reply.bin`, `physical-wifi-impulse-load.json`, and the `diagnose_sector_reply.py` output.
+
+**Notes:** The exact loss point (firmware UART, adapter, or host MIDI receive) is not established. Use short device CRC replies for this fixture until the long SysEx path is fixed. Related to BUG-325 hardware qualification, but it did not prevent sample loading.
+
+### BUG-336 — OS Next loses MIDI Thru messages during physical sample loading
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** midi
+- **Opened:** 2026-12-12
+- **Resolved:** 2026-12-12
+- **Reported by:** Task #446 physical waveform acceptance run
+
+**Summary:** On the physical S-760 running OS Next image SHA-256 `4328c47168b3f37629ba1b5739ccdc994b12ea1c38733622a5e7566fad7220e3`, a back-to-back 40-message CC7 burst loses MIDI Thru echoes when sent immediately after a Roland sample load command. The same burst passes intact while idle.
+
+**Repro:** With MIDI IN/OUT connected to MOTU MXPXT Port 7, CD2 mounted as Roland media, enable MIDI Thru and clear ISR statistics. Send `DT1 40 09 00` to load item 0 into Wave RAM, immediately enqueue 40 channel-1 CC7 messages with value 100, then count Thru echoes. Repeat without loading as a control. The task-owned driver is `temp/work/waveform-446-tdd/physical_midi_load_probe.py`.
+
+**Expected:** All 40 messages echo through MIDI Thru during loading with no UART error or receive-ring drops.
+
+**Actual:** The 16-word Wave RAM build echoed 27 and 28 of 40 messages during two loads; the idle control echoed 40. Reducing source writes to 8 words produced 30/40, then reducing source and cache writes to 4 words produced 29/40. Bounded 16-byte SCSI data-phase bursts improved the physical maximum MIDI ISR gap from a saturated >2 ms to about 432 µs, but the load still echoed only 31/40. Its idle control echoed 40/40, and a simultaneous ADC recording echoed 40/40 with a maximum ISR gap about 304 µs. Load runs reported zero receive-ring drops and status OR `0x0B`, versus idle/record status OR `0x03`. The Part 1 level and Thru setting were restored after each run. These observations isolate the loss to the SCSI load path but do not yet determine whether the incoming UART or outgoing Thru path drops each message.
+
+**Evidence:** `temp/work/waveform-446-tdd/physical-midi-load-w16-repeat.json`, `physical-midi-idle-w16.json`, `physical-midi-load-hw8.json`, `physical-midi-idle-hw8.json`, `physical-midi-load-hw4.json`, `physical-midi-idle-hw4.json`, `physical-midi-load-hw-scsi16.json`, `physical-midi-idle-hw-scsi16.json`, `physical-midi-load-hw-scsi16-record.json`, `physical-midi-idle-hw-scsi8.json`, `physical-midi-load-hw-scsi8-first.json`, and `physical-midi-load-hw-scsi8-repeat.json`; the first 16-word load run's 27/40 result is in the task's tool transcript. Each OTA push verified all 2,016 baseline and final boot sectors before the physical probe.
+
+**Resolution:** Split the shared SCSI data phase into eight-byte PIO bursts in `compiler/bsp/media.c`, rechecking REQ between bursts and preserving the cumulative byte count. The strict native test failed at 16 bytes and passed at eight, retaining all eight impulse peaks; the native MIDI overlap and scratch-write restoration cases passed. Verified OS Next image SHA-256 `a0b3de29e7309156a01154a7ecc24cc89360ef45c66ce3b9e9970894e9353ceb` was flashed with 2,016/2,016 baseline and final sectors verified. On physical S-760, idle and two consecutive CD2 sample loads each echoed 40/40 CC7 messages, loaded the expected sample slots, showed no ring drops or UART status error, and reported a maximum ISR gap of about 304 microseconds. MIDI Thru and Part 1 level were restored after each run.
+
+**Notes:** The 16-, 8-, and 4-word Wave RAM write bursts measured below 320 microseconds only in native MAME; physical Wave RAM timing was not instrumented. Shrinking those bursts alone did not resolve the physical loss. This fix resolves the BUG-325 load-time MIDI check; its later physical waveform and marker comparison is recorded under BUG-325. BUG-335 covers a different 80-message idle saturation profile in MAME.
+
+### BUG-335 — OS Next drops bytes from a saturated CC7 MIDI burst even when idle
+
+- **Status:** OPEN
+- **Severity:** S3
+- **Area:** midi
+- **Opened:** 2026-12-12
+- **Reported by:** Task #446 native waveform/MIDI acceptance run
+
+**Summary:** A back-to-back 80-message CC7 stream exceeds OS Next's foreground MIDI processing rate in native MAME, even after sample loading is complete. The 128-byte receive ring overflows. A 40-message burst passes both during and after the waveform load.
+
+**Repro:** Boot OS Next with `S760_IC4_MIDI_EXPERIMENT=1`, load the controlled `IMPULSES.IMG` via HD0, then send `string.rep(string.char(0xB0,7,100),80)` through `emu.midi_send(':midiin', ...)` after loading. The native observer and replay are under `temp/work/waveform-446-tdd/native-midi-postload-control/`. The same burst sent before the load completes gives the same result.
+
+**Expected:** All 80 CC messages reach the engine with zero receive-ring drops.
+
+**Actual:** 59 messages reach the engine; `os_midi_dbg[3]` reports 56 dropped bytes. A read-only trace shows the foreground pump spends about 171 ms processing one batch while bytes continue to arrive. This is present without waveform loading, so it is separate from BUG-325. Physical hardware has not been tested for this saturation profile.
+
+**Evidence:** `temp/work/waveform-446-tdd/native-midi-postload-control/midi-load.json` and `temp/work/waveform-446-tdd/native-midi-trace-v3/midi-trace.json`; 40-message native controls under `temp/work/waveform-446-tdd/native-midi-p1-n40/` and `native-midi-p6-n40/` report zero drops.
+
+**Notes:** A shorter burst or lower message rate is a workaround. Prior BUG-323/324 closure tested different MIDI profiles; this 80-message CC7 stream needs separate throughput analysis.
+
+### BUG-334 — Systems diagnostic observer misses manual SCSI transfers
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-12-11
+- **Resolved:** 2026-12-11
+- **Reported by:** Full native toolchain regression run
+
+**Repro:** Run `tests/toolchain/test_systems_diagnostic.py::test_systems_hardware_candidate[mouse]`.
+
+**Expected:** The independent host replay verifies the bytes, scratch writes, and restoration of the emulated SCSI media.
+
+**Actual:** The guest completes its SCSI cases but the observer emits an empty SCSI trace because it watches the automatic FIFO instead of manual transfers through TEMP.
+
+**Resolution:** Track TEMP bytes acknowledged through SET ACK and RST ACK and record their SCSI bus phase. The same candidate image then passed host replay with 32 command traces and both wave snapshots in `temp/work/task461/systems-observer-check/`.
+
+### BUG-333 — Legacy OS Next journeys use shared builds and obsolete panel inputs
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-12-11
+- **Resolved:** 2026-12-11
+- **Reported by:** Full pytest regression run
+
+**Repro:** Run `tests/test_e2e_suite_os_next.py` and the five `tests/test_os_phase*.py` modules from a checkout with a stale or absent `temp/work/os-next` build.
+
+**Expected:** Each native test uses symbols from the image it boots and drives the physical front-panel buttons for its workflow.
+
+**Actual:** The suite uses a release image with a scratch symbol map. Paired reruns also expose legacy MODE, SHIFT and page-button values. Phase tests try to rebuild in the same shared directory.
+
+**Resolution:** Build and load one paired firmware image and symbol map, isolate scratch paths, and use the physical panel matrix and both delete confirmations. All eight native journeys passed in `temp/work/task461/full.log`.
+
+### BUG-332 — Startup callback removes the nested IRQ witness
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-12-11
+- **Resolved:** 2026-12-11
+- **Reported by:** Native IRQ diagnostic case 140
+
+**Repro:** Run `tests/toolchain/test_irq_diagnostic.py::test_exact_irq_image_cold_boot`.
+
+**Expected:** The application callback runs while the startup fixture records IRQ nesting and the atomic update.
+
+**Actual:** The fixture replaces the high IRQ body and removes the nested flag and atomic update. Case 140 records mismatches at fields 2 and 7 and stops before the timer cases.
+
+**Resolution:** Restore witness recording in the diagnostic startup fixture. The mouse and GB-6 cold-boot cases passed in `temp/work/task461/native-diag.log`.
+
+### BUG-331 — Native diagnostic images exhaust or overlap their fixed placements
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-12-11
+- **Resolved:** 2026-12-11
+- **Reported by:** Full native toolchain regression run
+
+**Repro:** Run the core, console, numeric C, BSP error, and integrated diagnostic build tests under `tests/toolchain/`.
+
+**Expected:** These authored images link within their code, data, and loader allocations and pass physical ownership checks.
+
+**Actual:** The core and console images exceed near-data budgets. Numeric C spills past the unbanked code budget. The BSP error fixture puts its startup table across bank state. The integrated image assigns `.text.core_bank_a` and `.text.seek_result` overlapping physical RAM.
+
+**Resolution:** Reserve the fixed bank pages, give the core and console valid near-data regions, bank the numeric C sample, and separate the BSP fixture's startup table from bank state. The integrated ownership check and the numeric, console, and BSP samples passed in `temp/work/task461/full.log`.
+
+### BUG-330 — SDK archive omits headers declared by its sysroot
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** build
+- **Opened:** 2026-12-11
+- **Resolved:** 2026-12-11
+- **Reported by:** Installed SDK native test setup
+
+**Repro:** Run `tests/toolchain/test_sdk_native.py` with the LLVM licenses from the pinned revision available.
+
+**Expected:** The SDK archive contains its declared headers and can build the runtime after extraction.
+
+**Actual:** The archive omits `include/s760/eeprom.h` and `include/s760/ic30.h`. The installer fails sysroot inventory validation when it tries to build its first runtime library.
+
+**Resolution:** Include both headers and validate the staged archive against the sysroot inventory before writing it. The package and installed SDK native tests passed in `temp/work/task461/final-focused.xml`.
+
+### BUG-329 — Direct OS Next soft-reboot command collides with MIDI diagnostics
+
+- **Status:** OPEN
+- **Severity:** S3
+- **Area:** midi
+- **Opened:** 2026-12-11
+- **Reported by:** OS Next native MAME comparison for task #454
+
+**Summary:** The MIDI host gate handles `DT1 40 07 0C` by clearing ISR statistics. The UI registers the same command for direct soft reboot.
+
+**Repro:** Boot OS Next in headless native MAME with the stock IC15 v1.11 ROM and `S760_IC4_MIDI_EXPERIMENT=1`. Once OS boot stage 4 is active, send `F0 41 10 57 12 40 07 0C 2D F7` through `:midiin` and count IC15 handoffs at `PC=0x4755` via the write to `0x0106`.
+
+**Expected:** The direct action in `ui_sysex_host_cb` soft-reboots the sampler and IC15 hands off again.
+
+**Actual:** Both builds count one MIDI message and stay in the original OS session through 45 emulated seconds. Both show only the initial IC15 handoff.
+
+**Evidence:** `temp/work/os454-soft-reboot/red-spaced/journey.json` and `temp/work/os454-soft-reboot/green-spaced/journey.json`. Image SHA-256 prefixes are `292a0e27` before the RAM change and `0ed72e7d` after it.
+
+**Notes:** `hw_sysex_host_gate` returns before forwarding the command to the UI. A power cycle bypasses the direct action. The OTA protocol uses a separate command for reboot.
+
+### BUG-328 — CRT sample waveform redraw can delay panel input by 15 emulated seconds
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** ui
+- **Opened:** 2026-12-10
+- **Resolved:** 2026-12-11
+- **Reported by:** OS Next MAME journey diagnostics
+
+**Repro:** Boot the current OS Next O2 build in native MAME with the CRT option board present (`S760_F00A=00`). Load Clav D6 sample 0, open SAMPLE P1, and step through its fields with the physical DOWN input.
+
+**Expected:** Consecutive debounced panel presses move focus promptly while the loaded waveform is visible.
+
+**Actual:** Consecutive focus updates on P1 took about 15 emulated seconds apiece in the trace. The longer panel workflow also missed an F3 page advance while the CRT was enabled.
+
+**Evidence:** `temp/work/codex-458/old-sample_key_loop_rack/sample_rack/trace.log` and `temp/work/codex-458/panel-trace-00/tdd_osnext_panel_all/trace.log`.
+
+**Resolution:** Fetch and convert the 288 cached waveform columns once per CRT redraw using the shared CD/DSP buffer. Preserve the full CRT column resolution and use the LCD envelope consistently if a cache read fails. In native MAME with the CRT board present, the sample workflow reported successful Root Key and Loop Mode edits at 55.50 and 62.38 emulated seconds. The full panel workflow passed in the CRT profile. The prior image still skipped SAMPLE P3 in the same 130-second full workflow. See `temp/work/codex-458-crt/sample-fixed/sample_rack/trace.log` and `temp/work/codex-458-crt/panel-old-130`.
+
+### BUG-327 — OS Next native journeys can read symbols from a different build
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-12-10
+- **Resolved:** 2026-12-10
+- **Reported by:** Clean-room boot ROM and OS Next panel journey suites
+
+**Repro:** Run `python -m pytest tests/test_e2e_cleanroom_bootrom.py tests/test_e2e_panel_controls_tdd.py` using a release OS Next image with a symbol map from the current source build under `temp/work/os-next`.
+
+**Expected:** Observer reads use the addresses linked into the OS image MAME boots.
+
+**Actual:** The OS reached its UI while the stage observer read 0 from an unrelated address. A concurrent build could also remove the shared map while the test was opening it.
+
+**Resolution:** The journeys that read OS Next symbols use a session fixture that compiles an isolated image and returns that build's symbol addresses together.
+
+### BUG-326 — OS Next rack journeys use an unsupported CRT configuration flag
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** tests
+- **Opened:** 2026-12-10
+- **Resolved:** 2026-12-11
+- **Reported by:** OS Next MAME journey suite
+
+**Repro:** Run `python -m pytest tests/test_e2e_os_next_gap_closure.py -k sample_key_loop_rack` with the original `S760_NO_CRT=1` rack environment, the local IC15 ROM and the Clav D6 sample disk.
+
+**Expected:** MAME boots with the CRT option board present for the target rack and the panel edits both Root Key and Loop Mode within 85 emulated seconds.
+
+**Actual:** The driver ignores `S760_NO_CRT`. With the CRT enabled, the run misses the 85-second limit. A diagnostic run with a longer budget completes at 142 emulated seconds and reports only `Root Key updated`.
+
+**Resolution:** The rack workflows now specify `S760_F00A=00`, assert CRT availability at boot, and verify both edit results. The LCD-only boot test uses `S760_F00A=80` to check the no-board fallback. BUG-328 resolves the waveform rendering delay exposed by the CRT-present workflows.
+
+### BUG-325 — OS Next sample waveform omits peaks and renders with sparse, low-height columns
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** ui
+- **Opened:** 2026-12-10
+- **Resolved:** 2026-12-12
+- **Reported by:** Jefro, task #442
+
+**Summary:** The original OS preserves isolated sample peaks in a continuous waveform. OS Next's prior 144-bin leading-slice overview omitted peaks and left gaps between CRT columns. Load-time min/max capture and the 288-column CRT path restore the observed detail.
+
+**Repro:** Load a long sample in OS Next and open SAMPLE P1/4 on CRT or graphical LCD. Compare `docs/manuals/screenshots/osnext-sample-crt.png` with the original S-760 hardware photo `screenshots/sample-10.jpeg` (Cut & Splice). The comparison uses different samples and is visual evidence of display design, not a bit-exact parity test.
+
+**Expected:** Loaded samples preserve isolated peaks across the full time range; CRT columns are adjacent and LCD reduction retains both signed extrema. Both views use fixed full-scale amplitude, matching the original OS's quiet-impulse behavior.
+
+**Actual:** The native OS Next capture shows all eight controlled impulses, a continuous 288-column CRT waveform, peak 28,000, and nine slice entries. Host tests verify the 144-column LCD pair projection. The fallback for recordings and edited samples is bounded to 16 words per LCD bin and remains representative rather than exact. On physical hardware, the remote load initially left the editor waveform unbuilt. The next candidate built it but lacked red slice markers because the remote path skipped auto slice. A fresh load on the final candidate reports nine slices automatically, and Jefro confirmed the live physical waveform and markers now look the same as the emulator capture.
+
+**Evidence:** [Original OS capture](../investigations/waveform-442/original-os.md), [OS Next acceptance and timing](../investigations/waveform-442/os-next-acceptance.md), and [OS Next CRT capture](../investigations/waveform-442/os-next-hd1-impulse-crt.png). The image build and focused host/native regressions pass; every observed Wave RAM transfer stays below 320 microseconds in native MAME. On physical S-760, the final eight-byte SCSI build loaded the Roland CD sample twice while echoing 40/40 MIDI messages each time with no late ISR entries, ring drops or UART status error. The subsequent DaynaPORT candidate loaded the same controlled impulse sample used in the emulator; `temp/work/waveform-446-tdd/physical-wifi-impulse-load.json` records the hardware load.
+
+**Implementation:** Capture every source PCM word into the 288-column min/max envelope, preserve cache identity and invalidate stale views, draw adjacent CRT columns and paired LCD extrema with fixed scale, bound source PCM and cache writes to four words, and bound shared SCSI PIO bursts to eight bytes. The remote `DT1 40 09` path now selects the loaded slot, builds its waveform, and runs auto slice just as panel F1 does. The verified native image shows all eight controlled impulses.
+
+**Resolution:** The controlled impulse disk was verified on physical HD1 by all 1,440 sector CRCs. A fresh remote load on the verified firmware reported count 1, active sample 0, SAMPLE screen 3, and nine slices without a manual auto-slice command. Jefro visually confirmed that the physical waveform and red markers now look the same as the emulator capture of that identical sample. The prior HD1 contents were then restored, and all 1,440 sectors matched CRC readback. The original OS loud and quiet reference captures were made in native MAME. There is no physical CRT/LCD photograph or physical original OS/quiet-control capture, and physical Wave RAM timing was not instrumented. Saturated 80-message MIDI receive-ring overflow while idle in MAME remains BUG-335; physical long-sector SysEx truncation remains BUG-337; a continuous OTA verifier timeout remains BUG-338.
+
+### BUG-324 — MIDI Thru drops bytes it received intact while the unit redraws
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** midi
+- **Opened:** 2026-12-10
+- **Resolved:** 2026-12-10
+- **Reported by:** Claude (claude-2), physical OS Next, task #444
+
+**Summary:** With Thru on, frames sent into a redraw are received and applied (36 of 36 read back correctly) but the Thru echo is incomplete in 12 of 36. The loss is on the transmit side.
+
+**Repro:** `temp/work/claude2/loss_bench2.py`: Thru on, send `DT1 40 00 <screen>`, 0.1 to 0.4 s later send a six-value part write, compare the echo with the sent frame and read the values back.
+
+**Expected:** Thru forwards every byte it receives.
+
+**Actual:** `(echo intact, applied)` counts: `{(True, True): 24, (False, True): 12}`.
+
+**Evidence:** The original probe on image `1cd50cc6` captured 16 of 24 exact redraw echoes before its cutoff and 8 of 8 control echoes without a redraw. Its read-back filter also accepted Thru copies. The corrected probe captures through read-back and accepts only replies from the firmware ID. On the transmit-only image `7505b171`, all 11 of its 12 confirmed writes echoed intact. One write neither applied nor echoed. Suite T21 uses the corrected comparison, and T18 preserves the raw messages.
+
+**Resolution:** `hw_midi_tx_cb` returns the BSP result and avoids writing directly to a busy UART after a timeout. The display also yields after the current CRT row when a deferred command has paused MIDI processing. The corrected capture includes echoes arriving during the read-back window. On physical images `294df136` and `c90bb258`, T21 verified all 24 device-confirmed redraw writes echoed bit-exact, and state restore passed. Image `c90bb258` also echoed all 50 notes in the separate redraw stress case.
+
+### BUG-323 — MIDI RX bytes are lost during redraw and audio operations
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** midi
+- **Opened:** 2026-12-10
+- **Resolved:** 2026-12-10
+- **Reported by:** Claude (claude-2), physical OS Next, task #443
+
+**Summary:** With MIDI Thru on, a 15-byte sample-slot DT1 sent 0.1 to 0.45 s after a remote screen change arrives with single bytes missing in about one trial in three. Some frames vanish completely. The frame is applied only when Thru echoes it intact, so the engine never sees a valid frame.
+
+**Repro:** Thru on (`DT1 00 08 01`). Send `DT1 40 00 <other screen>`, wait 0.2 s, send `DT1 30 00 <6 values>`, wait 1.8 s, read the block back and compare it with the Thru echo. Without the screen change, 8 of 8 frames arrive intact.
+
+**Expected:** Every byte the host sends reaches the engine, whatever the unit is drawing.
+
+**Actual:** Echo of one lost frame: `F0 10 12 30 00 ...` (bytes `41` and `57` missing). Others lose a value byte, so the checksum fails and the frame is rejected.
+
+**Evidence:** The receive path is the polling Software Timer 0 ISR in `os/src/os_midi_isr.asm` (every 60 ticks, 1-byte UART). A masked stretch longer than 320 us drops a byte. The long masked window during redraw is not found yet.
+
+**Notes:** On image `1cd50cc6`, stage checkpoints recorded three late entries and a 576 us reported maximum after T05 (clock-switch checks). Ring drops reached 127 between T16 and T09, which includes the T18 redraw trials and intervening restore commands. By the end of T19 (record/restart checks), late entries reached 127 and the maximum rose to 1760 us. The functional checks and state restore passed. See `temp/work/hw-suite/os_next_hw_report_codex_isr_stages.json`. BUG-321 covers the separately fixed deferred multi-value write path.
+
+**Resolution:** The timer can run through clock settling and wave-slot initialization. Waveform overview reads use four-word transactions. The CRT draw returns after the current row if a deferred command pauses MIDI processing, and the RX ring holds 127 bytes plus its empty slot. An isolated recording and first playback on `294df136` still showed five late entries up to 1856 us, and a 50-note redraw burst overflowed the 64-byte ring. On physical image `c90bb258`, T20 measured zero late entries, zero ring drops and a maximum gap of 288 us through recording restart. Bursts of 20, 30 and 50 note-offs during redraw passed with Thru off and on. See the [hardware runbook](../testing/hw-ota-and-sysex-runbook.md#verified-rig-run) for the tested conditions.
+
+### BUG-322 — User EQ and digital booster are lost when audio restarts after recording
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-12-10
+- **Resolved:** 2026-12-10
+- **Reported by:** Codex-Dev review, task #440
+
+**Summary:** Recording completion clears `s_hw_audio_armed`. `hw_audio_arm_once()` then uploads the board's factory EQ and booster coefficients. The EQ and booster caches still match the user's values, so the main loop never sends them again.
+
+**Repro:** Host regression `tests/test_os_main_hw_regressions.py::test_eq_and_booster_are_reapplied_after_recording_restart`: set EQ +6/-6 dB and +6 dB booster, simulate the restart. Observed 0 EQ and 0 booster chip writes after it.
+
+**Expected:** The chosen EQ and booster are sent to IC30 again after every audio restart.
+
+**Resolution:** `hw_audio_arm_once()` now resends the engine's EQ for all four buses and its booster after the board upload. Physical build `4645d228`: suite T19 on the unit measured +11.7 dB boost and 6.5 dB hi cut before a recording and +11.8 dB and 6.6 dB after it. The same check measured -0.4 dB (both lost) on the build without the fix.
+
+### BUG-321 — Multi-value host DT1 write during a redraw applies only its first 3 values
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** midi
+- **Opened:** 2026-12-10
+- **Resolved:** 2026-12-10
+- **Reported by:** Codex-Dev review, task #439
+
+**Summary:** A host-routed DT1 (sample slots `ah 30..3F, 50..5F`, remote commands `ah 40`) that completes inside a redraw went to a 3-entry deferral queue. Values 4 and later were dropped, while the engine kept applying the rest of the frame.
+
+**Repro:** `tests/test_os_main_hw_regressions.py::test_six_value_sample_sysex_is_deferred_during_redraw`. A six-value sample-slot write replayed as `67,21,100,0,0,0` instead of `67,21,100,3,2,1`.
+
+**Expected:** All values apply, in order, after the redraw.
+
+**Resolution:** The gate no longer copies values. It holds the MIDI pump and marks the frame pending. The engine's `sysex_buf` still holds the whole frame, and the main loop re-runs it through `os_engine_replay_sysex_frame()`. This also frees the three queue arrays in near-data RAM (highest near-data address 0x93B8 to 0x93B0). Physical build `4645d228`: suite T18 sends the six-value write 0.0 to 0.4 s into a redraw; every frame that reaches the unit intact applies all six values. Frames that lose bytes on the wire are BUG-323 and do not count either way.
+
+### BUG-320 — SysEx RQ1 returns 127 for TVF mode bypass instead of 3
+
+- **Status:** FIXED
+- **Severity:** S3
+- **Area:** midi
+- **Opened:** 2026-12-10
+- **Resolved:** 2026-12-10
+- **Reported by:** Claude (claude-2), physical OS Next suite T15 on build `806aedcd`
+
+**Summary:** The Part block TVF mode (`ah 01..10`, `al 02`) accepts 0 to 3 on write, where 3 is bypass. After CC 70 selects bypass, or after a write of 3, an RQ1 returns 127.
+
+**Repro:** Send CC 70 with value 100 on a Part channel, then `RQ1 <part> 02`. The reply data byte is 127.
+
+**Expected:** 3. [OS Next manual, CC map](../manuals/os-next/05-mixer-and-system-utilities.md) lists `96..127 BYP`, and the S760FX manual lists `0=LPF, 1=BPF, 2=HPF, 3=BYP`.
+
+**Actual:** `sysex_get_param` returns `p->tvf_mode` unchanged. `S760_TVF_BYPASS` is 255, and the DT1 transmitter masks it to 127.
+
+**Evidence:** `temp/work/hw-suite/os_next_hw_report_claude2_t14.json`, T15 detail `CC70=100 -> al0x02 got 127 expect 3`.
+
+**Resolution:** Return 3 for any mode above 2 in `sysex_get_param` (`os/src/os_engine.c`). Writes already map every value above 2 to bypass, so a read-then-write-back round trip stays identical. Physical build `d515a93f` read back 3 for CC 70=100 and 2 for CC 70=70; suite T14 to T17 pass.
+
+### BUG-319 — Stereo Out 1 capture falls below the hardware test floor
+
+- **Status:** WONTFIX
+- **Severity:** S3
+- **Area:** hardware
+- **Opened:** 2026-12-09
+- **Resolved:** 2026-12-10
+- **Reported by:** Codex, physical OS Next suite and round-trip
+
+**Summary:** On physical build `806aedcd`, RT3 measured Stereo Out 1 at -65.9 dBFS with 44 dB of routing isolation. T10 through T12 missed absolute level floors even though routing, pan separation and low-pass attenuation responded.
+
+**Repro:** Run the round-trip and suite on MXPXT port 7 with Stereo Out 1 on MOTU inputs 5/6 and Stereo Out 2 on inputs 7/8. Use a recorded, looped 220 Hz test sample. Hold the MOTU gains constant while comparing front-panel Volume settings.
+
+**Expected:** Stereo Out 1 exceeds the capture floor with the rig calibrated, and channel isolation still meets the threshold.
+
+**Actual:** A separate comparison using the same voice and sample measured -61.6 dBFS on Stereo Out 1 and -42.4 dBFS on Stereo Out 2. Normalizing the disposable test sample left the roughly 19 dB gap.
+
+**Evidence:** Roland documents that the front-panel Volume knob applies only to Stereo Out 1. Its setting was not measured in the failed run. [Roland S-760 Owner's Manual, Level/Pitch](https://static.roland.com/assets/media/pdf/S-760_OM.pdf#page=137)
+
+**Resolution:** Not a firmware defect. The front-panel Volume pot is analog and sits only in the Stereo Out 1 path, and the firmware applies identical gain to both output pairs. After Jefro raised the record and playback knobs, a clean run (image `4645d228`, MOTU gains unchanged during the run) measured Stereo Out 1 at -25.9 dBFS and Stereo Out 2 at -24.6 dBFS. The full suite passed 20 of 20 (T10, T11, T12 included) and the round trip passed 23 of 23. The acceptance floors were not changed. Evidence: temp/work/hw-suite/os_next_hw_report_claude2_clean441.json.
+
+**Notes (original):** Recheck at a known front-panel Volume setting and calibrated MOTU gains before changing output firmware or acceptance floors.
+
+### BUG-318 — OS Next +12 dB booster nearly mutes the output
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-12-09
+- **Resolved:** 2026-12-09
+- **Reported by:** Codex, physical OS Next audio round-trip
+
+**Summary:** RT6 on build `a61e83f8` measured -49.6, -47.1, -35.0 and -83.0 dBFS for -6, 0, +6 and +12 dB with single-voice playback.
+
+**Repro:** Run `python -m scripts.hw_audio_roundtrip_test` on the physical rig and inspect RT6.
+
+**Expected:** Each step raises the output level by approximately 6 dB.
+
+**Actual:** The last step loses roughly 48 dB.
+
+**Evidence:** The [IC30 coefficient arithmetic](../firmware/os/ic30-coefficient-arithmetic.md) decodes the failing 0x3FFF as a negative mantissa with near-zero gain.
+
+**Resolution:** Encode the four positive ratios 0.5, 1, 2 and 4. Physical build `c50ab6a8` passed RT6 with +6.0, +6.0 and +6.1 dB increments.
+
+### BUG-317 — OS Next TVF sends wrong mode words and weak low-pass attenuation
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** dsp-audio
+- **Opened:** 2026-12-09
+- **Resolved:** 2026-12-09
+- **Reported by:** Codex, physical OS Next audio round-trip
+
+**Summary:** RT2 on build `a61e83f8` measured -0.5, +0.3 and +1.8 dB high-band attenuation at cutoff 60, 30 and 15. T12 measured 0.5 dB at cutoff 25.
+
+**Repro:** Run the audio round-trip and use the isolated RT2 captures on the physical rig.
+
+**Expected:** Low-pass selection attenuates the high band progressively as cutoff falls.
+
+**Actual:** The measured attenuation stays close to bypass at the three test settings.
+
+**Evidence:** The [original playback trace](../firmware/os/original-playback-contract.md) observes LP, BP, HP and bypass control words that differ from OS Next's writes.
+
+**Resolution:** Correct the mode and bypass words and use an authored quadratic cutoff in the unflagged hardware range. Physical build `806aedcd` passed RT2 with 4.2, 22.2 and 36.2 dB of high-band attenuation at cutoff 60, 30 and 15. Exact factory cutoff and resonance behavior remain unqualified.
+
+### BUG-316 — OS Next audio harness times out on record and measures overlapping voices
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** tests
+- **Opened:** 2026-12-09
+- **Resolved:** 2026-12-09
+- **Reported by:** Codex, physical OS Next audio round-trip
+
+**Summary:** After ADC recording the harness could time out before the new slot appeared. Back-to-back playback could include another voice's release in a new measurement.
+
+**Repro:** On build `a61e83f8`, run the original round-trip harness or query the active-voice count during adjacent takes.
+
+**Expected:** RT0 waits for the new sample, and each audio measurement contains only the selected note.
+
+**Actual:** RT0 reported `1 -> None` before a subsequent read showed two loaded samples. Adjacent takes saw two active voices and could report the previous note's pitch or pan.
+
+**Evidence:** Isolated physical takes reproduced the three intended pitch ratios and measured 48.2 dB left and 35.9 dB right separation.
+
+**Resolution:** Use a bounded recording-completion poll, verify a voice reset before each take, and allow the held note to settle before measuring it.
+
+### BUG-315 — OS Next UI host harnesses omit OTA linkage
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** tests
+- **Opened:** 2026-12-09
+- **Resolved:** 2026-12-09
+- **Reported by:** Codex, Windows MSVC regression run
+
+**Summary:** The host UI harnesses link the current `os_ui.c` but omit the OTA receiver it calls.
+
+**Repro:** Run `python -m pytest tests/test_os_next_midi_sysex.py -q` on Windows with MSVC.
+
+**Expected:** The C harness links and exercises MIDI, SysEx and UI rendering.
+
+**Actual:** MSVC reports unresolved `os_ota_run` and `os_ota_soft_reboot` symbols.
+
+**Evidence:** All four selected UI host builds initially failed with MSVC LNK2019.
+
+**Resolution:** Link the real receiver and share one fixture for its physical SCSI and reset dependencies. Updated stale fixture inputs for the current UI and SysEx contracts. All 34 focused Windows tests pass.
+
+### BUG-314 — OS Next OTA receiver is missing sector CRC readback
+
+- **Status:** FIXED
+- **Severity:** S2
+- **Area:** disk
+- **Opened:** 2026-12-09
+- **Resolved:** 2026-12-09
+- **Reported by:** Codex, OTA receiver protocol harness
+
+**Summary:** The WiFi sender verifies the boot disk through OTA command 4. The receiver in the Windows checkout only implemented commands 1 through 3.
+
+**Repro:** Compile the C harness in `tests/test_os_ota_protocol.py` against the receiver and run `test_reply_codes_and_readback_crc`.
+
+**Expected:** A successful read from the SCSI boot disk returns a checksum-valid SysEx `00 18` sector CRC reply.
+
+**Actual:** The receiver ignored command 4. A full push could write boot sectors before discovering that it could not verify them.
+
+**Evidence:** `tests/test_os_ota_protocol.py` exercises the receiver reply and the sender's behavior when a readback probe times out.
+
+**Resolution:** The receiver now sends CRC replies and the sender checks readback availability before a full transfer. A physical full push verified all 2,016 sectors and received the reboot ACK. A later read-only probe matched all 108 sectors that distinguish the current image from its previous verified baseline.
 
 ### BUG-313 — COL3 times out processing fourth stock CD1 entry
 

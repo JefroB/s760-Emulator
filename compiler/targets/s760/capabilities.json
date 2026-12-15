@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "target_id": "roland-s760-s80c196kb-v1",
+  "capabilities": [
+    {
+      "id": "assembly",
+      "required": true,
+      "implementation_status": "native-foundation",
+      "gates": {
+        "buildable": [
+          "target-contract",
+          "baseline",
+          "isa-audit",
+          "symbolic-assembly",
+          "object-format",
+          "linking",
+          "board-map"
+        ],
+        "native": [
+          "target-contract",
+          "baseline",
+          "isa-audit",
+          "symbolic-assembly",
+          "object-format",
+          "linking",
+          "board-map",
+          "assembly-checkpoint"
+        ],
+        "hardware": [
+          "target-contract",
+          "baseline",
+          "isa-audit",
+          "symbolic-assembly",
+          "object-format",
+          "linking",
+          "board-map",
+          "assembly-checkpoint",
+          "physical-qualification"
+        ]
+      }
+    },
+    {
+      "id": "c11",
+      "required": true,
+      "implementation_status": "pending",
+      "gates": {
+        "buildable": [
+          "compiler-feasibility",
+          "abi",
+          "backend",
+          "c-runtime"
+        ],
+        "native": [
+          "compiler-feasibility",
+          "abi",
+          "backend",
+          "c-runtime",
+          "c-native"
+        ],
+        "hardware": [
+          "compiler-feasibility",
+          "abi",
+          "backend",
+          "c-runtime",
+          "c-native",
+          "physical-qualification"
+        ]
+      }
+    },
+    {
+      "id": "cxx17",
+      "required": true,
+      "implementation_status": "pending",
+      "gates": {
+        "buildable": [
+          "cxx-frontend",
+          "cxx-runtime",
+          "cxx-unwind"
+        ],
+        "native": [
+          "cxx-frontend",
+          "cxx-runtime",
+          "cxx-unwind",
+          "cxx-full"
+        ],
+        "hardware": [
+          "cxx-frontend",
+          "cxx-runtime",
+          "cxx-unwind",
+          "cxx-full",
+          "physical-qualification"
+        ]
+      }
+    },
+    {
+      "id": "banks",
+      "required": true,
+      "implementation_status": "pending",
+      "gates": {
+        "buildable": [
+          "board-map",
+          "linking"
+        ],
+        "native": [
+          "board-map",
+          "linking",
+          "banked-execution"
+        ],
+        "hardware": [
+          "board-map",
+          "linking",
+          "banked-execution",
+          "physical-qualification"
+        ]
+      }
+    },
+    {
+      "id": "bsp",
+      "required": true,
+      "implementation_status": "pending",
+      "gates": {
+        "buildable": [
+          "bsp-basic",
+          "bsp-media-audio"
+        ],
+        "native": [
+          "bsp-basic",
+          "bsp-media-audio"
+        ],
+        "hardware": [
+          "bsp-basic",
+          "bsp-media-audio",
+          "physical-qualification"
+        ]
+      }
+    },
+    {
+      "id": "sdk",
+      "required": true,
+      "implementation_status": "pending",
+      "gates": {
+        "buildable": [
+          "sdk"
+        ],
+        "native": [
+          "sdk",
+          "native-qualification"
+        ],
+        "hardware": [
+          "sdk",
+          "native-qualification",
+          "physical-qualification"
+        ]
+      }
+    }
+  ]
+}
