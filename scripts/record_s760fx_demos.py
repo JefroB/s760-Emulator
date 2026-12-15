@@ -189,19 +189,19 @@ def main() -> int:
             (0x01, 68),  # Cutoff
             (0x02, 65),  # Resonance
         ]),
-        ("04_lfo_filter_sweep.wav", "LFO Triangle Filter Sweep (LPF + LFO->Cut=+55)", [
+        ("04_lfo_filter_sweep.wav", "LFO Triangle Filter Sweep (LPF, Cutoff=72, Reso=110, Rate=75, LFO->Cut=+63)", [
             (0x00, 0),    # LPF
-            (0x01, 56),   # Cutoff
-            (0x02, 80),   # Resonance
+            (0x01, 72),   # Cutoff
+            (0x02, 110),  # High resonance for unmistakable sweep
             (0x06, 0),    # LFO Wave = TRI
-            (0x07, 42),   # LFO Rate
-            (0x09, 119),  # LFO->Cutoff = +55 (64 + 55)
+            (0x07, 75),   # LFO Rate (~3 Hz)
+            (0x09, 127),  # LFO->Cutoff = +63 (max)
         ]),
-        ("05_autowah_env_follower.wav", "Auto-Wah Envelope Follower (LPF + AutoWah=+60)", [
+        ("05_autowah_env_follower.wav", "Auto-Wah Envelope Follower (LPF, Cutoff=32, Reso=110, AutoWah=+63)", [
             (0x00, 0),    # LPF
-            (0x01, 24),   # Low base cutoff so envelope opens it
-            (0x02, 85),   # Resonance
-            (0x05, 124),  # AutoWah = +60 (64 + 60)
+            (0x01, 32),   # Low base cutoff so envelope opens it dramatically
+            (0x02, 110),  # High resonance
+            (0x05, 127),  # AutoWah = +63 (max)
         ]),
         ("06_stereo_delay.wav", "Hardware Wave-RAM Stereo Delay (44ms, Mix=105)", [
             (0x12, 44),   # Delay MS = 44ms
