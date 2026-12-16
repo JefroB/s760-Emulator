@@ -26,6 +26,9 @@ def _load_build_os():
 
 @pytest.fixture(scope="module")
 def build():
+    from compiler.s760_compile import DEFAULT_TOOLS
+    if not (DEFAULT_TOOLS / "mcs96-llc.exe").is_file():
+        pytest.skip("identified MCS96 compiler tools required")
     image, symbols = _load_build_os().build_os_image(OUT, optimization="O2")
     fixture = OUT / "fixture"
     build_map = json.loads((fixture / "build.map.json").read_text())

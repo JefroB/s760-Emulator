@@ -487,6 +487,9 @@ def test_tdd_build_safety_and_bootrom_reserved_bytes(tmp_path: Path):
 
 def test_tdd_s760fx_reproducible_across_directories(tmp_path: Path):
     """FX-1: Two clean build_s760fx() builds in distinct directories must yield identical SHA-256."""
+    from compiler.s760_compile import DEFAULT_TOOLS
+    if not (DEFAULT_TOOLS / "mcs96-llc.exe").is_file():
+        pytest.skip("identified MCS96 compiler tools required")
     from compiler.s760_fx_build import build_s760fx
 
     # Also check FX-L5: unmarked source/ dir must not be deleted
