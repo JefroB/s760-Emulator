@@ -98,7 +98,7 @@ static void fmt_eff_sr(char out[6], uint8_t clk, uint8_t dec) {
 
 /* Per-page ordered parameter lists for Up/Down navigation on CRT & LCD */
 static const uint8_t page0_params[] = {
- FX_P_MODE, FX_P_CUTOFF, FX_P_RESO, FX_P_LEVEL, FX_P_GATE, FX_P_AWAH
+ FX_P_MODE, FX_P_CUTOFF, FX_P_RESO, FX_P_LEVEL, FX_P_GATE, FX_P_INIT_LVL
 };
 static const uint8_t page1_params[] = {
  FX_P_LFO_WAVE, FX_P_LFO_RATE, FX_P_LFO_SYNC, FX_P_LFO_CUT, FX_P_LFO_RES, FX_P_LFO_LVL,
@@ -508,7 +508,7 @@ static UI_FN void render_page_filter(s760_fx_ui *ui, const s760_fx_engine *fx) {
  fmt_u3(buf, fx->params.resonance); draw_param_row(ui, 5, 1, FX_P_RESO,   "RESO  :", buf);
  fmt_u3(buf, fx->params.level);     draw_param_row(ui, 6, 1, FX_P_LEVEL,  "LEVEL :", buf);
  draw_param_row(ui, 7, 1, FX_P_GATE,   "GATE  :", fx->params.gate_mode ? "MIDI" : "THRU");
- fmt_s3(buf, fx->params.autowah_depth); draw_param_row(ui, 8, 1, FX_P_AWAH, "A-WAH :", buf);
+ fmt_u3(buf, fx->params.init_level); draw_param_row(ui, 8, 1, FX_P_INIT_LVL, "INIT  :", buf);
  crt_clear_window(ui, 3U, 8U, 24U, 37U);
 
  crt_put(ui, 10, 2, FX_ATTR_SECTION, "REALTIME HARDWARE METERS");

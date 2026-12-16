@@ -75,6 +75,21 @@ void s760_fx_apply_loaded_preset(s760_fx_engine *fx, const s760_fx_preset *p) {
  fx->params.out_bus &= 3U;
  fx->params.eq_low_db  = (int8_t)clamp_i32(fx->params.eq_low_db, -12L, 12L);
  fx->params.eq_high_db = (int8_t)clamp_i32(fx->params.eq_high_db, -12L, 12L);
+ if (fx->params.fenv.attack == 0U && fx->params.fenv.decay == 0U &&
+     fx->params.fenv.sustain == 0U && fx->params.fenv.release == 0U) {
+  fx->params.fenv = fx->params.env;
+ }
+ if (fx->params.fenv.attack > 127U) fx->params.fenv.attack = 127U;
+ if (fx->params.fenv.decay > 127U) fx->params.fenv.decay = 127U;
+ if (fx->params.fenv.sustain > 127U) fx->params.fenv.sustain = 127U;
+ if (fx->params.fenv.release > 127U) fx->params.fenv.release = 127U;
+ if (fx->params.env_gate_depth == 0U && fx->params.init_level == 0U) {
+  fx->params.env_gate_depth = 127U;
+ }
+ if (fx->params.env_gate_depth > 127U) fx->params.env_gate_depth = 127U;
+ if (fx->params.init_level > 127U) fx->params.init_level = 127U;
+ fx->params.fenv_invert &= 1U;
+ fx->params.aenv_invert &= 1U;
  fx->midi_ch.channel = (fx->params.midi_channel < 16U) ? fx->params.midi_channel : 0U;
  fx->smooth_cut15 = (uint16_t)(((uint32_t)fx->params.cutoff * 32767UL) / 127UL);
  fx->smooth_res15 = (uint16_t)(((uint32_t)fx->params.resonance * 32767UL) / 127UL);
@@ -146,6 +161,14 @@ int16_t s760_fx_get_param(const s760_fx_engine *fx, uint8_t id) {
   case FX_P_OUT_BUS:  return (int16_t)fx->params.out_bus;
   case FX_P_EQ_LOW:   return (int16_t)fx->params.eq_low_db;
   case FX_P_EQ_HIGH:  return (int16_t)fx->params.eq_high_db;
+  case FX_P_FENV_ATK: return (int16_t)fx->params.fenv.attack;
+  case FX_P_FENV_DEC: return (int16_t)fx->params.fenv.decay;
+  case FX_P_FENV_SUS: return (int16_t)fx->params.fenv.sustain;
+  case FX_P_FENV_REL: return (int16_t)fx->params.fenv.release;
+  case FX_P_ENV_GATE: return (int16_t)fx->params.env_gate_depth;
+  case FX_P_INIT_LVL: return (int16_t)fx->params.init_level;
+  case FX_P_FENV_INV: return (int16_t)fx->params.fenv_invert;
+  case FX_P_AENV_INV: return (int16_t)fx->params.aenv_invert;
   default: return 0;
  }
 }
@@ -188,7 +211,7 @@ void s760_fx_set_param_7bit(s760_fx_engine *fx, uint8_t id, uint8_t val7) {
   case FX_P_ENV_REL:  fx->params.env.release = val7; break;
   case FX_P_ENV_CUT:  fx->params.env_cut_depth = (int8_t)clamp_i32((int32_t)val7 - 64L, -63L, 63L); break;
   case FX_P_ENV_RES:  fx->params.env_res_depth = (int8_t)clamp_i32((int32_t)val7 - 64L, -63L, 63L); break;
-  case FX_P_DLY_MS:   fx->params.delay_ms = (uint8_t)clamp_i32((int32_t)val7, 2L, 44L); break;
+  case FX_P_DLY_MS:   fx->params.delay_ms = (uint8_t)clamp_i32((int32_t)val7, 2L, 127L); break;
   case FX_P_DLY_MIX:  fx->params.delay_mix = val7; break;
   case FX_P_CHR_DEP:  fx->params.chorus_depth = (uint8_t)clamp_i32((int32_t)val7, 0L, 63L); break;
   case FX_P_CHR_RTE:  fx->params.chorus_rate = val7 ? val7 : 1U; break;
@@ -202,6 +225,14 @@ void s760_fx_set_param_7bit(s760_fx_engine *fx, uint8_t id, uint8_t val7) {
   case FX_P_OUT_BUS:  fx->params.out_bus = (uint8_t)(val7 & 3U); break;
   case FX_P_EQ_LOW:   fx->params.eq_low_db = (int8_t)clamp_i32((int32_t)val7 - 12L, -12L, 12L); break;
   case FX_P_EQ_HIGH:  fx->params.eq_high_db = (int8_t)clamp_i32((int32_t)val7 - 12L, -12L, 12L); break;
+  case FX_P_FENV_ATK: fx->params.fenv.attack = val7; break;
+  case FX_P_FENV_DEC: fx->params.fenv.decay = val7; break;
+  case FX_P_FENV_SUS: fx->params.fenv.sustain = val7; break;
+  case FX_P_FENV_REL: fx->params.fenv.release = val7; break;
+  case FX_P_ENV_GATE: fx->params.env_gate_depth = val7; break;
+  case FX_P_INIT_LVL: fx->params.init_level = val7; break;
+  case FX_P_FENV_INV: fx->params.fenv_invert = val7 ? 1U : 0U; break;
+  case FX_P_AENV_INV: fx->params.aenv_invert = val7 ? 1U : 0U; break;
   default: break;
  }
 }
@@ -241,6 +272,14 @@ void s760_fx_adjust_param(s760_fx_engine *fx, uint8_t id, int16_t delta) {
   case FX_P_OUT_BUS:  fx->params.out_bus = (uint8_t)((fx->params.out_bus + (delta > 0 ? 1 : 3)) & 3U); break;
   case FX_P_EQ_LOW:   fx->params.eq_low_db = (int8_t)clamp_i32((int32_t)fx->params.eq_low_db + delta, -12, 12); break;
   case FX_P_EQ_HIGH:  fx->params.eq_high_db = (int8_t)clamp_i32((int32_t)fx->params.eq_high_db + delta, -12, 12); break;
+  case FX_P_FENV_ATK: fx->params.fenv.attack = (uint8_t)clamp_i32((int32_t)fx->params.fenv.attack + delta, 0, 127); break;
+  case FX_P_FENV_DEC: fx->params.fenv.decay = (uint8_t)clamp_i32((int32_t)fx->params.fenv.decay + delta, 0, 127); break;
+  case FX_P_FENV_SUS: fx->params.fenv.sustain = (uint8_t)clamp_i32((int32_t)fx->params.fenv.sustain + delta, 0, 127); break;
+  case FX_P_FENV_REL: fx->params.fenv.release = (uint8_t)clamp_i32((int32_t)fx->params.fenv.release + delta, 0, 127); break;
+  case FX_P_ENV_GATE: fx->params.env_gate_depth = (uint8_t)clamp_i32((int32_t)fx->params.env_gate_depth + delta, 0, 127); break;
+  case FX_P_INIT_LVL: fx->params.init_level = (uint8_t)clamp_i32((int32_t)fx->params.init_level + delta, 0, 127); break;
+  case FX_P_FENV_INV: fx->params.fenv_invert = fx->params.fenv_invert ? 0U : 1U; break;
+  case FX_P_AENV_INV: fx->params.aenv_invert = fx->params.aenv_invert ? 0U : 1U; break;
   default: break;
  }
 }
@@ -251,7 +290,7 @@ void s760_fx_feed_audio_peak(s760_fx_engine *fx, uint16_t peak_abs_15) {
  if (peak_abs_15 > fx->audio_env) {
   fx->audio_env = (uint16_t)(fx->audio_env + ((peak_abs_15 - fx->audio_env + 1U) >> 1));
  } else {
-  fx->audio_env = (uint16_t)(fx->audio_env - ((fx->audio_env - peak_abs_15 + 7U) >> 3));
+  fx->audio_env = (uint16_t)(fx->audio_env - ((fx->audio_env - peak_abs_15 + 3U) >> 2));
  }
 }
 
@@ -269,7 +308,7 @@ static void fx_note_cb(void *ctx, uint8_t ch, uint8_t note, uint8_t vel, uint8_t
  if (is_on) {
   fx->last_note = note;
   fx->last_velocity = vel;
-  s760_env_trigger(&fx->tvf_env, &fx->params.env);
+  s760_env_trigger(&fx->tvf_env, &fx->params.fenv);
   s760_env_trigger(&fx->tva_env, &fx->params.env);
  } else {
   if (fx->held_notes == 0U) {
@@ -607,7 +646,7 @@ void s760_fx_tick(s760_fx_engine *fx, s760_fx_hw_frame *out_hw) {
   uint16_t prev_ph = fx->lfo.phase;
   uint16_t step;
   if (fx->params.lfo_sync == S760_FX_SYNC_FREE) {
-   step = (uint16_t)(fx->params.lfo_rate * 2U);
+   step = (uint16_t)(fx->params.lfo_rate * 48U);
   } else {
    uint16_t per = fx->clock_period_ticks ? fx->clock_period_ticks : 1U;
    step = (fx->ticks_since_clock <= per * 2U)
@@ -626,7 +665,7 @@ void s760_fx_tick(s760_fx_engine *fx, s760_fx_hw_frame *out_hw) {
    fx->lfo.phase = saved;
   }
  }
- s760_env_step(&fx->tvf_env, &fx->params.env);
+ s760_env_step(&fx->tvf_env, &fx->params.fenv);
  s760_env_step(&fx->tva_env, &fx->params.env);
 
  /* Chorus dedicated triangle LFO */
@@ -656,10 +695,11 @@ void s760_fx_tick(s760_fx_engine *fx, s760_fx_hw_frame *out_hw) {
  }
 
  cut15 = (int32_t)fx->smooth_cut15;
- if (fx->params.lfo_cut_depth) cut15 += ((int32_t)fx->lfo.output * (int32_t)fx->params.lfo_cut_depth) / 63L;
+ if (fx->params.lfo_cut_depth) cut15 += ((int32_t)fx->lfo.output * (int32_t)fx->params.lfo_cut_depth * 2L) / 63L;
  if (fx->params.env_cut_depth) {
   int32_t env_vel = ((int32_t)fx->tvf_env.level * (int32_t)fx->last_velocity) / 127L;
-  cut15 += (env_vel * (int32_t)fx->params.env_cut_depth) / 63L;
+  int32_t mod = (env_vel * (int32_t)fx->params.env_cut_depth * 2L) / 63L;
+  cut15 += fx->params.fenv_invert ? -mod : mod;
  }
  if (fx->params.autowah_depth) cut15 += ((int32_t)fx->audio_env * (int32_t)fx->params.autowah_depth) / 63L;
  if (fx->params.key_track) cut15 += (((int32_t)fx->last_note - 60L) * (int32_t)fx->params.key_track * 4L);
@@ -667,12 +707,18 @@ void s760_fx_tick(s760_fx_engine *fx, s760_fx_hw_frame *out_hw) {
 
  res15 = (int32_t)fx->smooth_res15;
  if (fx->params.lfo_res_depth) res15 += ((int32_t)fx->lfo.output * (int32_t)fx->params.lfo_res_depth) / 63L;
- if (fx->params.env_res_depth) res15 += ((int32_t)fx->tvf_env.level * (int32_t)fx->params.env_res_depth) / 63L;
+ if (fx->params.env_res_depth) {
+  int32_t rmod = ((int32_t)fx->tvf_env.level * (int32_t)fx->params.env_res_depth) / 63L;
+  res15 += fx->params.fenv_invert ? -rmod : rmod;
+ }
  res15 = clamp_i32(res15, 0L, 32767L);
 
  lvl15 = (int32_t)fx->smooth_lvl15;
  if (!fx->master_bypass && fx->params.gate_mode == S760_FX_GATE_MIDI) {
-  lvl15 = (lvl15 * (int32_t)fx->tva_env.level) / 32767L;
+  int32_t init_lvl = ((int32_t)fx->params.init_level * 32767L) / 127L;
+  int32_t env_amp  = ((int32_t)fx->tva_env.level * (int32_t)fx->params.env_gate_depth) / 127L;
+  int32_t vca = clamp_i32(fx->params.aenv_invert ? (init_lvl - env_amp) : (init_lvl + env_amp), 0L, 32767L);
+  lvl15 = (lvl15 * vca) / 32767L;
  }
  if (!fx->master_bypass && fx->params.lfo_lvl_depth) {
   int32_t trem = ((int32_t)fx->lfo.output * (int32_t)fx->params.lfo_lvl_depth) / 126L;
@@ -697,10 +743,12 @@ void s760_fx_tick(s760_fx_engine *fx, s760_fx_hw_frame *out_hw) {
  {
   static const uint32_t clk_spms[3] = { 44UL, 48UL, 32UL }; /* samples/ms for 44.1 / 48.0 / 32.0 kHz */
   uint8_t ci = (fx->params.hw_clock <= S760_FX_CLK_32K) ? fx->params.hw_clock : 0U;
-  uint32_t lag = (uint32_t)fx->params.delay_ms * clk_spms[ci];
-  int32_t dly_lvl = fx->master_bypass ? 0L : ((lvl15 * (int32_t)fx->smooth_dly_mix15) / 32767L);
+  uint32_t lag = (uint32_t)fx->params.delay_ms * 4UL * clk_spms[ci];
+  int32_t eff_mix15 = (int32_t)fx->smooth_dly_mix15;
+  if (fx->params.chorus_depth > 0U && eff_mix15 == 0L) eff_mix15 = 32767L;
+  int32_t dly_lvl = fx->master_bypass ? 0L : ((lvl15 * eff_mix15) / 32767L);
   if (lag < 64UL) lag = 64UL;
-  if (lag > 1940UL) lag = 1940UL;
+  if (lag > 31000UL) lag = 31000UL;
   hw.delay_lag_frames = (uint16_t)lag;
   hw.delay_atten_15 = (uint16_t)(32767L - dly_lvl);
  }

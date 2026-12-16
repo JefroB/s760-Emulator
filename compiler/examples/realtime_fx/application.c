@@ -16,6 +16,7 @@
 
 int __s760_console_batch(unsigned, unsigned, const uint16_t *, unsigned);
 unsigned __s760_bsp_read(unsigned);
+unsigned __s760_bsp_read16(unsigned);
 void __s760_bsp_write(unsigned, unsigned);
 void __s760_bsp_write16(unsigned, unsigned);
 void __s760_audio_parameter(unsigned, unsigned);
@@ -58,12 +59,11 @@ static int fx_midi_tx_cb(void *user, uint8_t byte) {
  return s760_midi_write(g_midi_dev, byte, 2000U); /* >6x 320us MIDI byte period */
 }
 
-/* Wave RAM ring buffer layout (2048 frames/channel, 256-frame lag = ~5.8 ms cushion
- * for best-effort Wave-RAM bit-depth/drive crushing between ADC record and playback heads;
- * blocking disk/VDP ops may momentarily pause software crushing while hardware IC20/TVF stays live). */
-#define FX_RING_L_BASE   0x00001000UL
-#define FX_RING_R_BASE   0x00002000UL
-#define FX_RING_FRAMES   2048U
+/* Wave RAM ring buffer layout (32768 frames/channel = ~743 ms at 44.1 kHz,
+ * enabling real rhythmic 250–600 ms stereo echo taps + 16x fewer ring wraps). */
+#define FX_RING_L_BASE   0x00010000UL
+#define FX_RING_R_BASE   0x00020000UL
+#define FX_RING_FRAMES   32768U
 #define FX_RING_LAG      512U
 
 static int crt_row_writer(void *ctx, unsigned row, const uint16_t cells[FX_CRT_COLS]) {
@@ -311,7 +311,8 @@ static void hw_apply_tvf_channel(unsigned ch, uint8_t mode, uint16_t cut15, uint
  __s760_bsp_write16(0xD032U, 0U);
  __s760_bsp_write16(0xD030U, cut_word);
  __s760_bsp_write16(0xD036U, 0U);
- __s760_bsp_write16(0xD034U, atten15 & 0x7FFFU);
+ /* IC29 0xD034 is linear gain (0x7FFF = full volume, 0x0000 = mute), inverted from atten15 */
+ __s760_bsp_write16(0xD034U, (uint16_t)(32767U - (atten15 & 0x7FFFU)));
  __s760_bsp_write16(0xD018U, 27U);
  __s760_bsp_write16(0xD018U, 28U);
 }
@@ -324,39 +325,66 @@ static void hw_update_converter_clock(uint8_t clk_bits) {
  __s760_audio_clock(clk_bits);
 }
 
-/* Real hardware IC20 rate decimation: scales record slots 4/20 & playback slots 5/21 together
- * so IC20 silicon decimates the live CS5339-K stream and reconstructs at 1:1 pitch via DI! */
+/* Keep IC20 playback pitch locked 1:1 (0x4000) with ADC record slots 4/20, which always
+ * write at 1x converter clock; hardware sample-rate reduction is performed by the physical
+ * 32.0 kHz crystal clock (hw_update_converter_clock) with zero pitch drift. */
 static void hw_update_ic20_decimation(uint16_t base_pitch) {
- if (base_pitch == g_active_ic20_pitch) return;
- g_active_ic20_pitch = base_pitch;
- __s760_audio_parameter(0xC400U + 4U * 16U + 4U, base_pitch);
- __s760_audio_parameter(0xC400U + 20U * 16U + 4U, base_pitch);
- __s760_audio_parameter(0xC400U + 5U * 16U + 4U, base_pitch);
- __s760_audio_parameter(0xC400U + 21U * 16U + 4U, base_pitch);
+ (void)base_pitch;
+ if (g_active_ic20_pitch == 0x4000U) return;
+ g_active_ic20_pitch = 0x4000U;
+ __s760_audio_parameter(0xC400U + 4U * 16U + 4U, 0x4000U);
+ __s760_audio_parameter(0xC400U + 20U * 16U + 4U, 0x4000U);
+ __s760_audio_parameter(0xC400U + 5U * 16U + 4U, 0x4000U);
+ __s760_audio_parameter(0xC400U + 21U * 16U + 4U, 0x4000U);
 }
+
+static void hw_program_subloop_slot(unsigned slot, uint32_t start_addr, uint16_t frames, uint16_t init_offset, uint16_t pitch);
+static uint8_t g_active_sr_dec = 1U;
 
 static void hw_slew_main_pitch(uint16_t target_lag, uint16_t base_pitch) {
  uint32_t rec = __s760_audio_position_get(4U);
  uint32_t ply = __s760_audio_position_get(5U);
- int32_t pitch = (int32_t)base_pitch;
- if (!g_active_freeze_frames && base_pitch == 0x4000U
-  && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES
+ int32_t pitch = 0x4000L;
+ uint8_t dec = g_fx.master_bypass ? 1U : g_fx.params.sr_decimate;
+ (void)base_pitch;
+ if (g_active_freeze_frames) return;
+ if (dec > 1U && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
+  /* Hardware Micro-Hop Lo-Fi Crusher: lock slots 5/21 to a tight micro-loop
+   * chasing the live record head at 1:1 pitch (4..32 frames = 8kHz..1kHz grit). */
+  uint16_t grain = (uint16_t)(dec * 2U);
+  if (grain < 4U) grain = 4U;
+  uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
+  uint16_t rel = (rec_rel >= (uint16_t)(grain + 32U))
+   ? (uint16_t)(rec_rel - grain - 32U)
+   : (uint16_t)(FX_RING_FRAMES - grain - 32U);
+  hw_program_subloop_slot(5U, FX_RING_L_BASE + rel, grain, 0U, 0x4000U);
+  hw_program_subloop_slot(21U, FX_RING_R_BASE + rel, grain, 0U, 0x4000U);
+  g_active_sr_dec = dec;
+  return;
+ }
+ if (g_active_sr_dec > 1U && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
+  uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
+  uint16_t init_off = (uint16_t)((rec_rel - target_lag) & (FX_RING_FRAMES - 1U));
+  hw_program_subloop_slot(5U, FX_RING_L_BASE, FX_RING_FRAMES, init_off, 0x4000U);
+  hw_program_subloop_slot(21U, FX_RING_R_BASE, FX_RING_FRAMES, init_off, 0x4000U);
+  g_active_sr_dec = 1U;
+  return;
+ }
+ if (rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES
   && ply >= FX_RING_L_BASE && ply < FX_RING_L_BASE + FX_RING_FRAMES) {
   uint32_t cur_lag = (rec - ply) & (FX_RING_FRAMES - 1U);
   int32_t err = (int32_t)target_lag - (int32_t)cur_lag;
   if (err > (int32_t)(FX_RING_FRAMES / 2U)) err -= (int32_t)FX_RING_FRAMES;
   else if (err < -(int32_t)(FX_RING_FRAMES / 2U)) err += (int32_t)FX_RING_FRAMES;
-  if (err > 4L) {
-   int32_t delta = err * 4L;
-   if (delta > 1280L) delta = 1280L;
+  if (err > 32L) {
+   int32_t delta = err;
+   if (delta > 64L) delta = 64L;
    pitch -= delta;
-  } else if (err < -4L) {
-   int32_t delta = (-err) * 4L;
-   if (delta > 1280L) delta = 1280L;
+  } else if (err < -32L) {
+   int32_t delta = -err;
+   if (delta > 64L) delta = 64L;
    pitch += delta;
   }
-  if (pitch < 0x3000L) pitch = 0x3000L;
-  if (pitch > 0x5000L) pitch = 0x5000L;
   __s760_audio_parameter(0xC400U + 5U * 16U + 4U, (unsigned)pitch);
   __s760_audio_parameter(0xC400U + 21U * 16U + 4U, (unsigned)pitch);
  }
@@ -366,8 +394,8 @@ static void hw_slew_main_pitch(uint16_t target_lag, uint16_t base_pitch) {
 static void hw_slew_delay_pitch(uint16_t target_lag, int16_t chorus_delta, uint16_t base_pitch) {
  uint32_t rec = __s760_audio_position_get(4U);
  uint32_t dly = __s760_audio_position_get(6U);
- int32_t scaled_chorus = ((int32_t)chorus_delta * (int32_t)base_pitch) >> 14;
- int32_t pitch = (int32_t)base_pitch + scaled_chorus;
+ int32_t pitch = 0x4000L + (int32_t)chorus_delta;
+ (void)base_pitch;
  if (!g_active_freeze_frames
   && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES
   && dly >= FX_RING_L_BASE && dly < FX_RING_L_BASE + FX_RING_FRAMES) {
@@ -375,26 +403,30 @@ static void hw_slew_delay_pitch(uint16_t target_lag, int16_t chorus_delta, uint1
   int32_t err = (int32_t)target_lag - (int32_t)cur_lag;
   if (err > (int32_t)(FX_RING_FRAMES / 2U)) err -= (int32_t)FX_RING_FRAMES;
   else if (err < -(int32_t)(FX_RING_FRAMES / 2U)) err += (int32_t)FX_RING_FRAMES;
-  if (err > 4L) {
-   int32_t delta = err * 4L;
-   if (delta > 1024L) delta = 1024L;
+  if (err > 256L || err < -256L) {
+   uint16_t snap_off = (uint16_t)(((rec - FX_RING_L_BASE) - target_lag) & (FX_RING_FRAMES - 1U));
+   __s760_audio_position_set(6U, ((FX_RING_L_BASE + snap_off) << 3) | (4UL << 28));
+   __s760_audio_position_set(22U, ((FX_RING_R_BASE + snap_off) << 3) | (4UL << 28));
+  } else if (err > 32L) {
+   int32_t delta = err;
+   if (delta > 64L) delta = 64L;
    pitch -= delta;
-  } else if (err < -4L) {
-   int32_t delta = (-err) * 4L;
-   if (delta > 1024L) delta = 1024L;
+  } else if (err < -32L) {
+   int32_t delta = -err;
+   if (delta > 64L) delta = 64L;
    pitch += delta;
   }
  }
- if (pitch < 0x0200L) pitch = 0x0200L;
+ if (pitch < 0x2000L) pitch = 0x2000L;
  if (pitch > 0x6000L) pitch = 0x6000L;
  __s760_audio_parameter(0xC400U + 6U * 16U + 4U, (unsigned)pitch);
  __s760_audio_parameter(0xC400U + 22U * 16U + 4U, (unsigned)pitch);
 }
 
-static void hw_program_subloop_slot(unsigned slot, uint32_t start_addr, uint16_t frames, uint16_t init_offset, uint16_t pitch) {
+static void hw_program_slot_mode(unsigned slot, uint32_t start_addr, uint16_t frames, uint16_t init_offset, uint16_t pitch, uint32_t mode_nibble) {
  uint32_t end = start_addr + frames;
  uint32_t last = end - 1U;
- uint32_t init_pos = ((start_addr + (init_offset % frames)) << 3) | (4UL << 28);
+ uint32_t init_pos = ((start_addr + (init_offset % frames)) << 3) | (mode_nibble << 28);
  unsigned reg_base = 0xC400U + slot * 16U;
  unsigned vals[8] = {
   (unsigned)last, (unsigned)(last >> 16), pitch,
@@ -405,7 +437,18 @@ static void hw_program_subloop_slot(unsigned slot, uint32_t start_addr, uint16_t
  __s760_audio_position_set(slot, init_pos);
 }
 
+static void hw_program_subloop_slot(unsigned slot, uint32_t start_addr, uint16_t frames, uint16_t init_offset, uint16_t pitch) {
+ hw_program_slot_mode(slot, start_addr, frames, init_offset, pitch, 4UL);
+}
+
 static void hw_align_duplex_ring(uint16_t delay_lag) {
+ /* Stop IC20 DMA before reprogramming all 6 slots so L (4/5/6) and R (20/21/22)
+  * start simultaneously with 0-sample L/R phase offset. */
+ __s760_bsp_write16(0xC002U, 0U);
+ __s760_bsp_write16(0xC000U, 0U);
+ /* Reprogram ADC record slots 4/20 (mode 8) to the full 32768-frame (~743ms) ring buffer */
+ hw_program_slot_mode(4U, FX_RING_L_BASE, FX_RING_FRAMES, 0U, 0x4000U, 8UL);
+ hw_program_slot_mode(20U, FX_RING_R_BASE, FX_RING_FRAMES, 0U, 0x4000U, 8UL);
  hw_program_subloop_slot(5U, FX_RING_L_BASE, FX_RING_FRAMES, FX_RING_FRAMES - FX_RING_LAG, 0x4000U);
  hw_program_subloop_slot(21U, FX_RING_R_BASE, FX_RING_FRAMES, FX_RING_FRAMES - FX_RING_LAG, 0x4000U);
  hw_program_subloop_slot(6U, FX_RING_L_BASE, FX_RING_FRAMES, FX_RING_FRAMES - delay_lag, 0x4000U);
@@ -466,28 +509,32 @@ static void hw_process_lofi_ring(void) {
  (void)g_lofi_synced;
 }
 
+/* Read live CS5339-K ADC PCM samples using the exact OS 2.24 (0070:57CE) sequence:
+ * poll 0xC000 bit 6 == 0 (L ready) / bit 7 == 0 (R ready), 16-bit word read 0xC01C,
+ * and return AC peak-to-peak / 2 so any ADC DC offset cancels out completely! */
 static uint16_t hw_peek_input_peak(void) {
- uint32_t pos = __s760_audio_position_get(4U);
- uint16_t rel, start_rel;
- uint16_t peak = 0;
- if (pos < FX_RING_L_BASE || pos >= FX_RING_L_BASE + FX_RING_FRAMES) return 0;
- rel = (uint16_t)(pos - FX_RING_L_BASE);
- start_rel = (rel >= 8U) ? (uint16_t)(rel - 8U) : (uint16_t)(FX_RING_FRAMES - 8U);
- if (s760_wave_transfer_live(g_media, 0U, FX_RING_L_BASE + start_rel, g_wave_buf, 16U, 200U) == S760_OK) {
-  for (unsigned i = 0; i < 8U; ++i) {
-   int32_t s = (int32_t)g_wave_buf[i];
-   uint16_t a = (s < 0) ? (uint16_t)(-s) : (uint16_t)s;
-   if (a > peak) peak = a;
+ int32_t min_s = 32767L, max_s = -32768L;
+ uint8_t got = 0U;
+ for (unsigned i = 0U; i < 64U; ++i) {
+  unsigned guard = 256U;
+  while ((__s760_bsp_read16(0xC000U) & 0x0040U) && --guard) {}
+  if (guard) {
+   int32_t s = (int32_t)(int16_t)__s760_bsp_read16(0xC01CU);
+   if (s < min_s) min_s = s;
+   if (s > max_s) max_s = s;
+   got = 1U;
+  }
+  guard = 256U;
+  while ((__s760_bsp_read16(0xC000U) & 0x0080U) && --guard) {}
+  if (guard) {
+   int32_t s = (int32_t)(int16_t)__s760_bsp_read16(0xC01CU);
+   if (s < min_s) min_s = s;
+   if (s > max_s) max_s = s;
+   got = 1U;
   }
  }
- if (s760_wave_transfer_live(g_media, 0U, FX_RING_R_BASE + start_rel, g_wave_buf, 16U, 200U) == S760_OK) {
-  for (unsigned i = 0; i < 8U; ++i) {
-   int32_t s = (int32_t)g_wave_buf[i];
-   uint16_t a = (s < 0) ? (uint16_t)(-s) : (uint16_t)s;
-   if (a > peak) peak = a;
-  }
- }
- return peak;
+ if (!got || max_s <= min_s) return 0U;
+ return (uint16_t)((max_s - min_s) >> 1);
 }
 
 static uint16_t map_panel_buttons(const s760_panel_state *p) {
@@ -583,8 +630,8 @@ void app_run(void) {
    }
   }
   s760_fx_tick(&g_fx, 0);
-  e = s760_audio_duplex(g_media, 0x3000UL, 0x4000UL, FX_RING_FRAMES,
-   FX_RING_L_BASE, FX_RING_R_BASE, FX_RING_FRAMES);
+  e = s760_audio_duplex(g_media, 0x3000UL, 0x4000UL, 2048U,
+   FX_RING_L_BASE, FX_RING_R_BASE, 2048U);
   if (e == S760_OK) {
    hw_align_duplex_ring(g_fx.last_hw.delay_lag_frames);
   } else {
@@ -700,8 +747,11 @@ void app_run(void) {
    }
    if (!moved_now && ptr_active_hold) ptr_active_hold--;
 
-   if (g_media && ((fx_ticks & 3U) == 0U)) {
-    s760_fx_feed_audio_peak(&g_fx, hw_peek_input_peak());
+   if (g_media && g_fx.params.autowah_depth != 0) {
+    uint16_t raw_pk = hw_peek_input_peak();
+    uint32_t pk = (raw_pk > 200U) ? ((uint32_t)(raw_pk - 200U) * 4UL) : 0UL;
+    if (pk > 32767UL) pk = 32767UL;
+    s760_fx_feed_audio_peak(&g_fx, (uint16_t)pk);
    }
    hw_process_lofi_ring();
    s760_fx_tick(&g_fx, &hw);
