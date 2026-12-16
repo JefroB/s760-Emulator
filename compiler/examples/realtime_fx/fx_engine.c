@@ -646,7 +646,7 @@ void s760_fx_tick(s760_fx_engine *fx, s760_fx_hw_frame *out_hw) {
   uint16_t prev_ph = fx->lfo.phase;
   uint16_t step;
   if (fx->params.lfo_sync == S760_FX_SYNC_FREE) {
-   step = (uint16_t)(fx->params.lfo_rate * 48U);
+   step = (uint16_t)(fx->params.lfo_rate * 4U);
   } else {
    uint16_t per = fx->clock_period_ticks ? fx->clock_period_ticks : 1U;
    step = (fx->ticks_since_clock <= per * 2U)

@@ -654,6 +654,8 @@ void app_run(void) {
  fx_ready = 1U;
  last_timer = s760_timer_now();
  uint16_t last_ptr_timer = last_timer;
+ uint16_t last_ui_timer = last_timer;
+ uint8_t ui_phase = 0U;
  uint8_t ptr_active_hold = 0U;
 
  for (;;) {
@@ -695,8 +697,8 @@ void app_run(void) {
   }
   hw_process_lofi_ring();
 
-  /* 2. Paced ~833 Hz (1200 us) modulation + hardware TVF/Chorus/Freeze/Lo-Fi tick */
-  if ((uint16_t)(s760_timer_now() - last_timer) >= 1200U) {
+  /* 2. Paced ~250 Hz (4000 us) modulation + hardware TVF/Chorus/Freeze tick (silky-smooth LFO/Env) */
+  if ((uint16_t)(s760_timer_now() - last_timer) >= 4000U) {
    s760_fx_hw_frame hw;
    uint8_t moved_now = 0U;
    last_timer = s760_timer_now();
@@ -808,28 +810,26 @@ void app_run(void) {
    fx_preset = g_fx.preset_index;
    fx_ticks++;
 
-   /* Page-switch chrome redraw + paced CRT/LCD updates.
-    * Defer heavy non-essential LCD/scope/meter redraws while actively sweeping
-    * the cursor so hardware VDP/LCD busy waits never throttle cursor responsiveness. */
+   /* Decoupled UI updates (~15 Hz, 65 ms) so VDP/LCD flushes never throttle the 250 Hz LFO/Chorus loop. */
    if (g_ui.page_changed) {
     g_ui.page_changed = 0U;
+    last_ui_timer = last_timer;
     redraw_page_graphics();
     s760_fx_ui_render(&g_ui, &g_fx);
     s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
     s760_fx_ui_draw_lcd_gfx(&g_ui, &g_fx, 1U, lcd_scanline_writer, 0);
     fx_page = g_ui.active_page;
-   } else if ((fx_ticks & 1U) == 0U) {
-    /* Flush lightweight dirty CRT text rows every 2nd tick so MOD CUT and LFO
-     * telemetry step smoothly (1 step at a time) instead of jumping by ~4 steps. */
-    s760_fx_ui_render(&g_ui, &g_fx);
-    s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
-   } else if (!ptr_active_hold) {
-    /* Stagger heavier graphics/LCD updates onto separate odd ticks to avoid stalls. */
-    if ((fx_ticks & 63U) == 5U) {
+   } else if (!ptr_active_hold && (uint16_t)(last_timer - last_ui_timer) >= 65000U) {
+    last_ui_timer = last_timer;
+    ui_phase = (uint8_t)((ui_phase + 1U) & 7U);
+    if ((ui_phase & 1U) == 0U) {
+     s760_fx_ui_render(&g_ui, &g_fx);
+     s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
+    } else if (ui_phase == 7U) {
      s760_fx_ui_draw_lcd_gfx(&g_ui, &g_fx, 0U, lcd_scanline_writer, 0);
-    } else if (fx_crt && (fx_ticks & 7U) == 3U) {
+    } else if (fx_crt && ui_phase == 3U) {
      s760_fx_ui_draw_meters(&g_ui, &g_fx, gfx_span_writer, 0);
-    } else if (fx_crt && (fx_ticks & 7U) == 7U) {
+    } else if (fx_crt && ui_phase == 5U) {
      s760_fx_ui_draw_scope(&g_ui, &g_fx, 0U, gfx_span_writer, 0);
     }
    }
