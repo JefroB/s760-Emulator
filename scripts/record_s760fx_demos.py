@@ -189,13 +189,13 @@ def main() -> int:
             (0x01, 68),  # Cutoff
             (0x02, 65),  # Resonance
         ]),
-        ("04_lfo_filter_sweep.wav", "LFO Triangle Filter Sweep (LPF, Cutoff=52, Reso=115, Rate=50, LFO->Cut=+24)", [
+        ("04_lfo_filter_sweep.wav", "LFO Triangle Filter Sweep (LPF, Cutoff=38, Reso=115, Rate=50, LFO->Cut=+28)", [
             (0x00, 0),    # LPF
-            (0x01, 52),   # Mid-low center cutoff so triangle LFO sweeps smoothly without clipping at 0
+            (0x01, 38),   # Deeper low center cutoff for unmistakable smooth resonant sweep
             (0x02, 115),  # High resonance for classic squelchy sweep
             (0x06, 0),    # LFO Wave = TRI
-            (0x07, 50),   # Smooth musical ~1 Hz sweep
-            (0x09, 88),   # LFO->Cutoff = +24 (64 + 24; stays inside sweet resonant range!)
+            (0x07, 50),   # Smooth musical ~0.8 Hz sweep
+            (0x09, 92),   # LFO->Cutoff = +28 (64 + 28)
         ]),
         ("05_midi_env_wah.wav", "MIDI Envelope Wah (LPF, Cutoff=28, Reso=115, ATK=0, ADSR->Cut=+56)", [
             (0x00, 0),    # LPF
