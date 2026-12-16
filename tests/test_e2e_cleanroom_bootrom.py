@@ -24,6 +24,8 @@ BOOTROM_BMAP = ROOT / "temp" / "work" / "bootrom" / "build.map.json"
 
 
 def _bootrom_syms() -> dict:
+    if not BOOTROM_BMAP.is_file():
+        pytest.skip(f"Local bootrom build map required: {BOOTROM_BMAP}")
     bmap = json.loads(BOOTROM_BMAP.read_text(encoding="utf-8"))
     return {s["name"]: s["logical"] for s in bmap["symbols"]}
 

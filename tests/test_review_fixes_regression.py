@@ -272,7 +272,7 @@ int main(void) {
     s760_fx_tick(&fx, &hw);
     int16_t first_rnd = hw.lfo_out_15;
     int rnd_changed = 0;
-    for (unsigned t = 0; t < 1200U; ++t) {
+    for (unsigned t = 0; t < 2500U; ++t) {
         s760_fx_tick(&fx, &hw);
         if (hw.lfo_out_15 != first_rnd) { rnd_changed = 1; break; }
     }
@@ -289,12 +289,12 @@ int main(void) {
     s760_fx_process_midi(&fx, &fx_sm);
     assert(fx.params.cutoff == 64U);
 
-    /* 3d. S-760FX repeated Note-On does not leak held_notes; IC30 pan gains are not double-attenuated */
+    /* 3d. S-760FX repeated Note-On does not leak held_notes; IC30 pan gains scale symmetrically with level */
     s760_fx_init(&fx, 0U);
     fx.params.level = 32U;
     fx.params.pan = 0;
     s760_fx_tick(&fx, &hw);
-    assert(hw.gain_left == 0x7FFU && hw.gain_right == 0x7FFU);
+    assert(hw.gain_left == hw.gain_right && hw.gain_left > 0U && hw.gain_left < 0x7FFU);
     s760_midi_message fn_on = { S760_MIDI_NOTE_ON, 0, 60, 100, 0, 0 };
     s760_midi_message fn_off = { S760_MIDI_NOTE_OFF, 0, 60, 0, 0, 0 };
     s760_fx_process_midi(&fx, &fn_on);

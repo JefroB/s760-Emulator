@@ -42,11 +42,15 @@ SAMPLE_DISK = ROOT / "roms" / "FDD" / "IMGs" / "Clav_D6" / "Clav_D6_1of3.IMG"
 
 
 def _syms(bmap_path: Path) -> dict:
+    if not bmap_path.is_file():
+        pytest.skip(f"Local build map required: {bmap_path}")
     bmap = json.loads(bmap_path.read_text(encoding="utf-8"))
     return {s["name"]: s["logical"] for s in bmap["symbols"]}
 
 
 def _fx_syms() -> dict:
+    if not S760FX_MANIFEST.is_file():
+        pytest.skip(f"Local S-760FX build manifest required: {S760FX_MANIFEST}")
     m = json.loads(S760FX_MANIFEST.read_text(encoding="utf-8"))
     return m["symbols"]
 

@@ -335,6 +335,33 @@ static void hw_update_ic20_decimation(uint16_t base_pitch) {
  __s760_audio_parameter(0xC400U + 21U * 16U + 4U, base_pitch);
 }
 
+static void hw_slew_main_pitch(uint16_t target_lag, uint16_t base_pitch) {
+ uint32_t rec = __s760_audio_position_get(4U);
+ uint32_t ply = __s760_audio_position_get(5U);
+ int32_t pitch = (int32_t)base_pitch;
+ if (!g_active_freeze_frames && base_pitch == 0x4000U
+  && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES
+  && ply >= FX_RING_L_BASE && ply < FX_RING_L_BASE + FX_RING_FRAMES) {
+  uint32_t cur_lag = (rec - ply) & (FX_RING_FRAMES - 1U);
+  int32_t err = (int32_t)target_lag - (int32_t)cur_lag;
+  if (err > (int32_t)(FX_RING_FRAMES / 2U)) err -= (int32_t)FX_RING_FRAMES;
+  else if (err < -(int32_t)(FX_RING_FRAMES / 2U)) err += (int32_t)FX_RING_FRAMES;
+  if (err > 4L) {
+   int32_t delta = err * 4L;
+   if (delta > 1280L) delta = 1280L;
+   pitch -= delta;
+  } else if (err < -4L) {
+   int32_t delta = (-err) * 4L;
+   if (delta > 1280L) delta = 1280L;
+   pitch += delta;
+  }
+  if (pitch < 0x3000L) pitch = 0x3000L;
+  if (pitch > 0x5000L) pitch = 0x5000L;
+  __s760_audio_parameter(0xC400U + 5U * 16U + 4U, (unsigned)pitch);
+  __s760_audio_parameter(0xC400U + 21U * 16U + 4U, (unsigned)pitch);
+ }
+}
+
 /* Clickless tape-echo pitch slew + Hardware Stereo Chorus/Flanger LFO pitch mod! */
 static void hw_slew_delay_pitch(uint16_t target_lag, int16_t chorus_delta, uint16_t base_pitch) {
  uint32_t rec = __s760_audio_position_get(4U);
@@ -685,6 +712,7 @@ void app_run(void) {
 
    /* Granular Freeze + Main TVF stereo pair (ch 1 & 13) */
    hw_update_freeze(hw.freeze_frames, hw.ic20_base_pitch);
+   hw_slew_main_pitch(FX_RING_LAG, hw.ic20_base_pitch);
    hw_apply_tvf_channel(1U, hw.tvf_mode, hw.tvf_cutoff_15, hw.tvf_resonance_15, hw.tva_atten_15);
    hw_apply_tvf_channel(13U, hw.tvf_mode, hw.tvf_cutoff_15, hw.tvf_resonance_15, hw.tva_atten_15);
 
