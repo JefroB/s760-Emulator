@@ -197,19 +197,19 @@ def main() -> int:
             (0x07, 50),   # Smooth musical ~1 Hz sweep
             (0x09, 88),   # LFO->Cutoff = +24 (64 + 24; stays inside sweet resonant range!)
         ]),
-        ("05_midi_env_wah.wav", "MIDI Envelope Wah (LPF, Cutoff=32, Reso=115, ADSR->Cut=+48, 8th-note triggers)", [
+        ("05_midi_env_wah.wav", "MIDI Envelope Wah (LPF, Cutoff=28, Reso=115, ATK=0, ADSR->Cut=+56)", [
             (0x00, 0),    # LPF
-            (0x01, 32),   # Dark resonant base cutoff
+            (0x01, 28),   # Dark resonant base cutoff
             (0x02, 115),  # High resonance for unmistakable WAH
-            (0x0C, 10),   # Smooth audible attack
-            (0x0D, 80),   # Long lush wah decay
-            (0x0E, 64),   # Mid sustain while held
-            (0x0F, 45),   # Smooth release
-            (0x20, 10),   # Independent Filter ADSR: smooth audible attack
-            (0x21, 80),   # Long lush wah decay
-            (0x22, 64),   # Mid sustain
-            (0x23, 45),   # Smooth release
-            (0x10, 112),  # ENV->Cutoff = +48 (64 + 48)
+            (0x0C, 0),    # Instant attack (snaps env_vis to 127 immediately!)
+            (0x0D, 20),   # Snappy wah decay
+            (0x0E, 40),   # Mid-low sustain
+            (0x0F, 15),   # Fast release
+            (0x20, 0),    # Independent Filter ADSR: instant attack
+            (0x21, 20),   # Snappy wah decay
+            (0x22, 40),   # Mid-low sustain
+            (0x23, 15),   # Fast release
+            (0x10, 120),  # ENV->Cutoff = +56 (64 + 56)
         ]),
         ("06_stereo_delay.wav", "Hardware Wave-RAM Stereo Delay (250ms rhythmic 1/8th echo, Mix=127)", [
             (0x12, 63),   # Delay = 63 * 4ms = 252ms (exact 1/8th note at 120 BPM!)
