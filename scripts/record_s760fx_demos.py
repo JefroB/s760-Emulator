@@ -189,22 +189,26 @@ def main() -> int:
             (0x01, 68),  # Cutoff
             (0x02, 65),  # Resonance
         ]),
-        ("04_lfo_filter_sweep.wav", "LFO Triangle Filter Sweep (LPF, Cutoff=42, Reso=105, Rate=75, LFO->Cut=+63)", [
+        ("04_lfo_filter_sweep.wav", "LFO Triangle Filter Sweep (LPF, Cutoff=18, Reso=115, Rate=127, LFO->Cut=+63)", [
             (0x00, 0),    # LPF
-            (0x01, 42),   # Low-mid base cutoff for unmistakable 337Hz..2707Hz sweep
-            (0x02, 105),  # High resonance for unmistakable sweep
+            (0x01, 18),   # Deep low base cutoff so sweep dives into sub-bass and screams open
+            (0x02, 115),  # High resonance for unmistakable squelchy sweep
             (0x06, 0),    # LFO Wave = TRI
-            (0x07, 127),  # LFO Rate (fast rhythmic sweep)
+            (0x07, 127),  # Fast rhythmic sweep
             (0x09, 127),  # LFO->Cutoff = +63 (max)
         ]),
-        ("05_midi_env_wah.wav", "MIDI Envelope Wah (LPF, Cutoff=24, Reso=110, ADSR->Cut=+63, 8th-note triggers)", [
+        ("05_midi_env_wah.wav", "MIDI Envelope Wah (LPF, Cutoff=12, Reso=118, ADSR->Cut=+63, 8th-note triggers)", [
             (0x00, 0),    # LPF
-            (0x01, 24),   # Dark base cutoff so MIDI Note-On snaps it open
-            (0x02, 110),  # High resonance
+            (0x01, 12),   # Very dark base cutoff so each MIDI Note-On snaps wide open
+            (0x02, 118),  # High resonance for unmistakable WAH punch
+            (0x0C, 0),    # Instant attack
+            (0x0D, 40),   # Punchy decay
+            (0x0E, 0),    # Zero sustain so each trigger decays back down into dark wah
+            (0x0F, 10),   # Fast release
             (0x20, 0),    # Independent Filter ADSR: instant attack
-            (0x21, 35),   # Punchy decay
-            (0x22, 127),  # Full sustain while key held
-            (0x23, 12),   # Fast release
+            (0x21, 40),   # Punchy decay
+            (0x22, 0),    # Zero sustain -> classic percussive wah-bwow
+            (0x23, 10),   # Fast release
             (0x10, 127),  # ENV->Cutoff = +63 (MIDI Envelope Wah!)
         ]),
         ("06_stereo_delay.wav", "Hardware Wave-RAM Stereo Delay (250ms rhythmic 1/8th echo, Mix=127)", [
