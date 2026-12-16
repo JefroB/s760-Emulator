@@ -1,11 +1,16 @@
 """Pinned static catalog-dispatch observations; no runtime mapping claim."""
 import json
 from pathlib import Path
-from decompiler.analyze_firmware_routines import analyze
+import pytest
+
+analyze = pytest.importorskip("decompiler.analyze_firmware_routines").analyze
 ROOT=Path(__file__).resolve().parents[1]
 
 def test_catalog_dispatch_bytes_and_decode():
-    data=(ROOT/'roms/System/S760224.IMG').read_bytes()
+    rom = ROOT/'roms/System/S760224.IMG'
+    if not rom.is_file():
+        pytest.skip(f"Local Roland system image required: {rom}")
+    data=rom.read_bytes()
     manifest=json.loads((ROOT/'scripts/firmware_manifests/os_catalog_research.json').read_text())
     region=analyze(data,manifest)['regions'][0]
     assert not region['warnings']

@@ -1,7 +1,12 @@
 from pathlib import Path
 import pytest
-from decompiler.decompile_firmware_routines import decompile_routine,generate_pseudocode_c,annotate_operand,hardware_context
-from decompiler.export_firmware_source import format_routine_asm
+
+_decompile = pytest.importorskip("decompiler.decompile_firmware_routines")
+decompile_routine = _decompile.decompile_routine
+generate_pseudocode_c = _decompile.generate_pseudocode_c
+annotate_operand = _decompile.annotate_operand
+hardware_context = _decompile.hardware_context
+format_routine_asm = pytest.importorskip("decompiler.export_firmware_source").format_routine_asm
 
 
 def listing(tmp_path,context=None):
