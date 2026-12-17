@@ -84,7 +84,16 @@ enum s760_fx_param_id {
  /* Page 4 IC30 hardware 2-band shelving EQ & 4-Bus Multi-Out */
  FX_P_OUT_BUS  = 29, /* 0=1/2, 1=3/4, 2=5/6, 3=7/8 */
  FX_P_EQ_LOW   = 30, /* -12..+12 dB */
- FX_P_EQ_HIGH  = 31  /* -12..+12 dB */
+ FX_P_EQ_HIGH  = 31, /* -12..+12 dB */
+ /* Independent Filter ADSR + Gate Env Amount + CS-30 Initial Level */
+ FX_P_FENV_ATK = 32, /* 0..127 */
+ FX_P_FENV_DEC = 33, /* 0..127 */
+ FX_P_FENV_SUS = 34, /* 0..127 */
+ FX_P_FENV_REL = 35, /* 0..127 */
+ FX_P_ENV_GATE = 36, /* 0..127 VCA/Gate envelope amount */
+ FX_P_INIT_LVL = 37, /* 0..127 CS-30 style initial pass-through level */
+ FX_P_FENV_INV = 38, /* 0=NORM, 1=INV (Filter envelope invert) */
+ FX_P_AENV_INV = 39  /* 0=NORM, 1=INV (Amp/Gate envelope invert -> sidechain duck!) */
 };
 
 typedef struct {
@@ -119,6 +128,11 @@ typedef struct {
  uint8_t out_bus;       /* 0=Mix 1/2, 1=Multi 3/4, 2=Multi 5/6, 3=Multi 7/8 */
  int8_t  eq_low_db;     /* -12..+12 dB IC30 low shelf */
  int8_t  eq_high_db;    /* -12..+12 dB IC30 high shelf */
+ s760_env_params fenv;  /* Independent MIDI-triggered Filter ADSR */
+ uint8_t env_gate_depth;/* 0..127 VCA/Gate envelope amount */
+ uint8_t init_level;    /* 0..127 CS-30 style initial pass-through level */
+ uint8_t fenv_invert;   /* 0=NORM, 1=INV */
+ uint8_t aenv_invert;   /* 0=NORM, 1=INV */
 } s760_fx_preset;
 
 /* Hardware control snapshot emitted on every ~833 Hz (1200 us) tick. */

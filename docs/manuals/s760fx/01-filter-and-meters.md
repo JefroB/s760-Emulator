@@ -6,56 +6,37 @@
 
 ## 1. Page 1 Overview (`1:FLT`)
 
-Page 1 controls the hardware IC29 Time Variant Filter (TVF), VCA audio gate, and Auto-Wah envelope follower. Both the OP-760 CRT and the 160x64 graphical LCD show a live resonant filter response curve and realtime meters (`MOD CUT`, `MOD RES`, `OUT LVL`, `IN PEAK`).
+Page 1 controls the hardware IC29 Time Variant Filter (TVF) and the VCA audio gate. Both the OP-760 CRT and the 160x64 graphical LCD show the filter response curve and live meters (`MOD CUT`, `MOD RES`, `OUT LVL`, and `IN PEAK`).
 
-| Parameter | Range | Function |
-| :--- | :--- | :--- |
-| `MODE` | `LPF`, `BPF`, `HPF`, `BYP` | Selects hardware IC29 filter topology or bypass. |
-| `CUTOFF` | `0..127` | Sets base filter cutoff frequency. |
-| `RESO` | `0..127` | Sets filter resonance peak height. |
-| `LEVEL` | `0..127` | Sets main stereo output level. |
-| `GATE` | `THRU`, `MIDI` | `THRU` passes continuous audio; `MIDI` opens VCA on MIDI Note-On. |
-| `A-WAH` | `-63..+63` | Routes audio input peak level to filter cutoff. |
+| CRT Display — Page 1 (`1:FLT`) | Graphical LCD — Page 1 (`1:FLT`) |
+| :---: | :---: |
+| ![S-760FX Page 1 CRT](../screenshots/s760fx-page1-flt-crt.png) | ![S-760FX Page 1 LCD](../screenshots/s760fx-page1-flt-lcd.png) |
 
 ---
 
-## 2. All Four Hardware Filter Modes (CRT and Graphical LCD)
+## 2. Filter and Gate Parameters
 
-### Low-Pass Filter (`LPF`)
+| Parameter | Range | Function |
+| :--- | :--- | :--- |
+| `MODE` | `LPF`, `BPF`, `HPF`, `BYP` | Selects the IC29 filter topology or bypass. |
+| `CUTOFF` | `0..127` | Sets the base filter cutoff frequency. |
+| `RESO` | `0..127` | Sets the filter resonance peak. |
+| `LEVEL` | `0..127` | Sets the main stereo output level. |
+| `GATE` | `THRU`, `MIDI` | `THRU` passes audio continuously. `MIDI` opens the VCA on MIDI Note-On. |
+| `INIT` | `0..127` | Sets the minimum VCA floor when `GATE` is set to `MIDI`. |
 
-Removes high frequencies above the cutoff point with a resonant peak.
+---
 
-| CRT Display — LPF Mode | Graphical LCD — LPF Mode |
-| :---: | :---: |
-| ![S-760FX LPF CRT](../screenshots/s760fx-page1-flt-crt.png) | ![S-760FX LPF LCD](../screenshots/s760fx-page1-flt-lcd.png) |
+## 3. Hardware Filter Modes
 
-### Band-Pass Filter (`BPF`)
-
-Passes a narrow resonant frequency band around the cutoff point.
-
-| CRT Display — BPF Mode | Graphical LCD — BPF Mode |
-| :---: | :---: |
-| ![S-760FX BPF CRT](../screenshots/s760fx-page1-bpf-crt.png) | ![S-760FX BPF LCD](../screenshots/s760fx-page1-bpf-lcd.png) |
-
-### High-Pass Filter (`HPF`)
-
-Removes low frequencies below the cutoff point with a resonant peak.
-
-| CRT Display — HPF Mode | Graphical LCD — HPF Mode |
-| :---: | :---: |
-| ![S-760FX HPF CRT](../screenshots/s760fx-page1-hpf-crt.png) | ![S-760FX HPF LCD](../screenshots/s760fx-page1-hpf-lcd.png) |
-
-### Filter Bypass (`BYP`)
-
-Bypasses the TVF curve for flat frequency response while keeping delay, chorus, and lo-fi active.
-
-| CRT Display — BYP Mode | Graphical LCD — BYP Mode |
-| :---: | :---: |
-| ![S-760FX BYP CRT](../screenshots/s760fx-page1-byp-crt.png) | ![S-760FX BYP LCD](../screenshots/s760fx-page1-byp-lcd.png) |
+- **Low-Pass Filter (`LPF`):** Attenuates frequencies above the cutoff point and adds a resonant peak.
+- **Band-Pass Filter (`BPF`):** Passes a narrow frequency band around the cutoff point.
+- **High-Pass Filter (`HPF`):** Attenuates frequencies below the cutoff point and adds a resonant peak.
+- **Filter Bypass (`BYP`):** Disables the TVF curve for a flat response. Delay, chorus, freeze, and lo-fi remain active.
 
 ### Change the Filter Mode
 
 1. Press `F1` to open Page 1 (`1:FLT`).
-2. Press `UP` or `DOWN` to highlight `MODE`.
-3. Press `LEFT` or `RIGHT` (or turn `VALUE`) to step through `LPF`, `BPF`, `HPF`, and `BYP`.
-4. Watch the frequency response curve update on both CRT and LCD.
+2. Press `UP` or `DOWN` to select `MODE`.
+3. Press `LEFT` or `RIGHT` (or turn `VALUE`) to choose `LPF`, `BPF`, `HPF`, or `BYP`.
+4. Confirm that the filter scope updates on the CRT and LCD.

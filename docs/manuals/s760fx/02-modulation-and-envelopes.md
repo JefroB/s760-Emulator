@@ -6,9 +6,9 @@
 
 ## 1. Page 2 Overview (`2:MOD`)
 
-Page 2 configures the tempo-sync LFO and dual TVF/TVA ADSR envelopes. Both the OP-760 CRT and the 160x64 graphical LCD show the live ADSR envelope curve and a moving LFO phase needle.
+Page 2 controls the tempo-sync LFO and the dual TVF/TVA ADSR envelopes. The modulation engine updates at 250 Hz for smooth filter and level sweeps. Both the OP-760 CRT and the 160x64 graphical LCD show the ADSR curve and the LFO phase indicator.
 
-| CRT Display — Page 2 MOD | Graphical LCD — Page 2 MOD |
+| CRT Display — Page 2 (`2:MOD`) | Graphical LCD — Page 2 (`2:MOD`) |
 | :---: | :---: |
 | ![S-760FX Page 2 MOD CRT](../screenshots/s760fx-page2-mod-crt.png) | ![S-760FX Page 2 MOD LCD](../screenshots/s760fx-page2-mod-lcd.png) |
 
@@ -18,26 +18,22 @@ Page 2 configures the tempo-sync LFO and dual TVF/TVA ADSR envelopes. Both the O
 
 | Parameter | Range / Values | Function |
 | :--- | :--- | :--- |
-| `WAVE` | `TRI`, `SAW+`, `SAW-`, `SQR`, `RND` | Selects LFO modulation waveform. |
-| `RATE` | `0..127` | Sets free-running LFO speed. |
+| `WAVE` | `TRI`, `SAW+`, `SAW-`, `SQR`, `RND` | Selects the LFO waveform. |
+| `RATE` | `0..127` | Sets the free-running LFO speed. |
 | `SYNC` | `FREE`, `1/1`, `1/2`, `1/4`, `1/8`, `1/16` | Locks LFO speed to incoming MIDI Clock (`0xF8`). |
-| `LFO->CUT` | `-63..+63` | Routes LFO output to TVF cutoff. |
-| `LFO->RES` | `-63..+63` | Routes LFO output to TVF resonance. |
-| `LFO->LVL` | `-63..+63` | Routes LFO output to VCA output level (tremolo). |
-| `ATK` / `DEC` / `SUS` / `REL` | `0..127` | Sets ADSR envelope timing and sustain level. |
-| `ENV->CUT` / `ENV->RES` | `-63..+63` | Routes envelope output to cutoff and resonance. |
+| `->CUT` (LFO) | `-63..+63` | Routes LFO output to TVF cutoff. |
+| `->RES` (LFO) | `-63..+63` | Routes LFO output to TVF resonance. |
+| `->LVL` (LFO) | `-63..+63` | Routes LFO output to VCA output level (tremolo). |
+| `ATK` / `DEC` / `SUS` / `REL` | `0..127` | Sets ADSR attack, decay, sustain, and release values. |
+| `->CUT` / `->RES` (ENV) | `-63..+63` | Routes ADSR output to TVF cutoff and resonance. |
 
 ---
 
-## 3. Manual Envelope Trigger (`F5:TRG`)
+## 3. Trigger the Envelope Manually (`F5:TRG`)
 
-You can audition envelope sweeps without a MIDI keyboard by pressing `F5` (`TRG`).
-
-| CRT Display — Sawtooth LFO + Triggered Envelope | Graphical LCD — Triggered State |
-| :---: | :---: |
-| ![S-760FX Page 2 Trigger CRT](../screenshots/s760fx-page2-mod-trg-crt.png) | ![S-760FX Page 2 Trigger LCD](../screenshots/s760fx-page2-mod-trg-lcd.png) |
+You can test envelope sweeps without a MIDI keyboard.
 
 1. Press `F2` to open Page 2 (`2:MOD`).
-2. Select `WAVE` and press `RIGHT` to choose `SAW+`, `SAW-`, `SQR`, or `RND`.
-3. Adjust `ATK`, `DEC`, `SUS`, and `REL` to shape the ADSR graph.
-4. Press `F5` (`TRG`) to fire the envelope and hear the live filter sweep.
+2. Select `WAVE` and press `RIGHT` to choose an LFO waveform.
+3. Adjust `ATK`, `DEC`, `SUS`, and `REL` to shape the ADSR curve.
+4. Press `F5` (`TRG`) or right-click to trigger the envelope.

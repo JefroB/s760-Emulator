@@ -114,9 +114,9 @@ def make_musical_phrase(sr: int = SR, dur_s: float = 4.0) -> np.ndarray:
     st = np.stack([left, right], axis=1)
     peak = float(np.max(np.abs(st)))
     if peak > 0:
-        # Keep MOTU Out 5+6 conservative (~-24 dBFS peak) so S-760's analog
-        # input gain stage stays well inside clean linear CS5339-K ADC headroom.
-        st = st * (0.06 / peak)
+        # Keep MOTU Out 5+6 conservative (~-29 dBFS peak) so S-760's analog
+        # input gain stage stays completely linear inside CS5339-K ADC headroom.
+        st = st * (0.035 / peak)
     return st.astype(np.float32)
 
 
@@ -189,34 +189,44 @@ def main() -> int:
             (0x01, 68),  # Cutoff
             (0x02, 65),  # Resonance
         ]),
-        ("04_lfo_filter_sweep.wav", "LFO Triangle Filter Sweep (LPF, Cutoff=72, Reso=110, Rate=75, LFO->Cut=+63)", [
+        ("04_lfo_filter_sweep.wav", "LFO Triangle Filter Sweep (LPF, Cutoff=16, Reso=115, Rate=127, LFO->Cut=+14)", [
             (0x00, 0),    # LPF
-            (0x01, 72),   # Cutoff
-            (0x02, 110),  # High resonance for unmistakable sweep
+            (0x01, 16),   # Low center cutoff so troughs cut deep (-35 dB) into the lows
+            (0x02, 115),  # High resonance for classic squelchy sweep
             (0x06, 0),    # LFO Wave = TRI
-            (0x07, 75),   # LFO Rate (~3 Hz)
-            (0x09, 127),  # LFO->Cutoff = +63 (max)
+            (0x07, 127),  # Full smooth down-and-up cycle within 4s
+            (0x09, 78),   # LFO->Cutoff = +14 (64 + 14) so sweep stays in the audible filter zone
         ]),
-        ("05_autowah_env_follower.wav", "Auto-Wah Envelope Follower (LPF, Cutoff=32, Reso=110, AutoWah=+63)", [
+        ("05_midi_env_wah.wav", "MIDI Envelope Wah (LPF, Cutoff=28, Reso=115, ATK=0, ADSR->Cut=+56)", [
             (0x00, 0),    # LPF
-            (0x01, 32),   # Low base cutoff so envelope opens it dramatically
-            (0x02, 110),  # High resonance
-            (0x05, 127),  # AutoWah = +63 (max)
+            (0x01, 28),   # Dark resonant base cutoff
+            (0x02, 115),  # High resonance for unmistakable WAH
+            (0x0C, 0),    # Instant attack (snaps env_vis to 127 immediately!)
+            (0x0D, 20),   # Snappy wah decay
+            (0x0E, 40),   # Mid-low sustain
+            (0x0F, 15),   # Fast release
+            (0x20, 0),    # Independent Filter ADSR: instant attack
+            (0x21, 20),   # Snappy wah decay
+            (0x22, 40),   # Mid-low sustain
+            (0x23, 15),   # Fast release
+            (0x10, 120),  # ENV->Cutoff = +56 (64 + 56)
         ]),
-        ("06_stereo_delay.wav", "Hardware Wave-RAM Stereo Delay (44ms, Mix=105)", [
-            (0x12, 44),   # Delay MS = 44ms
-            (0x13, 105),  # Delay Mix = 105
+        ("06_stereo_delay.wav", "Hardware Wave-RAM Stereo Delay (250ms rhythmic 1/8th echo, Mix=127)", [
+            (0x12, 63),   # Delay = 63 * 4ms = 252ms (exact 1/8th note at 120 BPM!)
+            (0x13, 127),  # Delay Mix = 127 (full wet+dry)
         ]),
-        ("07_stereo_chorus.wav", "Hardware Stereo Chorus (Depth=52, Rate=48)", [
-            (0x14, 52),   # Chorus Depth
-            (0x15, 48),   # Chorus Rate
+        ("07_stereo_chorus.wav", "Hardware Stereo Chorus (Depth=63, Rate=55, Mix=127)", [
+            (0x12, 3),    # Short chorus base delay (3 * 4ms = 12ms)
+            (0x13, 127),  # Wet mix = 127
+            (0x14, 63),   # Chorus Depth (max)
+            (0x15, 55),   # Chorus Rate
         ]),
         ("08_granular_freeze.wav", "Hardware Granular Micro-Loop Freeze (engaged mid-phrase, 128 frames)", [
             (0x16, 0),    # Start OFF; engaged at t=1.1s during playback
         ]),
-        ("09_lofi_hw_clock_32k_ic20.wav", "Lo-Fi Physical A/D+D/A 32.0 kHz Clock + IC20 4x Decimation", [
+        ("09_lofi_hw_clock_32k_ic20.wav", "Lo-Fi Physical 32.0 kHz A/D+D/A Clock (1:1 pitch, zero drift)", [
             (0x1C, 2),    # HW Clock = 32.0 kHz
-            (0x17, 4),    # IC20 SR Decimate = 4x
+            (0x17, 1),    # 1:1 pitch (clean 32.0 kHz physical converter Nyquist cut)
         ]),
         ("10_ic30_shelving_eq.wav", "IC30 Hardware 2-Band Shelving EQ (Low=+9dB, High=-10dB)", [
             (0x1E, 21),   # EQ Low = +9 dB (12 + 9)
@@ -232,7 +242,16 @@ def main() -> int:
             for al, val in params:
                 send_dt1(al, val)
                 time.sleep(0.02)
-            if filename == "08_granular_freeze.wav":
+            if filename == "05_midi_env_wah.wav":
+                def _midi_wah_triggers() -> None:
+                    time.sleep(0.25)
+                    for _ in range(8):
+                        midi.send([0x90, 60, 127])
+                        time.sleep(0.22)
+                        midi.send([0x80, 60, 0])
+                        time.sleep(0.28)
+                threading.Thread(target=_midi_wah_triggers, daemon=True).start()
+            elif filename == "08_granular_freeze.wav":
                 def _engage_freeze() -> None:
                     time.sleep(1.35)
                     send_dt1(0x16, 4)
