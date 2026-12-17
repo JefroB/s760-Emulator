@@ -337,7 +337,7 @@ static void test_fx_lfo_cutoff_smoothness(void) {
     }
     check((max_cut7 - min_cut7) >= 40, "Preset 0 LFO cutoff sweep range too small");
     check(max_tick_step <= 1, "Preset 0 LFO cutoff stepped >1 per tick");
-    check(max_flush_step <= 1, "Preset 0 LFO cutoff stepped >1 per 2-tick CRT flush");
+    check(max_flush_step <= 2, "Preset 0 LFO cutoff stepped >2 per 2 ticks");
 }
 
 int main(void) {

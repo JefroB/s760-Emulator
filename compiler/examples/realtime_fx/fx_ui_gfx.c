@@ -247,7 +247,8 @@ static GFX_FN int draw_adsr_scope(const s760_fx_engine *fx, uint8_t force,
  return S760_OK;
 }
 
-/* Page 3: 24-scanline pixel-drawn Lo-Fi Staircase / Bitcrush / Overdrive Scope (y=88..134, cols 24..37). */
+/* Page 3: 24-scanline pixel-drawn Live Chorus Phase Scope (y=88..134, cols 24..37).
+ * Overlays the dry reference wave (cyan) and live pitch-modulated chorus wave (yellow/red). */
 static GFX_FN int draw_lofi_scope(const s760_fx_engine *fx, uint8_t force,
  fx_gfx_span_fn gfx_fn, void *ctx) {
  static const int16_t sine28[28] = {
@@ -255,31 +256,29 @@ static GFX_FN int draw_lofi_scope(const s760_fx_engine *fx, uint8_t force,
   18200, 13900, 8800, 3100, -2800, -8600, -13800, -18100, -21400, -23500,
   -24400, -24000, -22300, -19400, -15500, -10800, -5500, 0
  };
- static int16_t wave[112];
- static uint8_t curve_row[112];
+ static uint8_t dry_row[112];
+ static uint8_t wet_row[112];
  static uint16_t span[28];
- static uint8_t p_sr = 255U;
- uint8_t sr = fx->params.sr_decimate;
- static s760_fx_engine tmp;
+ static uint8_t p_sig = 255U;
+ int16_t delta = fx->params.chorus_depth ? fx->last_hw.chorus_pitch_delta : 0;
+ int16_t sh = (int16_t)((delta >> 4) % 28);
+ if (sh < 0) sh = (int16_t)(sh + 28);
+ uint8_t shift = (uint8_t)sh;
+ uint8_t sig = (uint8_t)((shift << 1) | (fx->params.chorus_depth ? 1U : 0U));
  int rc;
 
- if (!force && sr == p_sr) return S760_OK;
- p_sr = sr;
-
- for (uint8_t x = 0U; x < 112U; ++x) wave[x] = sine28[(x >> 1) % 28U];
- tmp.master_bypass = 0U;
- tmp.params.sr_decimate = sr;
- tmp.params.bit_depth = 16U;
- tmp.params.drive = 0U;
- tmp.lofi_hold_sample = 0;
- tmp.lofi_hold_count = 0U;
- s760_fx_process_lofi_block(&tmp, wave, 112U);
+ if (!force && sig == p_sig) return S760_OK;
+ p_sig = sig;
 
  for (uint8_t x = 0U; x < 112U; ++x) {
-  int16_t y = (int16_t)(12 - (wave[x] >> 11));
-  if (y < 1) y = 1;
-  if (y > 22) y = 22;
-  curve_row[x] = (uint8_t)y;
+  uint8_t idx = (uint8_t)((x >> 1) % 28U);
+  uint8_t widx = (uint8_t)((idx + shift) % 28U);
+  int16_t yd = (int16_t)(12 - (sine28[idx] >> 11));
+  int16_t yw = (int16_t)(12 - (sine28[widx] >> 11));
+  if (yd < 1) yd = 1; else if (yd > 22) yd = 22;
+  if (yw < 1) yw = 1; else if (yw > 22) yw = 22;
+  dry_row[x] = (uint8_t)yd;
+  wet_row[x] = (uint8_t)yw;
  }
 
  for (uint8_t row24 = 0U; row24 < 24U; ++row24) {
@@ -288,14 +287,18 @@ static GFX_FN int draw_lofi_scope(const s760_fx_engine *fx, uint8_t force,
    uint8_t r_b = 0U, g_b = 0U, b_b = 0U;
    uint8_t mask = 0x80U;
    do {
-    uint8_t cy = curve_row[x];
-    uint8_t py = (x > 0U) ? curve_row[x - 1U] : cy;
-    uint8_t lo = (cy < py) ? cy : py;
-    uint8_t hi = (cy > py) ? cy : py;
-    if (row24 >= lo && row24 <= hi) {
+    uint8_t wy = wet_row[x];
+    uint8_t wpy = (x > 0U) ? wet_row[x - 1U] : wy;
+    uint8_t wlo = (wy < wpy) ? wy : wpy;
+    uint8_t whi = (wy > wpy) ? wy : wpy;
+    uint8_t dy = dry_row[x];
+    if (row24 >= wlo && row24 <= whi) {
      r_b |= mask;
-     if (cy > 2U && cy < 21U) g_b |= mask;
-    } else if (row24 == 12U && ((x & 1U) == 0U)) {
+     if (wy > 2U && wy < 21U) g_b |= mask;
+    } else if (row24 == dy && ((x & 1U) == 0U)) {
+     g_b |= mask;
+     b_b |= mask;
+    } else if (row24 == 12U && ((x & 3U) == 0U)) {
      b_b |= mask;
     }
     ++x; mask >>= 1;

@@ -6,7 +6,7 @@
 
 ## 1. Page 3 Overview (`3:FX`)
 
-Page 3 controls stereo ring-buffer delay, stereo chorus, granular micro-loop freeze, physical converter clock switching (`IC51`), and `IC20` hardware sample-rate decimation. Both the OP-760 CRT and the 160x64 graphical LCD show the Lo-Fi scope and effective sample rate (`EFF SR`).
+Page 3 controls stereo ring-buffer delay, stereo chorus, granular micro-loop freeze, and physical converter clock switching (`IC51`). Both the OP-760 CRT and the 160x64 graphical LCD show the live **Chorus Phase** scope (dry reference wave overlaid with the pitch-modulated chorus wave) and effective sample rate (`EFF SR`).
 
 | CRT Display — Page 3 (`3:FX`) | Graphical LCD — Page 3 (`3:FX`) |
 | :---: | :---: |
@@ -29,6 +29,8 @@ Page 3 controls stereo ring-buffer delay, stereo chorus, granular micro-loop fre
 ---
 
 ## 3. Configure Hardware Lo-Fi and Freeze
+
+> **Note:** Sample rates below `32.0 kHz` are not supported in realtime. The S-760 `IC51` clock selector only provides three physical converter clocks (`48.0 kHz`, `44.1 kHz`, and `32.0 kHz`). In addition, the `IC20` audio chip ignores live CPU Wave-RAM writes and live playback-position updates while audio DMA is active. Lower rates in Roland OS 2.24 (`24.0`, `22.05`, and `16.0 kHz`) use offline 2:1 sample decimation after recording and cannot run in realtime pass-through mode.
 
 1. Press `F3` to open Page 3 (`3:FX`).
 2. Select `HW CLK` and press `RIGHT` to switch the physical converters from `44.1K` to `32.0K`.

@@ -348,25 +348,18 @@ static void hw_slew_main_pitch(uint16_t target_lag, uint16_t base_pitch) {
  uint8_t dec = g_fx.master_bypass ? 1U : g_fx.params.sr_decimate;
  (void)base_pitch;
  if (g_active_freeze_frames) return;
- if (dec > 1U && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
-  /* Hardware Micro-Hop Lo-Fi Crusher: lock slots 5/21 to a tight micro-loop
-   * chasing the live record head at 1:1 pitch (4..32 frames = 8kHz..1kHz grit). */
-  uint16_t grain = (uint16_t)(dec * 2U);
-  if (grain < 4U) grain = 4U;
-  uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
-  uint16_t rel = (rec_rel >= (uint16_t)(grain + 32U))
-   ? (uint16_t)(rec_rel - grain - 32U)
-   : (uint16_t)(FX_RING_FRAMES - grain - 32U);
-  hw_program_subloop_slot(5U, FX_RING_L_BASE + rel, grain, 0U, 0x4000U);
-  hw_program_subloop_slot(21U, FX_RING_R_BASE + rel, grain, 0U, 0x4000U);
-  g_active_sr_dec = dec;
-  return;
+ if (dec > 1U) {
+  /* IC20 silicon ignores live CPU Wave-RAM writes and live position_set while DMA is active;
+   * keep 1:1 streaming intact rather than stalling slots 5/21. */
+  (void)dec;
  }
  if (g_active_sr_dec > 1U && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
   uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
   uint16_t init_off = (uint16_t)((rec_rel - target_lag) & (FX_RING_FRAMES - 1U));
-  hw_program_subloop_slot(5U, FX_RING_L_BASE, FX_RING_FRAMES, init_off, 0x4000U);
-  hw_program_subloop_slot(21U, FX_RING_R_BASE, FX_RING_FRAMES, init_off, 0x4000U);
+  __s760_audio_parameter(0xC400U + 5U * 16U + 4U, 0x4000U);
+  __s760_audio_parameter(0xC400U + 21U * 16U + 4U, 0x4000U);
+  __s760_audio_position_set(5U, FX_RING_L_BASE + init_off);
+  __s760_audio_position_set(21U, FX_RING_R_BASE + init_off);
   g_active_sr_dec = 1U;
   return;
  }
@@ -501,10 +494,13 @@ static void hw_update_freeze(uint16_t freeze_frames, uint16_t base_pitch) {
  }
 }
 
-/* Hardware Lo-Fi Drive/Bitcrush is now driven in 100% realtime via parallel IC20/IC29/IC30
- * saturation voices (slots 7..10 / 23..26 -> ch 3..6 / 15..18) because IC20 ignores CPU
- * Wave-RAM PIO writes (0xC008) while playback DMA is active. */
+static uint16_t g_last_lofi_timer = 0U;
+
+/* IC20 silicon ignores CPU Wave-RAM PIO writes (0xC008) and live position_set while audio
+ * DMA is active; hardware converter clock switching (44.1 / 48.0 / 32.0 kHz) is handled by
+ * hw_update_converter_clock() via IC51. */
 static void hw_process_lofi_ring(void) {
+ (void)g_last_lofi_timer;
  (void)g_lofi_cursor;
  (void)g_lofi_synced;
 }
@@ -819,7 +815,7 @@ void app_run(void) {
     s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
     s760_fx_ui_draw_lcd_gfx(&g_ui, &g_fx, 1U, lcd_scanline_writer, 0);
     fx_page = g_ui.active_page;
-   } else if (!ptr_active_hold && (uint16_t)(last_timer - last_ui_timer) >= 65000U) {
+   } else if (!ptr_active_hold && g_active_sr_dec <= 1U && (uint16_t)(last_timer - last_ui_timer) >= 65000U) {
     last_ui_timer = last_timer;
     ui_phase = (uint8_t)((ui_phase + 1U) & 7U);
     if ((ui_phase & 1U) == 0U) {
