@@ -354,8 +354,10 @@ static void hw_slew_main_pitch(uint16_t target_lag, uint16_t base_pitch) {
  if (g_active_sr_dec > 1U && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
   uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
   uint16_t init_off = (uint16_t)((rec_rel - target_lag) & (FX_RING_FRAMES - 1U));
-  hw_program_subloop_slot(5U, FX_RING_L_BASE, FX_RING_FRAMES, init_off, 0x4000U);
-  hw_program_subloop_slot(21U, FX_RING_R_BASE, FX_RING_FRAMES, init_off, 0x4000U);
+  __s760_audio_parameter(0xC400U + 5U * 16U + 4U, 0x4000U);
+  __s760_audio_parameter(0xC400U + 21U * 16U + 4U, 0x4000U);
+  __s760_audio_position_set(5U, FX_RING_L_BASE + init_off);
+  __s760_audio_position_set(21U, FX_RING_R_BASE + init_off);
   g_active_sr_dec = 1U;
   return;
  }
@@ -493,14 +495,21 @@ static void hw_update_freeze(uint16_t freeze_frames, uint16_t base_pitch) {
 static uint16_t g_last_lofi_timer = 0U;
 
 /* True hardware Zero-Order-Hold (Sample-and-Hold) decimation on IC20:
- * hold pitch=0x0000 on playback slots 5/21 and step their Wave-RAM read address
- * to the live record head every (dec * 45) us -> ~11.1 kHz (2X) down to ~1.4 kHz (16X). */
+ * set pitch=0x0000 ONCE on playback slots 5/21 (keeping full ring bounds untouched)
+ * and step ONLY their current Wave-RAM read address to the live record head every
+ * (dec * 60) TIMER1 ticks -> ~8.3 kHz (2X), ~4.2 kHz (4X), ~2.1 kHz (8X), ~1.0 kHz (16X). */
 static void hw_process_lofi_ring(void) {
  uint8_t dec = (g_fx.master_bypass || g_active_freeze_frames) ? 1U : g_fx.params.sr_decimate;
  if (dec <= 1U) return;
+ if (g_active_sr_dec <= 1U) {
+  __s760_audio_parameter(0xC400U + 5U * 16U + 4U, 0x0000U);
+  __s760_audio_parameter(0xC400U + 21U * 16U + 4U, 0x0000U);
+  g_active_sr_dec = dec;
+  g_last_lofi_timer = s760_timer_now();
+ }
  {
   uint16_t now = s760_timer_now();
-  uint16_t period = (uint16_t)(dec * 45U);
+  uint16_t period = (uint16_t)(dec * 60U);
   if ((uint16_t)(now - g_last_lofi_timer) < period) return;
   g_last_lofi_timer = now;
  }
@@ -509,8 +518,8 @@ static void hw_process_lofi_ring(void) {
   if (rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
    uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
    uint16_t pos = (uint16_t)((rec_rel - 8U) & (FX_RING_FRAMES - 1U));
-   hw_program_subloop_slot(5U, FX_RING_L_BASE + pos, 2U, 0U, 0x0000U);
-   hw_program_subloop_slot(21U, FX_RING_R_BASE + pos, 2U, 0U, 0x0000U);
+   __s760_audio_position_set(5U, FX_RING_L_BASE + pos);
+   __s760_audio_position_set(21U, FX_RING_R_BASE + pos);
    g_active_sr_dec = dec;
   }
  }
@@ -826,7 +835,7 @@ void app_run(void) {
     s760_fx_ui_flush(&g_ui, fx_crt ? crt_row_writer : 0, 0, 0);
     s760_fx_ui_draw_lcd_gfx(&g_ui, &g_fx, 1U, lcd_scanline_writer, 0);
     fx_page = g_ui.active_page;
-   } else if (!ptr_active_hold && (uint16_t)(last_timer - last_ui_timer) >= 65000U) {
+   } else if (!ptr_active_hold && g_active_sr_dec <= 1U && (uint16_t)(last_timer - last_ui_timer) >= 65000U) {
     last_ui_timer = last_timer;
     ui_phase = (uint8_t)((ui_phase + 1U) & 7U);
     if ((ui_phase & 1U) == 0U) {
