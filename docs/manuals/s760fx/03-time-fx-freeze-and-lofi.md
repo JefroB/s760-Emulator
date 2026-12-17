@@ -6,7 +6,7 @@
 
 ## 1. Page 3 Overview (`3:FX`)
 
-Page 3 controls stereo ring-buffer delay, stereo chorus, granular micro-loop freeze, physical converter clock switching (`IC51`), and `IC20` hardware sample-rate decimation. Both the OP-760 CRT and the 160x64 graphical LCD show the Lo-Fi scope and effective sample rate (`EFF SR`).
+Page 3 controls stereo ring-buffer delay, stereo chorus, granular micro-loop freeze, and physical converter clock switching (`IC51`). Both the OP-760 CRT and the 160x64 graphical LCD show the live **Chorus Phase** scope (dry reference wave overlaid with the pitch-modulated chorus wave) and effective sample rate (`EFF SR`).
 
 | CRT Display — Page 3 (`3:FX`) | Graphical LCD — Page 3 (`3:FX`) |
 | :---: | :---: |

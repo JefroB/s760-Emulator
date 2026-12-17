@@ -216,23 +216,19 @@ static FX_NOINLINE void draw_scope_panel(const s760_fx_ui *ui, const s760_fx_eng
   if (pos > 56U) pos = 56U;
   lfill(sx + 5U + pos, 44U, 3U, 4U, 1U);
  } else if (ui->active_page == FX_PAGE_FX) {
-  /* Hardware IC20 Sample-Rate Decimation Staircase Curve + Delay/Chorus bars */
-  uint8_t sr = fx->params.sr_decimate;
-  if (sr < 1U) sr = 1U;
+  /* Live Chorus Phase Scope (dotted dry reference + solid modulated wave) + Delay/Chorus bars */
+  static const int8_t sin16[16] = { 0, 4, 8, 11, 12, 11, 8, 4, 0, -4, -8, -11, -12, -11, -8, -4 };
+  int16_t delta = fx->params.chorus_depth ? fx->last_hw.chorus_pitch_delta : 0;
+  int16_t sh = (int16_t)((delta >> 5) & 15);
   int16_t prev_y = -1;
-  int16_t held_y = 26;
   for (unsigned i = 0; i < 60U; ++i) {
-   if ((i % sr) == 0U) {
-    int32_t x_s = ((int32_t)i - 30L) * 1000L;
-    if (x_s > 32767L) x_s = 32767L;
-    if (x_s < -32768L) x_s = -32768L;
-    held_y = (int16_t)(26 - (int16_t)((x_s * 12L) >> 15));
-    if (held_y < 13) held_y = 13;
-    if (held_y > 39) held_y = 39;
-   }
-   if (prev_y >= 0) lline((int16_t)(sx + 4U + i - 1U), prev_y, (int16_t)(sx + 4U + i), held_y, 1U);
-   else lpx(sx + 4U + i, (unsigned)held_y, 1U);
-   prev_y = held_y;
+   unsigned ph = (i >> 1) & 15U;
+   int16_t yd = (int16_t)(26 - sin16[ph]);
+   int16_t yw = (int16_t)(26 - sin16[(ph + (unsigned)sh) & 15U]);
+   if ((i & 1U) == 0U) lpx(sx + 4U + i, (unsigned)yd, 1U);
+   if (prev_y >= 0) lline((int16_t)(sx + 4U + i - 1U), prev_y, (int16_t)(sx + 4U + i), yw, 1U);
+   else lpx(sx + 4U + i, (unsigned)yw, 1U);
+   prev_y = yw;
   }
   lbar(sx + 2U, 42U, 64U, 4U, fx->params.delay_mix, 127U);
   lbar(sx + 2U, 47U, 64U, 4U, fx->params.chorus_depth, 63U);

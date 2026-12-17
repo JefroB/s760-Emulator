@@ -581,7 +581,7 @@ static UI_FN void render_page_fx(s760_fx_ui *ui, const s760_fx_engine *fx) {
  crt_put(ui, 6, 31, FX_ATTR_CURVE, buf);
 
  crt_put(ui, 10, 2, FX_ATTR_SECTION, "FX ENGINE STATUS");
- crt_put(ui, 10, 24, FX_ATTR_SECTION, "LO-FI SCOPE");
+ crt_put(ui, 10, 24, FX_ATTR_SECTION, "CHORUS PHASE");
  crt_clear_window(ui, 11U, 16U, 24U, 37U);
 
  crt_put(ui, 12, 2, FX_ATTR_DIM, "CHR PITCH:");
