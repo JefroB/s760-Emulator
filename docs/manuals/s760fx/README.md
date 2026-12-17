@@ -82,4 +82,3 @@ All audio files below were recorded from a physical Roland S-760 running `S760FX
 | [13_tvf_bpf_whitenoise.wav](audio/13_tvf_bpf_whitenoise.wav) | TVF Band-Pass Filter on white noise. |
 | [14_tvf_hpf_whitenoise.wav](audio/14_tvf_hpf_whitenoise.wav) | TVF High-Pass Filter on white noise. |
 | [15_lfo_filter_sweep_whitenoise.wav](audio/15_lfo_filter_sweep_whitenoise.wav) | LFO Triangle filter sweep on white noise (250 Hz modulation rate). |
-| [16_lofi_ic20_8x_crusher.wav](audio/16_lofi_ic20_8x_crusher.wav) | Lo-Fi `32.0 kHz` physical clock (`IC51`) + `IC20` `8X` micro-loop crusher. |

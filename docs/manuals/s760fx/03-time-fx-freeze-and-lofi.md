@@ -30,6 +30,8 @@ Page 3 controls stereo ring-buffer delay, stereo chorus, granular micro-loop fre
 
 ## 3. Configure Hardware Lo-Fi and Freeze
 
+> **Note:** Sample rates below `32.0 kHz` are not supported in realtime. The S-760 `IC51` clock selector only provides three physical converter clocks (`48.0 kHz`, `44.1 kHz`, and `32.0 kHz`). In addition, the `IC20` audio chip ignores live CPU Wave-RAM writes and live playback-position updates while audio DMA is active. Lower rates in Roland OS 2.24 (`24.0`, `22.05`, and `16.0 kHz`) use offline 2:1 sample decimation after recording and cannot run in realtime pass-through mode.
+
 1. Press `F3` to open Page 3 (`3:FX`).
 2. Select `HW CLK` and press `RIGHT` to switch the physical converters from `44.1K` to `32.0K`.
 3. Select `IC20` and press `RIGHT` to increase the hardware decimation divisor (`1X..16X`).

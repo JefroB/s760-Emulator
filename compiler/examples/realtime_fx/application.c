@@ -349,7 +349,9 @@ static void hw_slew_main_pitch(uint16_t target_lag, uint16_t base_pitch) {
  (void)base_pitch;
  if (g_active_freeze_frames) return;
  if (dec > 1U) {
-  return; /* Handled at high rate by hw_process_lofi_ring() true ZOH sample-and-hold */
+  /* IC20 silicon ignores live CPU Wave-RAM writes and live position_set while DMA is active;
+   * keep 1:1 streaming intact rather than stalling slots 5/21. */
+  (void)dec;
  }
  if (g_active_sr_dec > 1U && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
   uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
@@ -494,35 +496,13 @@ static void hw_update_freeze(uint16_t freeze_frames, uint16_t base_pitch) {
 
 static uint16_t g_last_lofi_timer = 0U;
 
-/* True hardware Zero-Order-Hold (Sample-and-Hold) decimation on IC20:
- * set pitch=0x0000 ONCE on playback slots 5/21 (keeping full ring bounds untouched)
- * and step ONLY their current Wave-RAM read address to the live record head every
- * (dec * 60) TIMER1 ticks -> ~8.3 kHz (2X), ~4.2 kHz (4X), ~2.1 kHz (8X), ~1.0 kHz (16X). */
+/* IC20 silicon ignores CPU Wave-RAM PIO writes (0xC008) and live position_set while audio
+ * DMA is active; hardware converter clock switching (44.1 / 48.0 / 32.0 kHz) is handled by
+ * hw_update_converter_clock() via IC51. */
 static void hw_process_lofi_ring(void) {
- uint8_t dec = (g_fx.master_bypass || g_active_freeze_frames) ? 1U : g_fx.params.sr_decimate;
- if (dec <= 1U) return;
- if (g_active_sr_dec <= 1U) {
-  __s760_audio_parameter(0xC400U + 5U * 16U + 4U, 0x0000U);
-  __s760_audio_parameter(0xC400U + 21U * 16U + 4U, 0x0000U);
-  g_active_sr_dec = dec;
-  g_last_lofi_timer = s760_timer_now();
- }
- {
-  uint16_t now = s760_timer_now();
-  uint16_t period = (uint16_t)(dec * 60U);
-  if ((uint16_t)(now - g_last_lofi_timer) < period) return;
-  g_last_lofi_timer = now;
- }
- {
-  uint32_t rec = __s760_audio_position_get(4U);
-  if (rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
-   uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
-   uint16_t pos = (uint16_t)((rec_rel - 8U) & (FX_RING_FRAMES - 1U));
-   __s760_audio_position_set(5U, FX_RING_L_BASE + pos);
-   __s760_audio_position_set(21U, FX_RING_R_BASE + pos);
-   g_active_sr_dec = dec;
-  }
- }
+ (void)g_last_lofi_timer;
+ (void)g_lofi_cursor;
+ (void)g_lofi_synced;
 }
 
 /* Read live CS5339-K ADC PCM samples using the exact OS 2.24 (0070:57CE) sequence:
