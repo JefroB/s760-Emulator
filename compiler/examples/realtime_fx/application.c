@@ -348,19 +348,8 @@ static void hw_slew_main_pitch(uint16_t target_lag, uint16_t base_pitch) {
  uint8_t dec = g_fx.master_bypass ? 1U : g_fx.params.sr_decimate;
  (void)base_pitch;
  if (g_active_freeze_frames) return;
- if (dec > 1U && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
-  /* Hardware Micro-Hop Lo-Fi Crusher: lock slots 5/21 to a tight micro-loop
-   * chasing the live record head at 1:1 pitch (4..32 frames = 8kHz..1kHz grit). */
-  uint16_t grain = (uint16_t)(dec * 2U);
-  if (grain < 4U) grain = 4U;
-  uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
-  uint16_t rel = (rec_rel >= (uint16_t)(grain + 32U))
-   ? (uint16_t)(rec_rel - grain - 32U)
-   : (uint16_t)(FX_RING_FRAMES - grain - 32U);
-  hw_program_subloop_slot(5U, FX_RING_L_BASE + rel, grain, 0U, 0x4000U);
-  hw_program_subloop_slot(21U, FX_RING_R_BASE + rel, grain, 0U, 0x4000U);
-  g_active_sr_dec = dec;
-  return;
+ if (dec > 1U) {
+  return; /* Handled at high rate by hw_process_lofi_ring() true ZOH sample-and-hold */
  }
  if (g_active_sr_dec > 1U && rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
   uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
@@ -501,12 +490,30 @@ static void hw_update_freeze(uint16_t freeze_frames, uint16_t base_pitch) {
  }
 }
 
-/* Hardware Lo-Fi Drive/Bitcrush is now driven in 100% realtime via parallel IC20/IC29/IC30
- * saturation voices (slots 7..10 / 23..26 -> ch 3..6 / 15..18) because IC20 ignores CPU
- * Wave-RAM PIO writes (0xC008) while playback DMA is active. */
+static uint16_t g_last_lofi_timer = 0U;
+
+/* True hardware Zero-Order-Hold (Sample-and-Hold) decimation on IC20:
+ * hold pitch=0x0000 on playback slots 5/21 and step their Wave-RAM read address
+ * to the live record head every (dec * 45) us -> ~11.1 kHz (2X) down to ~1.4 kHz (16X). */
 static void hw_process_lofi_ring(void) {
- (void)g_lofi_cursor;
- (void)g_lofi_synced;
+ uint8_t dec = (g_fx.master_bypass || g_active_freeze_frames) ? 1U : g_fx.params.sr_decimate;
+ if (dec <= 1U) return;
+ {
+  uint16_t now = s760_timer_now();
+  uint16_t period = (uint16_t)(dec * 45U);
+  if ((uint16_t)(now - g_last_lofi_timer) < period) return;
+  g_last_lofi_timer = now;
+ }
+ {
+  uint32_t rec = __s760_audio_position_get(4U);
+  if (rec >= FX_RING_L_BASE && rec < FX_RING_L_BASE + FX_RING_FRAMES) {
+   uint16_t rec_rel = (uint16_t)(rec - FX_RING_L_BASE);
+   uint16_t pos = (uint16_t)((rec_rel - 8U) & (FX_RING_FRAMES - 1U));
+   hw_program_subloop_slot(5U, FX_RING_L_BASE + pos, 2U, 0U, 0x0000U);
+   hw_program_subloop_slot(21U, FX_RING_R_BASE + pos, 2U, 0U, 0x0000U);
+   g_active_sr_dec = dec;
+  }
+ }
 }
 
 /* Read live CS5339-K ADC PCM samples using the exact OS 2.24 (0070:57CE) sequence:
